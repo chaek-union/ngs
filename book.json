@@ -1,7 +1,8 @@
 {
-    "title": "차세대 시퀀싱의 원리와 응용",
+    "title": "오믹스 기술의 원리와 응용",
     "root": ".",
     "language": "ko",
     "draft": true,
-    "hidden": false
+    "hidden": false,
+    "cover": "assets/ngs-cover.png"
 }
