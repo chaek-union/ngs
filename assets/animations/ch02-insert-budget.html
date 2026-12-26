@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 150 kb에서 얻는 패스 수</title></head>
+<body>
+<noscript><img src="ch02-insert-budget.png" alt="같은 150 kb에서 얻는 패스 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "어댑터를 빼고 분자마다 150 kb를 읽는다고 해 보자.",
+    "Allow 150 kb of synthesis per molecule, excluding adapters."
+  ],
+  [
+    "15 kb씩 나누면 열 구간이 생긴다.",
+    "Divide by 15 kb to get ten passes."
+  ],
+  [
+    "길이가 5 kb라면 서른 번을 지날 수 있다.",
+    "A 5 kb insert gives thirty passes."
+  ],
+  [
+    "25 kb인 조각은 여섯 번만 지난다.",
+    "A 25 kb insert gives only six."
+  ],
+  [
+    "두 조각의 평균 길이만으로는 각 분자의 패스 수를 알 수 없다.",
+    "The mean length hides the difference between molecules."
+  ]
+]
+const draw=({M,D,L,p,t,txt,line,box,teal,blue,green,purple,pale,fade,label,result})=>{
+ label('한 분자에서 읽은 150 kb','150 kb per molecule')
+ ;[15,5,25].forEach((v,i)=>{
+  const y=62+i*68,k=150/v,u=p([1,10,17][i],[9,16,23][i])
+  txt(M-D/2,y,v+' kb',14,teal,'left')
+  txt(M+D/2,y,Math.floor(u*k)+L(' 패스',' passes'),14,teal,'right')
+  box(M-D/2,y+16,D,17,pale)
+  for(let j=0;j<u*k;j++)box(M-D/2+D*j/k,y+16,(D/k-1.6)*Math.min(1,k*u-j),17,[green,blue,purple][i],2)
+ })
+ result('(5 + 25) / 2 = 15 kb','(5 + 25) / 2 = 15 kb')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("조각 길이가 5 kb와 25 kb로 갈리면 평균은 15 kb여도 어느 분자에서도 10패스를 얻지 못한다. 중합효소가 각각 150 kb를 읽는다고 가정한 계산이다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>

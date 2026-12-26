@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빈칸 하나로 제자리를 찾는 GTC</title></head>
+<body>
+<noscript><img src="ch02-gap-shift.png" alt="빈칸 하나로 제자리를 찾는 GTC" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "같은 조각을 읽은 두 줄이 한 글자 차이 난다고 해 보자.",
+    "Suppose the two passes differ in length by one base."
+  ],
+  [
+    "왼쪽부터 세면 다섯째 자리에서 A와 G가 만난다.",
+    "Column five pairs A with G."
+  ],
+  [
+    "오른쪽의 GTC를 함께 한 칸 민다.",
+    "Shift the final GTC one position right."
+  ],
+  [
+    "연속한 A 사이로 빈칸을 옮겨 본다.",
+    "Slide the gap through the run of A bases."
+  ],
+  [
+    "빈칸의 위치를 달리해도 두 끝은 그대로 맞는다.",
+    "Both ends match at every such gap position."
+  ]
+]
+const draw=({M,D,t,p,txt,line,box,base,teal,pale,gold,label,result,L})=>{
+ label('같은 열에 놓인 염기','Bases in the same column')
+ const a='CTAAAGTC',b='CTAAGTC',w=Math.min(56,D/8),x=i=>M+(i-3.5)*w
+ const u=p(10,15),sh=[0,0,p(20,23),p(16,19),u,u,u]
+ box(x(4)-w*.46,60,w*.92,146,pale)
+ ;[...a].forEach((v,i)=>{
+  txt(x(i),71,i+1,12,teal);base(x(i),102,v,w-6)
+  if(i<2||i>=5&&u===1)line(x(i),120,x(i),162,teal)
+ })
+ ;[...b].forEach((v,i)=>base(x(i+sh[i]),182,v,w-6,i>=4&&t>=5&&u<1))
+ if(u===1&&Number.isInteger(sh[2]+sh[3]))txt(x(4-sh[2]-sh[3]),182,'–',19,teal)
+ txt(M,233,'A × 3     /     A × 2',15)
+ result(u===1?'CTAAAGTC   /   CT'+['AA-','A-A','-AA'][Math.round(sh[2]+sh[3])]+'GTC':'5     A ≠ G',u===1?'GTC = GTC':'5     A ≠ G')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("빈칸이 A 사이에서 움직여도 오른쪽 끝의 GTC는 계속 일치한다. A가 하나 모자란다는 사실과 어느 A가 빠졌는지를 구별해 보자.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>

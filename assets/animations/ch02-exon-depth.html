@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마지막 read 하나가 바꾸는 엑손 평가</title></head>
+<body>
+<noscript><img src="ch02-exon-depth.png" alt="마지막 read 하나가 바꾸는 엑손 평가" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "엑손 끝의 여섯 자리를 확대한다고 해 보자.",
+    "Zoom in on the final six exon positions."
+  ],
+  [
+    "99번째 자리까지 깊이는 20이지만 마지막 자리는 1이다.",
+    "Depth is twenty up to site 99 but just one at site 100."
+  ],
+  [
+    "깊이가 10 이상인 자리는 100개 중 99개다.",
+    "Ninety-nine sites have at least ten reads."
+  ],
+  [
+    "마지막 자리까지 닿는 read 하나를 빼 보자.",
+    "Remove the one read reaching the end."
+  ],
+  [
+    "깊이가 10 이상인 자리는 여전히 99개지만 엑손 끝은 비었다.",
+    "The site count stays fixed, but the exon now has a gap."
+  ]
+]
+const draw=({M,D,t,p,txt,box,line,teal,red,blue,pale,green,fade,label,result,L})=>{
+ label('엑손 끝의 깊이  (MAPQ 60)','Exon depth (MAPQ 60)')
+ const w=D/6,x=i=>M-D/2+i*w,u=p(17,22)
+ for(let j=0;j<6;j++){
+  txt(x(j+.5),61,j+95,13,teal)
+  line(x(j),79,x(j),210,pale)
+ }
+ for(let i=0;i<20;i++)box(x(0),197-i*6,5*w*p(i*.15,3+i*.15),3,blue,1)
+ fade(1-u,()=>box(x(5)+w*u,197,w*(1-u),5,green))
+ line(x(0),142,x(6),142,red,1.5)
+ txt(x(5.5),128,'10×',12)
+ txt(x(2.5),232,'20×',16,teal);txt(x(5.5),232,(u===1?0:1)+'×',16,teal)
+ const ok=u===1
+ result('≥10×   99/100      ≥1×   '+(ok?'99':'100')+'/100','≥10×   99/100      ≥1×   '+(ok?'99':'100')+'/100')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("열 개 이상이 덮은 자리는 처음부터 99개였다. 마지막 자리의 깊이가 1에서 0으로 줄 때 바뀌는 것은 엑손 전체를 빠짐없이 읽었는지에 대한 판정이다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>
