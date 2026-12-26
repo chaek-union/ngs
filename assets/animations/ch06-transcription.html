@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주형 DNA와 자라는 RNA</title></head>
+<body>
+<noscript><img src="ch06-transcription.png" alt="주형 DNA와 자라는 RNA" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const template='TACGATCGA', pairing={A:'T',C:'G',G:'C',T:'A'}
+   const coding=[...template].map(b=>pairing[b]).join(''), rna=coding.replaceAll('T','U')
+   const read=[3,5], synth=[...read].reverse(), prime=p=>p+'′', direction=ends=>ends.map(prime).join(' → ')
+   const dx=(D-(N?83:151))/template.length, x=i=>R-(N?17:32)-(template.length-.5-i)*dx
+   const width=Math.min(dx-3,36), final=template.length-1, at=i=>5.75+2*i
+   const release=i=>ph(at(i)+3.35,at(i)+6.3), attach=i=>ph(at(i)-.65,at(i)+.63)
+   const open=i=>ph(at(i)-3,at(i)-.5)*(1-ph(at(i)+4.4,at(i)+6.5))
+   const height=[i=>118-22*open(i),i=>159+8*open(i),i=>mix(204,251,release(i))]
+   const active=(t-at(0))/2, focus=Math.max(-.12,active)
+   const pen=x(focus), polColor='#75608f'
+   dna.U=violet
+   // Two lobes embrace the exposed part of the template. The label stays outside the strands.
+   function enzyme(cx,cy,rx,ry){
+    g.save();g.translate(cx,cy);g.scale(rx,ry)
+    g.beginPath()
+    g.moveTo(-.96,-.22);g.bezierCurveTo(-1.3,-.77,-.54,-1.14,-.11,-.85)
+    g.bezierCurveTo(.33,-1.13,1.2,-.61,.91,-.07)
+    g.bezierCurveTo(.62,.3,1.05,.74,.38,.91)
+    g.bezierCurveTo(-.02,1.15,-.78,.9,-.83,.51)
+    g.bezierCurveTo(-.96,.15,-.32,-.11,-.96,-.22);g.closePath()
+    const wash=g.createRadialGradient(0,0,.01,0,0,1)
+    wash.addColorStop(0,'#faf7ff');wash.addColorStop(1,'#dacfe8')
+    g.fillStyle=wash;g.fill()
+    g.strokeStyle=polColor;g.lineWidth=1.5/rx;g.stroke()
+    g.restore()
+   }
+   txt(L('핵 안의 유전자 X','Gene X in the nucleus'),M,68,12,ink,'left')
+   enzyme(R-(N?101:135),68,9,8)
+   txt(L('RNA 중합효소 II','RNA polymerase II'),R,68,12,polColor,'right')
+   fade(ph(1.2,4.4)*(1-ph(22.5,25.7)),()=>{
+    g.save();g.beginPath();g.rect(14,81,W-28,200);g.clip()
+    enzyme(pen,166,dx*(1.44+.38*ph(5.7,8)),70)
+    g.restore()
+   })
+   function rail(j,a,b,col){
+    stroke(x(a),height[j](a),x(b),height[j](b),col,2.5)
+   }
+   const arrived=[...rna].filter((_,i)=>attach(i)===1).length
+   for(let i=0;i<=final;i++){
+    if(i>0){
+     for(let j=0;j<2;j++)rail(j,i-1,i,gray)
+     if(attach(i)>0)fade(attach(i),()=>rail(2,i-1,i,violet))
+    }
+    // Hydrogen bonds vanish before RNA pairs with the template.
+    const bonds='GC'.includes(template[i])?3:2
+    for(let k=0;k<bonds;k++){
+     const xx=x(i)+(k-(bonds-1)/2)*4
+     fade(1-open(i),()=>stroke(xx,height[0](i)+11,xx,height[1](i)-11,gray,1))
+     fade(attach(i)*(1-release(i)),()=>stroke(xx,height[1](i)+11,xx,height[2](i)-11,teal,1.2))
+    }
+   }
+   const strands=[coding,template,rna], ends=[synth,read,synth]
+   const names=[L('비주형','Other'),L('주형','Template'),'RNA']
+   for(const [j,s] of strands.entries()){
+    const col=j===2?polColor:j===1?teal:gray, h=height[j]
+    if(j===2&&!arrived)continue
+    const last=j===2?arrived-1:final
+    txt(names[j],M,h(0),12,col,'left',N?42:82)
+    txt(prime(ends[j][0]),x(0)-dx/2-10,h(0),12,col)
+    const tip=j===2&&last<final?last+attach(last+1):last
+    txt(prime(ends[j][1]),x(tip)+dx/2+10,h(last),12,col)
+   }
+   for(let i=0;i<=final;i++){
+    const progress=attach(i), on=active>i-.6&&active<i+.4
+    base(coding[i],x(i),height[0](i),width,22)
+    base(template[i],x(i),height[1](i),width,22,on)
+    fade(progress,()=>base(rna[i],x(i),height[2](i)+29*(1-progress),width,22,on))
+    if(rna[i]==='U'){
+     const k=ph(24+i*.44,25.8+i*.44)
+     for(const j of [0,2])fade(k,()=>stroke(x(i)-width*.45,height[j](i)+15,x(i)+width*.45,height[j](i)+15,polColor,2.4))
+    }
+   }
+   if(t<5.6)foot(L('DNA 두 가닥의 방향을 비교해 보자','Compare the directions of the DNA strands'))
+   else foot(L('주형 읽기  ','Read  ')+direction(read)+L('    ·    RNA 합성  ','    ·    RNA  ')+direction(synth))
+   g.restore()
+  }
+ })
+})(["주형 DNA와 자라는 RNA","DNA template and growing RNA"], [[0,"핵 안에서 단백질을 암호화하는 유전자 X의 일부를 확대해 보자. RNA 중합효소 II가 지나는 자리에서 DNA 두 가닥이 벌어진다.","Look at part of protein-coding gene X in the nucleus. The DNA strands separate where RNA polymerase II passes."],[6,"이 유전자에서는 아래쪽 가닥이 주형이다. 주형의 T에 RNA의 A가, 그다음 A에는 RNA의 U가 짝을 이룬다.","The lower strand is the template for this gene. Its T pairs with A in RNA, and the next base, A, pairs with U."],[12,"중합효소는 주형을 3′에서 5′ 쪽으로 읽는다. 새 염기는 자라는 RNA의 3′ 끝에 붙는다.","The polymerase reads the template from 3′ to 5′. Each new nucleotide joins the 3′ end of the growing RNA."],[18,"먼저 만든 RNA가 주형에서 떨어진다. 중합효소가 지나간 자리에서는 DNA 두 가닥이 다시 짝을 이룬다.","The older part of the RNA peels away. The two DNA strands pair again behind the polymerase."],[24,"새 RNA를 맨 위의 DNA 가닥과 5′부터 나란히 읽어 보자. DNA의 T 자리에 RNA에서는 U가 있다.","Compare the RNA with the upper DNA strand, starting at 5′. RNA has U wherever that DNA strand has T."]])
+</script>
+</body></html>

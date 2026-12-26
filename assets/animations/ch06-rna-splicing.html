@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑손 2를 남기거나 건너뛰는 과정</title></head>
+<body>
+<noscript><img src="ch06-rna-splicing.png" alt="엑손 2를 남기거나 건너뛰는 과정" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const y1=132,y2=211, edge=R-(N?23:39), span=2*(edge-C)
+   const w=span*.21, gap=(span-3*w)/2, x3=edge-w
+   const a=ph(6.4,8.4), b=ph(10.1,12.1), c=ph(15,17.7)
+   const spacers=[gap*(1-a),gap*(1-b)], colors=[blue,coral,teal]
+   const nucleus=g.createRadialGradient(C,168,20,C,168,D*.58)
+   nucleus.addColorStop(0,'#fff');nucleus.addColorStop(1,'#f3f0f8')
+   // A close view of the nuclear envelope. The pores interrupt both membranes.
+   shape(M-7,59,D+14,221,nucleus,44,'#b4a8c7',1.3)
+   shape(M-3,63,D+6,213,'#ffffff10',41,'#cdc2da',1.3)
+   for(const side of [-1,1])for(const y of [113,171,226]){
+    const x=C+side*(D/2+5)
+    shape(x-5,y-5,10,10,white,1)
+    for(const s of [-1,1])stroke(x-3,y+s*5,x+3,y+s*5,violet,3)
+   }
+   txt(L('세포핵','Nucleus'),M+20,80,11,violet,'left')
+   fade(1-ph(4.5,6),()=>txt(L('전구 mRNA 2분자','Two pre-mRNAs'),C,80,13,ink))
+   function exon(left,y,num){
+    const color=colors[num-1]
+    shape(left+1,y-12,w-2,24,white,4)
+    shape(left+1,y-12,w-2,24,color+'27',4,color,1.5)
+    txt(L('엑손 ','Exon ')+num,left+w/2,y,12,ink,'center',w-5)
+   }
+   function ends(left,y){
+    txt('5′',left-10,y,11,gray)
+    txt('3′',edge+10,y,11,gray)
+   }
+   // A released 5′ end folds back to an internal branch. A short 3′ tail
+   // remains attached to the next exon until the flanking exons join.
+   function loop(end,y,width,start,join,skip){
+    const dir=skip?1:-1, fold=ph(start,join), fly=ph(join,join+(skip?3.1:2.6))
+    const vanishing=skip?ph(18.4,20.7):ph(join+2.1,join+3.9)
+    const l=end-width, left=mix(l,end-width*.24,fold), h=dir*(skip?31:24)
+    const branch=end-width*.24, by=y+h*.18*fold
+    const middle=(l+end)/2, reach=skip?w/2:0, my=y+h*fold
+    const wave=(1-fold)*(3+1.5*Math.sin(1.9*t+start))
+    fade(1-vanishing,()=>{
+     g.save()
+     g.translate(-(skip?0:9)*fly,dir*(skip?17:22)*fly)
+     g.beginPath()
+     g.moveTo(left,by)
+     // The retained exon in the skipped segment moves with the loop.
+     g.bezierCurveTo(mix(l+(width*.5-reach)*.26,l-width*.07,fold),y+wave,
+      mix(middle-reach-width*.08,l+width*.02,fold),my-wave,middle-reach,my)
+     if(skip)g.moveTo(middle+reach,my)
+     g.bezierCurveTo(mix(middle+reach+width*.08,end-width*.09,fold),my+wave,
+      mix(branch-width*.05,end-width*.11,fold),by-wave,branch,by)
+     g.quadraticCurveTo(end-width*.07,by+wave*.5,end,y)
+     g.strokeStyle=violet;g.lineWidth=2.8;g.stroke()
+     if(skip)exon(middle-reach,my,2)
+     fade(ph(start-.9,start)-ph(join+.2,join+.9),()=>{
+      dot(left,by,3.5,gold,ochre,1)
+      dot(end,y,3.5,gold,ochre,1)
+     })
+     g.restore()
+    })
+   }
+   const x2=x3-w-spacers[1], x1=x2-w-spacers[0]
+   const lowerGap=(2*gap+w)*(1-c), lower=x3-w-lowerGap
+   loop(x3-w-gap,y1,gap,4.6,6.4,false)
+   loop(x3,y1,gap,8.4,10.1,false)
+   loop(x3,y2,2*gap+w,12.2,15,true)
+   for(const [x,y] of [[x1,y1],[lower,y2]]){
+    ends(x,y);exon(x,y,1);exon(x3,y,3)
+   }
+   exon(x2,y1,2)
+   for(const [x,y,k] of [[x2,y1,a],[x3,y1,b],[x3,y2,c]]){
+    fade(clamp((k-.98)*50),()=>stroke(x-2,y,x+2,y,ink,2.6))
+   }
+   fade(1-ph(3.3,4.7),()=>{
+    for(const [i,x] of [x2-gap/2,x3-gap/2].entries()){
+     const distance=gap*ph(.2+i*1.6,1.9+i*1.6)
+     if(distance>1)for(const y of [y1,y2])stroke(x-gap*.5,y+9,x-gap*.5+distance,y+9,violet+'8c',2)
+
+     txt(L('인트론 ','Intron ')+(i+1),x,105,11,violet,'center',gap+6)
+     stroke(x,114,x,122,violet,1.2)
+    }
+   })
+   // Show the two distinct junctions before examining the common 3′ exon.
+   for(const [i,y] of [y1,y2].entries()){
+    fade(i?ph(17.6,19.2):ph(12,13.6),()=>{
+     txt(i?L('엑손 2 건너뜀','Exon 2 skipped'):L('엑손 2 포함','Exon 2 included'),M+15,y,12,i?gray:coral,'left',x1-M-35)
+    })
+    const k=ph(18+i*1.8,20.8+i*1.8)
+    fade(k,()=>{
+     const pos=x3-w*.5
+     stroke(pos,y-18,x3-2,y-18,colors[1-i],2.4)
+     stroke(x3+2,y-18,x3+2+(w*.5-2)*k,y-18,teal,2.4)
+     stroke(x3,y-21,x3,y-14,ink,1.4)
+    })
+    if(t>=24){
+     const scan=ph(24,28.7), from=x3+w*.13, to=x3+w*.87
+     stroke(from,y+17,mix(from,to,scan),y+17,teal,4)
+     if(scan<1)dot(mix(from,to,scan),y+17,3.7,gold,ochre)
+    }
+   }
+   fade(ph(19,21.5)-ph(23,24),()=>txt(L('엑손 3 바로 앞의 엑손','The exon before exon 3'),C+15,80,12,ink))
+   fade(ph(24,25.4),()=>txt(L('alternative splicing','Alternative splicing'),C+15,80,13,ink))
+   fade(ph(24.7,26.5),()=>txt(L('두 RNA에 공통인 구간','Sequence shared by both RNAs'),C,257,12,teal))
+   foot(t<6?L('서열이 같은 두 가닥','Two identical pre-mRNAs'):
+    t<12?L('위쪽 가닥    엑손 1 · 2 · 3','Upper RNA    exons 1 · 2 · 3'):
+    t<18?L('아래쪽 가닥    엑손 1 · 3','Lower RNA    exons 1 · 3'):
+    t<24?L('엑손 조합이 다른 두 전사산물','Two transcripts from alternative splicing'):
+    L('엑손 3만 읽으면 두 전사산물을 구별할 수 없다','Exon 3 alone cannot distinguish the transcripts'))
+   g.restore()
+  }
+ })
+})(["엑손 2를 남기거나 건너뛰는 과정","Including or skipping exon 2"], [[0,"세포핵에 서열이 같은 전구 mRNA 두 분자가 있다고 해 보자. 두 가닥 모두 엑손 3개 사이에 인트론이 2개 있다.","Suppose two identical pre-mRNA molecules are in the nucleus. Both have three exons separated by two introns."],[6,"위쪽 가닥에서는 인트론이 하나씩 빠지면서 엑손 1과 2가 이어지고, 이어서 엑손 2와 3이 연결된다.","In the upper RNA, one intron is removed to join exons 1 and 2. Removal of the other joins exons 2 and 3."],[12,"아래쪽에서는 엑손 1의 끝과 엑손 3의 시작이 만난다. 그 사이에 있던 엑손 2도 인트론과 함께 떨어져 나간다.","The end of exon 1 meets the start of exon 3 in the lower RNA. Exon 2 comes away with both introns."],[18,"위쪽에서는 엑손 3 바로 앞에 엑손 2가 있다. 아래쪽에서는 엑손 1이 그 자리에 있다.","The exon just before exon 3 is exon 2 in the upper RNA and exon 1 in the lower RNA."],[24,"두 RNA에서 만든 cDNA를 읽는다고 해 보자. 엑손 3 안의 서열만 읽으면 엑손 2가 남아 있었는지 알 수 없다.","Suppose we sequence cDNA from these two RNAs. Sequence from within exon 3 alone cannot tell us whether exon 2 was retained."]])
+</script>
+</body></html>
