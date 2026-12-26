@@ -49,7 +49,7 @@ GT:DP:MIN_DP  0/0:29:24
 
 판독 깊이(depth, DP)를 위치별로 적으면 차례로 28, 24, 30, 31, 29다. 작은 값부터 늘어놓으면 24, 28, 29, 30, 31이다. [GATK 4.6.1.0에서 참조 블록을 만들 때](https://github.com/broadinstitute/gatk/blob/4.6.1.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/HomRefBlock.java#L65-L88) DP에는 [중앙값](https://github.com/broadinstitute/gatk/blob/4.6.1.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/GVCFBlock.java#L65-L74)인 29가 들어간다. MIN_DP에는 가장 얕게 읽은 104번의 깊이 24가 들어간다. 블록의 한가운데가 105번이라고 해서 그 자리의 깊이가 중앙값인 29가 되는 것은 아니다.
 
-<iframe src="../assets/animations/ch13-min-depth.html" title="한 블록의 최소 판독 깊이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-min-depth.html?v=2" title="한 블록의 최소 판독 깊이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
 ![한 블록의 최소 판독 깊이](../assets/animations/ch13-min-depth.png)
 
@@ -226,7 +226,7 @@ GT   0/0  0/1  1/1  0/2  1/2  2/2
 
 D에서 둘째 칸은 AT의 우도였으므로 공통 순서에서는 넷째 칸에 대응한다. 셋째 칸에 있던 TT는 여섯째 칸으로 간다. 둘째와 셋째에 그대로 두면 D에서 AT와 TT를 가정해 얻은 값을 AG와 GG에 주게 된다.
 
-<iframe src="../assets/animations/ch13-pl-order.html" title="대체 염기의 번호와 PL 순서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-pl-order.html?v=2" title="대체 염기의 번호와 PL 순서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
 ![대체 염기의 번호와 PL 순서](../assets/animations/ch13-pl-order.png)
 
@@ -297,7 +297,7 @@ GT      0/1  0/0  ./.
 
 **그림 13-1. 대체 allele 빈도의 분모.** 샘플 A와 B에서 확인한 염색체 네 개 중 하나에 대체 allele이 있다. 샘플 C에서는 두 allele을 모두 확인하지 못했다.
 
-<iframe src="../assets/animations/ch13-joint.html" title="유전형을 확인한 염색체의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-joint.html?v=2" title="유전형을 확인한 염색체의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
 ![유전형을 확인한 염색체의 수](../assets/animations/ch13-joint.png)
 
