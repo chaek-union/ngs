@@ -1,0 +1,61 @@
+15장. 두 결실을 비교하는 정렬 자료
+
+1. 교육용 chr1의 1,000 bp 결실
+
+chr1.fa는 사람이 읽기 쉽게 만든 가상의 참조 서열이다. 1,001–2,000번을 뺀
+서열에서 801, 861, 921, 981, 1,041번부터 400 bp씩 잘랐다. 이 다섯 시작
+좌표는 결실이 있는 서열에서 센다. 각 조각의 앞 150 bp가 R1.fastq에,
+뒤 150 bp의 역상보 서열이 R2.fastq에 있다. 품질값도 예시로 넣었다.
+이 다섯 쌍은 깊이 15×와 30×를 추정하거나 길이 분포를 구할 표본이 아니다.
+
+BWA-MEM 0.7.19-r1273에서 다음 명령으로 얻은 SAM이다.
+
+bwa index chr1.fa
+bwa mem chr1.fa R1.fastq R2.fastq > default.sam
+bwa mem -Y chr1.fa R1.fastq R2.fastq > soft.sam
+
+contig.fa는 R1 다섯 개의 끝과 처음을 90 bp씩 겹친 서열이다.
+순서는 r42, r55, r73, r84, r95다.
+
+bwa mem chr1.fa contig.fa > contig.sam
+
+2. 실제 HG002의 GRCh38 chr20 정렬
+
+HG002.sam은 아래 원본에서 고른 네 조각의 정렬 12줄이다. 헤더에는
+HD, chr20의 SQ, RG와 원본의 bwa 및 MarkDuplicates 기록을 남겼다.
+본문의 깊이는 이 발췌본이 아니라 원본의 전체 구간에서 계산했다.
+
+시료  Genome in a Bottle HG002 (NA24385)
+Zook et al. (2016). Extensive sequencing of seven human genomes to characterize benchmark reference materials.
+https://doi.org/10.1038/sdata.2016.25
+자료  Google DeepVariant, DeepTrio WGS case study, HG002 NovaSeq PCR-free
+https://github.com/google/deepvariant/blob/r1.10/docs/deeptrio-wgs-case-study.md
+원본  https://storage.googleapis.com/deepvariant/case-study-testdata/HG002.novaseq.pcr-free.35x.dedup.grch38_no_alt.chr20.bam
+
+Samtools 1.23.1에서 색인을 받아 필요한 구간을 조회했다.
+
+bam=https://storage.googleapis.com/deepvariant/case-study-testdata/HG002.novaseq.pcr-free.35x.dedup.grch38_no_alt.chr20.bam
+curl -fL "$bam.bai" -o hg.bai
+samtools view -X -h "$bam" hg.bai chr20:2014400-2017300 > seg.sam
+samtools view -b -o seg.bam seg.sam
+samtools index seg.bam
+samtools depth -a -Q 20 -r chr20:2014606-2017136 seg.bam > depth.tsv
+
+양 끝을 포함한 좌표이며 MAPQ의 하한은 20이다. 보충 정렬을 포함했고
+두 끝에서 겹쳐 읽은 부분은 각각 셌다. D에 해당하는 자리는 세지 않았다.
+
+참조 구간                  깊이의 합    길이(bp)   평균 깊이
+chr20:2014606-2014855         6851         250      27.404
+chr20:2014856-2016886        40111        2031      19.749
+chr20:2016887-2017136         8596         250      34.384
+
+199 bp의 조립 서열은 다음 세 줄의 SEQ에서 얻었다.
+
+QNAME의 끝          FLAG   CIGAR
+1509:8386:3145       161   95M56S
+2130:31150:12602      97   83M68S
+1518:7645:11945       99   47S104M
+
+첫 read 전체에 둘째의 140–151번째, 셋째의 116–151번째를 이어 붙였다.
+아래 참조 구간의 362–456번째와 2,488–2,591번째를 이은 서열과 일치한다.
+https://rest.ensembl.org/sequence/region/human/20:2014400..2017300:1?content-type=text/plain
