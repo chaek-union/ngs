@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>두 종으로 구별할 수 있는 쌍</title></head>
+<title>한 액적에서 검출한 두 종의 RNA</title></head>
 <body>
-<noscript><img src="ch06-species-doublets.png" alt="두 종으로 구별할 수 있는 쌍" style="width:100%"></noscript>
+<noscript><img src="ch06-species-doublets.png" alt="한 액적에서 검출한 두 종의 RNA" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -114,11 +114,11 @@
     fade(ph(9+k*.45,10.2+k*.45)*(1-ph(18,20)),()=>txt('1 / '+total,cx,237,13,gray))
    }
    const left=C-step+3, right=C+step-3, span=ph(22,26)
-   fade(span,()=>bracket(left,mix(left,right,span),251,L('혼합 쌍','Mixed pairs')+'   '+n+' / '+total,1,teal))
+   fade(span,()=>bracket(left,mix(left,right,span),251,L('두 종이 섞인 액적','Mixed pairs')+'   '+n+' / '+total,1,teal))
    foot(t<6?L('첫 세포   ·   두 종의 확률은 각각 1/2','First cell   ·   equal odds for each species'):t<12?L('같은 확률로 생기는 네 가지 쌍','Four equally likely ordered pairs'):t<18?L('한 액적 안의 RNA는 한 바코드로 묶인다','One cell barcode per droplet'):t<24?L('두 종이 검출된 액적만 고르면?','Which droplets show both species?'):L('같은 종끼리 짝을 이룬 비율   ','Same-species pairs   ')+(total-n)+' / '+total+' = '+((total-n)/total*100)+'%')
    g.restore()
   }
  })
-})(["두 종으로 구별할 수 있는 쌍","Pairs revealed by species"], [[0,"두 종의 세포를 같은 수만큼 섞었다고 하자. 첫 세포가 사람 세포일 때와 생쥐 세포일 때를 나란히 놓았다.","Suppose the two species are equally common. The first cell in each pair can be human or mouse."],[6,"둘째 세포도 두 종 가운데 하나다. 두 세포가 서로 독립적으로 들어가면 네 가지 순서가 같은 확률로 생긴다.","Either species can enter second. Independent sampling makes all four ordered pairs equally likely."],[12,"세포막이 터지면 같은 액적 안의 RNA가 섞인다. 색은 RNA가 나온 종을 나타낸다.","As the cells break open, their RNA mixes within each droplet. Colour identifies the species of origin."],[18,"가운데 두 액적에는 사람과 생쥐의 RNA가 함께 있다. 양 끝에서는 한 종의 RNA만 보인다.","Both species contribute RNA to the middle two droplets. Each outer droplet contains RNA from just one species."],[24,"두 종이 함께 검출되는 경우만 찾으면 같은 종의 세포끼리 짝을 이룬 나머지 절반을 놓친다.","A test for both species misses the other half of the doublets, which contain two cells of one species."]])
+})(["한 액적에서 검출한 두 종의 RNA","Pairs revealed by species"], [[0,"두 종의 세포를 같은 수만큼 섞었다고 하자. 첫 세포가 사람 세포일 때와 생쥐 세포일 때를 나란히 놓았다.","Suppose the two species are equally common. The first cell in each pair can be human or mouse."],[6,"둘째 세포도 두 종 가운데 하나다. 두 세포가 서로 독립적으로 들어가면 네 가지 순서가 같은 확률로 생긴다.","Either species can enter second. Independent sampling makes all four ordered pairs equally likely."],[12,"세포막이 터지면 같은 액적 안의 RNA가 섞인다. 색은 RNA가 나온 종을 나타낸다.","As the cells break open, their RNA mixes within each droplet. Colour identifies the species of origin."],[18,"가운데 두 액적에는 사람과 생쥐의 RNA가 함께 있다. 양 끝에서는 한 종의 RNA만 보인다.","Both species contribute RNA to the middle two droplets. Each outer droplet contains RNA from just one species."],[24,"두 종의 RNA가 함께 검출된 액적은 네 개 중 두 개다. 나머지 두 액적에는 같은 종의 세포가 두 개씩 들어 있었다.","A test for both species misses the other half of the doublets, which contain two cells of one species."]])
 </script>
 </body></html>

@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>빈 액적에서 X가 일곱 분자라면</title></head>
+<title>빈 액적에서 검출한 X의 분자 수</title></head>
 <body>
-<noscript><img src="ch06-null-sampling.png" alt="빈 액적에서 X가 일곱 분자라면" style="width:100%"></noscript>
+<noscript><img src="ch06-null-sampling.png" alt="빈 액적에서 검출한 X의 분자 수" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -121,6 +121,6 @@
    g.restore()
   }
  })
-})(["빈 액적에서 X가 일곱 분자라면","Seven X molecules in an empty droplet"], [[0,"한 바코드에서 센 열 분자 중 일곱이 X다. 모두 배경 RNA라면 한 분자가 X일 확률은 0.3이라고 하자.","Seven of ten observed molecules are X. Suppose each background molecule has probability 0.3 of being X."],[6,"빈 액적을 가정해 열 분자씩 거듭 뽑는다. 가로축은 그때마다 뽑힌 X의 수다.","Draw ten molecules at a time under the empty-droplet model. The horizontal axis counts X per draw."],[12,"999번을 뽑았다. X가 세 분자인 경우가 가장 많다. 일곱 분자인 경우는 다섯 번이다.","The most common outcome in 999 trials is three X molecules. Exactly seven occurred five times."],[18,"일곱 분자 이상인 열 번을 센다. 이 모형에서는 그 네 가지 결과가 관측한 결과만큼 드물거나 더 드물다.","Ten simulations had seven or more. Under this model those outcomes are at most as likely as the observed count."],[24,"관측한 결과 한 건도 함께 센다. p-value는 1,000건 중 11건에 해당하는 0.011이다.","Including the observation gives a Monte Carlo p-value of 11 divided by 1,000."]])
+})(["빈 액적에서 검출한 X의 분자 수","Seven X molecules in an empty droplet"], [[0,"검출한 열 분자 중 일곱이 X라고 하자. 주위 용액에서는 RNA의 30%가 X다.","Seven of ten observed molecules are X. Suppose each background molecule has probability 0.3 of being X."],[6,"용액에서 열 분자씩 반복해서 뽑는다. 가로축은 한 번에 뽑힌 X의 수다.","Draw ten molecules at a time under the empty-droplet model. The horizontal axis counts X per draw."],[12,"999번 중에서 X가 세 분자인 경우가 가장 많았다. 정확히 일곱 분자가 나온 횟수는 다섯 번이다.","The most common outcome in 999 trials is three X molecules. Exactly seven occurred five times."],[18,"일곱 분자가 나올 때만큼 드물거나 더 드문 경우는 7, 8, 9, 10이다. 모두 합해 열 번 나왔다.","Ten simulations had seven or more. Under this model those outcomes are at most as likely as the observed count."],[24,"실제로 관측한 한 건까지 더하면 1,000건 중 11건이다. 이때 p-value는 0.011이다.","Including the observation gives a Monte Carlo p-value of 11 divided by 1,000."]])
 </script>
 </body></html>

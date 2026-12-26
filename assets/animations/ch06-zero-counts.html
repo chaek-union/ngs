@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>0이 나온 세포를 빼면</title></head>
+<title>0인 세포를 뺀 뒤의 평균</title></head>
 <body>
-<noscript><img src="ch06-zero-counts.png" alt="0이 나온 세포를 빼면" style="width:100%"></noscript>
+<noscript><img src="ch06-zero-counts.png" alt="0인 세포를 뺀 뒤의 평균" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -109,6 +109,6 @@
    g.restore()
   }
  })
-})(["0이 나온 세포를 빼면","Leaving out cells with zero counts"], [[0,"세포마다 Y의 RNA가 두 분자씩 있다고 하자. 두 분자를 각각 독립적으로 검출할 확률은 1/2이다.","Suppose each cell contains two Y molecules. Each has an independent one-half chance of detection."],[6,"두 분자를 모두 놓칠 확률은 1/4이다. 첫 분자나 둘째 분자 중 하나만 검출하는 경우가 두 가지다.","The chance of missing both is one quarter. There are two ways to detect just one molecule."],[12,"네 가지 결과가 각각 25개 세포에서 나왔다고 하자. 색이 옅은 가닥은 검출하지 못한 RNA다.","Suppose each outcome occurs in 25 cells. Faint strands mark RNA that went undetected."],[18,"검출한 분자 수를 더하면 100이다. 세포 100개로 나누면 세포당 평균은 1분자다.","The counts add up to 100 molecules. Dividing by 100 cells gives one molecule per cell on average."],[24,"0이 나온 25개 세포를 빼도 분자 수는 그대로다. 분모만 75로 줄어 평균이 약 1.33으로 올라간다.","Leaving out 25 cells with zero counts keeps the total unchanged. Dividing by 75 raises the mean to about 1.33."]])
+})(["0인 세포를 뺀 뒤의 평균","Leaving out cells with zero counts"], [[0,"세포마다 Y의 RNA가 두 분자씩 있다고 하자. 두 분자를 각각 독립적으로 검출할 확률은 1/2이다.","Suppose each cell contains two Y molecules. Each has an independent one-half chance of detection."],[6,"두 분자를 모두 놓칠 확률은 1/4이다. 첫 분자나 둘째 분자 중 하나만 검출하는 경우가 두 가지다.","The chance of missing both is one quarter. There are two ways to detect just one molecule."],[12,"네 가지 결과가 각각 25개 세포에서 나왔다고 하자. 색이 옅은 가닥은 검출하지 못한 RNA다.","Suppose each outcome occurs in 25 cells. Faint strands mark RNA that went undetected."],[18,"검출한 분자 수를 더하면 100이다. 세포 100개로 나누면 세포당 평균은 1분자다.","The counts add up to 100 molecules. Dividing by 100 cells gives one molecule per cell on average."],[24,"0이 나온 25개 세포를 빼도 분자 수는 그대로다. 분모만 75로 줄어 평균이 약 1.33으로 올라간다.","Leaving out 25 cells with zero counts keeps the total unchanged. Dividing by 75 raises the mean to about 1.33."]])
 </script>
 </body></html>

@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>같은 아홉 건을 두 번 나누면</title></head>
+<title>같은 아홉 건과 서로 다른 두 분모</title></head>
 <body>
-<noscript><img src="ch06-conditional-barcode.png" alt="같은 아홉 건을 두 번 나누면" style="width:100%"></noscript>
+<noscript><img src="ch06-conditional-barcode.png" alt="같은 아홉 건과 서로 다른 두 분모" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -117,6 +117,6 @@
    g.restore()
   }
  })
-})(["같은 아홉 건을 두 번 나누면","Two denominators for nine reads"], [[0,"실제 바코드가 가인 기록이 900건, 나인 기록이 100건이라고 하자. 두 바코드는 끝의 두 자리에서만 다르다.","There are 900 reads from one barcode and 100 from another. Only the last two bases differ."],[6,"가의 끝 두 자리는 GA다. 마지막 A를 잘못 읽어 900건 중 9건이 GG로 남았다.","In 9 of 900 reads from GA, an error at the last base produced GG."],[12,"나의 끝 두 자리는 AG다. 여기서는 끝에서 두 번째 자리를 잘못 읽어 100건 중 3건이 GG로 남았다.","In 3 of 100 reads from AG, an error at the penultimate base produced GG."],[18,"GG로 읽힌 기록만 모으면 가에서 온 아홉 건과 나에서 온 세 건이 남는다.","Among the GG reads, nine came from GA and three from AG."],[24,"가에서 GG가 나온 비율은 1%다. GG로 읽힌 기록 중 가에서 온 비율은 75%다.","Of all GA reads, 1% gave GG. Of all reads observed as GG, 75% came from GA."]])
+})(["같은 아홉 건과 서로 다른 두 분모","Two denominators for nine reads"], [[0,"실제 바코드가 ‘가’인 기록이 900건, ‘나’인 기록이 100건이라고 하자. 두 바코드는 끝의 두 자리에서만 다르다.","There are 900 reads from one barcode and 100 from another. Only the last two bases differ."],[6,"‘가’의 끝 두 자리는 GA다. 마지막 A를 잘못 읽어 900건 중 9건이 GG로 남았다.","In 9 of 900 reads from GA, an error at the last base produced GG."],[12,"‘나’의 끝 두 자리는 AG다. 여기서는 끝에서 두 번째 자리를 잘못 읽어 100건 중 3건이 GG로 남았다.","In 3 of 100 reads from AG, an error at the penultimate base produced GG."],[18,"GG로 읽힌 기록만 모으면 ‘가’에서 온 아홉 건과 ‘나’에서 온 세 건이 남는다.","Among the GG reads, nine came from GA and three from AG."],[24,"‘가’에서 나온 900건 중 9건을 GG로 읽었으므로 1%다. GG로 읽은 12건 중 ‘가’에서 온 9건은 75%다.","Of all GA reads, 1% gave GG. Of all reads observed as GG, 75% came from GA."]])
 </script>
 </body></html>

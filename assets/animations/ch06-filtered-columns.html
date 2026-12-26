@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>열이 사라져도 남는 0</title></head>
+<title>바코드를 걸러 낸 뒤의 열 번호</title></head>
 <body>
-<noscript><img src="ch06-filtered-columns.png" alt="열이 사라져도 남는 0" style="width:100%"></noscript>
+<noscript><img src="ch06-filtered-columns.png" alt="바코드를 걸러 낸 뒤의 열 번호" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -110,6 +110,6 @@
    g.restore()
   }
  })
-})(["열이 사라져도 남는 0","A missing column and a retained zero"], [[0,"가와 나에서 다른 유전자도 충분히 검출해 두 열이 모두 남는다고 하자. 처음에 나는 셋째 열에 있다.","Suppose counts from other genes are high enough to retain A and B. Barcode B starts in column 3."],[6,"추가한 바코드는 UMI 합계가 200이다. 앞의 판정 기준을 적용하면 이 바코드의 열 전체가 빠진다.","The extra barcode has 200 UMIs. Under the preceding cutoffs, its entire column drops out."],[12,"나의 열이 왼쪽으로 옮겨 간다. 나의 값을 찾으려면 새 행렬의 바코드 목록에서 열 번호를 다시 찾는다.","The column for B moves left. Look up B in the new barcode list to find its new column number."],[18,"나의 열 번호는 3에서 2로 바뀐다. 유전자 Y에서 검출한 분자 수는 여전히 0이다.","B moves from column 3 to column 2. Its count for Y is still zero."],[24,"나에서 검출한 X 한 분자가 용액에서 왔어도 1은 남는다. 열을 고르는 과정에서는 이 분자의 출처를 구별하지 않는다.","Even if the one X molecule came from the solution, its count stays at one. Selecting columns does not distinguish the source of that molecule."]])
+})(["바코드를 걸러 낸 뒤의 열 번호","A missing column and a retained zero"], [[0,"‘가’와 ‘나’에 각각 세포가 들어 있었다고 하자. 처음에는 ‘나’가 셋째 열에 있다.","Suppose counts from other genes are high enough to retain A and B. Barcode B starts in column 3."],[6,"추가한 바코드는 UMI 합계가 200이다. 앞의 판정 기준을 적용하면 이 바코드의 열 전체가 빠진다.","The extra barcode has 200 UMIs. Under the preceding cutoffs, its entire column drops out."],[12,"가운데 열을 빼자 ‘나’가 왼쪽으로 한 칸 옮겨 간다. 바코드 목록에서도 ‘나’의 순서가 달라진다.","The column for B moves left. Look up B in the new barcode list to find its new column number."],[18,"‘나’의 열 번호는 3에서 2로 바뀐다. 유전자 Y에서 검출한 분자 수는 여전히 0이다.","B moves from column 3 to column 2. Its count for Y is still zero."],[24,"‘나’에서 검출한 X 한 분자가 용액에서 왔어도 1은 남는다. 열을 고르는 과정에서는 이 분자의 출처를 구별하지 않는다.","Even if the one X molecule came from the solution, its count stays at one. Selecting columns does not distinguish the source of that molecule."]])
 </script>
 </body></html>

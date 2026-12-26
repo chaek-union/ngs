@@ -97,7 +97,7 @@
     })
    }
    stroke(M,176,R,176,fog,2)
-   foot(t<13?L('한 쌍에서 서로 다른 UMI를 센다','Count distinct UMIs in each pair'):L('한 분자만 검출    ','Only one molecule    ')+counts[0]+' / '+pairs.length+(t>=24?'     →     '+counts[1]+' / '+pairs.length:''))
+   foot(t<13?L('두 복제물에 붙은 UMI가 같은지 비교한다','Count distinct UMIs in each pair'):L('한 분자만 검출    ','Only one molecule    ')+counts[0]+' / '+pairs.length+(t>=24?'     →     '+counts[1]+' / '+pairs.length:''))
 
    g.restore()
   }
@@ -110,7 +110,7 @@
  ],
  [
   5,
-  "P를 포함한 복제물 세 개와 Q를 포함한 복제물 한 개에서 둘을 고르는 방법은 여섯 가지다.",
+  "P가 붙은 복제물 세 개와 Q가 붙은 복제물 한 개가 있다. 네 개 중 둘을 고르는 방법은 여섯 가지다.",
   "There are three P copies and one Q. Six pairs can be drawn."
  ],
  [
@@ -120,7 +120,7 @@
  ],
  [
   18,
-  "오른쪽에는 P와 Q의 복제물이 두 개씩 있을 때 가능한 쌍을 표시했다.",
+  "아래쪽에는 P와 Q가 붙은 복제물이 두 개씩 있다. 둘을 고르는 방법은 여전히 여섯 가지다.",
   "Now compare this with two copies of each label."
  ],
  [
