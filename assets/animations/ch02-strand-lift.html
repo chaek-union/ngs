@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 번째 바퀴에서 바뀌는 T의 짝</title></head>
+<body>
+<noscript><img src="ch02-strand-lift.png" alt="두 번째 바퀴에서 바뀌는 T의 짝" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "첫 바퀴에 만든 ACTG가 원래 주형 TGAC와 짝을 이루고 있다.",
+    "The first pass left ACTG paired to TGAC."
+  ],
+  [
+    "중합효소가 첫 T에 붙어 있던 A를 밀어낸다. 그 자리에 새 A를 붙인다.",
+    "The old A lifts away. A new A pairs with T."
+  ],
+  [
+    "G와 짝을 이루던 C도 들린다. 앞의 A와 C를 잇는 골격은 끊어지지 않는다.",
+    "The backbone between the displaced A and C stays intact."
+  ],
+  [
+    "같은 주형을 한 자리씩 읽으면서 합성 중인 가닥의 3′ 끝이 길어진다.",
+    "The growing end extends along the same template."
+  ],
+  [
+    "두 번째에 읽은 주형도 TGAC다. 위로 밀려난 가닥을 복사하지 않았다.",
+    "Both passes copied the original TGAC."
+  ]
+]
+const draw=({c,n,M,W,L,t,p,line,box,base,txt,ink,teal,pale,gold,blue,purple,fade,label,result})=>{
+ label('두 번째 바퀴의 가닥 치환','Strand displacement on the second circuit')
+ const step=n?48:82,x=i=>M+(i-1.5)*step,s='TGAC',v='ACTG',ys=[6,11,16,21].map(a=>p(a-2,a+1.2)),add=[7,12,17,22].map(a=>p(a,a+1.6))
+ const y=i=>139-66*ys[i],r=x(0)-step*.55,stop=x(3)+step*.55
+ txt(M,49,L('첫 바퀴에 만든 부분','First pass'),12,purple)
+ const u=x(0)+step*add.reduce((a,b)=>a+b,0)-step*.3
+ fade(p(2,4)*(1-p(23,25)),()=>{box(u-24,113,48,103,'#ffcd4860',20);line(u,219,u,226,teal,2)})
+ line(r,196,stop,196,teal,4)
+ line(r,y(0),x(0),y(0),purple,3)
+ line(x(3),y(3),stop,y(3),purple,3)
+ for(let i=0;i<3;i++)line(x(i),y(i),x(i+1),y(i+1),purple,3)
+ line(r,139,r+step*(add.reduce((a,b)=>a+b,0)),139,blue,4)
+ for(let i=0;i<4;i++){
+  for(const off of [-4,4]){
+   fade(1-ys[i],()=>line(x(i)+off,151,x(i)+off,184,ink))
+   fade(add[i],()=>line(x(i)+off,151,x(i)+off,184,teal))
+  }
+  base(x(i),196,s[i],26)
+  base(x(i),y(i),v[i],26,ys[i]>0&&ys[i]<1)
+  fade(add[i],()=>base(x(i),139,v[i],26,add[i]<1))
+ }
+ for(const [left,right,h,col] of [['3′','5′',196,teal],['5′','3′',y(0),purple]]){
+  txt(r-14,h,left,13,col);txt(stop+14,col===purple?y(3):h,right,13,col)
+ }
+ fade(p(22,23),()=>txt(M,111,L('두 번째 바퀴에 만드는 부분','Second pass'),12,blue))
+ txt(M,238,L('원래 주형','Original template'),14,teal)
+ result('주형  TGAC     ·     새 가닥  '+v.slice(0,add.filter(a=>a>.5).length),'Template TGAC   ·   New '+v.slice(0,add.filter(a=>a>.5).length))
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("아래쪽 주형의 TGAC는 그대로다. 위로 밀려난 ACTG와 그 자리에 새로 생긴 ACTG는 같은 긴 합성 가닥의 서로 다른 부분이다. 밀려난 네 염기 사이의 골격도 이어져 있다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>

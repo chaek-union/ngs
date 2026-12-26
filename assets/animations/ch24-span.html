@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 read 사이를 덮는 DNA 조각</title>
+</head>
+<body>
+<noscript><img src="ch24-span.png" alt="101번부터 300번까지 이어진 DNA 조각의 양 끝에서 염기를 50개씩 읽었다고 해 보자. 181~220번에는 두 read도 정렬의 바깥 끝도 없지만 원래 DNA 조각 하나가 이 구간을 덮는다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const ink = '#26383a', teal = '#2d6a6a', gray = '#526769', pale = '#dce9e8'
+  const blue = '#5c7eb2', plum = '#9670a8', mint = '#3a8e80', gold = '#ffcd48'
+
+  // 첫 염기는 1번이다. 각 구간은 양 끝을 포함하고 정렬에 빈틈이 없다고 가정한다.
+  const fragment = [101, 300], target = [181, 220], readLength = 50
+  const [first, last] = fragment
+  const reads = [[first, first + readLength - 1], [last - readLength + 1, last]]
+  const ends = [[first, first], [last, last]]
+  const gap = [reads[0][1] + 1, reads[1][0] - 1]
+  const length = ([a, b]) => b - a + 1
+  const count = regions => regions.filter(([a, b]) => a <= target[1] && target[0] <= b).length
+  const size = ({ narrow }) => narrow ? [350, 380] : [722, 352]
+
+  function paint(p, time, view) {
+    const { narrow, font, L } = view
+    const [w, h] = size(view), mid = w / 2, edge = narrow ? 31 : 51
+    const f = (a, b) => phase(time, a, b)
+    const unit = (w - 2 * edge) / length(fragment)
+    // x(i)는 i번 염기의 왼쪽 경계다. 마지막 염기의 오른쪽 경계는 x(i + 1)이다.
+    const x = i => edge + unit * (i - first)
+    const left = x(first), right = x(last + 1)
+    const lo = x(target[0]), hi = x(target[1] + 1)
+    const shift = 1 - f(14.1, 15.5)
+    const dnaY = (narrow ? 97 : 93) + 58 * shift + (1 - f(2.6, 4.5)) * (narrow ? 31 : 21)
+    const readY = dnaY + (narrow ? 59 : 54), gapY = readY + 43
+    const divider = narrow ? 246 : 226
+    const windowOpen = f(15.5, 17.3), markEnds = f(20.5, 21.4)
+
+    function fade(alpha, draw) {
+      if (alpha <= 0) return
+      p.save()
+      p.globalAlpha *= alpha
+      draw()
+      p.restore()
+    }
+    function label(s, a, b, n = 14, color = ink, align = 'center', weight = 600) {
+      p.font = weight + ' ' + n + 'px ' + font
+      p.fillStyle = color
+      p.textAlign = align
+      p.textBaseline = 'middle'
+      p.fillText(s, a, b)
+    }
+    function line(a, b, c, d, color, width = 1.5) {
+      p.beginPath()
+      p.moveTo(a, b)
+      p.lineTo(c, d)
+      p.strokeStyle = color
+      p.lineWidth = width
+      p.stroke()
+    }
+    function rect(a, b, width, height, color, r = 0) {
+      p.beginPath()
+      p.roundRect(a, b, width, height, r)
+      p.fillStyle = color
+      p.fill()
+    }
+    function bracket(a, b, y, text, alpha) {
+      fade(alpha, () => {
+        const d = mix(mid, a, alpha), e = mix(mid, b, alpha)
+        line(d, y, e, y, gray)
+        for (const v of [d, e]) line(v, y - 4, v, y + 4, gray)
+        label(text, mid, y + 17, narrow ? 13 : 15, gray)
+      })
+    }
+
+    rect(0, 0, w, h + 1, '#e9eeee')
+    const margin = narrow ? 9 : 16
+    p.save()
+    p.shadowColor = '#2040442b'
+    p.shadowBlur = 8
+    p.shadowOffsetY = 2
+    rect(margin, 10, w - 2 * margin, h - 20, '#fff', 9)
+    p.restore()
+    const pad = margin + (narrow ? 14 : 22)
+    label(L('DNA 조각', 'DNA fragment') + '   ' + length(fragment) + ' bp', pad, 33, narrow ? 15 : 17, teal, 'left', 700)
+    label(L('모의 자료', 'Simulated data'), w - pad, 33, narrow ? 12 : 13, gray, 'right', 500)
+    line(pad, 51, w - pad, 51, pale)
+
+    // 같은 염기 번호가 DNA와 두 read에서 세로로 맞도록 창을 펼친다.
+    fade(windowOpen, () => {
+      const a = mix(mid, lo, windowOpen), b = mix(mid, hi, windowOpen)
+      rect(a, dnaY - 15, b - a, gapY - dnaY + 7, '#e1efec')
+      for (const v of [a, b]) line(v, dnaY - 15, v, gapY - 8, mint, 1.4)
+      label(target[0], lo, dnaY - 28, 14, teal)
+      label(target[1], hi, dnaY - 28, 14, teal)
+      line(lo + 15, dnaY - 28, hi - 15, dnaY - 28, mint)
+      label(length(target) + ' bp', mid, readY + 1, narrow ? 13 : 15, teal)
+    })
+
+    // 두 가닥 사이의 가는 선 하나가 1 bp다.
+    const cover = f(25, 26.6)
+    fade(cover, () => rect(lo, dnaY - 13, hi - lo, 26, '#aed7cb'))
+    for (let i = first; i <= last; i++) {
+      const bar = narrow ? 0.8 : 1.5
+      p.fillStyle = i % 10 ? '#86b7ad' : teal
+      p.fillRect(x(i) + (unit - bar) / 2, dnaY - 7, bar, 14)
+    }
+    for (const d of [-7, 7]) line(left, dnaY + d, right, dnaY + d, teal, 3)
+    label(first, left, dnaY - 28, 14)
+    label(last, right, dnaY - 28, 14)
+    bracket(left, right, dnaY + 28, last + ' − ' + first + ' + 1 = ' + length(fragment) + ' bp', 1 - f(3.3, 4.5))
+
+    // 화살촉은 읽는 방향을 가리킨다. R2는 오른쪽에서 시작한다.
+    reads.forEach(([a, b], i) => {
+      const start = i ? 8 : 4.5, progress = f(start, start + 2.8)
+      if (!progress) return
+      const dir = i ? -1 : 1
+      const from = i ? x(b + 1) : x(a), to = i ? x(a) : x(b + 1)
+      const tip = mix(from, to, progress), width = Math.abs(tip - from)
+      const head = Math.min(width, narrow ? 10 : 14), base = tip - dir * head
+      fade(1 - f(start + 2.8, start + 3.4), () => {
+        rect(tip - 4, dnaY - 13, 8, 26, gold, 2)
+        line(tip, dnaY + 13, tip, readY - 17, gold, 2)
+      })
+      p.beginPath()
+      p.moveTo(from, readY - 11)
+      p.lineTo(base, readY - 11)
+      p.lineTo(tip, readY)
+      p.lineTo(base, readY + 11)
+      p.lineTo(from, readY + 11)
+      p.closePath()
+      p.fillStyle = blue
+      p.fill()
+      fade(f(start + 2, start + 2.8), () => {
+        label('R' + (i + 1), (from + to) / 2 - dir * 2, readY, 14, '#fff', 'center', 700)
+        label(a, x(a), readY + 25, 14)
+        label(b, x(b + 1), readY + 25, 14)
+        label(length([a, b]) + ' nt', (from + to) / 2, readY - 23, 13, gray)
+      })
+    })
+    bracket(x(gap[0]), x(gap[1] + 1), gapY,
+      L('읽지 않은 ' + length(gap) + ' bp', length(gap) + ' bp unsequenced'), f(11.8, 13.2))
+
+    // 각 시각에 세는 대상만 노란색으로 짚는다.
+    fade(f(17.3, 17.9) - f(19.7, 20.5), () => {
+      const v = mix(lo, hi, f(17.6, 19.6))
+      rect(lo, readY + 12, v - lo, 3, gold, 1)
+    })
+    for (const v of [left, right]) {
+      fade(markEnds - f(23.6, 24.7), () => rect(v - 6, readY - 16, 12, 32, gold, 2))
+      fade(markEnds, () => line(v, readY - 15, v, readY + 15, plum, 4))
+    }
+    fade(f(25, 25.5) - f(27.5, 28.5), () => {
+      const v = mix(lo, hi, f(25.2, 27.3))
+      rect(v - 3, dnaY - 12, 6, 24, gold, 1)
+    })
+
+    fade(windowOpen, () => {
+      line(pad, divider, w - pad, divider, pale)
+      const range = target[0] + L('~', '–') + target[1]
+      label(L(range + '번과 겹치는 수', 'Overlaps with positions ' + range), mid, divider + 19, narrow ? 15 : 16, ink, 'center', 700)
+      const groups = [
+        [L('read', 'Reads'), reads, blue, 19],
+        [L('정렬의 바깥 끝', 'Outer ends'), ends, plum, 22.3],
+        [L('DNA 조각', 'DNA fragments'), [fragment], teal, 26.6]
+      ]
+      groups.forEach(([name, items, color, at], i) => {
+        const cx = mid + (i - 1) * (narrow ? 103 : 211)
+        label(name, cx, divider + 45, narrow ? 13 : 15, ink)
+        fade(f(at, at + 0.6), () => label(count(items), cx, divider + 70, 26, color, 'center', 700))
+      })
+      label(L('1번부터 시작하며 양 끝을 포함한 보정 전 좌표', '1-based, inclusive, unadjusted coordinates'),
+        mid, h - 28, narrow ? 12 : 13, gray, 'center', 500)
+    })
+  }
+
+  const cues = [
+    [0, 'DNA 조각 하나가 101번부터 300번까지 이어진다고 해 보자. 양 끝을 포함하면 200 bp다.',
+      'Suppose a DNA fragment spans bases 101 to 300. Its length is 200 bp.'],
+    [4.5, '왼쪽 끝에서 염기 50개를 읽으면 R1은 101번부터 150번까지다.',
+      'Reading 50 bases from the left gives R1, from position 101 to 150.'],
+    [8, '오른쪽 끝에서 염기 50개를 읽으면 R2는 300번에서 251번으로 향한다.',
+      'Reading 50 bases from the right gives R2, from position 300 back to 251.'],
+    [11.8, '두 read 사이의 151번부터 250번까지는 읽지 않았다. 이 구간의 길이는 100 bp다.',
+      'Neither read covers positions 151 through 250. This leaves 100 bp unsequenced.'],
+    [15.5, '181번부터 220번까지 40 bp를 살펴보자. 이 구간과 겹치는 read는 0개다.',
+      'Consider the 40 bp from position 181 to 220. Neither read overlaps this interval.'],
+    [20.5, '좌표를 보정하기 전 두 정렬의 바깥 끝은 101번과 300번이다. 이 구간에 들어오는 끝도 0개다.',
+      'The outer ends map to 101 and 300 before adjustment. Both fall outside the interval.'],
+    [25, '두 read가 나온 DNA 조각은 101번부터 300번까지 이어진다. 181~220번을 덮는 조각은 1개다.',
+      'The two reads come from one fragment spanning bases 101 to 300. It covers bases 181 to 220.']
+  ]
+  conceptAnimation({
+    seconds: 31,
+    size,
+    setup() {},
+    paint,
+    caption(time, { L }) {
+      const [, ko, en] = cues.filter(([at]) => at <= time).pop()
+      return L(ko, en)
+    },
+    alt: ({ L }) => L(
+      '101~300번에 걸친 DNA 조각의 양 끝에서 염기 50개씩을 읽었다고 해 보자. R1은 101번부터 150번까지, R2는 300번부터 251번까지다. 181~220번과 겹치는 read와 정렬의 바깥 끝은 각각 0개지만 DNA 조각은 1개다.',
+      'Suppose a DNA fragment spans positions 101 through 300. R1 runs from 101 to 150 and R2 from 300 back to 251. Positions 181 through 220 overlap zero reads, zero outer alignment ends and one DNA fragment.'
+    )
+  })
+})()
+</script>
+</body>
+</html>

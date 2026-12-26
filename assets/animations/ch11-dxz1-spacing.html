@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DXZ1 반복 안의 두 표지</title>
+</head>
+<body>
+<noscript><img src="ch11-dxz1-spacing.png" alt="DXZ1 반복 안의 두 표지" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+ const {phase, clamp, mix} = motion
+ const title = ["DXZ1 반복 안의 두 표지","Two markers in DXZ1"]
+ const cues = [
+  [0,"반복 구간 두 곳에서 길이가 짧아진 단위와 내부 순서가 달라진 단위를 모두 찾았다고 하자.","Suppose two regions each contain a shortened unit and a unit with a different internal order."],
+  [5,"한 분자에서 두 변화를 함께 읽었다. 짧아진 단위를 먼저 맞추면 두 곳이 모두 후보로 남는다.","One read contains both changes. Aligning the short unit leaves both regions as candidates."],
+  [10,"짧아진 단위 바로 다음부터 보통 단위를 하나씩 센다.","Count the ordinary units in the read, starting just after the short unit."],
+  [16,"보통 단위 7개를 지난 뒤에 두 번째 표지가 나온다. 첫째 구간에서 같은 위치에 이 표지가 있다.","After seven ordinary units the read reaches the second marker. Its position matches region 1."],
+  [21,"둘째 구간에서는 그 자리에 보통 단위가 있다. 다섯 단위를 더 지나야 두 번째 표지가 나온다.","Region 2 has an ordinary unit at that position. Five more units separate the two markers here."],
+  [26,"두 표지의 순서는 같다. 그 사이에 놓인 단위의 수가 첫째 구간과 일치한다.","The markers occur in the same order in both regions. Only region 1 matches their spacing in the read."]
+ ]
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const seconds=30, H=382
+ conceptAnimation({
+  seconds, size:({narrow})=>[narrow?350:722,H], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){ const [,a,b]=cues.filter(row=>row[0]<=t).at(-1); return L(a,b) },
+  paint(g,t,{narrow:N,L,font}){
+   const W=N?350:722, M=N?21:38, R=W-M, D=R-M, C=W/2
+   const ph=(a,b)=>phase(t,a,b)
+   function fade(alpha,draw){
+    if(alpha<=0)return
+    g.save();g.globalAlpha*=clamp(alpha);draw();g.restore()
+   }
+   function line(x,y,u,v,col=ink,w=1,dash=[]){
+    g.beginPath(); g.strokeStyle=col; g.setLineDash(dash); g.lineWidth=w
+    g.moveTo(x,y); g.lineTo(u,v); g.stroke(); g.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=4,edge='',weight=1){
+    if(w<=0||h<=0)return
+    g.beginPath(); g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+    g.fillStyle=col; g.fill()
+    if(edge){g.lineWidth=weight;g.strokeStyle=edge;g.stroke()}
+   }
+   function txt(s,x,y,size=13,col=ink,align='center',weight=600){
+    g.textAlign=align; g.textBaseline='middle'; g.font=weight+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col; g.fillText(String(s),x,y+.5)
+   }
+   function foot(label){
+    rect(16,H-54,W-32,40,'#edf5f4',8)
+    txt(label,C,H-34,14,teal,'center',710)
+   }
+   g.save(); g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog; g.fillRect(0,0,W,H)
+   g.save(); g.shadowColor='#223c3e28'; g.shadowBlur=6; g.shadowOffsetY=2
+   rect(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,28,15,ink,'left',720)
+   txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+   line(M,46,R,46,fog,2);line(M,46,M+D*t/seconds,46,teal,2)
+   // A unit is a three-band motif. The shortened motif has lost its middle band.
+   const step=D/14.67, x=M+1.67*step
+   const bands={normal:[0,1,2],short:[0,2],reordered:[0,2,1]}
+   const widths={normal:1,short:2/3,reordered:1}
+   const palette={normal:blue, short:violet, reordered:coral}
+   function unit(start,y,key,w=step){
+    const u=w*widths[key]-1.5
+    rect(start+.75,y-9,u,18,white,2,palette[key],1)
+    const z=(u-2)/bands[key].length
+    bands[key].forEach((shade,j)=>rect(start+1.75+z*j,y-8,z+.15,16,palette[key]+['55','a0','ff'][shade],.4))
+   }
+   const names=[L('보통 단위','Ordinary'),L('짧은 단위','Short'),L('순서 변화','Reordered')]
+   Object.keys(bands).forEach((k,i)=>{
+    const u=M+i*D/3
+    unit(u,68,k,23)
+    txt(names[i],u+27,68,11.5,gray,'left')
+   })
+   const regions=[7,12], observed=7
+   const track=(count,isRead=false)=>{
+    const result=[]
+    if(!isRead)result.push([-5/3,'normal'])
+    result.push([-2/3,'short'])
+    for(let j=0;j<(isRead?count+1:13);j++)result.push([j,j===count?'reordered':'normal'])
+    return result
+   }
+   const delta=step*3*(1-ph(5,8))
+   function row(count,y,label,isRead=false){
+    const a=x+(isRead?delta:0)
+    txt(label,x+5,y-24,13,isRead?teal:ink,'left',700)
+    for(const [j,k] of track(count,isRead))unit(a+j*step,y,k)
+   }
+   row(regions[0],120,L('첫째 구간','Region 1'))
+   row(regions[1],282,L('둘째 구간','Region 2'))
+   fade(ph(3,5),()=>row(observed,201,L('한 분자의 read','One read'),true))
+   const inner=clamp((t-10)/5.6)*observed
+   const extra=clamp((t-21)/4)*(regions[1]-observed)
+   const guide=(x0,w,y1,y2,col)=>{
+    rect(x0,y1-12,w,y2-y1+24,col+'14',4,col,1.8)
+   }
+   fade(ph(7.6,8.4),()=>guide(x-2*step/3,2*step/3,120,282,violet))
+   const ruler=(y,v,dy)=>{
+    if(v<=0)return
+    line(x,y+dy,x+step*v,y+dy,teal,1)
+    for(let j=0;j<Math.floor(v);j++){
+     txt(j+1,x+(j+.5)*step,y+dy+12,11,teal)
+    }
+    if(v%1)rect(x+Math.floor(v)*step,y-11,step,22,gold+'55',2,gold,2)
+   }
+   ruler(201,inner,14)
+   ruler(120,inner,14)
+   ruler(282,inner+extra,14)
+   fade(ph(15.8,16.7),()=>{
+    guide(x+observed*step,step,120,201,coral)
+    txt(L('간격 일치','Same spacing'),R,96,12,teal,'right')
+    txt(L('사이에 7개','7 units between'),R,177,12,teal,'right')
+   })
+   fade(ph(19.8,20.7),()=>{
+    line(x+(observed+.5)*step,214,x+(observed+.5)*step,267,coral,1.5,[3,4])
+    rect(x+observed*step,270,step,24,coral+'18',3,coral,2)
+   })
+   fade(ph(24.5,25.3),()=>txt(L('사이에 12개','12 units between'),R,258,12,gray,'right'))
+   if(t<10)foot(L('두 구간에 모두 있는 짧은 단위','Both regions contain a short unit'))
+   else if(t<21)foot(L('한 분자에서 센 단위   ','Units counted in the read    ')+Math.floor(inner))
+   else if(t<25)foot(L('둘째 구간에서 센 단위   ','Units counted in region 2    ')+Math.floor(inner+extra))
+   else foot(L('첫째 구간   7개      둘째 구간   12개','Region 1    7          Region 2    12'))
+   g.restore()
+  }
+ })
+})()
+</script>
+</body>
+</html>

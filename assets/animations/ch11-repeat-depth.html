@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 곳에 모인 두 구간의 read</title>
+</head>
+<body>
+<noscript><img src="ch11-repeat-depth.png" alt="한 곳에 모인 두 구간의 read" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+ const {phase, clamp, mix} = motion
+ const title = ["한 곳에 모인 두 구간의 read","Reads at a collapsed repeat"]
+ const cues = [
+  [0,"길이가 10 kb인 똑같은 반복 구간이 두 곳에 있다고 하자. 두 구간에서 같은 위치에 있는 염기를 골랐다.","Suppose two regions share an identical 10 kb sequence. We mark the same position in each repeat."],
+  [5,"짧은 선 하나가 read 하나다. 두 위치에 각각 30개가 겹친다.","Each short line represents one read. Thirty reads cover each marked position."],
+  [10,"조립에서 반복 구간 한 곳이 빠졌다. 반복 안에서만 읽은 서열은 남은 곳에 모두 맞는다.","The assembly retains only one repeat. Reads entirely inside either repeat can align to it."],
+  [15,"첫째 구간에서 읽은 30개가 조립의 한 위치를 덮는다.","All 30 reads from the first region cover the same position in the assembly."],
+  [20,"둘째 구간의 read도 그 자리에 맞는다. 색은 분자가 원래 어느 구간에서 왔는지 나타낸다.","Reads from the second region also align there. Color tracks the origin of each read."],
+  [26,"두 곳에서 읽은 60개가 한 위치에 모였다. 반복 바깥의 고유한 구간은 여전히 깊이가 30배다.","All 60 reads cover one position. The neighboring unique sequence still has a depth of 30×."]
+ ]
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const seconds=30, H=405
+ conceptAnimation({
+  seconds, size:({narrow})=>[narrow?350:722,H], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){ const [,a,b]=cues.filter(row=>row[0]<=t).at(-1); return L(a,b) },
+  paint(g,t,{narrow:N,L,font}){
+   const W=N?350:722, M=N?21:38, R=W-M, D=R-M, C=W/2
+   const ph=(a,b)=>phase(t,a,b)
+   function fade(alpha,draw){
+    if(alpha<=0)return
+    g.save();g.globalAlpha*=clamp(alpha);draw();g.restore()
+   }
+   function line(x,y,u,v,col=ink,w=1,dash=[]){
+    g.beginPath(); g.strokeStyle=col; g.setLineDash(dash); g.lineWidth=w
+    g.moveTo(x,y); g.lineTo(u,v); g.stroke(); g.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=4,edge='',weight=1){
+    if(w<=0||h<=0)return
+    g.beginPath(); g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+    g.fillStyle=col; g.fill()
+    if(edge){g.lineWidth=weight;g.strokeStyle=edge;g.stroke()}
+   }
+   function txt(s,x,y,size=13,col=ink,align='center',weight=600){
+    g.textAlign=align; g.textBaseline='middle'; g.font=weight+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col; g.fillText(String(s),x,y+.5)
+   }
+   function foot(label){
+    rect(16,H-54,W-32,40,'#edf5f4',8)
+    txt(label,C,H-34,14,teal,'center',710)
+   }
+   g.save(); g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog; g.fillRect(0,0,W,H)
+   g.save(); g.shadowColor='#223c3e28'; g.shadowBlur=6; g.shadowOffsetY=2
+   rect(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,28,15,ink,'left',720)
+   txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+   line(M,46,R,46,fog,2);line(M,46,M+D*t/seconds,46,teal,2)
+   const site=[M+D*.235,R-D*.235], copyColors=[blue,violet]
+   const repeatWidth=D*.38, n=30
+   const rng=motion.seeded(11042)
+   const reads=Array.from({length:2*n},(_,i)=>{
+    const from=Math.floor(i/n), index=i%n
+    const len=repeatWidth*(.23+.18*rng())
+    const start=-len*(.2+.6*rng())
+    return {from,index,start,len}
+   })
+   const compactY=159, mergedY=336
+   function repeat(x,y,kind){
+    const left=x-repeatWidth/2
+    const flank=D*.039
+    line(left-flank,y,left+repeatWidth+flank,y,gray,4)
+    rect(left,y-8,repeatWidth,16,'#d9e9e7',3,teal)
+    txt('10 kb',x,y,11,teal)
+    line(x,y-10,x,y-15,ink,2)
+    if(kind!=null)line(left,y+12,left+repeatWidth,y+12,copyColors[kind],2)
+   }
+   const Y=(k,idx)=>compactY-17-idx*2.24
+   const Z=i=>mergedY-17-i*2.13
+   function read(x,y,r,opacity=1){
+    fade(opacity,()=>{
+     rect(x+r.start,y-.86,r.len,1.72,copyColors[r.from],.82)
+    })
+   }
+   site.forEach((x,h)=>{
+    repeat(x,compactY,h)
+    txt(h?L('둘째 구간','Region 2'):L('첫째 구간','Region 1'),x,61,13,ink,'center',710)
+    line(x,74,x,compactY-14,teal,.9,[2,2])
+   })
+   const loaded=Math.floor(clamp((t-1)/6)*n)
+   for(const r of reads)if(r.index<loaded)read(site[r.from],Y(r.from,r.index),r)
+   site.forEach((x,k)=>txt(loaded+'×',x+(N?53:104),110,13,copyColors[k],'center',720))
+   fade(ph(6.5,7.5),()=>{
+    line(M,185,R,185,fog,1.8)
+    repeat(C,mergedY)
+    line(C,Z(2*n-1)-5,C,mergedY-15,teal,.9,[2,2])
+
+   })
+   let count=0
+   for(const [i,r] of reads.entries()){
+    const at=9.75+r.from*8+r.index*.16, a=ph(at,at+1.6)
+    if(a<=0)continue
+    const x=mix(site[r.from],C,a), y=mix(Y(r.from,r.index),Z(i),a)
+    if(a<1 && Math.abs(y-compactY)<11 && Math.abs(x-site[r.from])<45)continue
+    if(a<1)rect(x+r.start-1,y-1.55,r.len+2,3.1,gold,1)
+    else count++
+    read(x,y,r)
+   }
+   fade(ph(9,10),()=>{
+    const x=C+repeatWidth*.46
+    if(count){
+     const end=Z(count-1)
+     line(x,mergedY-16,x,end,teal,1.6)
+     line(x-5,end,x+5,end,teal,1.6)
+     line(x-5,mergedY-16,x+5,mergedY-16,teal,1.6)
+    }
+    txt(count+'×',x+12,mergedY-17-Math.max(0,count-1)*1.065,17,teal,'left',730)
+   })
+   fade(ph(6.5,7.5),()=>{
+    const label=L('한 곳만 남은 조립','One copy left')
+    rect(M-3,198,N?99:140,20,white)
+    txt(label,M,208,12,ink,'left')
+   })
+   if(t<10)foot(L('짧은 선 하나가 read 하나','Each short line represents one read'))
+   else foot(L('한 위치를 덮는 read   ','Reads at one position    ')+Math.min(count,n)+' + '+Math.max(count-n,0)+' = '+count)
+   g.restore()
+  }
+ })
+})()
+</script>
+</body>
+</html>
