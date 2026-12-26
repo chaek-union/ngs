@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMM에서 R에 남는 두 경우</title></head>
+<body>
+<noscript><img src="ch14-transition.png" alt="HMM에서 R에 남는 두 경우" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const rows=['0010','1011'], color=[teal,violet]
+   const d=(72.436172-72.434672)/100, lambda=4*10000*d/6
+   const q=-Math.expm1(-lambda), same=1-q, redraw=q/rows.length
+   const pct=p=>(100*p).toFixed(2)+'%'
+   function allele(b,x,y,w,h,hot=0){
+    const col=b==='0'?blue:coral
+    shape(x-w/2,y-h/2,w,h,white,5)
+    shape(x-w/2,y-h/2,w,h,col+'23',5,col,1.3)
+    fade(hot,()=>shape(x-w/2,y-h/2,w,h,gold,5))
+    txt(b,x,y,16,ink,'center',w,740)
+   }
+   // Highlight the actual pair of flanking alleles before splitting the probability.
+   fade(1-ph(11.5,12.3),()=>{
+    const x=i=>M+D*(.19+.235*i),w=N?40:73
+    const y=k=>123+60*k
+    for(let i=0;i<4;i++)txt(i+1,x(i),71,12,gray)
+    fade(ph(3.6,4.5),()=>{
+     shape(x(2)-4,84,x(3)-x(2)+8,4,gold,2)
+     for(const i of [2,3])stroke(x(i),81,x(i),92,ochre,2)
+    })
+    for(let k=0;k<2;k++){
+     txt(k?'S':'R',M+12,y(k),17,color[k],'center',30,780)
+     stroke(x(0),y(k),x(3),y(k),color[k],3)
+     for(let i=0;i<4;i++){
+      const p=ph(.35+i*.83,1.12+i*.83)
+      allele(rows[k][i],x(i),y(k),w,35,i===3?ph(3,4)*(1-ph(6.5,7.5)):k===0?p*(1-ph(3.2,4.2)):0)
+     }
+    }
+    const copy=1-ph(6.7,7.5)
+    fade(copy,()=>{
+     stroke(M,214,R,214,fog,1.5)
+     txt(L('복사','Copy'),M+12,247,12,teal)
+     for(let i=0;i<3;i++){
+      const p=ph(.35+i*.83,1.12+i*.83)
+      fade(p,()=>allele(rows[0][i],x(i),mix(y(0),247,p),w,35))
+     }
+     txt('?',x(3),247,22,teal)
+    })
+    fade(ph(6.7,7.5),()=>{
+     txt('λ = 4 × 10,000 × '+d.toFixed(6)+' / 6',C,233,N?14:17,ink)
+     txt('λ = '+lambda.toFixed(1),C,266,19,teal,'center',D,760)
+    })
+   })
+   // Both contributions into R are drawn to the same scale, even on a narrow screen.
+   fade(ph(11.55,12.3),()=>{
+    const start=M+(N?43:73),end=R-(N?62:105),len=end-start
+    const mid=start+len*.45, mid2=start+len*.61
+    const top=99,unit=92,h=same*unit,b=redraw*unit
+    const endR=top+h, yc=219, dest=258
+    const reveal=(p,fn)=>{
+     if(p<=0)return
+     g.save();g.beginPath();g.rect(start-1,90,(len+2)*p,196);g.clip()
+     fn()
+     g.restore()
+    }
+    // Center of each stream is a cubic spline. The two redraw bands stay
+    // adjacent up to the split, and occupy exactly q of the initial height.
+    const ribbon=(vertical,fill)=>{
+     const [a,c,e]=vertical
+     const boundary=(u,v,w)=>{
+      g.moveTo(start,u)
+      g.bezierCurveTo(mix(start,mid,.50),u,mix(start,mid,.50),v,mid,v)
+      g.lineTo(mid2,v)
+      g.bezierCurveTo(mix(mid2,end,.5),v,mix(mid2,end,.5),w,end,w)
+     }
+     g.beginPath();boundary(a,c,e)
+     g.lineTo(end,e+b)
+     g.bezierCurveTo(mix(mid2,end,.5),e+b,mix(mid2,end,.5),c+b,mid2,c+b)
+     g.lineTo(mid,c+b)
+     g.bezierCurveTo(mix(start,mid,.50),c+b,mix(start,mid,.50),a+b,start,a+b)
+     g.closePath();g.fillStyle=fill;g.fill()
+    }
+    const passed=ph(12,14.7),pick=ph(15.6,18.5),back=ph(19.5,22),change=ph(23.2,25.4)
+    txt(L('위치 3','Site 3'),M+17,72,12,gray)
+    txt(L('위치 4','Site 4'),R-(N?26:41),72,12,gray)
+    txt('q = 1 − exp(−'+lambda.toFixed(1)+')',C,72,N?13:16,teal)
+    const lx=M+17,rx=R-(N?26:41)
+    txt('R',lx,121,17,teal)
+    allele(rows[0][2],lx,151,28,29)
+    txt('100%',lx,179,12,ink)
+    shape(start-3,top,4,unit,teal,2)
+    reveal(passed,()=>{
+     const fill=g.createLinearGradient(start,0,end,0)
+     fill.addColorStop(0,'#c4e5dd');fill.addColorStop(1,'#deefeb')
+     shape(start,top,len,h,fill,0)
+     stroke(start,top,end,top,teal,1)
+     stroke(start,endR,end,endR,teal,1)
+     if(passed<1)shape(start+len*passed-3,top,3,h,gold,1)
+    })
+    fade(ph(12.7,14.4),()=>{
+     txt(L('그대로 R','Keep R'),(start+end)/2,top+h*.32,13,teal)
+     txt(pct(same),(start+end)/2,top+h*.66,N?19:23,teal,'center',len-15,770)
+    })
+    const upper=[endR,yc,endR],lower=[endR+b,yc+b,dest]
+    reveal(pick*.61,()=>{ribbon(upper,ochre);ribbon(lower,ochre)})
+    reveal(back,()=>ribbon(upper,teal))
+    reveal(change,()=>ribbon(lower,violet))
+    fade(pick,()=>{
+     txt(L('다시 선택','Redraw')+'  '+pct(q),start+len*.42,245,12,ink,'center',len*.71)
+     txt(L('각각','Each')+'  '+pct(redraw),start+len*.42,268,13,teal,'center',len*.68,740)
+    })
+    fade(passed,()=>{
+     txt('R',rx,116,16,teal)
+     allele(rows[0][3],rx,144,28,28,back*(1-ph(22,23)))
+     txt(pct(back===1?same+redraw:same),rx,177,N?13:16,ink,'center',N?54:90,750)
+    })
+    fade(change,()=>{
+     txt('S',rx,215,16,violet)
+     allele(rows[1][3],rx,241,28,28,change*(1-ph(26,27)))
+     txt(pct(redraw),rx,273,N?13:16,ink,'center',N?54:90,750)
+    })
+   })
+   foot(t<4?L('처음 세 글자   ','First three alleles   ')+rows[0].slice(0,3)
+       :t<8?(d*100).toFixed(4)+' cM  =  '+d.toFixed(6)+' '+L('모건','morgans')
+       :t<12?'λ = 4Nₑd / H = '+lambda.toFixed(1)
+       :t<16?'1 − q = exp(−'+lambda.toFixed(1)+') = '+pct(same)
+       :t<20?'q / 2 = '+pct(q)+' / 2 = '+pct(redraw)
+       :t<24?'R   '+pct(same)+' + '+pct(redraw)+' = '+pct(same+redraw)
+       :'R → R    '+pct(same+redraw)+'       R → S    '+pct(redraw))
+
+   g.restore()
+  }
+ })
+})(["HMM에서 R에 남는 두 경우","Two ways to stay on R in the HMM"], [
+ [
+  0,
+  "R에서 001을 복사했다고 하자. 넷째 칸은 R이 0이고 S가 1이다.",
+  "Suppose we copied 001 from R. At site four R has a 0 and S has a 1."
+ ],
+ [
+  4,
+  "유전 거리는 0.0015 cM이다. 모건으로는 0.000015다.",
+  "The gap between sites three and four is 0.0015 cM, or 0.000015 morgans."
+ ],
+ [
+  8,
+  "유효집단크기가 10,000이고 haplotype이 6개면 다시 뽑는 횟수는 평균 0.1회다.",
+  "Use all six rows and an effective population size of 10,000. The mean number of redraws is 0.1."
+ ],
+ [
+  12,
+  "복사할 줄을 새로 뽑지 않을 확률은 90.48%다. 굵은 띠가 이 경우다.",
+  "The chance of no redraw is 90.48%. Band widths represent probability."
+ ],
+ [
+  16,
+  "다시 뽑을 확률은 9.52%다. R과 S 중 어느 쪽이든 뽑힐 확률은 같다.",
+  "In the remaining 9.52% we redraw. R and S are equally likely."
+ ],
+ [
+  20,
+  "9.52%의 절반인 4.76%는 R을 다시 뽑을 확률이다.",
+  "Half of the redraws select R again. Add this 4.76% to the probability of staying on R."
+ ],
+ [
+  24,
+  "나머지 4.76%는 S를 뽑을 확률이다. S의 넷째 칸에는 1이 있다.",
+  "Only a redraw of S changes the copying state. The copying template now has a 1 at site four."
+ ],
+ [
+  27,
+  "R에 남을 확률은 90.48%와 4.76%를 더한 95.24%다.",
+  "The probabilities of staying on R and switching to S are 95.24% and 4.76%. They sum to one."
+ ]
+])
+</script>
+</body></html>

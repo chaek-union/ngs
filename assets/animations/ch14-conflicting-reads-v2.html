@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>두 위상 가설의 불일치 염기 수</title></head>
+<title>조합에 따라 달라지는 최소 교정 수</title></head>
 <body>
-<noscript><img src="ch14-conflicting-reads.png" alt="두 위상 가설의 불일치 염기 수" style="width:100%"></noscript>
+<noscript><img src="ch14-conflicting-reads-v2.png" alt="조합에 따라 달라지는 최소 교정 수" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -105,30 +105,30 @@
    g.restore()
   }
  })
-})(["두 위상 가설의 불일치 염기 수","Five molecules, two phase choices"], [
+})(["조합에 따라 달라지는 최소 교정 수","Five molecules, two phase choices"], [
  [
   0,
-  "두 위치에서 AT를 두 번, GC를 두 번, AC를 한 번 읽었다고 하자.",
+  "단편 5개에서 AT를 2번, GC를 2번, AC를 1번 읽었다고 하자.",
   "Suppose five molecules show AT twice, GC twice and AC once at two sites."
  ],
  [
   6,
-  "두 염색체의 조합이 AT와 GC라면 처음 네 분자의 염기가 모두 일치한다.",
+  "두 염색체에 각각 AT와 GC가 있다면 처음 4개 단편은 그대로 맞는다.",
   "With AT and GC, the first four rows agree exactly."
  ],
  [
   12,
-  "AC는 어느 조합과 비교해도 한 염기가 다르다. 노란 테두리는 불일치한 염기를 표시한다.",
+  "마지막 단편의 AC는 AT와 비교하면 C가 다르고 GC와 비교하면 A가 다르다.",
   "AC differs by one base from either choice. A yellow outline marks a difference."
  ],
  [
   18,
-  "두 염색체에 AC와 GT가 있을 때도 같은 방식으로 비교한다.",
+  "두 염색체에 각각 AC와 GT가 있다고 가정하면 마지막 단편만 그대로 맞는다.",
   "Now suppose the two chromosome copies carry AC and GT."
  ],
  [
   24,
-  "다섯째 분자만 일치하고 나머지 네 분자에서 한 염기씩 다르다. 모든 불일치에 같은 가중치를 주었다.",
+  "처음 4개 단편에서 염기를 1개씩 고쳐야 한다. 고칠 염기는 모두 4개다.",
   "The last row fits, but each of the first four differs by one letter. Every mismatch has equal weight."
  ]
 ])

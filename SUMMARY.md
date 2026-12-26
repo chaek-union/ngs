@@ -17,7 +17,7 @@
   * [11장. 유전체 조립(Assembly)](part3/chapter11.md)
   * [12장. 작은 변이 검출(Small variant calling)](part3/chapter12.md)
   * [13장. 여러 샘플에서 변이 검출하기(Joint calling)](part3/chapter13.md)
-  * [14장. 위상 결정(Phasing)](part3/chapter14.md)
+  * [14장. 같은 염색체에 있는 유전변이 찾기(Haplotype phasing)](part3/chapter14.md)
   * [15장. Structural variant calling과 절단점](part3/chapter15.md)
 * 4부. RNA-seq 키트와 분석
   * [16장. 일루미나 bulk RNA-seq의 라이브러리 선택과 rRNA 제거](part4/chapter16.md)

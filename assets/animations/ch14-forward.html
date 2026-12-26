@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMM의 전방 계산과 후방 계산</title></head>
+<body>
+<noscript><img src="ch14-forward.png" alt="HMM의 전방 계산과 후방 계산" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const hap=['0010','1011'],query='0011',colors=[teal,violet]
+   const q=-Math.expm1(-.04*10000*.0015/6),k=hap.length
+   const T=(i,j)=>(i===j?1-q:0)+q/k
+   const E=(i,j)=>query[i]===hap[j][i] ? 0.9999 : 0.0001
+   const total=a=>a[0]+a[1],pct=v=>(100*v).toFixed(2)+'%'
+   const f=[]
+   for(let i=0;i<query.length;i++)f.push(hap.map((_,j)=>
+    E(i,j)*(i===0?1/k:total(f[i-1].map((mass,h)=>mass*T(h,j))))))
+   const b=hap.map((_,h)=>total(hap.map((_,j)=>T(h,j)*E(3,j))))
+   const joint=b.map((p,h)=>p*f[2][h])
+   const prior=f[2][1]/total(f[2]),post=joint[1]/total(joint)
+   const x=i=>M+D*(.155+.247*i),y=j=>j?191:131
+   const half=N?14:21
+   const progress=[ph(.65,2.35),ph(4,7.5),ph(8.7,11.35),ph(16,18.2)]
+   const back=ph(20,22.6),posterior=ph(24,26.6)
+   const val=v=>v.toFixed(N?6:8)
+   // Draw a path from a particular state and allele into the next column.
+   function path(i,h,j,p,reverse=false){
+    const ax=x(i-1)+half,ay=y(h),bx=x(i)-half,by=y(j)
+    const w=h===j?3:1.6
+    const line=(s,col,width)=>{
+     if(s<=0)return
+     g.beginPath()
+     const x0=reverse?bx:ax,x1=reverse?ax:bx,y0=reverse?by:ay,y1=reverse?ay:by
+     g.moveTo(x0,y0)
+     for(let point=1;point<=28;point++){
+      const u=point*s/28
+      g.lineTo(mix(x0,x1,u),mix(y0,y1,u*u*(3-2*u)))
+     }
+     g.lineWidth=width;g.strokeStyle=col;g.stroke()
+    }
+    if(!reverse)line(1,'#e3ebea',w)
+    const c=colors[reverse?h:j]
+    if(p>0){
+     const active=p<1
+     if(active)line(p,gold,w+3)
+     fade(active||reverse?1:.68,()=>line(clamp(p*1.33-.33),c,w))
+     if(active){
+      const u=reverse?1-p:p
+      dot(mix(ax,bx,u),mix(ay,by,u*u*(3-2*u)),3.5,gold,c,1.3)
+     }
+    }
+   }
+   // The yellow marker follows the site being read, then returns to site three.
+   const focus=progress.slice(1).reduce((u,v)=>u+v,0)-back
+   const hi=x(focus)
+   shape(hi-D*.106,58,D*.212,179,'#fff7de',9)
+   for(let i=1;i<4;i++){
+    for(const j of [1,0])for(const h of [0,1]){
+     const p=i===1?ph(4+j*2,5.7+j*2):progress[i]
+     path(i,h,j,p)
+    }
+   }
+   if(back>0)for(let h=0;h<2;h++)for(let j=0;j<2;j++)
+    fade(j===1?1:.35,()=>path(3,h,j,back,true))
+   txt(L('후보','Query'),M+(N?1:6),75,12,ink,'center',N?30:52)
+   for(let j=0;j<2;j++)txt(j?'S':'R',M+6,y(j),17,colors[j],'center',26,760)
+   for(let i=0;i<4;i++){
+    const p=progress[i],center=x(i),active=1-clamp(Math.abs(i-focus))
+    fade(.42+.58*p,()=>{
+     fade(active,()=>shape(center-half,61,2*half,28,gold,6))
+     txt(query[i],center,75,16,ink,'center',2*half,760)
+    })
+    for(let j=0;j<2;j++){
+     const bit=hap[j][i],col=bit==='0'?blue:coral
+     const show=i===1?ph(5.35+j*2,5.95+j*2):phase(p,.56,1)
+     const match=query[i]===bit
+     shape(center-half,y(j)-14,2*half,28,white,6)
+     shape(center-half,y(j)-14,2*half,28,col+'24',6,col,1.4)
+     fade(active*show*(match?1:.12),()=>shape(center-half+1,y(j)-13,2*half-2,26,gold,5))
+     txt(bit,center,y(j),15,ink,'center',2*half,760)
+     fade(show,()=>{
+      const w=D*.234,baseline=y(j)+(j?25:-26)
+      txt(val(f[i][j]),center,baseline,N?12:14,j?'#725384':colors[j],'center',w-3,680)
+     })
+    }
+   }
+   const stage=t<7.9?0:t<11.2?1:t<18?2:3
+   const bp=ph(11.65,12.15)
+   fade(1-ph(11.05,11.65),()=>{
+    const msg=t<4?'0.5 × 0.9999 = '+val(f[0][0]):
+              t<6?'F₂(R) = '+val(f[1][0]):t<8.7?'F₂(S) = '+val(f[1][1]):
+              L('셋째 칸까지의 경로 수','Paths through site three')+'   2³ = 8'
+    txt(msg,C,266,14,ink)
+   })
+   // Conditional shares refer only to the state at site three.
+   fade(bp,()=>{
+    const bar=(left,right,label,share,show=true)=>{
+     const width=right-left
+     txt(label,left,253,12,gray,'left',width*.45)
+     txt(show?'S   '+pct(share):'S',right,253,13,'#725384','right',width*.56,760)
+     shape(left,269,width,11,teal,3)
+     const cut=right-share*width
+     shape(cut,269,right-cut,11,violet,2)
+     stroke(cut,269,cut,280,white,1.5)
+    }
+    const right=mix(R,C-11,ph(15.5,16.8))
+    bar(M,right,'001',prior)
+    fade(ph(23.9,24.5),()=>{
+     const left=C+11
+     // Incorporate evidence from the right by normalizing the two updated weights.
+     const current=f[2].map((mass,j)=>mass*mix(1,b[j],posterior))
+     bar(left,R,'0011',current[1]/total(current),posterior===1)
+    })
+    fade(ph(16.6,17.3)*(1-ph(23.5,23.95)),()=>{
+     txt(t<20?L('0011이 나올 확률','All 16 paths'):L('S였다면 다음이 1일 확률','Next 1 from S'),C+D*.26,253,12,gray,'center',D*.45)
+     txt((t<20?total(f[3]):b[1]).toFixed(8),C+D*.26,275,14,ink,'center',D*.45)
+    })
+   })
+   const part=query.slice(0,stage+1)
+   foot(t<4?L('처음에 R과 S를 고를 확률은 각각 1/2','Initial R or S   ·   1/2 each'):
+        t<12?L('두 확률의 합   ','Total   ')+'P('+part+') = '+total(f[stage]).toFixed(8):
+        t<16?L('셋째 위치   ','Site 3   ')+'P(S | 001) = '+pct(prior):
+        t<20?'P('+query+') = '+total(f[3]).toFixed(8):
+        t<24?'0.952419 × 0.9999 + 0.047581 × 0.0001':
+        t<27?joint[1].toFixed(8)+' / '+total(joint).toFixed(8)+' ≈ '+pct(post):
+        L('셋째 칸에서 S를 복사했을 확률   ','P(S at site 3)   ')+pct(prior)+' → '+pct(post))
+
+   g.restore()
+  }
+ })
+})(["HMM의 전방 계산과 후방 계산","Forward and backward in the HMM"], [
+ [
+  0,
+  "0011이 나올 확률을 구해 보자. R과 S를 고를 확률은 각각 1/2이다.",
+  "Suppose the candidate is 0011. Start equally often on R and S and account for the first 0."
+ ],
+ [
+  4,
+  "RR과 SR의 확률을 더한 뒤 R에서 0이 나올 확률을 곱한다.",
+  "To end on R at site two, stay on R or come from S. Sum these contributions and multiply by the chance of emitting 0."
+ ],
+ [
+  8,
+  "셋째 칸까지 경로가 8개다. 마지막 상태가 같은 경로끼리 확률을 더한다.",
+  "Two paths also lead to S. At site three sum the paths ending on each row again."
+ ],
+ [
+  12,
+  "001까지만 알 때 셋째 칸에서 S를 복사했을 확률은 9.07%다.",
+  "Given just 001, the share ending on S at site three is 9.07%."
+ ],
+ [
+  16,
+  "넷째 칸에서 R과 S에 적힌 값을 더하면 0011이 나올 확률을 얻는다.",
+  "The final 1 matches S. Add both final values for the probability of 0011 over all 16 paths."
+ ],
+ [
+  20,
+  "셋째 칸에서 S를 복사했다면 다음에 1이 나올 확률은 약 95%다.",
+  "Now look back from the final 1. It is more likely if the state at site three was S."
+ ],
+ [
+  24,
+  "R과 S 각각에 대해 셋째 칸의 값에 다음 값이 1일 확률을 곱한다.",
+  "Weight both values at site three by the chance of a final 1. S now has the greater share."
+ ],
+ [
+  27,
+  "0011을 다 보면 셋째 칸에서 S를 복사했을 확률은 66.59%다.",
+  "Given all four letters, the probability of S at site three is 66.59%, although both rows have a 1 there."
+ ]
+])
+</script>
+</body></html>

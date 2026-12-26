@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHAPEIT4의 haplotype 추정</title></head>
+<body>
+<noscript><img src="ch14-shapeit.png" alt="SHAPEIT4의 haplotype 추정" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const neighbors=['0010','1011'],pairs=[neighbors,['0011','1010']]
+   const q=1-Math.exp(-.1),error=.0001,linkError=.01,draw=.6
+   const read=['0','1']
+   // Sum across both copying states at each of the four sites.
+   function likelihood(seq){
+    let f=neighbors.map(()=>.5)
+    for(const [i,digit] of [...seq].entries()){
+     const sum=f[0]+f[1]
+     f=f.map((v,j)=>(i===0?v:(1-q)*v+sum*q/2)*(neighbors[j][i]===digit?1-error:error))
+    }
+    return f[0]+f[1]
+   }
+   const values=pairs.map(rows=>rows.map(likelihood)),weights=values.map(([x,y])=>x*y)
+   const factors=pairs.map(rows=>rows.some(row=>row[0]===read[0]&&row[3]===read[1])?1-linkError:linkError)
+   const prob=([a,b])=>a/(a+b),before=prob(weights),after=prob(weights.map((v,i)=>v*factors[i]))
+   const pct=p=>(100*p).toFixed(2)+'%',pick=p=>draw<p?'A':'B'
+   const left=M+.085*D,start=M+.44*D,barWidth=R-start
+   const dx=.075*D,width=N?17:29
+   const at=(origin,i)=>origin+i*dx+(i===3?.035*D:0)
+   function allele(x,y,digit,lit=0){
+    const color=digit==='0'?blue:coral
+    fade(lit,()=>shape(x-width/2-3,y-14,width+6,28,gold,6))
+    shape(x-width/2,y-11,width,22,white,4)
+    shape(x-width/2,y-11,width,22,color+'30',4,color,1.35)
+    txt(digit,x,y,14,ink,'center',width,750)
+   }
+   // Only the fourth site can differ when the upper row starts with 0.
+   function rows(x,y,gap,pair,swap=0,focus=0,scan=-2){
+    for(let j=0;j<2;j++){
+     const yc=y+(j-.5)*gap,col=pair?gray:[teal,violet][j]
+     txt((pair?'XY':'RS')[j],x-.064*D,yc,14,col)
+     stroke(x,yc,at(x,3),yc,col+'75',3)
+     for(let i=0;i<4;i++)if(i!==3||!swap){
+      allele(at(x,i),yc,pairs[pair][j][i],i===3&&focus?focus:clamp(1-Math.abs(scan-i)))
+     }
+    }
+    if(swap)for(let j=0;j<2;j++){
+     const dx=(j?1:-1)*Math.sin(Math.PI*swap)*(N?12:21)
+     allele(at(x,3)+dx,y+(j-.5)*gap*Math.cos(Math.PI*swap),pairs[pair][j][3],focus)
+    }
+   }
+   const a=M+.15*D,b=M+.675*D,opening=ph(2.7,4.2),move=ph(10.5,11.8)
+   const lift=ph(16.8,18.1),upper=mix(178,115,lift)
+   const swapA=ph(14.2,15.9),swapB=ph(25.4,27.1)
+   const firstFocus=ph(13.8,14.2)-ph(16.2,16.9),secondFocus=ph(25,25.4)-ph(27.3,28.1)
+   const scan=ease(-1,4,4.2,6.9),intro=1-ph(9.9,10.5)
+   const lastSite=ph(.7,1.6)-ph(2.6,3.4)
+   fade(intro,()=>{
+    stroke(C,67,C,274,fog,1.5)
+    for(let k=0;k<2;k++){
+     const mid=(k?b:a)+.095*D
+     const heading=k?L('처음 추정한 B','Initial pair B'):L('PBWT 이웃','PBWT neighbors')
+     fade(1-ph(2.7,3.3),()=>{
+      txt(heading,mid,84,14)
+      for(let i=0;i<4;i++)txt(i+1,at(k?b:a,i),113,12,gray)
+     })
+     fade(ph(3.3,4),()=>txt(L('후보 ','Pair ')+('AB'[k]),mid,72,14))
+     fade(ph(5.3,6.3),()=>txt(L('서열별 우도','Row likelihood'),mid,165,12,gray))
+     for(let j=0;j<2;j++){
+      const appear=ph(5.8+j*.62,6.6+j*.62)
+      fade(appear,()=>txt(values[k][j].toFixed(8),mid+6,188+j*22+6*(1-appear),14))
+     }
+     const mul=ph(7,7.8),total=ph(7.8,8.7)
+     fade(mul,()=>{
+      txt('×',mid-(N?48:65),210,16,gray)
+      stroke(mid-59,226,mid-59+118*mul,226,gray,1.2)
+     })
+     fade(total,()=>txt(weights[k].toFixed(8),mid+6,245+6*(1-total),15,teal,'center',130,750))
+     fade(total,()=>txt(L('가중치','Weight'),mid,269,12,gray))
+    }
+    rows(a,mix(166,117,opening),mix(49,32,opening),0,0,lastSite,scan)
+   })
+   rows(mix(b,left,move),mix(mix(166,117,opening),upper,move),mix(49,32,opening),1,swapA,lastSite+firstFocus,scan)
+
+   // Keep the draw at the same point on two equal scales.
+   function probabilityBar(y,p,showDraw,labels){
+    const x=start+draw*barWidth,split=start+p*barWidth
+    fade(labels,()=>{
+     txt('A  '+pct(p),start,y-46,13,ink,'left')
+     txt('B  '+pct(1-p),R,y-46,13,teal,'right')
+    })
+    const base=y+4
+    g.save()
+    g.beginPath();g.roundRect(start,base-10,barWidth,20,4);g.clip()
+    shape(start,base-10,barWidth,20,'#a5d4cb',0)
+    shape(start,base-10,split-start,20,ink,0)
+    stroke(split,base-10,split,base+10,white,1.5)
+    g.restore()
+    txt('0',start,base+23,12,gray)
+    txt('1',R,base+23,12,gray)
+    fade(showDraw,()=>{
+     const tip=base-10-5*(1-showDraw)
+     txt(L('난수 ','Draw ')+draw.toFixed(2),x,tip-19,13,ink,'center',90,700)
+     stroke(x,tip,x,base+12,gold,3)
+     g.beginPath();g.moveTo(x,tip+1);g.lineTo(x-6,tip-8);g.lineTo(x+6,tip-8);g.closePath()
+     g.fillStyle=gold;g.fill()
+    })
+   }
+   const reveal=ph(11.6,12.3)
+   fade(ph(10.5,11.5),()=>probabilityBar(upper+70*(1-move),before,ph(12.8,13.7),reveal))
+   fade(reveal,()=>{
+    const label=swapA===1?L('PS 없음 · ','No PS · ')+pick(before):L('PS 없음','No PS')
+    txt(label,(M+start)/2-5,upper-46,14)
+   })
+   const span=ph(17.8,19.8),end=at(left,3)
+   fade(ph(17.3,17.9),()=>{
+    shape(17,151,W-34,39,'#edf5f4',7)
+    stroke(left,171,mix(left,end,span),171,teal,4)
+    allele(left,171,read[0],1-ph(19.6,20.4))
+    fade(ph(19.2,19.8),()=>allele(end,171,read[1],1-ph(20.3,21.1)))
+    txt(L('롱리드 1개','One long read'),start,171,13,teal,'left')
+    fade(ph(20.8,21.8),()=>txt(L('연결 오류율 ','Link error ')+linkError.toFixed(2),R,171,12,teal,'right'))
+   })
+   const update=ph(22.1,24.1)
+   fade(ph(20.3,21.4),()=>{
+    const y=251
+    const label=update<1?L('PS로 다시 계산','Updating'):L('PS 있음','With PS')+(swapB===1?' · '+pick(after):'')
+    txt(label,(M+start)/2-5,y-46,14)
+    rows(left,y,32,1,1-swapB,secondFocus)
+    probabilityBar(y,mix(before,after,update),ph(24.3,25.1),ph(24.1,24.6))
+   })
+   if(t<3.5)foot(L('유전형     0/1     0/0     1/1     0/1','Genotype     0/1     0/0     1/1     0/1'))
+   else if(t<7)foot(L('각 서열이 나올 확률','Probability of one row under the HMM'))
+   else if(t<10)foot(L('각 후보의 두 우도를 곱한다','Multiply the two row likelihoods'))
+   else if(t<13)foot('A    '+weights[0].toFixed(8)+' / '+(weights[0]+weights[1]).toFixed(8)+' ≈ '+before.toFixed(5))
+   else if(t<17)foot(draw.toFixed(2)+' < '+before.toFixed(5)+'     '+L('A를 뽑는다','Draw A'))
+   else if(t<21)foot(L('첫째 위치와 넷째 위치를 한 분자에서 읽었다','One molecule spans sites 1 and 4'))
+   else if(t<25)foot(L('A의 가중치','A weight')+' × '+factors[0].toFixed(2)+'      '+L('B의 가중치','B weight')+' × '+factors[1].toFixed(2))
+   else if(t<28)foot(draw.toFixed(2)+' > '+after.toFixed(5)+'     '+L('B를 뽑는다','Draw B'))
+   else foot(L('B를 뽑을 확률    '+pct(1-before)+'에서 '+pct(1-after)+'로','P(B)    '+pct(1-before)+' to '+pct(1-after)))
+
+   g.restore()
+  }
+ })
+})(["SHAPEIT4의 haplotype 추정","A new pair in SHAPEIT4"], [
+ [
+  0,
+  "처음에는 X와 Y를 후보 B처럼 적었다고 하자. PBWT로 찾은 이웃은 R과 S다.",
+  "Suppose we start with pair B. We found two neighbors, R and S, with the PBWT."
+ ],
+ [
+  3.5,
+  "R과 S를 복사할 때 각 서열이 나올 확률을 HMM으로 계산한다.",
+  "Keep R and S fixed. The HMM gives the probability of each of the four sequences."
+ ],
+ [
+  7,
+  "후보마다 두 haplotype의 우도를 곱해 가중치를 구한다.",
+  "Multiply the two values for each pair to obtain its weight."
+ ],
+ [
+  10,
+  "A의 가중치를 A와 B의 가중치 합으로 나누면 97.83%다.",
+  "Divide each weight by their sum. The length of each part of the bar is proportional to its probability."
+ ],
+ [
+  13,
+  "난수가 0.60이면 A를 뽑는다. X의 마지막 숫자가 1에서 0으로 바뀐다.",
+  "Suppose the draw is 0.60. This selects A, so the two digits at the fourth site switch places."
+ ],
+ [
+  17,
+  "롱리드 1개에서 첫째 칸의 0과 넷째 칸의 1을 함께 읽었다고 하자.",
+  "Now suppose a single long read shows 0 at the first site and 1 at the fourth."
+ ],
+ [
+  21,
+  "롱리드와 맞는 B의 가중치에 0.99를, A의 가중치에 0.01을 곱한다.",
+  "Group the sites in one PS and set the link error rate to 0.01. Only B agrees with the link."
+ ],
+ [
+  25,
+  "A의 확률은 이제 31.25%다. 같은 난수 0.60으로 B를 뽑는다.",
+  "The same 0.60 now selects B. The 0 at the first site and the 1 at the fourth are on the same row."
+ ],
+ [
+  28,
+  "B를 뽑을 확률이 2.17%에서 68.75%로 높아졌다.",
+  "These probabilities describe one draw in one segment. Accuracy on real data is evaluated separately."
+ ]
+])
+</script>
+</body></html>
