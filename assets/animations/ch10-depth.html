@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>105번과 107번에서 센 염기 수</title></head>
+<body>
+<noscript><img src="ch10-depth.png" alt="105번과 107번에서 센 염기 수" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const start=101,ref='ACTGACCAGT',reads=[
+    ['r7','ACTGTTACCA','4M2I4M'],['r8','ACTGCAGT','4M2D4M'],
+    ['r9','TTACTGACCA','2S8M'],['r10','ACTGTTGCCA','4M2I4M']
+   ]
+   function project([name,seq,cigar]){
+    let i=0
+    const aligned=[]
+    for(const [,n,op] of cigar.matchAll(/(\d+)([MIDS])/g)){
+     for(let j=0;j<+n;j++){
+      if(op==='D')aligned.push('–')
+      else if(op==='M')aligned.push(seq[i++])
+      else i++
+     }
+    }
+    return {name,aligned}
+   }
+   const rows=reads.map(project)
+   const at=p=>rows.map(r=>r.aligned[p-start]).filter(b=>b)
+   const calls=p=>at(p).filter(b=>b!=='–')
+   const p=105,q=107,obs=calls(p),next=calls(q)
+   const pad=N?38:76,dx=(D-pad)/ref.length,x=k=>M+pad+dx*(k-start+.5)
+   const w=dx*.8,h=N?21:24
+   const from=ph(4.3,6.5),shift=ph(21,23.5)
+   const spot=mix(x(p),x(q),shift)
+   fade(from,()=>shape(spot-dx*.49,56,dx*.98,188,gold+'6f',5))
+   fade(shift,()=>shape(x(p)-dx*.49,56,dx*.98,188,teal+'13',5))
+   txt('chr1',M,94,12,gray,'left')
+   for(let i=0;i<ref.length;i++){
+    txt(start+i,x(start+i),68,11,gray)
+    base(ref[i],x(start+i),94,w,h)
+   }
+   rows.forEach(({name,aligned},j)=>{
+    const row=ph(.15+j*.81,1.8+j*.81),y=130+j*33
+    fade(row,()=>{
+     txt(name,M,y,12,ink,'left')
+     const k=x(start+aligned.length-1)
+     stroke(x(start),y,k,y,gray,1.4)
+     aligned.forEach((b,i)=>{
+      const a=x(start+i)
+      const focus=from>.8&&Math.abs(a-spot)<dx*.44
+      if(b==='–'){
+       shape(a-w*.5,y-h*.5,w,h,white,3)
+       stroke(a-w*.52,y,a+w*.52,y,gray,1.8,[3,3])
+      }else{
+       base(b,a,y,w,h,focus&&t>=10+j*.65)
+      }
+     })
+    })
+   })
+   fade(ph(9,10),()=>{
+    const first=x(p)
+    const last=x(q)
+    const a=C-(N?64:114),b=C+(N?76:130)
+    stroke(first,245,a,253,teal,1.5)
+    txt(p+'    '+obs.slice(0,Math.floor(obs.length*ph(9.5,13))).join('  ·  '),a,269,13,teal)
+    fade(shift,()=>{
+     stroke(last,245,b,253,ochre,1.5)
+     txt(q+'    '+next.slice(0,Math.floor(next.length*ph(21,25))).join('  ·  '),b,269,13,ink)
+    })
+   })
+   if(t<5)foot('chr1     '+start+'–'+(start+ref.length-1))
+   else if(t<11)foot('view -c    '+at(p).length)
+   else if(t<16)foot('depth    '+obs.length+'       G    '+obs.filter(b=>b==='G').length+' / '+obs.length)
+   else if(t<22)foot('view -c    '+at(p).length+'       depth    '+obs.length+'       depth -J    '+at(p).length)
+   else foot(L('염기 수','Base calls')+'      '+p+' → '+obs.length+L('개','')+'        '+q+' → '+next.length+L('개',''))
+
+   g.restore()
+  }
+ })
+})(["105번과 107번에서 센 염기 수","Base counts at 105 and 107"], [
+ [
+  0,
+  "네 read의 정렬이 같은 좌표에서 시작한다고 하자. 참조에 대응하는 부분만 표시했다.",
+  "Suppose four reads start at the same coordinate. Only the parts aligned to the reference are shown."
+ ],
+ [
+  5,
+  "105번을 지나는 정렬은 네 개다. r8은 두 염기가 빠진 뒤 107번부터 다시 이어진다.",
+  "Four alignments span 105. After a two-base deletion, r8 resumes at 107."
+ ],
+ [
+  11,
+  "105번에서 r7과 r9는 A, r10은 G를 읽었다. r8에서는 셀 염기가 없다.",
+  "At 105, r7 and r9 carry A and r10 carries G. Read r8 contributes no base."
+ ],
+ [
+  16,
+  "결실도 포함하는 depth -J로 세면 네 개다. G의 비율을 구할 때는 염기를 읽은 세 번만 분모에 넣는다.",
+  "With depth -J the deletion counts too. For the fraction of G calls, only the three observed bases belong in the denominator."
+ ],
+ [
+  22,
+  "107번으로 옮기면 r8에도 C가 있다. 같은 네 read에서 이번에는 염기를 네 번 읽었다.",
+  "At 107, r8 also carries C. The same four reads now supply four base calls."
+ ]
+])
+</script>
+</body></html>

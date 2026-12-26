@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중복 구간을 N으로 가리기 전과 후</title></head>
+<body>
+<noscript><img src="ch10-duplicate.png" alt="중복 구간을 N으로 가리기 전과 후" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const left=M+D*.39,right=M+D*.78,half=D*.145,axisStart=M+D*.23
+   const mask=ph(12,18), redraw=ph(10,12), route=ph(19,24)
+   const tick=R-D*.035
+   function labels(text,y){
+    txt(text,M,y,12,ink,'left',D*.21)
+   }
+   function locus(x,y,b,col){
+    stroke(x-half*.84,y,x+half*.84,y,col,4)
+    base(b,x,y,N?19:26,19)
+   }
+   const heads=[L('원래 구간','Original'),L('잘못된 중복','False copy')]
+   for(const [i,x] of [left,right].entries())txt(heads[i],x,66,13,ink,'center',D*.35)
+   labels(L('표본','Sample'),99)
+   for(let i=0;i<2;i++){
+    const y=88+i*23
+    stroke(axisStart,y,R,y,gray,1.5)
+    locus(left,y,i?'G':'A',gray)
+   }
+   for(let k=0;k<2;k++){
+    const y=141+83*k
+    fade(k?redraw:1,()=>{
+     labels(k?L('가린 뒤','Masked'):L('가리기 전','Unmasked'),y)
+     fade(k?ph(11.5,12.5):ph(4,5),()=>labels('read',y+28))
+     stroke(axisStart,y,R,y,gray,1.7)
+     locus(left,y,'A',teal)
+     stroke(right-half*.84,y,right+half*.84,y,violet,4)
+     fade(k?1-phase(mask,.22,.37):1,()=>base('G',right,y,N?19:26,19))
+     if(k){
+      const width=half*1.75,x0=right-width/2
+      g.save();g.beginPath();g.rect(x0-1,y-13,(width+2)*mask,26);g.clip()
+      shape(x0,y-11,width,22,white,3)
+      shape(x0,y-11,width,22,fog,3,gray,1.3)
+      fade(phase(mask,.8,.99),()=>txt('N N … N',right,y,12,gray,'center',width-6,700))
+      g.restore()
+      if(mask>0&&mask<1)stroke(x0+width*mask,y-12,x0+width*mask,y+12,gold,3)
+     }
+     stroke(tick,y-7,tick,y+7,gray,1.5)
+    })
+   }
+   fade(redraw,()=>stroke(tick,149,tick,216,gray,1.3,[2,4]))
+   for(let i=0;i<2;i++){
+    const b=i?'G':'A',col=dna[b]
+    const start=i?5:2, channel=i?(right+left)/2:left-D*.105
+    const land=ph(start+2,start+3), origin=i?111:88
+    const x=mix(channel,i?right:left,land),y=ease(origin,169,start+.3,start+2.2)
+    fade(ph(start,start+.2)*(1-land),()=>{
+     const edge=left+(i?1:-1)*(N?10:14)
+     stroke(edge,origin,ease(edge,channel,start,start+.4),origin,col,3)
+     stroke(channel,origin,channel,y,col,2,[3,4])
+    })
+    fade(ph(start+.25,start+.6),()=>{
+     const span=half*.84*land
+     stroke(x-span,y,x+span,y,col,4)
+     base(b,x,y,N?19:26,19)
+    })
+    fade(ph(11.5,12.5),()=>{
+     const px=i?mix(right,left,route):left
+     const py=(i?275:252)-(i?Math.sin(route*Math.PI)*4:0)
+     locus(px,py,b,col)
+    })
+   }
+   fade(ph(24,25),()=>txt(L('좌표 유지','Same coordinate'),right,263,12,gray,'center',D*.32))
+   foot(t<5?L('표본의 한 위치   ·   상동 염색체 두 개','One locus on two homologs'):
+    t<12?L('서로 다른 위치에 정렬된 A와 G','A and G align at different sites'):
+    t<19?L('중복 구간의 길이를 유지한다','Masking preserves the length'):
+    L('원래 구간에 다시 정렬된 A와 G','A and G now align at the original site'))
+
+   g.restore()
+  }
+ })
+})(["중복 구간을 N으로 가리기 전과 후","Masking a false copy with N"], [
+ [
+  0,
+  "표본의 한 위치에서 상동 염색체 하나는 A, 다른 하나는 G를 가진다고 하자.",
+  "Suppose one homolog carries A and the other carries G at the same site."
+ ],
+ [
+  5,
+  "참조에 잘못 추가된 구간에 G가 있다. G를 읽은 조각은 그쪽에 더 잘 맞는다.",
+  "A false copy in the reference carries G. The fragment with G fits that copy better."
+ ],
+ [
+  10,
+  "중복이 잘못됐다는 독립적인 근거가 있다고 하자. 아래에 같은 참조를 한 번 더 그린다.",
+  "Suppose independent evidence confirms that the extra copy is an error. The lower track shows the same reference."
+ ],
+ [
+  14,
+  "중복 구간의 염기를 N으로 바꾼다. 구간의 길이가 같아 오른쪽 눈금의 좌표도 같다.",
+  "Masking the false copy with Ns preserves its length and the coordinate at the tick on the right."
+ ],
+ [
+  19,
+  "같은 조각을 다시 정렬하면 G를 읽은 조각이 원래 구간에 한 염기 차이로 맞는다.",
+  "After realignment, the fragment carrying G maps to the original site with one mismatch."
+ ],
+ [
+  25,
+  "원래 구간에서 A와 G가 함께 보인다. 실제로 두 곳에 있는 서열을 가리면 서로 다른 위치의 조각이 섞일 수 있다.",
+  "A and G now appear together. Masking a genuine copy could mix fragments from two different sites."
+ ]
+])
+</script>
+</body></html>

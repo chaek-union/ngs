@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>롱리드에서 찾은 세 일치 구간의 순서</title></head>
+<body>
+<noscript><img src="ch10-chain.png" alt="롱리드에서 찾은 세 일치 구간의 순서" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const read=[100,300,500], first=[1100,1300,1498], second=[5100,5500,5300]
+   const width=N?60:100, lo=M+width+15, hi=R-24
+   const x=(row,i)=>lo+(hi-lo)*(row[i]-row[0])/(read[2]-read[0])
+   const col=[teal,blue,'#805898'], ys=[90,177,250], rows=[first,read,second]
+   const at=[[5,19,22],[0,1,2],[5,10,13]]
+   const w=N?26:34, h=23
+   function ribbon(track,i){
+    const p=ph(at[track][i],at[track][i]+1.8)
+    if(!p)return
+    const sign=Math.sign(track-1), x1=x(read,i), x2=x(rows[track],i)
+    const y1=ys[1]+sign*h*.4, y2=ys[track]-sign*h*.4
+    const endX=mix(x1,x2,p), endY=mix(y1,y2,p)
+    const width=w*.35
+    g.beginPath();g.moveTo(x1-width,y1);g.lineTo(endX-width,endY)
+    g.lineTo(endX+width,endY);g.lineTo(x1+width,y1)
+    g.closePath();g.fillStyle=col[i]+'30';g.fill()
+    stroke(x1,y1,endX,endY,col[i],1.8)
+   }
+   for(const j of [0,2])for(let i=0;i<3;i++)ribbon(j,i)
+   rows.forEach((row,j)=>{
+    const y=ys[j], name=[L('후보 1','Site 1'),'read',L('후보 2','Site 2')][j]
+    txt(name,M,y,14,j===1?ink:teal,'left',width-7)
+    stroke(lo-w*.8,y,hi+w*.64,y,'#abc2c0',4)
+    row.forEach((value,i)=>{
+     const atX=x(row,i), progress=ph(at[j][i]+(j===1?0:1),at[j][i]+(j===1 ? .9 : 1.8))
+     fade(progress,()=>{
+      const focus=t>=24&&j<2&&i>0
+      if(focus)shape(atX-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+      shape(atX-w/2,y-h/2,w,h,col[i],4)
+      txt(i+1,atX,y,13,white)
+      const ny=y+(j===2?23:-23)
+      shape(atX-21,ny-9,42,18,'#ffffffed',3)
+      txt(value.toLocaleString('en-US'),atX,ny,12,ink)
+     })
+    })
+   })
+   const crossX=(x(second,1)+x(second,2))/2, crossY=(ys[1]+ys[2])/2
+   fade(ph(15,16),()=>{
+    dot(crossX,crossY,11,white,coral,1.6)
+    for(const sign of [-1,1])stroke(crossX-4,crossY+sign*4,crossX+4,crossY-sign*4,'#aa4131',2.3)
+   })
+   const order=seq=>seq.map((v,i)=>i+1).sort((a,b)=>seq[a-1]-seq[b-1]).join(' → ')
+   const gap=(seq,i)=>seq[i]-seq[i-1]
+   for(const i of [1,2])fade(ph(20+(i-1)*3,21+(i-1)*3),()=>{
+    const x1=x(first,i-1),x2=x(first,i)
+    for(const [values,y] of [[first,115],[read,136]]){
+     const cx=(x1+x2)/2
+     stroke(x1+w*.5,y,x2-w*.5,y,gray)
+     for(const px of [x1+w*.5,x2-w*.5])stroke(px,y-3,px,y+3,gray)
+     shape(cx-17,y-8,34,16,white,2)
+     txt(gap(values,i),cx,y,12,teal)
+    }
+   })
+   const d=gap(read,2)-gap(first,2)
+   foot(t<5?L('일치 구간의 끝 좌표','End positions of matching segments'):
+        t<10?L('첫째 구간이 맞는 두 위치','Two matches for segment 1'):
+        t<19?L('후보 2의 순서    ','Order at site 2    ')+order(second):
+        t<24?L('후보 1의 순서    ','Order at site 1    ')+order(first):
+        L('후보 1의 마지막 간격 차이','Last spacing difference at site 1')+'    '+gap(read,2)+' − '+gap(first,2)+' = '+d)
+
+   g.restore()
+  }
+ })
+})(["롱리드에서 찾은 세 일치 구간의 순서","Three anchors on a long read"], [
+ [
+  0,
+  "한 롱리드에서 세 일치 구간을 찾았다고 하자. read에서 세 구간이 끝나는 위치는 100번, 300번, 500번이다.",
+  "Suppose three matching segments end at positions 100, 300 and 500 on a long read."
+ ],
+ [
+  5,
+  "첫 구간을 참조의 두 후보에 각각 맞춘다. 같은 번호끼리 같은 구간이다.",
+  "The first segment matches two places in the reference. The same number identifies the same segment on each track."
+ ],
+ [
+  10,
+  "아래쪽 후보에서 둘째 구간은 5,500번까지 이어진다. 셋째 구간의 끝은 오히려 앞쪽인 5,300번이다.",
+  "In candidate 2, the second segment ends at 5,500. The third ends earlier, at 5,300."
+ ],
+ [
+  15,
+  "아래쪽 후보에서는 둘째 구간과 셋째 구간의 순서가 바뀌어 두 선이 교차한다.",
+  "The lines cross because segments 2 and 3 are in reverse order in candidate 2."
+ ],
+ [
+  19,
+  "위쪽 후보에서는 세 구간이 모두 같은 순서로 이어진다. 처음 두 구간의 끝은 양쪽 모두 200만큼 떨어져 있다.",
+  "In candidate 1, the matches occur in read order. The first two end positions are 200 bases apart on both tracks."
+ ],
+ [
+  24,
+  "마지막 간격은 read에서 200, 참조에서 198이다. 길이 차이만으로 두 염기가 어디에 더 있는지는 알 수 없다.",
+  "The last spacing is 200 bases in the read and 198 in the reference. Their difference does not locate the extra bases."
+ ]
+])
+</script>
+</body></html>

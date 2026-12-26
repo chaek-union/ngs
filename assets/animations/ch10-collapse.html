@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 좌표에 모인 40개 조각</title></head>
+<body>
+<noscript><img src="ch10-collapse.png" alt="한 좌표에 모인 40개 조각" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const loci=[M+D*.17,R-D*.17],bases=['A','G'],perLocus=20
+   const aWidth=D*.165,startY=172,step=2.8
+   const reveal=ph(4,7)
+   txt(L('표본','Sample'),C,66,13,gray)
+   for(const y of [90,114]){
+    stroke(M,y,R,y,gray,2)
+    for(const k of [0,1]){
+     const x=loci[k]
+     stroke(x-aWidth*.86,y,x+aWidth*.86,y,white,6)
+     stroke(x-aWidth*.86,y,x+aWidth*.86,y,dna[bases[k]],4)
+     base(bases[k],x,y,N?21:27,19,t<4)
+    }
+   }
+   for(let k=0;k<2;k++){
+    txt(k?L('둘째 위치','Site 2'):L('첫째 위치','Site 1'),loci[k],66,13,ink)
+   }
+   fade(reveal,()=>{
+    const y=149
+    txt(L('참조','Reference'),C,129,12,teal)
+    stroke(C-aWidth*1.24,y,C+aWidth*1.24,y,gray,2)
+    base('A',C,y,N?22:28,21,t>=6&&t<9)
+    stroke(C,y+13,C,startY+2*perLocus*step,teal+'55',1.5,[2,3])
+   })
+   const totals=[]
+   for(let k=0;k<2;k++){
+    const b=bases[k], side=k?1:-1, x=loci[k], maxWidth=D*.27
+    const from=8+6*k
+    let n=0
+    for(let i=0;i<perLocus;i++){
+     const shift=ph(from+i*.21,from+i*.21+1.8)
+     if(shift>=1)n++
+     const y=startY+(k*perLocus+i)*step
+     const px=mix(x,C,shift)
+     const py=mix(startY+i*step*1.7,y,shift)-Math.sin(shift*Math.PI)*10
+     const offset=(((i*7)%9)-4)*D*.005
+     const w=mix(D*.105,D*.136,shift)
+     fade(ph(.7+i*.15,1.1+i*.15),()=>{
+      stroke(px-w+offset,py,px+w+offset,py,dna[b],1.7)
+      stroke(px-D*.012,py,px+D*.012,py,ink,1.8)
+     })
+    }
+    totals.push(n)
+    fade(ph(3.5,4.2)*(1-ph(from-.5,from+.5)),()=>txt(b+' × '+perLocus,x,149,13,ink))
+    fade(ph(from+5.8,from+6.2),()=>{
+     const top=startY+(k*perLocus-.5)*step, bottom=top+perLocus*step
+     const edge=C+side*aWidth*1.06
+     stroke(edge,top,edge,bottom,dna[b],1.5)
+     for(let y of [top,bottom])stroke(edge, y,edge-side*5,y,dna[b],1.5)
+     const mid=(top+bottom)/2
+     stroke(x,127,x,mid-18,dna[b]+'7f',1.4,[3,4])
+     txt(b+' × '+n,x,mid,16,ink,'center',maxWidth,700)
+    })
+   }
+   const total=totals[0]+totals[1]
+   foot(t<4?L('짧은 선 하나가 DNA 조각 하나다','One short line per DNA fragment'):
+    t<8?L('표본의 두 구간   ·   참조의 한 구간','Two sample sites   ·   One reference site'):
+    t<20?L('한 좌표에 정렬된 조각   '+total+'개','Fragments at one coordinate   '+total):
+    L('참조 한 위치     A '+totals[0]+'개 + G '+totals[1]+'개 = '+total+'개','One site     A × '+totals[0]+' + G × '+totals[1]+' = '+total))
+
+   g.restore()
+  }
+ })
+})(["한 좌표에 모인 40개 조각","40 fragments at one coordinate"], [
+ [
+  0,
+  "표본의 두 상동 염색체가 첫째 위치에는 A, 둘째 위치에는 G를 가진다고 하자. 짧은 선 하나가 DNA 조각 하나다.",
+  "Suppose both homologs carry A at the first site and G at the second. Each short line is one DNA fragment."
+ ],
+ [
+  4,
+  "두 곳에서 각각 20개씩 읽었다. 참조에는 두 구간이 하나로 합쳐져 A만 적혀 있다.",
+  "Each site contributed 20 fragments. The reference collapses the two regions into one with an A."
+ ],
+ [
+  8,
+  "첫째 위치에서 A를 읽은 20개 조각이 참조에 정확히 맞는다.",
+  "All 20 fragments from the first site carry A and match the reference exactly."
+ ],
+ [
+  14,
+  "둘째 위치에서 G를 읽은 조각도 한 염기만 다르다. 더 잘 맞는 곳이 없어 같은 좌표에 정렬됐다고 하자.",
+  "The G fragments differ by one base. Suppose they align at the same coordinate because there is no better match."
+ ],
+ [
+  20,
+  "한 좌표에서 A와 G를 20개씩 세었다. 두 염기를 읽은 위치는 서로 다르다.",
+  "We count 20 As and 20 Gs at one coordinate. The two bases came from different sites."
+ ],
+ [
+  25,
+  "깊이가 주변의 두 배라면 두 구간이 합쳐졌는지 의심해 볼 수 있다. 깊이만으로는 단정하기 어렵다.",
+  "Twice the local depth may suggest a collapsed region. Depth alone cannot establish this."
+ ]
+])
+</script>
+</body></html>

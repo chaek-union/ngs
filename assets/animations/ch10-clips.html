@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>클리핑과 서열에 기록한 염기 번호</title></head>
+<body>
+<noscript><img src="ch10-clips.png" alt="클리핑과 서열에 기록한 염기 번호" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const ref='ACTGACCA', read='TTACTGACCA', pos=101, target=105
+   const n=read.length-ref.length
+   const dx=(D-(N?51:80))/read.length, x=i=>R-(read.length-i-.5)*dx, w=dx*.8,h=N?22:25
+   const start=ph(1,4), cut=ph(11,14), hard=ph(10,11), forward=ph(20,24)
+   const cursor=n+(target-pos)*forward, index=Math.round(cursor)
+   const code=op=>n+op+ref.length+'M'
+   const highlight=ph(4,5)
+   fade(highlight,()=>shape(x(cursor)-w/2-3,57,w+6,138+85*hard,'#fff5d4',6,'#ca8a17',1.1))
+   txt('chr1',M,93,13,teal,'left')
+   for(let i=0;i<ref.length;i++){
+    const xx=x(i+n)
+    txt(pos+i,xx,69,12,teal)
+    base(ref[i],xx,93,w,h)
+    fade(start,()=>stroke(xx,110,xx,137,'#9ebfb9',1.6))
+   }
+   fade(start,()=>txt(L('정렬 밖','Unaligned'),(x(0)+x(n-1))/2-4,93,11,gray,'center',dx*n-1))
+   for(const j of [0,1]){
+    const y=j?237:154
+    const label=j?code('H'):code('S')
+    fade(j?hard:1,()=>{
+     txt('r9',M,y-19,12,gray,'left')
+     fade(j?cut:start,()=>txt(label,M,y,13,teal,'left',N?45:65))
+     txt('SEQ',M,y+28,11,gray,'left')
+     for(let i=0;i<read.length;i++){
+      const clipped=i<n
+      const swing=j&&clipped?cut:0
+      const yy=y+21*swing
+      fade(1-swing,()=>{
+       base(read[i],x(i)-dx*.6*swing,yy,w,h,i===index&&t>4&&t<26)
+       if(!j)txt(i+1,x(i),yy+28,12,i===index?ink:gray)
+       else{
+        fade(1-ph(11,12),()=>txt(i+1,x(i),yy+28,12,gray))
+        if(i>=n)fade(ph(13.5,15),()=>txt(i+1-n,x(i),yy+28,12,i===index?ink:gray))
+       }
+      })
+     }
+    })
+   }
+   fade(hard,()=>stroke(M,203,R,203,fog,1.6))
+   foot(t<5?L('정렬 시작 위치    ','Alignment start    ')+pos:
+        t<15?L('소프트 클리핑    TT 포함','Soft clipping    TT retained in SEQ'):
+        'chr1  '+(index-n+pos)+'    ·    '+code('S')+'   '+L((index+1)+'번째','#'+(index+1))+'    ·    '+code('H')+'   '+L((index-n+1)+'번째','#'+(index-n+1)))
+
+   g.restore()
+  }
+ })
+})(["클리핑과 서열에 기록한 염기 번호","Clipping and base numbers in SEQ"], [
+ [
+  0,
+  "r9에서 앞의 두 T를 빼고 나머지 여덟 염기를 101번부터 정렬했다고 하자.",
+  "Suppose eight bases of r9 align from position 101, with the first two Ts outside the alignment."
+ ],
+ [
+  5,
+  "소프트 클리핑에서는 정렬하지 않은 TT도 서열 칸에 적는다. 101번에 맞는 A는 서열의 셋째 염기다.",
+  "With soft clipping, the unaligned Ts stay in SEQ. The A at reference position 101 is base 3 in SEQ."
+ ],
+ [
+  10,
+  "아래쪽은 같은 정렬을 하드 클리핑으로 기록했다. 앞의 두 염기를 서열 칸에서 뺀다.",
+  "With hard clipping, the bottom record omits the first two bases from SEQ."
+ ],
+ [
+  15,
+  "아래쪽에서는 A부터 번호를 매긴다. 두 A 모두 참조의 101번에 정렬된다.",
+  "In the bottom record, numbering now starts at A. Both copies of that A align to position 101."
+ ],
+ [
+  20,
+  "참조의 105번에 대응하는 A가 위에서는 일곱 번째, 아래에서는 다섯 번째다.",
+  "At 105, the base is seventh in the upper SEQ field and fifth in the lower one."
+ ],
+ [
+  26,
+  "2H는 두 염기를 서열에서 뺐다는 표시다. 이 기록만으로는 어떤 두 염기를 뺐는지 알 수 없다.",
+  "The 2H tells us that two bases were omitted. Their identities cannot be recovered from that record alone."
+ ]
+])
+</script>
+</body></html>
