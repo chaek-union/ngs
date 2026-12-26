@@ -1,40 +1,40 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>열 사람이 알려 준 빈도로 첫 사람의 유전형을 다시 살피기</title></head>
+<title>10명에게서 추정한 G 빈도와 첫 번째 사람의 유전형</title></head>
 <body>
-<noscript><img src="ch13-back-to-one.png" alt="열 사람이 알려 준 빈도로 첫 사람의 유전형을 다시 살피기" style="width:100%"></noscript>
+<noscript><img src="ch13-back-to-one-v3.png" alt="10명에게서 추정한 G 빈도와 첫 번째 사람의 유전형" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const cues = [
   [
     0,
-    "열 사람의 105번을 세 번씩 읽었다고 하자. 처음 두 사람에게서만 G를 한 번씩 읽었다."
+    "10명에게서 105번을 3번씩 읽었다고 하자. 처음 2명에게서만 G를 한 번씩 읽었다."
   ],
   [
     5,
-    "집단의 G 빈도를 1%포인트씩 올려 보자. 이 자료를 얻을 확률을 G가 없을 때와 비교한다."
+    "G의 빈도를 1%포인트씩 높이면서 이 자료를 얻을 확률을 G가 없을 때의 확률과 비교한다."
   ],
   [
     10,
-    "열 사람의 판독 결과는 8%에서 가장 잘 설명된다. 7%를 넣어도 그 비는 거의 같다."
+    "10명의 자료를 얻을 확률은 G의 빈도가 8%일 때 가장 높다. 7%일 때도 거의 같다."
   ],
   [
     15,
-    "빈도를 8%로 고정하고 첫 사람에게 돌아가 보자. 그 사람에게서 읽은 A, A, G는 그대로다."
+    "첫 번째 사람에게서 A, A, G를 읽었다. G의 빈도가 8%라면 이 사람이 AG일 확률은 얼마일까?"
   ],
   [
     20,
-    "세 유전형에서 이 결과를 얻을 확률에 각 유전형의 빈도를 곱한다. 세 값 가운데 AG의 몫이 약 69%다."
+    "각 유전형의 빈도에 A, A, G를 읽을 확률을 곱한다. 세 값의 합에서 AG가 차지하는 비율은 약 69%다."
   ],
   [
     25,
-    "그런데 8%를 구할 때 첫 사람도 들어갔다. 그 사람을 빼고 아홉 명으로 계산하면 2%에서 가장 높다."
+    "빈도를 추정할 때 첫 번째 사람을 빼면 나머지 9명의 자료를 얻을 확률은 G 빈도가 2%일 때 가장 높다."
   ],
   [
     30,
-    "한 사람만 빼도 추정한 빈도가 달라진다. 8%로 고정하고 구한 69%에는 이 불확실성이 들어 있지 않다."
+    "1명만 빼도 빈도 추정값이 달라진다. 69%는 빈도가 정확히 8%라고 가정한 결과다."
   ]
 ]
   const {phase, mix, clamp} = motion
@@ -80,7 +80,7 @@
     c.fillStyle='#e9eeee';c.fillRect(0,0,w,h)
     c.save();c.shadowBlur=12;c.shadowColor='#233b3a1a';c.shadowOffsetY=4
     rect(m?7:12,8,w-(m?14:24),h-16,'white',9);c.restore()
-    label('열 사람에서 다시 한 사람으로')
+    label('G의 빈도와 개인의 유전형')
     const dx=(right-left)/10
     const data=[cohort,cohort.slice(1)], colors=[teal,purple]
     const leave=P(25,26.2)
@@ -128,7 +128,7 @@
     fade(P(15,16.2),()=>{
       const yy=h-65
       line(left,h-91,right,h-91)
-      txt('첫 사람',left,yy,m?13:16,ink,650,'left')
+      txt('첫 번째 사람',left,yy,m?13:16,ink,650,'left')
       bases(cohort[0],left+(m?73:100),yy,m?16:19)
       txt('G 빈도 '+best[0]+'%로 고정',right,yy,m?12:16,teal,700,'right')
       const span=(right-left)*.65
@@ -146,7 +146,7 @@
   conceptAnimation({
     seconds:35, size, setup(){}, paint,
     caption(t){return cues.findLast(row=>row[0]<=t)[1]},
-    alt(){return "가로축에서 G의 빈도를 하나 고르면 곡선의 높이로 그 빈도에서 지금의 자료를 얻을 확률이 G가 없을 때의 몇 배인지 읽을 수 있다. 1%포인트 간격으로 비교하면 열 사람의 자료에는 8%가 가장 잘 맞지만 첫 사람을 빼면 2%가 가장 잘 맞는다. 첫 사람이 AG일 확률 69%는 열 사람으로 추정한 빈도를 8%로 고정했을 때의 값이다."}
+    alt(){return "곡선의 높이는 가로축에 표시한 G 빈도에서의 우도를 G가 없을 때의 우도로 나눈 값이다. 1%포인트 간격으로 비교했을 때 우도가 가장 큰 빈도는 10명을 모두 포함하면 8%이고 첫 번째 사람을 빼면 2%다. 첫 번째 사람이 AG일 확률 69%는 G의 빈도를 8%로 고정해 계산한 값이다."}
   })
 })()
 </script>

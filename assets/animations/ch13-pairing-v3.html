@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>난자와 정자가 전하는 105번</title>
+<title>난자와 정자의 염기 조합과 수정란의 유전형</title>
 </head>
 <body>
-<noscript><img src="ch13-pairing.png" alt="난자와 정자가 각각 10%의 확률로 G를 전하고 서로 독립적으로 만날 때 수정란의 유전형은 평균적으로 AA 81%, AG 18%, GG 1%다." style="width:100%"></noscript>
+<noscript><img src="ch13-pairing-v3.png" alt="난자와 정자가 각각 10%의 확률로 G를 전하고 서로 독립적으로 만날 때 수정란의 유전형은 평균적으로 AA 81%, AG 18%, GG 1%다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const { phase, mix, clamp } = motion
   const steps = [
-    "난자와 정자 모두 열 개 중 한 개꼴로 G를 지니고, 서로 무작위로 만난다고 하자.",
-    "난자도 정자도 A를 주는 경우는 가로 아홉 칸, 세로 아홉 칸이다. 백 칸 중 81칸이 AA다.",
-    "맨 오른쪽 열을 보자. 정자만 G를 주면 AG가 된다. 아홉 칸이다.",
-    "아래 줄에는 난자만 G를 주는 아홉 칸이 더 생긴다. 난자 쪽을 먼저 쓰면 GA다.",
-    "난자와 정자가 모두 G를 주는 경우는 맨 아래 오른쪽 한 칸이다.",
-    "부모의 구분을 지우면 GA도 AG다. 두 방향을 합쳐 수정란 100개 중 평균 18개다."
+    "난자와 정자에 각각 10개 중 1개꼴로 G가 있고 둘이 무작위로 만난다고 하자.",
+    "난자와 정자가 모두 A를 가진 경우는 가로 9칸, 세로 9칸이다. 100칸 중 81칸이 AA다.",
+    "맨 오른쪽 열에서 난자는 A, 정자는 G를 가진 경우가 9칸이다.",
+    "맨 아래 행에서 난자는 G, 정자는 A를 가진 경우도 9칸이다. 난자의 염기를 먼저 쓰면 GA다.",
+    "난자와 정자가 모두 G를 가진 경우는 맨 아래 오른쪽 1칸이다.",
+    "부모 중 한쪽에서만 G를 받으면 유전형은 AG다. 수정란 100개 중 평균 18개가 AG다."
   ]
   const starts = [0, 5, 11, 17, 23, 28]
   const at = t => starts.filter(s => t >= s).length - 1
@@ -61,7 +61,7 @@
       g.fillStyle='#e9eeee'; g.fillRect(0,0,W,H)
       g.save(); g.shadowColor='rgba(21,55,57,.17)'; g.shadowBlur=8; g.shadowOffsetY=3
       rect(8,7,W-16,H-16,'#fff',11); g.restore()
-      txt('난자와 정자가 전하는 105번',M,31,N?16:19,ink,'left',700)
+      txt('난자와 정자의 염기 조합과 수정란의 유전형',M,31,N?16:19,ink,'left',700)
       txt('가상 예',W-M,31,N?12:14,muted,'right')
       rule(M,52,W-M,52)
 
@@ -159,7 +159,7 @@
         const yy=N?390:154
         txt('AG',paneX,yy-(N?20:30),N?19:24,teal,'center',700)
         txt(counts[1]+' + '+counts[2]+' = '+ag,paneX,yy+(N?6:5),N?19:26,ink,'center',700)
-        txt('백 칸 중 '+ag+'칸',paneX,yy+(N?29:35),N?12:15,muted)
+        txt('100칸 중 '+ag+'칸',paneX,yy+(N?29:35),N?12:15,muted)
       })
       const fy=H-38
       rect(M-6,fy-18,W-2*M+12,36,'#eaf4f2',6)

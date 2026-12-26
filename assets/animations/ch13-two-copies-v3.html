@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>열 사람에게서 찾은 G 두 벌</title>
+<title>G를 가진 사람과 염색체의 수</title>
 </head>
 <body>
-<noscript><img src="ch13-two-copies.png" alt="열 명씩 두 집단에 G가 두 벌씩 있다. 첫 집단에는 AG가 두 명이고 둘째 집단에는 GG가 한 명이다." style="width:100%"></noscript>
+<noscript><img src="ch13-two-copies-v3.png" alt="두 집단 모두 10명의 염색체 20개 중 2개에 G가 있다. 첫 번째 집단에는 AG가 2명이고 두 번째 집단에는 GG가 1명이다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const { phase, mix, clamp } = motion
   const steps = [
-    "첫 사람의 105번을 보자. 두 염색체 가운데 한쪽에만 G가 있다고 하자.",
-    "나머지 아홉 명의 염색체도 두 벌씩 펼치면 G가 한 벌 더 보인다.",
-    "G가 있는 사람은 열 명 중 두 명이다. 염색체를 세면 스무 벌 중 두 벌이다.",
-    "다른 열 사람에게서도 105번의 G를 두 벌 찾았다고 하자.",
-    "이번에는 두 벌이 한 사람에게 있다. 이 사람에게서 어느 쪽을 골라도 G다.",
-    "G의 빈도는 두 집단 모두 10%다. A와 G를 함께 지닌 사람은 첫 집단에만 두 명 있다."
+    "첫 번째 사람은 105번에 A와 G를 하나씩 가지고 있다.",
+    "나머지 9명 중에서도 1명이 염색체 1개에 G를 가지고 있다.",
+    "사람을 세면 10명 중 2명에게 G가 있다. 염색체를 세면 20개 중 2개에 G가 있다.",
+    "다른 집단에서도 10명의 염색체를 조사했더니 2개에서 G가 나왔다고 하자.",
+    "G가 있는 염색체가 모두 같은 사람에게서 나왔다. 이 사람의 유전형은 GG다.",
+    "G의 빈도는 두 집단 모두 10%다. 첫 번째 집단에는 AG가 2명이고 두 번째 집단에는 GG가 1명이다."
   ]
   const starts = [0, 5, 11, 16, 22, 28]
   const at = t => starts.filter(s => t >= s).length - 1
@@ -27,7 +27,7 @@
   conceptAnimation({
     seconds: 34, size, setup() {},
     caption(t) { return steps[at(t)] },
-    alt() { return '열 명씩 두 집단에 G가 두 벌씩 있다. 첫 집단에는 AG가 두 명이고 둘째 집단에는 GG가 한 명이다.' },
+    alt() { return '두 집단 모두 10명의 염색체 20개 중 2개에 G가 있다. 첫 번째 집단에는 AG가 2명이고 두 번째 집단에는 GG가 1명이다.' },
     paint(g, t, view) {
       const [W, H] = size(view), N = view.narrow, C = W/2, M = N ? 21 : 35
       const p = (a,b) => phase(t,a,b)
@@ -61,7 +61,7 @@
       g.fillStyle='#e9eeee'; g.fillRect(0,0,W,H)
       g.save(); g.shadowColor='rgba(21,55,57,.17)'; g.shadowBlur=8; g.shadowOffsetY=3
       rect(8,7,W-16,H-16,'#fff',11); g.restore()
-      txt('열 사람에게서 찾은 G 두 벌',M,31,N?16:19,ink,'left',700)
+      txt('G를 가진 사람과 염색체의 수',M,31,N?16:19,ink,'left',700)
       txt('가상 예',W-M,31,N?12:14,muted,'right')
       rule(M,52,W-M,52)
 
@@ -127,11 +127,11 @@
         fade(p(row?23.7:12.7,row?25.4:14.2),()=>{
           rule(C,rowEnd-9,C,rowEnd+9)
           txt('G가 있는 염색체',C+(N?7:20),rowEnd,N?12:15,muted,'left')
-          txt(copies+' / '+total+'벌',W-M,rowEnd,N?14:18,ink,'right',700)
+          txt(copies+' / '+total+'개',W-M,rowEnd,N?14:18,ink,'right',700)
         })
       })
       fade(1-slide,()=>{
-        txt('첫 사람',C,90,15,muted)
+        txt('첫 번째 사람',C,90,15,muted)
         fade(p(1.85,2.35),()=>txt('105번',C,335,16,teal))
       })
       // G가 있는 두 자리를 차례로 짚은 뒤 같은 사람에게 속하는지 대조한다.

@@ -6,19 +6,19 @@
 <title>DNA 조각 100개에서 G를 한 번이라도 읽을 확률</title>
 </head>
 <body>
-<noscript><img src="ch13-discovery.png" alt="AA 81%, AG 18%, GG 1%인 집단에서 한 사람을 뽑아 105번을 오류 없이 100번 읽으면 G를 볼 확률은 약 19%다. 독립적으로 뽑은 100명에게서 한 번씩 읽으면 확률은 99.99%를 넘지만, G를 한 번 읽은 사람은 AG일 수도 GG일 수도 있다." style="width:100%"></noscript>
+<noscript><img src="ch13-discovery-v3.png" alt="AA 81%, AG 18%, GG 1%인 집단에서 1명을 뽑아 105번을 오류 없이 100번 읽으면 G를 볼 확률은 약 19%다. 독립적으로 뽑은 100명에게서 1번씩 읽으면 확률은 99.99%를 넘지만 G를 한 번 읽은 사람은 AG일 수도 GG일 수도 있다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const { mix, phase, clamp, seeded } = motion
   const captions = [
   "AA 81%, AG 18%, GG 1%인 집단에서 105번을 오류 없이 읽는다고 하자.",
-  "한 사람만 골랐는데 그 사람이 AA라면 조각을 더 읽어도 A만 나온다.",
-  "사람을 새로 뽑을 때마다 G를 읽을 확률은 10%다. 세 번째 사람은 AG지만 이번에 읽은 염기는 A다.",
-  "100명에게서 한 조각씩 읽어 보자. 이 예에서는 열 사람에게서 G가 나온다.",
-  "한 사람을 뽑아 100번 읽으면 AG나 GG인 사람에게서만 G가 나온다. G를 볼 확률은 약 19%다.",
-  "사람을 독립적으로 100번 뽑으면 A만 읽을 확률은 0.9의 100제곱이다. G를 볼 확률은 99.99%를 넘는다.",
-  "여러 샘플을 함께 보면 G가 있는 자리를 찾기 쉽다. G를 한 번 읽은 사람의 다른 쪽 염기는 아직 알 수 없다."
+  "처음 뽑은 사람이 AA라면 이 사람의 DNA 조각을 아무리 많이 읽어도 A만 나온다.",
+  "새로 뽑은 사람에게서 G를 읽을 확률은 10%다. 그림에서 세 번째 사람은 AG지만 읽은 염기는 A다.",
+  "100명에게서 조각을 1개씩 읽었을 때 이 예에서는 10명에게서 G가 나왔다.",
+  "1명을 뽑아 100번 읽으면 AG나 GG인 사람에게서만 G가 나온다. G를 발견할 확률은 약 19%다.",
+  "독립적으로 뽑은 100명에게서 A만 읽을 확률은 0.9의 100제곱이다. G를 발견할 확률은 99.99%를 넘는다.",
+  "여러 사람을 조사하면 G를 발견하기 쉽다. 다만 G를 한 번 읽은 사람의 유전형은 AG일 수도 GG일 수도 있다."
 ]
   const starts = [0,4,8,15,20,25,30]
   const ink = '#26383a', teal = '#2d6a6a', muted = '#537070', rule = '#dbe6e5'
@@ -72,7 +72,7 @@
     const {rect,line,txt,fade,base,sheet}=tools(g,view.font)
     const N=view.narrow, [W,H]=size(view), C=W/2, dx=N?14.5:19.5, dy=N?14.5:18.5
     const p=(a,b)=>phase(t,a,b), step=N?13:16, cols=[N?95:191,N?255:531]
-    const labels=['한 사람에게서 100번','100명에게서 한 번씩']
+    const labels=['1명에게서 100번','100명에게서 1번씩']
     const early=[1.35,4.32,7.64]
     const take=i=>i<3?early[i]:i<10?9.9+(i-3)*.22:12.1+(Math.floor(i/10)-1)*.53+(i%10)*.023
     const duration=i=>i<3?1.7:i<10?.82:.54
@@ -161,9 +161,9 @@
       txt((stats===1?'이 예에서 ':done+'조각 중 ')+'G '+count+'번',c,countY,step,muted)
       fade(stats,()=>{
         if(!side) {
-          txt('AA를 뽑은 예',c,97,step,muted)
+          txt('AA인 사람',c,97,step,muted)
         } else {
-          fade(1-focus,()=>txt('한 사람당 한 조각',c,97,step,muted))
+          fade(1-focus,()=>txt('1명당 조각 1개',c,97,step,muted))
           fade(focus,()=>txt('G 한 번이면 AG 또는 GG',c,97,N?12:16,teal,700))
         }
       })
@@ -189,7 +189,7 @@
   conceptAnimation({
     seconds: 35, size, setup(){}, paint,
     caption(t) { return captions[starts.filter(v => v<=t).length-1] },
-    alt() { return 'AA 81%, AG 18%, GG 1%인 집단에서 한 사람을 뽑아 105번을 오류 없이 100번 읽으면 G를 볼 확률은 약 19%다. 독립적으로 뽑은 100명에게서 한 번씩 읽으면 확률은 99.99%를 넘지만, G를 한 번 읽은 사람은 AG일 수도 GG일 수도 있다.' }
+    alt() { return 'AA 81%, AG 18%, GG 1%인 집단에서 1명을 뽑아 105번을 오류 없이 100번 읽으면 G를 볼 확률은 약 19%다. 독립적으로 뽑은 100명에게서 1번씩 읽으면 확률은 99.99%를 넘지만 G를 한 번 읽은 사람은 AG일 수도 GG일 수도 있다.' }
   })
 })()
 </script>

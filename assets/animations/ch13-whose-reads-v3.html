@@ -1,40 +1,40 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>G를 읽은 두 조각이 누구에게서 왔는가</title></head>
+<title>같은 샘플에서 G를 2번 읽은 경우의 우도 비</title></head>
 <body>
-<noscript><img src="ch13-whose-reads.png" alt="G를 읽은 두 조각이 누구에게서 왔는가" style="width:100%"></noscript>
+<noscript><img src="ch13-whose-reads-v3.png" alt="같은 샘플에서 G를 2번 읽은 경우의 우도 비" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const cues = [
   [
     0,
-    "서로 독립적으로 뽑은 열 사람에게서 DNA 조각을 세 개씩 읽었다고 하자. 두 사람에게서 G가 한 번씩 나왔다."
+    "독립적으로 뽑은 10명에게서 DNA 조각을 3개씩 읽었다고 하자. 2명에게서 G가 한 번씩 나왔다."
   ],
   [
     5,
-    "첫 사람의 마지막 G와 둘째 사람의 가운데 A를 맞바꿔 보자. 서른 번 중 두 번 G를 읽은 점은 같다."
+    "첫 번째 사람의 마지막 G와 두 번째 사람의 가운데 A를 맞바꿔도 30개 중 2개에서 G가 나온다."
   ],
   [
     10,
-    "모두 AA라면 어느 쪽이든 두 번 잘못 읽어야 한다. 판독 오류가 매번 독립적으로 생긴다고 가정한다."
+    "모두 AA라면 두 경우 모두 A를 2번 잘못 읽어야 한다. 판독 오류는 매번 독립적으로 생긴다고 가정한다."
   ],
   [
     15,
-    "이번에는 집단에서 G가 10%라고 하자. 둘째 사람이 AG라면 그 사람의 어느 조각이든 G를 읽을 확률은 절반이다."
+    "집단의 G 빈도가 10%라고 하자. 두 번째 사람이 AG라면 이 사람의 조각에서 G를 읽을 확률은 1/2이다."
   ],
   [
     20,
-    "다른 사람의 조각으로 옮겨 가면 유전형부터 다시 따진다. 새로 고른 사람이 AA일 확률은 81%다."
+    "다른 사람에게서도 같은 확률로 G가 나올까? 새로 뽑은 사람이 AA일 확률은 81%다."
   ],
   [
     25,
-    "각 줄을 얻을 확률을 G가 없는 경우와 비교한다. G를 두 사람에게서 한 번씩 읽은 윗줄에서는 약 2.24배다."
+    "윗줄처럼 2명에게서 G를 한 번씩 읽을 확률은 G 빈도가 10%일 때가 0%일 때의 약 2.24배다."
   ],
   [
     30,
-    "아랫줄처럼 한 사람에게서 G가 두 번 나오면 약 44.3배다. 누구에게서 온 조각인지 지우면 이 차이가 사라진다."
+    "아랫줄처럼 1명에게서 G를 두 번 읽을 때는 약 44.3배다. 샘플을 구분해야 이 차이를 알 수 있다."
   ]
 ]
   const {phase, mix, clamp} = motion
@@ -80,13 +80,13 @@
     c.fillStyle='#e9eeee';c.fillRect(0,0,w,h)
     c.save();c.shadowBlur=12;c.shadowColor='#233b3a1a';c.shadowOffsetY=4
     rect(m?7:12,8,w-(m?14:24),h-16,'white',9);c.restore()
-    label('서른 조각에서 읽은 G 두 개')
+    label('30개 중 G를 읽은 조각 2개')
     const swapped=cohort.slice()
     swapped[0]='AAA';swapped[1]='AGG'
     const dx=(right-left)/10, sp=m?8:14
     const x=(i,j=1)=>left+dx*(i+.5)+(j-1)*sp
     const sw=P(5.5,8.7), row1=100,row2=173
-    const names=['두 사람에게 한 번씩','한 사람에게 두 번']
+    const names=['2명에게서 1번씩','1명에게서 2번']
     const colors=[teal,blue]
     function lane(k,yy){
       const p=k?P(3.6,4.8):1
@@ -120,7 +120,7 @@
         txt('2번',right,313,m?17:20,gray,700,'right')
       })
       fade(tr,()=>{
-        txt('둘째 사람이 AG라면',mid,224,m?14:17,ink,650)
+        txt('두 번째 사람이 AG라면',mid,224,m?14:17,ink,650)
         for(let i=0;i<2;i++){
           const yy=257+i*36
           rect(left,yy-6,mid-left-17,12,light)
@@ -157,7 +157,7 @@
   conceptAnimation({
     seconds:35, size, setup(){}, paint,
     caption(t){return cues.findLast(row=>row[0]<=t)[1]},
-    alt(){return "윗줄과 아랫줄 모두 서른 번 중 두 번 G를 읽었다. 한 사람이 AG라면 그 사람에게서 독립적으로 얻은 조각마다 절반의 확률로 G를 읽는다. 이 모형에서 두 G가 한 사람에게서 나오면 두 사람에게서 하나씩 나왔을 때보다 집단에 G가 있다는 근거가 더 강해진다."}
+    alt(){return "두 경우 모두 DNA 조각 30개 중 2개에서 G를 읽었다. 같은 사람에게서 온 조각들은 그 사람의 상동 염색체 한 쌍에서 나온다. 그 사람이 AG라면 다른 조각에서도 G를 읽을 확률이 1/2이다. 이 모형에서 G 빈도 10%와 0%를 비교한 우도 비는 2명에게서 한 번씩 읽으면 약 2.24이고 1명에게서 두 번 읽으면 약 44.3이다."}
   })
 })()
 </script>

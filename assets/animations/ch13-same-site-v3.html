@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>한 사람이 발견한 G를 세 사람에게서 조사하기</title></head>
+<title>샘플 A에서 발견한 G와 샘플 B, C의 유전형</title></head>
 <body>
-<noscript><img src="ch13-same-site.png" alt="한 사람이 발견한 G를 세 사람에게서 조사하기" style="width:100%"></noscript>
+<noscript><img src="ch13-same-site-v3.png" alt="샘플 A에서 발견한 G와 샘플 B, C의 유전형" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -14,27 +14,27 @@
   ],
   [
     5,
-    "세 사람의 gVCF를 102번부터 나란히 읽어 보자. 먼저 C의 기록이 시작된다."
+    "샘플별 gVCF에서 105번을 포함하는 구간을 찾는다. C의 기록은 102번에서 시작한다."
   ],
   [
     10,
-    "103번에서 B의 참조 블록이 시작된다. 이 줄은 107번까지 이어진다."
+    "B의 참조 블록은 103번부터 107번까지다."
   ],
   [
     15,
-    "샘플 A의 105번에서는 A와 G를 모두 읽었다. B와 C에서도 이 자리를 지나는 기록을 찾는다."
+    "샘플 A에서는 105번에서 A와 G를 모두 읽었다. 세로선이 B와 C에서도 같은 위치를 가리킨다."
   ],
   [
     20,
-    "B의 참조 블록에서 0은 이 자리의 A를 뜻한다. 두 벌 모두 A로 판정한다."
+    "B의 참조 블록에서 0은 그 위치의 참조 염기를 뜻한다. 105번에서 0/0은 AA다."
   ],
   [
     25,
-    "C에서는 다섯 자리 모두 한 번도 읽지 못했다고 하자. G를 못 봤어도 AA라고 쓸 근거가 없다."
+    "C에서는 5개 위치를 한 번도 읽지 못했다고 하자. 105번에 어떤 염기가 있는지 알 수 없다."
   ],
   [
     30,
-    "이처럼 joint calling에서는 같은 후보를 놓고 각자의 자료를 살핀다. B는 AA로 판정하고 C는 결측으로 남긴다."
+    "세 샘플에서 같은 위치를 조사한 결과 A는 AG, B는 AA다. C의 유전형은 결측으로 남긴다."
   ]
 ]
   const {phase, mix, clamp} = motion
@@ -95,7 +95,7 @@
           rect(x,y-15,endX-x,30,i===1?'#e0efed':'#eef0f3',4)
           line(x,y-15,x,y+15,col,2);line(endX,y-15,endX,y+15,col,2)
         })
-        fade((grow[i]-.84)*6.25,()=>txt(i===1?'참조와 일치':'다섯 자리 모두 깊이 0',x+length/2,y,m?12:16,col,700))
+        fade((grow[i]-.84)*6.25,()=>txt(i===1?'참조와 일치':'5개 위치 모두 깊이 0',x+length/2,y,m?12:16,col,700))
       }
     })
     fade(track,()=>{
@@ -133,7 +133,7 @@
   conceptAnimation({
     seconds:35, size, setup(){}, paint,
     caption(t){return cues.findLast(row=>row[0]<=t)[1]},
-    alt(){return "세 줄에 그은 세로선은 샘플 A에서 G를 찾은 105번을 지난다. B에서는 103번에서 시작한 참조 블록이 이 위치까지 이어진다. C에서도 같은 위치를 찾았지만 어느 염기를 물려받았는지 판단할 자료가 없어 두 자리에 점을 하나씩 적는다."}
+    alt(){return "세로선은 샘플 A에서 G를 발견한 105번을 가리킨다. 샘플 B에서는 103번부터 107번까지 참조 블록이 이어지므로 105번의 유전형은 AA다. 샘플 C에서는 105번을 읽은 read가 없어 유전형을 결측(./.)으로 기록한다."}
   })
 })()
 </script>

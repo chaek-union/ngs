@@ -3,47 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>한 사람에게만 보인 G와 재판정</title>
+<title>1명에게서만 G를 발견한 경우의 유전형 추정</title>
 </head>
 <body>
-<noscript><img src="ch13-singleton.png" alt="한 사람에게만 보인 G와 재판정" style="width:100%"></noscript>
+<noscript><img src="ch13-singleton-v3.png" alt="1명에게서만 G를 발견한 경우의 유전형 추정" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const {phase, mix, clamp} = motion
-  const title = "한 사람에게만 보인 G와 재판정"
+  const title = "1명에게서만 G를 발견한 경우의 유전형 추정"
   const cues = [
  [
   0,
-  "한 사람의 샘플에서 A와 G를 모두 읽었다. AG의 우도가 AA의 200배라고 하자."
+  "한 사람에게서 A와 G를 모두 읽었고 AG의 우도가 AA의 200배라고 하자."
  ],
  [
   4,
-  "100명 중 이 사람만 AG로 판정했다. 처음 판정에서 G는 염색체 200개 중 한 개에 있다."
+  "100명 중 이 사람만 AG로 분류했다. 염색체 200개 중 1개에 G가 있다."
  ],
  [
   8,
-  "오른쪽에는 AA로 판정한 사람을 100명씩 아홉 번 더한다. 처음 사람의 자료는 그대로다."
+  "오른쪽에서는 AA로 분류한 사람을 100명씩 9번 추가한다. 맨 위 사람의 자료는 그대로다."
  ],
  [
   13.5,
-  "G는 여전히 한 벌이다. 처음 판정에서 구한 G의 빈도 q는 1/200에서 1/2,000으로 내려간다."
+  "G가 있는 염색체는 여전히 1개지만 G의 빈도 q는 1/200에서 1/2,000으로 낮아진다."
  ],
  [
   17.5,
-  "AG 대 AA의 사전 오즈는 2q/(1−q)다. G가 한 벌이므로 분모에는 A의 수가 남는다."
+  "AG 대 AA의 사전 오즈는 2q/(1−q)다. 100명일 때는 2/199이고 1,000명일 때는 2/1,999다."
  ],
  [
   21.5,
-  "두 경우 모두 같은 우도 비 200을 곱한다. 사후 오즈가 1보다 크면 AG 쪽이 더 유력하다."
+  "사전 오즈에 우도 비 200을 곱한다. 사후 오즈가 1보다 크면 AA보다 AG일 가능성이 높다."
  ],
  [
   26,
-  "100명일 때는 약 2였던 사후 오즈가 1,000명일 때는 약 0.2다. 재판정은 AA로 바뀐다."
+  "100명일 때 약 2였던 사후 오즈가 1,000명일 때 약 0.2가 돼 이 사람도 AA로 분류한다."
  ],
  [
   30,
-  "관측 빈도를 그대로 쓰면 한 사람에게만 있는 G를 놓칠 수 있다. 이 계산만으로 판정이 맞는지 알 수 없다."
+  "처음 추정한 빈도를 그대로 쓰면 1명에게만 있는 G를 놓칠 수 있다. 이 사람의 실제 유전형은 아직 모른다."
  ]
 ]
   const ink = '#26383a', teal = '#2d6a6a', gray = '#536c6d', fog = '#e9eeee'
@@ -166,7 +166,7 @@
           const q='q = '+gCount+'/'+fmt(group*2)
           fade(ph(4,5.3),()=>text(q,mid,180,N?14:16,teal,700))
           fade(ph(3.8,4.9)*(1-ph(17.1,17.5)),()=>{
-            text('A   '+fmt(aCount)+'벌      G   '+gCount+'벌',mid,223,N?13:16,ink,640)
+            text('A   '+fmt(aCount)+'개      G   '+gCount+'개',mid,223,N?13:16,ink,640)
             if(i===1)text('AA   +'+fmt(added*perBatch)+'명',mid,257,N?12:14,gray)
           })
           // 2q/(1-q)에서 같은 분모가 약분되면 2/(2N-1)이다.

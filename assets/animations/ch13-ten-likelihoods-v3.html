@@ -1,40 +1,40 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>열 사람의 자료가 G 빈도에 보태는 근거</title></head>
+<title>G의 빈도가 10%일 때와 0%일 때의 우도 비</title></head>
 <body>
-<noscript><img src="ch13-ten-likelihoods.png" alt="열 사람의 자료가 G 빈도에 보태는 근거" style="width:100%"></noscript>
+<noscript><img src="ch13-ten-likelihoods-v3.png" alt="G의 빈도가 10%일 때와 0%일 때의 우도 비" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const cues = [
   [
     0,
-    "열 사람을 독립적으로 골라 한 자리에서 세 번씩 읽었다고 하자. G가 10%인 집단과 0%인 집단을 비교한다."
+    "독립적으로 뽑은 10명에게서 105번을 3번씩 읽었다고 하자. 집단의 G 빈도가 10%일 때와 0%일 때를 비교한다."
   ],
   [
     5,
-    "첫 사람이 AA, AG, GG일 때를 따로 계산한다. 각 경우에 그 사람을 고르고 A, A, G를 읽을 확률을 더한다."
+    "G 빈도가 10%라면 첫 번째 사람이 AA, AG, GG일 확률에 각각 A, A, G를 읽을 확률을 곱한다."
   ],
   [
     10,
-    "세 값을 더한 확률은 G가 0%일 때의 약 3.11배다. 아직 첫 사람이 AG인지 정하지 않았다."
+    "세 값을 더하면 G가 없는 집단에서 A, A, G를 읽을 확률의 약 3.11배다."
   ],
   [
     15,
-    "둘째 사람에게서도 A, A, G를 읽었다. 같은 비를 한 번 더 곱하면 약 9.65가 된다."
+    "두 번째 사람에게서도 A, A, G를 읽었다. 같은 비를 한 번 더 곱하면 약 9.65다."
   ],
   [
     20,
-    "셋째 사람부터는 A만 세 번씩 나왔다. 이 결과는 G가 10%일 때보다 0%일 때 더 자주 나온다."
+    "세 번째 사람부터는 A만 3번씩 읽었다. 이런 결과는 G가 없는 집단에서 더 자주 나온다."
   ],
   [
     25,
-    "A만 나온 사람 한 명을 더할 때마다 약 0.833을 곱한다. G를 못 본 사람들의 결과도 빈도를 판단할 근거가 된다."
+    "A만 3번 읽은 사람을 1명씩 포함할 때마다 우도 비에 약 0.833을 곱한다."
   ],
   [
     30,
-    "열 사람의 결과를 함께 얻을 확률은 G가 10%인 집단에서 0%인 집단의 약 2.24배다."
+    "10명의 자료를 모두 얻을 확률은 G의 빈도가 10%인 집단에서 0%인 집단의 약 2.24배다."
   ]
 ]
   const {phase, mix, clamp} = motion
@@ -87,7 +87,7 @@
     const colors=[teal,blue,purple], parts=weighted(seq,.1), one=prob(seq,0)
     const move=P(8.9,10)
     fade(1-move,()=>{
-      txt('첫 사람',mid,85,m?14:18,teal)
+      txt('첫 번째 사람',mid,85,m?14:18,teal)
       bases(seq,mid,121,m?25:30,27)
       for(let i=0;i<3;i++){
         const cx=left+(i+.5)*(right-left)/3, p=P(3.2+i*1.2,4.4+i*1.2)
@@ -137,7 +137,7 @@
   conceptAnimation({
     seconds:35, size, setup(){}, paint,
     caption(t){return cues.findLast(row=>row[0]<=t)[1]},
-    alt(){return "세로축의 1을 지나는 가로선에서는 G 빈도를 10%로 놓아도 0%로 놓아도 지금까지의 결과를 얻을 확률이 같다. 두 사람에게서 A, A, G를 읽고 나면 두 확률의 비가 9.65까지 오른다. 나머지 여덟 사람에게서 A만 읽은 결과를 차례로 곱하면 이 비가 2.24까지 내려온다."}
+    alt(){return "세로축의 값이 1이면 G의 빈도가 10%일 때와 0%일 때 관찰한 자료를 얻을 확률이 같다. 2명에게서 A, A, G를 읽으면 우도 비가 9.65가 된다. A만 3번씩 읽은 나머지 8명을 포함하면 우도 비는 2.24로 낮아진다."}
   })
 })()
 </script>

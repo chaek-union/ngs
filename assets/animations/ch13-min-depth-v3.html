@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한 블록의 최소 판독 깊이</title></head>
 <body>
-<noscript><img src="ch13-min-depth.png" alt="한 블록의 최소 판독 깊이" style="width:100%"></noscript>
+<noscript><img src="ch13-min-depth-v3.png" alt="한 블록의 최소 판독 깊이" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (function create(title,cues) {
@@ -106,27 +106,27 @@
 })(["한 블록의 최소 판독 깊이","Minimum depth across five sites"], [
  [
   0,
-  "샘플 B의 103번부터 107번까지 한 블록에 기록했다고 하자. 막대 높이는 위치별 판독 깊이다.",
+  "샘플 B의 103번부터 107번까지를 한 블록에 기록했다고 하자. 막대 높이는 위치별 판독 깊이다.",
   "Suppose one gVCF block spans 103 through 107 in sample B. Each bar shows the depth at one site."
  ],
  [
   6,
-  "다섯 위치 중 깊이가 가장 낮은 곳은 104번이다. 이때 MIN_DP는 24다.",
+  "5개 위치 중 가장 적게 읽은 곳은 104번이다. MIN_DP는 24다.",
   "The minimum depth across all five sites is 24, at position 104."
  ],
  [
   12,
-  "붉은 막대로 표시한 105번의 깊이는 30이다.",
+  "붉은 막대는 105번을 30번 읽었다는 뜻이다.",
   "The minimum goes into MIN_DP. The depth at 105 is 30."
  ],
  [
   18,
-  "105번의 깊이를 28로 바꾸어도 가장 짧은 막대의 높이는 같다.",
+  "105번을 28번만 읽었더라도 가장 짧은 막대는 여전히 104번에 있다.",
   "Now compare a depth of 28 at 105. The shortest bar has not changed."
  ],
  [
   24,
-  "MIN_DP가 24이면 이 블록에 속한 105번은 적어도 24번 읽었다.",
+  "MIN_DP가 24라면 이 블록에 속하는 105번도 적어도 24번은 읽었다.",
   "MIN_DP of 24 tells us the depth at 105 is at least 24."
  ]
 ])
