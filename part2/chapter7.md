@@ -123,6 +123,8 @@
 
 <iframe src="../assets/animations/ch07-bead-sampling.html" title="비드째 고를 때와 한 가닥씩 고를 때 세 가닥을 모두 놓칠 확률" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![비드째 고를 때와 한 가닥씩 고를 때 세 가닥을 모두 놓칠 확률](../assets/animations/ch07-bead-sampling.png)
 
 </iframe>
