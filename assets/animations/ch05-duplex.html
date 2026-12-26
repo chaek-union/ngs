@@ -6,7 +6,7 @@
 <title>두 가닥을 모두 읽은 300 bp의 염기 판정</title>
 </head>
 <body>
-<noscript><img src="ch05-duplex.png" alt="둘째 가닥을 나타내는 화살표는 500번에서 출발해 201번에서 멈춘다. 두 가닥에서 모두 읽은 300 bp 중 한 곳에서 C 맞은편에 A가 있다. 서열의 방향을 맞췄을 때 한쪽은 C, 다른 쪽은 T인 이 위치를 제외하면 두 서열은 299곳에서 일치한다." style="width:100%"></noscript>
+<noscript><img src="ch05-duplex.png" alt="첫 가닥은 1번부터 500번까지, 둘째 가닥은 500번부터 201번까지 읽었다. 두 가닥을 모두 읽은 300곳 중 한 곳에서 C 맞은편에 A가 나왔다. 두 서열의 방향을 맞추면 이곳에서는 C와 T가 서로 다르고 나머지 299곳에서는 두 판독이 일치한다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -95,14 +95,14 @@ function stage(p,time,{narrow,L,font}){
 
 }
 const cues=[["500 bp 조각의 첫 가닥은 처음부터 끝까지 읽었다.","Suppose we read the entire first strand of a 500 bp fragment."],
-["둘째 가닥은 첫 가닥의 500번에서 201번에 해당하는 300개 염기만 읽었다.","The second read starts at position 500 and spans 300 bases. It stops at position 201."],
-["1~200번까지는 첫 가닥의 서열만 있다. 두 가닥을 대조할 수 있는 구간은 300 bp다.","Positions 1–200 rely on a single strand. The other 300 positions have two calls to compare."],
-["한 곳에서 C 맞은편에 A가 있다. 방향을 맞춰 비교하면 한쪽은 C, 다른 쪽은 T다.","Suppose one C faces an A. After orientation correction the calls disagree, C versus T."],
-["이 한 곳만 다르다면 두 가닥에서 같은 염기로 판정한 위치는 모두 299곳이다.","If that was the only disagreement, 299 positions have support for the same base from both strands."]]
+["둘째 가닥은 500번에서 시작해 201번까지 읽었다.","The second read starts at position 500 and spans 300 bases. It stops at position 201."],
+["1번부터 200번까지는 한 가닥만, 나머지 300곳은 두 가닥을 모두 읽었다.","Positions 1–200 rely on a single strand. The other 300 positions have two calls to compare."],
+["첫 가닥의 C 맞은편에서 A를 읽었다. A의 짝염기는 T이므로 C와 다르다.","Suppose one C faces an A. After orientation correction the calls disagree, C versus T."],
+["이 한 곳을 뺀 299곳에서는 두 판독이 일치한다.","If that was the only disagreement, 299 positions have support for the same base from both strands."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["둘째 가닥을 나타내는 화살표는 500번에서 출발해 201번에서 멈춘다. 두 가닥에서 모두 읽은 300 bp 중 한 곳에서 C 맞은편에 A가 있다. 서열의 방향을 맞췄을 때 한쪽은 C, 다른 쪽은 T인 이 위치를 제외하면 두 서열은 299곳에서 일치한다.","A second read covers positions 500 through 201 of a 500 bp fragment. One disagreement among the 300 paired positions leaves 299 matching positions."])
+ alt:({L})=>L(...["첫 가닥은 1번부터 500번까지, 둘째 가닥은 500번부터 201번까지 읽었다. 두 가닥을 모두 읽은 300곳 중 한 곳에서 C 맞은편에 A가 나왔다. 두 서열의 방향을 맞추면 이곳에서는 C와 T가 서로 다르고 나머지 299곳에서는 두 판독이 일치한다.","A second read covers positions 500 through 201 of a 500 bp fragment. One disagreement among the 300 paired positions leaves 299 matching positions."])
 })
 })()
 </script>

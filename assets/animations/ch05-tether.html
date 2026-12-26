@@ -6,7 +6,7 @@
 <title>가닥을 펼칠 때 두 고정점 사이의 거리</title>
 </head>
 <body>
-<noscript><img src="ch05-tether.png" alt="뉴클레오타이드 하나에 긴 연결부의 양 끝이 붙은 곳을 검은 점으로 표시했다. 두 점 사이의 짧은 결합이 끊어져도 보라색 표지가 달린 연결부는 그대로다. 접혔던 연결부가 펼쳐지면 두 점 사이의 거리가 늘어난다. 이때 연결부 자체의 길이와 표지 수는 바뀌지 않는다." style="width:100%"></noscript>
+<noscript><img src="ch05-tether.png" alt="두 검은 점 사이의 짧은 결합이 끊어져도 보라색 표지가 달린 긴 연결부는 양쪽에 붙어 있다. 접힌 연결부가 펼쳐지면 두 점 사이의 거리가 늘어난다. 연결부 자체의 길이와 표지 수는 그대로다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -85,15 +85,15 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["뉴클레오타이드 하나에 긴 연결부의 양 끝이 붙은 곳을 검은 점 두 개로 표시했다.","Suppose both ends of a long tether attach to one nucleotide. Mark each attachment site with a black dot."],
-["두 점 사이를 바로 건너갈 수도 있고, 긴 연결부를 따라 표지를 거쳐 갈 수도 있다.","The two sites are connected directly and also through a longer tether carrying a reporter."],
-["짧은 쪽의 결합이 끊어져도 긴 연결부의 양 끝은 그대로 붙어 있다.","When the short link breaks, both ends of the long tether stay attached."],
-["두 점이 멀어지면 접혔던 긴 부분이 펼쳐진다.","As the attachment sites move apart, the folded tether opens out."],
-["표지가 붙은 긴 연결부는 여전히 두 점을 잇고 있다.","The route past the reporter still leads on to the next position."]]
+const cues=[["검은 점 두 개는 긴 연결부의 양 끝이 붙은 곳이다.","Suppose both ends of a long tether attach to one nucleotide. Mark each attachment site with a black dot."],
+["두 점을 잇는 선이 두 개다. 긴 선에 보라색 표지가 달려 있다.","The two sites are connected directly and also through a longer tether carrying a reporter."],
+["짧은 결합이 끊어진다. 긴 연결부의 양 끝은 그대로 붙어 있다.","When the short link breaks, both ends of the long tether stay attached."],
+["접혀 있던 연결부가 펼쳐지면서 두 점이 멀어진다.","As the attachment sites move apart, the folded tether opens out."],
+["두 점은 멀어졌지만 긴 연결부 자체의 길이는 그대로다.","The route past the reporter still leads on to the next position."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["뉴클레오타이드 하나에 긴 연결부의 양 끝이 붙은 곳을 검은 점으로 표시했다. 두 점 사이의 짧은 결합이 끊어져도 보라색 표지가 달린 연결부는 그대로다. 접혔던 연결부가 펼쳐지면 두 점 사이의 거리가 늘어난다. 이때 연결부 자체의 길이와 표지 수는 바뀌지 않는다.","The two black dots mark attachment sites on a single X-NTP unit. After the short link opens, the longer tether still joins the sites. Its contour length and reporter count stay fixed."])
+ alt:({L})=>L(...["두 검은 점 사이의 짧은 결합이 끊어져도 보라색 표지가 달린 긴 연결부는 양쪽에 붙어 있다. 접힌 연결부가 펼쳐지면 두 점 사이의 거리가 늘어난다. 연결부 자체의 길이와 표지 수는 그대로다.","The two black dots mark attachment sites on a single X-NTP unit. After the short link opens, the longer tether still joins the sites. Its contour length and reporter count stay fixed."])
 })
 })()
 </script>

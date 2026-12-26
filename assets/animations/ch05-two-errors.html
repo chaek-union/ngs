@@ -11,7 +11,7 @@
 <script>
 (() => {
   const {phase, clamp, mix} = motion
-  const cues = [[0, "같은 위치를 DNA 분자 스무 개에서 읽었다.", "Consider one site read on twenty molecules."], [5, "열아홉 번은 C로, 한 번은 T로 읽었다.", "Nineteen records show C. One shows T."], [10, "이 모의 자료에서 T는 C를 잘못 읽은 결과다.", "The T was an error in this example."], [15, "그 T를 C로 고쳐 유전형을 다시 살핀다.", "Correct the T and examine the genotype again."], [20, "T를 C로 고치면 염기를 잘못 읽은 횟수는 한 번 줄어든다. 이 표본의 유전형은 고치기 전에도 고친 뒤에도 C/C로 판정했다.", "One base error disappears. The genotype remains C/C at this simulated site."]]
+  const cues = [[0, "DNA 분자 스무 개에서 같은 위치를 읽었다.", "Consider one site read on twenty molecules."], [5, "열아홉 번은 C로, 한 번은 T로 읽었다.", "Nineteen records show C. One shows T."], [10, "이 예에서는 C 하나를 T로 잘못 읽었다.", "The T was an error in this example."], [15, "두 번째 그림에서는 마지막 칸의 T를 C로 고쳤다.", "Correct the T and examine the genotype again."], [20, "이제 스무 칸이 모두 C다. 유전형 판정은 여전히 C/C다.", "One base error disappears. The genotype remains C/C at this simulated site."]]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],

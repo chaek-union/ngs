@@ -6,7 +6,7 @@
 <title>전압과 전류를 같은 시간축에서 읽는 법</title>
 </head>
 <body>
-<noscript><img src="ch05-step.png" alt="전압이 일정할 때 전류가 잠깐 흔들렸지만 통로 안에는 여전히 200번째 표지가 있었다. 그 뒤 전압을 잠시 높여 201번째 표지가 들어왔을 때는 오히려 전류가 거의 달라지지 않았다. 전류만 보면 두 표지를 잇따라 읽었는지, 한 표지를 오래 읽었는지 알기 어렵다." style="width:100%"></noscript>
+<noscript><img src="ch05-step.png" alt="처음 전류가 잠깐 커졌을 때도 통로 안에는 200번째 표지가 있었다. 그림에서는 그 뒤 전압을 잠시 높였을 때 201번째 표지가 들어왔다. 전압을 원래대로 낮추자 처음과 비슷한 전류가 흘렀다. 전압과 전류 기록만으로는 표지가 바뀌었는지 알기 어렵다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -99,14 +99,14 @@ function stage(p,time,{narrow,L,font}){
 
 }
 const cues=[["200번째 표지가 통로 안에 있는 동안 전류를 여러 번 측정한다.","Suppose reporter 200 stays in the pore while the current is sampled repeatedly."],
-["전류가 잠깐 달라졌다가 비슷한 값으로 돌아온다. 전압은 내내 그대로였다.","A brief change in current subsides. The voltage has held steady throughout."],
-["전압을 잠시 높이자 다음 표지가 통로에 들어왔다.","Suppose the next brief voltage increase advances the molecule by one position."],
-["201번째 표지에서도 직전과 비슷한 전류가 흐른다.","Reporter 201 produces a current similar to the earlier level."],
-["전압을 바꾼 시각과 대조하면 전류가 잠시 흔들린 때와 다음 표지로 넘어간 때를 구별할 수 있다.","Aligning the voltage trace separates a fluctuation within a position from the move to another position."]]
+["전류가 잠깐 커졌다. 전압은 그대로이고 통로 안에는 아직 200번째 표지가 있다.","A brief change in current subsides. The voltage has held steady throughout."],
+["이 그림에서는 전압을 잠시 높였을 때 201번째 표지가 들어왔다.","Suppose the next brief voltage increase advances the molecule by one position."],
+["전압을 다시 낮춘 뒤의 전류는 200번째 표지 때와 비슷하다.","Reporter 201 produces a current similar to the earlier level."],
+["전압을 높인 시각은 알 수 있다. 두 기록만으로는 표지가 바뀌었는지 알기 어렵다.","Aligning the voltage trace separates a fluctuation within a position from the move to another position."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["전압이 일정할 때 전류가 잠깐 흔들렸지만 통로 안에는 여전히 200번째 표지가 있었다. 그 뒤 전압을 잠시 높여 201번째 표지가 들어왔을 때는 오히려 전류가 거의 달라지지 않았다. 전류만 보면 두 표지를 잇따라 읽었는지, 한 표지를 오래 읽었는지 알기 어렵다.","Current briefly fluctuates while reporter 200 remains in the pore. A voltage pulse advances the molecule by one position in this example. Reporter 201 then produces a similar current."])
+ alt:({L})=>L(...["처음 전류가 잠깐 커졌을 때도 통로 안에는 200번째 표지가 있었다. 그림에서는 그 뒤 전압을 잠시 높였을 때 201번째 표지가 들어왔다. 전압을 원래대로 낮추자 처음과 비슷한 전류가 흘렀다. 전압과 전류 기록만으로는 표지가 바뀌었는지 알기 어렵다.","Current briefly fluctuates while reporter 200 remains in the pore. A voltage pulse advances the molecule by one position in this example. Reporter 201 then produces a similar current."])
 })
 })()
 </script>

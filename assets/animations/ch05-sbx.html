@@ -12,17 +12,17 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"주형에서 중합효소가 차례로 만나는 염기는 T, G, A다.","Suppose the template presents T, G and A in order."],
-    [4,"주형과 짝을 이루는 X-NTP마다 새 가닥의 염기를 알리는 표지가 달려 있다.","Each complementary X-NTP carries a reporter for the base entering the new strand."],
-    [10,"표지가 가리키는 새 가닥의 염기는 차례로 A, C, T다.","The three reporters encode A, C and T in synthesis order."],
-    [14,"가닥이 확장되면서 표지 사이의 물리적 간격이 늘어난다.","Expansion increases the physical spacing between reporters."],
-    [22,"확장한 뒤에도 표지 세 개의 순서는 A, C, T로 유지된다.","The expanded strand still carries three reporters in A, C, T order."]
+    [0,"주형의 염기는 왼쪽부터 T, G, A다.","Suppose the template presents T, G and A in order."],
+    [4,"새 가닥에 붙는 X-NTP에는 염기마다 다른 표지가 달려 있다.","Each complementary X-NTP carries a reporter for the base entering the new strand."],
+    [10,"주형의 G 맞은편에 C가 붙었다. 그 아래 동그라미가 C 표지다.","The three reporters encode A, C and T in synthesis order."],
+    [14,"가닥이 펼쳐지면서 세 표지가 서로 멀어진다.","Expansion increases the physical spacing between reporters."],
+    [22,"펼친 뒤에도 표지는 왼쪽부터 A, C, T 순이다.","The expanded strand still carries three reporters in A, C, T order."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("주형의 T, G, A에 맞춰 새 가닥에 A, C, T가 들어가면 각 염기에 대응하는 표지도 같은 순서로 놓인다. 가닥을 확장해 표지 사이의 거리를 늘려도 판독할 표지는 세 개다.", "Suppose the template presents T, G and A in order. Each complementary X-NTP carries a reporter for the base entering the new strand. The three reporters encode A, C and T in synthesis order. Expansion increases the physical spacing between reporters. The expanded strand still carries three reporters in A, C, T order."),
+    alt: ({L}) => L("주형의 T, G, A 맞은편에 A, C, T가 차례로 붙는다. 가닥을 펼치면 표지 사이가 멀어져도 세 표지의 순서는 A, C, T로 그대로다.", "Suppose the template presents T, G and A in order. Each complementary X-NTP carries a reporter for the base entering the new strand. The three reporters encode A, C and T in synthesis order. Expansion increases the physical spacing between reporters. The expanded strand still carries three reporters in A, C, T order."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)
