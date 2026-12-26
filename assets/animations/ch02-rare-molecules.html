@@ -9,23 +9,23 @@
 <script>
 const cues=[
   [
-    "분자의 1%에 A 하나가 빠진 결실이 있다고 하자. 처음 뽑은 분자에 결실이 없을 확률은 99%다.",
+    "분자 100개 중 하나꼴로 A가 하나 빠져 있다. 한 개를 뽑으면 결실이 없을 확률은 99%다.",
     "Assume 1% carry a deletion. One draw misses it with probability 99%."
   ],
   [
-    "서로 독립적으로 20개를 뽑는다. 모두 결실이 없을 확률은 약 82%다.",
+    "무작위로 20개를 뽑으면 결실을 한 번도 못 볼 확률이 약 82%다.",
     "With 20 molecules, the chance of missing it is about 82%."
   ],
   [
-    "각 분자를 열 번씩 읽어도 뽑은 분자는 20개다. 확률은 그대로다.",
+    "그 20개를 열 번씩 다시 읽어도 처음에 뽑은 분자는 그대로다.",
     "Ten passes per molecule still give 20 molecules."
   ],
   [
-    "서로 다른 분자를 더 뽑는다. 매번 이전 확률에 0.99를 곱한다.",
+    "새 분자를 하나씩 더 뽑을 때마다 결실을 못 볼 확률에 0.99를 곱한다.",
     "Each new draw multiplies the previous probability by 0.99."
   ],
   [
-    "100개를 뽑아도 결실이 있는 분자가 하나도 없을 확률은 약 37%다.",
+    "100개를 뽑아도 결실을 한 번도 못 볼 확률이 약 37%다.",
     "Even 100 draws miss it about 37% of the time."
   ]
 ]

@@ -9,23 +9,23 @@
 <script>
 const cues=[
   [
-    "어댑터를 빼고 분자마다 150 kb를 읽는다고 해 보자.",
+    "한 분자에서 어댑터를 빼고 150 kb를 합성한다고 하자.",
     "Allow 150 kb of synthesis per molecule, excluding adapters."
   ],
   [
-    "15 kb씩 나누면 열 구간이 생긴다.",
+    "15 kb짜리 인서트라면 끝에서 끝까지 열 번 읽는다.",
     "Divide by 15 kb to get ten passes."
   ],
   [
-    "길이가 5 kb라면 서른 번을 지날 수 있다.",
+    "5 kb짜리는 150 kb를 합성하는 동안 서른 번 읽을 수 있다.",
     "A 5 kb insert gives thirty passes."
   ],
   [
-    "25 kb인 조각은 여섯 번만 지난다.",
+    "25 kb짜리는 여섯 번만 읽는다.",
     "A 25 kb insert gives only six."
   ],
   [
-    "두 조각의 평균 길이만으로는 각 분자의 패스 수를 알 수 없다.",
+    "5 kb와 25 kb의 평균은 15 kb다. 하지만 열 번 읽은 분자는 하나도 없다.",
     "The mean length hides the difference between molecules."
   ]
 ]

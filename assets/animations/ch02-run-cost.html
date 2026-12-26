@@ -9,23 +9,23 @@
 <script>
 const cues=[
   [
-    "A가 이어진 구간을 다섯 번 읽었다고 해 보자.",
+    "같은 분자를 다섯 번 읽었더니 A가 두 개에서 네 개까지 나왔다.",
     "Suppose five passes span a run of A bases."
   ],
   [
-    "A가 두 개인 후보의 끝에 선을 긋는다.",
+    "실제로 A가 두 개라면 각 줄은 이 선에서 끝나야 한다.",
     "Mark the end of the two-base candidate."
   ],
   [
-    "이 선을 넘어선 A는 모두 네 개다.",
+    "선을 넘어선 A가 첫째 줄에 하나, 셋째 줄에 하나, 넷째 줄에 두 개다.",
     "Four extra bases extend beyond the line."
   ],
   [
-    "후보를 한 글자 늘리면 두 줄에서 A가 모자란다.",
+    "A가 세 개라면 둘째와 다섯째 줄에서 하나씩 모자란다.",
     "Extend the candidate. Two passes now fall short."
   ],
   [
-    "이번에는 모자란 두 개와 남는 한 개를 더한다.",
+    "넷째 줄의 여분까지 합치면 고칠 글자가 네 개에서 세 개로 줄어든다.",
     "Count two missing bases and one extra base."
   ]
 ]
@@ -75,7 +75,7 @@ const paint=function paint(c,t,{narrow:n,L,font}){
 }
 conceptAnimation({
  seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
- alt:({L})=>L("각 줄 끝의 수는 후보와 판독 사이에서 더하거나 빼야 하는 A의 개수다. 한 칸에 같은 비용을 매긴 예만으로 실제 판독의 우도를 알 수는 없다.",cues.map(c=>c[1]).join(" ")),
+ alt:({L})=>L("각 줄 끝의 숫자는 그 줄을 후보 서열과 같게 만들려면 A를 몇 개 넣거나 빼야 하는지 나타낸다.",cues.map(c=>c[1]).join(" ")),
  caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
 })
 </script></body></html>

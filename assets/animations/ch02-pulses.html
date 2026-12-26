@@ -88,11 +88,11 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["두 기록에서 첫 번째 A의 형광 신호가 동시에 나타났다가 동시에 사라진다.","Suppose the first A pulse starts and ends at the same time in both records."],
-["첫 기록에서는 곧 두 번째 A의 신호가 나타난다. 둘째 기록에서는 조금 더 기다려야 한다.","The second A lights up early in the first record. In the other record, the signal stays low."],
-["둘째 기록에서도 같은 색 형광이 나타난다. 두 기록에서 신호가 사라지는 시각은 같다.","The second record now shows the same color. Both final pulses end together."],
-["첫 신호가 끝나고 다음 신호가 시작되기까지의 간격이 IPD다. 이 값은 두 번째 A에 기록된다.","IPD measures the gap from the end of the preceding pulse. It belongs to the following A."],
-["형광이 지속된 시간이 PW다. 서열 AA만 보면 두 기록의 이런 차이는 알 수 없다.","Pulse width, or PW, measures time with the signal on. Both records yield the same two bases."]]
+const cues=[["위아래 모두 첫 A의 형광이 동시에 켜졌다가 동시에 꺼진다.","Suppose the first A pulse starts and ends at the same time in both records."],
+["위쪽에서는 곧바로 둘째 A가 빛난다. 아래쪽은 아직 어둡다.","The second A lights up early in the first record. In the other record, the signal stays low."],
+["아래쪽의 둘째 A는 늦게 빛나기 시작했지만 위쪽과 동시에 꺼진다.","The second record now shows the same color. Both final pulses end together."],
+["첫 펄스가 끝나고 다음 펄스가 시작될 때까지의 시간이 IPD다. 아래쪽이 더 길다.","IPD measures the gap from the end of the preceding pulse. It belongs to the following A."],
+["한 번 빛나는 시간이 PW다. 둘째 A의 PW는 아래쪽이 더 짧다.","Pulse width, or PW, measures time with the signal on. Both records yield the same two bases."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),

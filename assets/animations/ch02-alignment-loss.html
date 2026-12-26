@@ -9,23 +9,23 @@
 <script>
 const cues=[
   [
-    "정답에는 A가 여섯 개, 예측에는 다섯 개 있다고 하자. 두 줄이 모두 GTC로 끝난다.",
+    "정답에는 A가 여섯 개인데 다섯 개만 읽었다. 끝의 GTC는 두 줄이 같다.",
     "Assume the prediction is one A short. Both end in GTC."
   ],
   [
-    "같은 번호끼리 비교하면 정답의 여섯 번째 A 아래에 G가 온다.",
+    "왼쪽부터 맞추면 여섯 번째 A 밑에 G가 온다.",
     "By index, G faces the last A."
   ],
   [
-    "뒤따르는 T와 C도 한 칸씩 어긋난다. 마지막 C에는 짝이 없다.",
+    "뒤의 T와 C도 한 칸씩 어긋나고 마지막 C에는 짝이 없다.",
     "The shift affects four columns."
   ],
   [
-    "예측한 GTC를 함께 오른쪽으로 옮긴다. A 하나가 들어갈 자리가 열린다.",
+    "아래쪽 GTC를 한 칸 밀어 A 하나가 들어갈 자리를 비운다.",
     "Slide GTC to the right to allow a gap."
   ],
   [
-    "빈칸 하나로 GTC가 모두 맞는다. 훈련할 때 정렬을 고려하는 이유다.",
+    "틀린 듯 보이던 GTC가 모두 맞는다. 빠진 A 하나만 남는다.",
     "One gap restores all three matches. Training accounts for alignment."
   ]
 ]
