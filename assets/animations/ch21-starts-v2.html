@@ -6,7 +6,7 @@
 <title>전사 시작점에 맞춘 신호와 배경</title>
 </head>
 <body>
-<noscript><img src="ch21-starts.png" alt="유전자 3개에서 각 전사 시작점으로부터 같은 거리에 삽입된 어댑터 수를 합산했다. 전사 시작점에서 합계는 두 자료 모두 200이다. 주변의 최솟값이 20과 50이므로 각각의 최솟값으로 나눈 시작점의 신호는 10과 4다." style="width:100%"></noscript>
+<noscript><img src="ch21-starts-v2.png" alt="유전자 3개의 전사 방향과 시작점을 맞춘 뒤 상류와 하류에서 각각 거리가 같은 위치끼리 삽입 횟수를 더했다. 시작점의 합은 두 자료 모두 200이다. 최솟값은 자료 1에서 20이고 자료 2에서 50이다. 200을 각 자료의 최솟값으로 나누면 각각 10과 4가 된다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -50,7 +50,7 @@ function stage(p,time,{narrow,L,font}){
  const counts=[6,7,7].map(offset=>heights.map(h=>offset+h))
  const sum=heights.map((_,i)=>counts.reduce((n,a)=>n+a[i],0))
  const max=Math.max(...sum),min=Math.min(...sum)
- paper(0,L('시작점 정렬','Aligned starts'),()=>{
+ paper(0,L('유전자별 전사 시작점','Aligned starts'),()=>{
   const q=k(4,10)
   counts.forEach((arr,i)=>{
    const x=166+[-40,34,-15][i]*(1-q),y=106+i*60
@@ -60,7 +60,7 @@ function stage(p,time,{narrow,L,font}){
   })
   fade(q,()=>{text('TSS',166,246,13,gray);text('0',166,263,13,teal)})
  },sim)
- paper(1,L('최솟값으로 나눈 높이','Relative height'),()=>{
+ paper(1,L('최솟값으로 나눈 삽입 횟수의 합','Relative height'),()=>{
   const q=k(10,16),s=k(21,26)
   ;[min,50].forEach((lo,j)=>{
    const f=j?s:q,c=j?plum:teal,y=145+j*103
@@ -79,15 +79,15 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["세로선은 유전자 3개의 전사 시작점을 각각 나타낸다.","Suppose three genes have different transcription start sites. Each marker locates one start site."],
-["세 시작점을 거리 0에 맞추면 시작점에서 같은 거리만큼 떨어진 삽입 위치가 일치한다.","Aligning the three starts places insertions at the same relative distance in one column."],
-["거리별로 삽입 수를 합산하니 시작점에서 200, 가장 낮은 곳에서 20이었다.","The summed profile reaches 200 at the center and 20 at its lowest point."],
-["가장 낮은 신호를 기준으로 하면 시작점의 높이는 200을 20으로 나눈 10이다.","Dividing by the minimum gives a relative height of 200 over 20, or 10."],
-["다른 자료에서 같은 200을 최솟값 50으로 나누면 4가 된다. 시작점에서 관측한 삽입 수는 같다.","With the same center and a minimum of 50, the normalized height is 4. The center count is unchanged."]]
+const cues=[["세로선은 유전자 3개의 전사 시작점을 표시한다. 막대의 높이는 그 위치에서 어댑터가 삽입된 횟수다.","Suppose three genes have different transcription start sites. Each marker locates one start site."],
+["전사 방향을 맞추고 시작점을 0에 놓는다. 상류와 하류에서 각각 거리가 같은 막대끼리 한 열에 모인다.","Aligning the three starts places insertions at the same relative distance in one column."],
+["자료 1에서 한 열씩 삽입 횟수를 더하면 시작점의 합은 200이고 가장 작은 합은 20이다.","The summed profile reaches 200 at the center and 20 at its lowest point."],
+["각 열의 합을 최솟값 20으로 나눈다. 시작점의 막대 높이는 200을 20으로 나눈 10이다.","Dividing by the minimum gives a relative height of 200 over 20, or 10."],
+["자료 2에서도 시작점의 합은 200이다. 이 자료의 최솟값은 50이므로 200을 50으로 나누면 4다.","With the same center and a minimum of 50, the normalized height is 4. The center count is unchanged."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["유전자 3개에서 각 전사 시작점으로부터 같은 거리에 삽입된 어댑터 수를 합산했다. 전사 시작점에서 합계는 두 자료 모두 200이다. 주변의 최솟값이 20과 50이므로 각각의 최솟값으로 나눈 시작점의 신호는 10과 4다.","Three insertion tracks align at the transcription start site. A signal of 200 gives normalized heights of 10 and 4 with minima of 20 and 50."])
+ alt:({L})=>L(...["유전자 3개의 전사 방향과 시작점을 맞춘 뒤 상류와 하류에서 각각 거리가 같은 위치끼리 삽입 횟수를 더했다. 시작점의 합은 두 자료 모두 200이다. 최솟값은 자료 1에서 20이고 자료 2에서 50이다. 200을 각 자료의 최솟값으로 나누면 각각 10과 4가 된다.","Three insertion tracks align at the transcription start site. A signal of 200 gives normalized heights of 10 and 4 with minima of 20 and 50."])
 })
 })()
 </script>

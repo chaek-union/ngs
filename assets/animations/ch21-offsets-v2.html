@@ -6,7 +6,7 @@
 <title>Tn5 절단 위치를 보정한 조각의 좌표</title>
 </head>
 <body>
-<noscript><img src="ch21-offsets.png" alt="Tn5가 두 가닥을 자르는 위치는 9 bp 어긋난다. 이 차이를 보정하면 정렬 구간 [100, 200)은 조각 파일에서 [104, 195)로 표시된다. 이 구간에 포함되는 마지막 염기는 194번이다." style="width:100%"></noscript>
+<noscript><img src="ch21-offsets-v2.png" alt="Tn5가 두 가닥을 자르는 위치는 9 bp 어긋난다. 정렬 구간 [100, 200)의 시작값에 4를 더하고 끝값에서 5를 뺀다. 조각 파일에 적는 구간은 [104, 195)이고 마지막 염기는 194번이다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -59,10 +59,10 @@ function stage(p,time,{narrow,L,font}){
   fade(k(2,6),()=>{
    line(u,91,u,119,red,3);line(v,127,v,155,red,3)
    span(u,v,166,'9 bp')
-   text(L('삽입 한 곳의 확대도','One insertion, enlarged'),166,236,14,teal)
+   text(L('Tn5가 한 번 작용한 곳','One insertion, enlarged'),166,236,14,teal)
   })
  },'Tn5')
- paper(1,L('파일의 양 끝 좌표','Interval boundaries'),()=>{
+ paper(1,L('조각의 시작값과 끝값','Interval boundaries'),()=>{
   ;[[a,b,'BAM',blue,94],[start,end,'fragments.tsv.gz',mint,194]].forEach(([l,r,s,c,y],i)=>{
    text(i&&time<22?L('보정 중','Adjusting'):s,21,y-32,14,ink,'left')
    box(x(a),y,260,8,pale);box(x(l),y,x(r)-x(l),8,c)
@@ -71,20 +71,20 @@ function stage(p,time,{narrow,L,font}){
   })
   fade(k(10,12),()=>text('+4',62,145,13,teal))
   fade(k(16,18),()=>text('−5',269,145,13,teal))
-  fade(k(22,25),()=>text(L('포함한 염기   ','Included bases   ')+start+' – '+(end-1),166,257,15,teal))
+  fade(k(22,25),()=>text(L('구간에 속한 염기   ','Included bases   ')+start+' – '+(end-1),166,257,15,teal))
  },sim)
 
 
 }
-const cues=[["0부터 번호를 매긴 정렬 구간 [100, 200)은 100번을 포함하고 200번을 제외한다.","Consider the aligned interval from 100 to 200 in zero-based, half-open coordinates."],
-["한 번의 삽입에서 두 가닥을 자른 위치가 9 bp 어긋난다.","At an insertion, the two DNA strands are cut nine base pairs apart."],
-["시작 좌표에 4 bp를 더하면 104다.","Shifting the left boundary four bases to the right gives 104."],
-["끝 좌표에서 5 bp를 빼면 195다.","Moving the right boundary five bases to the left gives 195."],
-["두 좌표의 차이는 91 bp다. 구간에 포함되는 마지막 염기는 194번이다.","The interval spans 91 bp. Its final included base is 194."]]
+const cues=[["염기 번호를 0부터 매기면 정렬 구간 [100, 200)은 100번에서 시작해 200번 바로 앞에서 끝난다.","Consider the aligned interval from 100 to 200 in zero-based, half-open coordinates."],
+["Tn5가 한 곳에 작용하면 두 가닥의 절단점이 9 bp 어긋난다. 그 가운데를 삽입점으로 표시한다.","At an insertion, the two DNA strands are cut nine base pairs apart."],
+["100번부터 9개 염기를 세면 다섯 번째인 104번이 한가운데에 있다. 시작값에 4 bp를 더한 위치다.","Shifting the left boundary four bases to the right gives 104."],
+["오른쪽 끝값 200은 마지막 염기 바로 다음 번호다. 200에서 5 bp를 빼면 삽입점은 195번이다.","Moving the right boundary five bases to the left gives 195."],
+["보정한 구간의 길이는 91 bp다. 195번 바로 앞에서 끝나므로 마지막 염기는 194번이다.","The interval spans 91 bp. Its final included base is 194."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["Tn5가 두 가닥을 자르는 위치는 9 bp 어긋난다. 이 차이를 보정하면 정렬 구간 [100, 200)은 조각 파일에서 [104, 195)로 표시된다. 이 구간에 포함되는 마지막 염기는 194번이다.","An aligned interval from 100 to 200 becomes [104,195) after the two boundary shifts. Its final covered base is 194."])
+ alt:({L})=>L(...["Tn5가 두 가닥을 자르는 위치는 9 bp 어긋난다. 정렬 구간 [100, 200)의 시작값에 4를 더하고 끝값에서 5를 뺀다. 조각 파일에 적는 구간은 [104, 195)이고 마지막 염기는 194번이다.","An aligned interval from 100 to 200 becomes [104,195) after the two boundary shifts. Its final covered base is 194."])
 })
 })()
 </script>

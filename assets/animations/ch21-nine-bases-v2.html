@@ -6,7 +6,7 @@
 <title>두 DNA 조각에 같은 9 bp가 생기는 과정</title>
 </head>
 <body>
-<noscript><img src="ch21-nine-bases.png" alt="100∼108번의 위 가닥은 오른쪽 조각에, 아래 가닥은 왼쪽 조각에 남는다. 각 조각에서 중합효소가 짧은 가닥을 연장하면 두 조각에 같은 9 bp가 생긴다." style="width:100%"></noscript>
+<noscript><img src="ch21-nine-bases-v2.png" alt="100번부터 108번까지 위 가닥은 오른쪽 조각에 남고 아래 가닥은 왼쪽 조각에 남는다. 중합효소가 각 조각에서 짧은 가닥을 연장하면 두 조각에 같은 9 bp가 생긴다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
@@ -28,21 +28,21 @@
   const steps=products.map(d=>d.bases.map(n=>({n,letter:complement[d.template[n-origin]]})))
   const start=11.5, cycle=1.42, end=start+length*cycle
   const cues=[
-    [0,'가상 서열에서 Tn5가 위 가닥의 100번 A와 아래 가닥의 108번 C에 어댑터를 하나씩 붙였다고 하자.',
+    [0,'Tn5가 위 가닥의 100번 A와 아래 가닥의 108번 C에 어댑터를 하나씩 붙였다고 하자.',
        'Suppose Tn5 has joined one adapter to A at position 100 on the upper strand and another to C at 108 on the lower strand.'],
-    [4.5,'두 조각을 떼어 보면 100∼108번의 위 가닥은 오른쪽 조각에 남고 아래 가닥은 왼쪽 조각에 남는다.',
+    [4.5,'두 조각이 갈라지면 100∼108번에서 위 가닥은 오른쪽 조각에 남고 아래 가닥은 왼쪽 조각에 남는다.',
        'As the fragments separate, the upper strand at positions 100–108 stays with the right fragment. The lower strand stays with the left fragment.'],
-    [8.5,'짧은 가닥의 3′ 끝을 찾아보자. 오른쪽 조각에서는 109번 A, 왼쪽 조각에서는 99번 C다.',
+    [8.5,'짧은 가닥의 3′ 끝은 오른쪽 조각에서 109번 A이고 왼쪽 조각에서 99번 C다.',
        'Find the 3′ ends of the shorter strands. They end at A at 109 on the right fragment and C at 99 on the left.'],
-    [11.5,'오른쪽 조각에서 DNA 중합효소는 108번 G와 짝을 이룰 C를 붙인다. 왼쪽 조각에서는 100번 T에 맞춰 A를 붙인다.',
+    [11.5,'DNA 중합효소가 오른쪽 조각에서는 108번 G 맞은편에 C를 붙이고 왼쪽 조각에서는 100번 T 맞은편에 A를 붙인다.',
        'On the right fragment, DNA polymerase adds C opposite G at 108. On the left fragment, it adds A opposite T at 100.'],
-    [16,'새로 붙은 염기가 다음 염기를 받을 3′ 끝이 된다. 두 가닥 모두 5′에서 3′ 방향으로 자란다.',
+    [16,'새로 붙은 뉴클레오타이드의 3′ 끝에 다음 뉴클레오타이드가 붙는다. 두 가닥 모두 5′에서 3′ 방향으로 자란다.',
        'Each added nucleotide provides the next 3′ end. Both strands grow in the 5′ to 3′ direction.'],
-    [21,'오른쪽 조각에서는 100번을 향해 왼쪽으로, 왼쪽 조각에서는 108번을 향해 오른쪽으로 합성이 진행된다.',
+    [21,'오른쪽 조각의 아래 가닥은 왼쪽으로 100번까지, 왼쪽 조각의 위 가닥은 오른쪽으로 108번까지 자란다.',
        'Synthesis proceeds leftward toward 100 on the right fragment and rightward toward 108 on the left fragment.'],
-    [25,'100번의 A를 비교해 보자. 오른쪽 조각에는 처음부터 있던 A가 남았고 왼쪽 조각에는 새로 붙인 A가 있다.',
+    [25,'오른쪽 조각의 100번 A는 원래 있던 염기다. 왼쪽 조각의 100번 A는 중합효소가 T에 맞춰 새로 붙였다.',
        'Compare the two As at 100. The right fragment kept the original A. The left fragment carries a newly synthesized A.'],
-    [29,'두 조각에서 각각 한 가닥씩 새로 합성한 결과, 100번부터 108번까지 같은 9 bp가 두 조각에 모두 들어 있다.',
+    [29,'각 조각에서 한 가닥씩 새로 자라면서 100번부터 108번까지 두 조각에 같은 9 bp가 생겼다.',
        'Each fragment now has one newly synthesized strand across positions 100–108. Both carry the same nine base pairs.']
   ]
   function paint(c,t,{narrow:N,L,font}) {
@@ -147,7 +147,7 @@
     const heading=t<4.6?L('엇갈린 두 절단점','Staggered cuts')
       : t<10.5?L('서로 다른 조각에 남은 두 가닥','Separated strands')
       : t<25?L('3′ 끝에서 자라는 두 가닥','Growth at the 3′ ends')
-      : L('두 조각에 한 벌씩 생긴 9 bp','The same 9 bp in both fragments')
+      : L('두 조각에 공통인 9 bp','The same 9 bp in both fragments')
     text(heading,edge,34,N?15:19,ink,'left',700)
     text(L('가상 서열','Example'),W-edge,34,N?11.5:13,gray,'right',500)
     line(edge,54,W-edge,54,pale,1.2)
@@ -230,7 +230,7 @@
         c.translate(s*move,0)
         const v=mid+s*54
         text(right?L('오른쪽 조각','Right fragment'):L('왼쪽 조각','Left fragment'),edge,v,N?13:16,teal,'left',700)
-        const tag=right?L('원래 위 가닥','Original upper strand'):L('원래 아래 가닥','Original lower strand')
+        const tag=right?L('위 가닥(주형)','Original upper strand'):L('아래 가닥(주형)','Original lower strand')
         text(tag,cx,v,N?12:14,gray)
         const amount=completed===length?length+' bp':L('합성 ','New ')+completed+' / '+length
         text(amount,W-edge,v,N?13:15,violet,'right',700)
@@ -298,10 +298,11 @@
       withAlpha(p(end+.37,end+1.02),()=>{
         const a=x(anchor)+s*pitch*.52, b=x(last)
         const v=mid-s*54
-        arrow(a,v,b)
-        const fresh=right?L('새 아래 가닥','New lower strand'):L('새 위 가닥','New upper strand')
-        const pad=L(N?37:48,N?51:62)
-        rect(cx-pad,v-9,2*pad,18,3,white)
+        const fresh=right?L('새로 합성한 가닥','New lower strand'):L('새로 합성한 가닥','New upper strand')
+        const pad=L(N?46:57,N?51:62)
+        const dir=Math.sign(b-a)
+        line(a,v,cx-dir*pad,v,violet,2.1)
+        arrow(cx+dir*pad,v,b)
         text(fresh,cx,v+.4,N?12:14,violet)
         text('5′',a-s*14,v+1,13,violet)
         text('3′',b+s*15,v+1,13,violet)
@@ -320,7 +321,7 @@
     setup(){},
     paint,
     caption(t,{L}){const [,ko,en]=cues.filter(([a])=>a<=t).pop(); return L(ko,en)},
-    alt:({L})=>L('Tn5가 위 가닥의 100번 A와 아래 가닥의 108번 C에 어댑터를 붙였다. 100∼108번의 원래 위 가닥은 오른쪽 조각에, 아래 가닥은 왼쪽 조각에 남는다. 중합효소가 두 조각에서 짧은 가닥의 3′ 끝을 각각 아홉 염기씩 연장하면 같은 9 bp가 두 조각에 생긴다.',
+    alt:({L})=>L('Tn5가 위 가닥의 100번 A와 아래 가닥의 108번 C에 어댑터를 하나씩 붙였다. 100∼108번에서 위 가닥은 오른쪽 조각에 남고 아래 가닥은 왼쪽 조각에 남는다. 중합효소가 각 조각에서 짧은 가닥의 3′ 끝에 염기를 9개씩 붙이면 두 조각에 같은 9 bp가 생긴다.',
       'Tn5 joins adapters at A100 on the upper strand and C108 on the lower strand. The upper strand of the nine-base region remains on the right fragment and the lower strand on the left. Polymerase extends each recessed 3′ end by nine nucleotides, duplicating the region.')
   })
 })()

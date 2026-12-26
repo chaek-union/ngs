@@ -6,7 +6,7 @@
 <title>DNA 이중 나선에서 두 인산기의 위치와 방향</title>
 </head>
 <body>
-<noscript><img src="ch21-helix-fit.png" alt="반대 가닥에서 8 bp 떨어진 인산기를 9 bp 자리에 맞추면 처음 표시한 인산기는 원래 자리에서 벗어난다." style="width:100%"></noscript>
+<noscript><img src="ch21-helix-fit-v2.png" alt="Tn5 반응 산물에서 잰 9 bp 간격에 맞춰 두 원을 그렸다. 모형에서 첫 인산기와 8 bp 떨어진 반대 가닥의 인산기를 둘째 원에 맞추면 첫 인산기가 첫째 원을 벗어난다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
@@ -14,21 +14,21 @@
   const ink = '#26383a', muted = '#526769', teal = '#2d6a6a', gold = '#ffcd48'
   const blue = '#355e98', green = '#237263', ring = '#9b5141', pale = '#dce9e8'
   const cues = [
-    [0, 'DNA 이중 나선을 돌려 보자. 파란 가닥에서 인 원자(P) 하나를 골라 표시한다.',
+    [0, '파란 가닥에서 노란색으로 표시한 점은 인산기의 인 원자(P)다.',
       'Look around the DNA double helix. Mark a phosphorus atom (P) on the blue strand.'],
-    [4, 'Tn5 반응 산물에서 관찰한 9 bp를 기준으로 삼자. 두 원은 모형에서 두 가닥의 P를 맞출 자리다.',
+    [4, '두 원은 Tn5의 두 활성 부위를 나타낸다. 원의 간격은 반응 산물에서 잰 9 bp에 맞췄다.',
       'Take the 9 bp spacing observed in Tn5 products as the reference. The rings mark two target positions in the model.'],
-    [8, '초록 가닥의 P 셋을 나선 축을 따라 들여다보자. 옆의 P로 한 칸 가면 축 둘레에서 위치가 바뀌고 결합 방향도 달라진다.',
+    [8, '초록 가닥에서 이웃한 P 3개는 나선 축 둘레의 서로 다른 곳에 있다. 결합 방향도 다르다.',
       'Look along the helix at three consecutive P atoms on the green strand. From one P to the next, both position around the axis and bond orientation change.'],
-    [12, '아래 모형에서는 파란 가닥의 P에서 8 bp 떨어진 P를 골라 두 번째 원에 맞춰 보자.',
+    [12, '아래 모형에서 노란색으로 표시한 초록 가닥의 P는 파란 가닥의 P와 8 bp 떨어져 있다.',
       'In the lower model, try to fit the P that is 8 bp from the marked blue P into the second ring.'],
-    [16, '이중 나선을 오른쪽으로 한 염기쌍만큼 밀어 보자.',
+    [16, '나선 전체가 오른쪽으로 한 염기쌍만큼 움직인다.',
       'Slide the helix one base pair to the right.'],
-    [18.5, '선택한 P가 점선에 닿아도 원 밖에 있다.',
+    [18.5, '초록 가닥의 P가 점선에 닿아도 원 밖에 있다.',
       'The selected P reaches the dashed line but remains outside the ring.'],
-    [21, '이제 나선 축을 중심으로 DNA를 돌린다. 초록 가닥의 P가 원에 들어갈 때 파란 가닥의 P도 함께 돌아간다.',
+    [21, '나선을 돌리면 초록 가닥의 P가 둘째 원에 들어간다. 이때 파란 가닥의 P도 함께 돈다.',
       'Rotate the DNA about its axis. As the selected green P moves into its ring, the blue P turns with it.'],
-    [26, '같은 모양의 나선에서 이웃한 P를 맞추자 처음 표시한 P가 제자리를 벗어났다. 두 자리의 간격과 방향을 함께 고려해야 한다.',
+    [26, '파란 가닥의 P는 첫째 원을 벗어났다. 이 모형에서 두 P가 모두 원에 들어가려면 간격과 방향이 함께 맞아야 한다.',
       'Fitting the neighboring P without deforming the helix displaces the first marked P. Both spacing and orientation matter.']
   ]
 
@@ -188,27 +188,27 @@
     text(L('DNA 이중 나선 모형','DNA helix model'),margin,mobile?29:37,mobile?14:17,teal,700,'left')
     const keyX=w-margin-(mobile?88:105)
     site({x:keyX,y:mobile?29:37},6)
-    text(L('활성 부위 위치','Active sites'),keyX+13,mobile?29:37,mobile?12:14,muted,500,'left')
+    text(L('활성 부위','Active sites'),keyX+13,mobile?29:37,mobile?12:14,muted,500,'left')
     line(margin,mobile?47:60,w-margin,mobile?47:60,pale,1.3)
 
     const cy = sideY + (1-split)*row/2
     if(!mobile) {
       line(502,73,502,h-34,pale)
-      text(L('축을 따라 본 모습','Along the axis'),604,84,14,muted)
+      text(L('나선 축을 따라 본 모습','Along the axis'),604,84,14,muted)
     } else {
       line(margin,448,w-margin,448,pale)
-      text(L('축을 따라 본 모습','Along the axis'),w/2,467,13,muted)
+      text(L('나선 축을 따라 본 모습','Along the axis'),w/2,467,13,muted)
     }
     const ax=mobile?mix(175,97,split):604
-    header(margin,cy-(mobile?85:88),t<4 ? L('파란 가닥의 인 원자(P)','A phosphorus atom (P) on the blue strand') : L('반응 산물에서 관찰한 간격  9 bp','Spacing in Tn5 products   9 bp'))
+    header(margin,cy-(mobile?85:88),t<4 ? L('파란 가닥의 인 원자(P)','A phosphorus atom (P) on the blue strand') : L('반응 산물에서 잰 간격  9 bp','Spacing in Tn5 products   9 bp'))
     molecule(false,cy,ax,mobile?551:cy+10)
     if(mobile) text(L('원래 위치','Original'),ax,625,13,teal)
     fade(split,()=>{
       line(margin,mobile?244:287,mobile?w-margin:484,mobile?244:287,pale)
-      const what=t<16?L('이웃한 P 선택','Select a neighbor'):t<21?L('나선 축을 따라 이동','Slide along the axis'):t<25?L('나선 축을 중심으로 회전','Rotate around the axis'):L('첫 P가 원을 벗어남','First P outside its ring')
-      header(margin,sideY+row-(mobile?85:88),L('8 bp 간격  ·  ','8 bp apart  ·  ')+what)
+      const what=t<16?L('초록 가닥의 이웃한 P','Select a neighbor'):t<21?L('오른쪽으로 움직이는 나선','Slide along the axis'):t<25?L('축을 중심으로 도는 나선','Rotate around the axis'):L('첫째 원을 벗어난 P','First P outside its ring')
+      header(margin,sideY+row-(mobile?85:88),L('8 bp 간격   ','8 bp apart  ·  ')+what)
       molecule(true,sideY+row,mobile?253:604,mobile?551:sideY+row)
-      if(mobile) text(L('이웃한 P 선택','Neighbor selected'),253,625,13,teal)
+      if(mobile) text(L('이웃한 P를 고른 경우','Neighbor selected'),253,625,13,teal)
     })
     c.restore()
   }
@@ -218,7 +218,7 @@
       const [,ko,en]=cues.filter(([start])=>start<=t).pop()
       return L(ko,en)
     },
-    alt:({L})=>L('반응 산물에서 관찰한 9 bp를 기준으로 두 인산기의 위치를 표시한 모형이다. 이웃한 인산기를 같은 자리에 맞추려고 DNA를 밀고 돌리면 첫 인산기가 원래 위치에서 벗어난다.',
+    alt:({L})=>L('두 원은 Tn5의 활성 부위를 나타낸다. 두 원의 간격은 반응 산물에서 잰 9 bp에 맞췄다. 나선 모양을 그대로 두고 반대 가닥에서 8 bp 떨어진 인산기를 둘째 원에 맞추면 첫 인산기가 첫째 원을 벗어난다.',
       'The model marks two sites using the 9 bp spacing observed in reaction products. Sliding and rotating the helix to align a neighboring phosphate displaces the first marked phosphate.')
   })
 })()
