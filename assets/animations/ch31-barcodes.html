@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세포 바코드로 짝지은 가이드와 X의 RNA</title>
+</head>
+<body>
+<noscript><img src="ch31-barcodes.png" alt="한 액적에서 나온 가이드와 X의 RNA가 같은 세포 바코드를 남긴다. 두 기록의 순서가 달라도 M에서는 gE와 X를, N에서는 g0과 X를 짝지을 수 있다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function paint(c,time,{narrow,L,font}) {
+  const {phase,mix,clamp}=motion, t=(a,b)=>phase(time,a,b)
+  const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80'
+  const red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+  const sim=L('모의 자료','Simulated data'), pi=Math.PI
+  function at(x,y,f,a=1){
+    if(a<=0)return
+    c.save(); c.globalAlpha*=clamp(a); c.translate(x,y); f(); c.restore()
+  }
+  const fade=(a,f)=>at(0,0,f,a)
+  function text(s,x,y,size=14,color=ink,align='center',weight=600){
+    c.font=weight+' '+size+'px '+font; c.fillStyle=color
+    c.textAlign=align; c.textBaseline='middle'; c.fillText(s,x,y+.5)
+  }
+  function stroke(color,w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+  function line(x,y,u,v,color=teal,w=2){
+    c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); stroke(color,w)
+  }
+  function box(x,y,w,h,color,r=4){
+    if(w<=0||h<=0)return
+    c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle=color; c.fill()
+  }
+  function oval(x,y,w,h,color,edge,sw=1.5){
+    c.beginPath(); c.ellipse(x,y,w,h,0,0,2*pi); c.fillStyle=color; c.fill()
+    if(edge)stroke(edge,sw)
+  }
+  const position=i=>[narrow?9:20+350*i,narrow?10+297*i:14]
+  function paper(i,title,f,note=''){
+    at(...position(i),()=>{
+      c.save(); c.shadowColor='#20404429'; c.shadowBlur=8; c.shadowOffsetY=2
+      box(0,0,332,285,white,9); c.restore()
+      text(title,16,23,16,teal,'left'); text(note,316,23,12,gray,'right',500)
+      line(16,42,316,42,pale,1.3)
+      f()
+    })
+  }
+  c.lineJoin='round'; c.lineCap='round'
+  c.fillStyle='#e9eeee'; c.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+  function RNA(x,y,color,kind,u=1) {
+    at(x,y,()=>{
+      c.scale(u,u); c.beginPath(); c.moveTo(-26,4)
+      if(kind==='X'){
+        c.bezierCurveTo(-14,-17,-9,20,2,2); c.bezierCurveTo(11,-14,18,14,27,0)
+      } else {
+        c.quadraticCurveTo(-18,-1,-10,2); c.lineTo(-11,-7)
+        c.bezierCurveTo(-20,-17,4,-17,-5,-7); c.lineTo(-5,3)
+        c.quadraticCurveTo(0,7,5,2); c.lineTo(7,-3)
+        c.bezierCurveTo(3,-12,21,-11,13,-2); c.lineTo(12,4)
+        c.quadraticCurveTo(19,8,26,2)
+      }
+      stroke(color,2.9)
+    })
+  }
+  function drop(x,y,r){
+    const wash=c.createRadialGradient(x-11,y-16,2,x,y,r)
+    wash.addColorStop(0,'#ffffff'); wash.addColorStop(.87,'#e8f4f1'); wash.addColorStop(1,'#d8ebe8')
+    oval(x,y,r,r,wash,'#91bcb6')
+    c.beginPath(); c.arc(x,y,r-6,3.68,4.52); stroke(white,3.4)
+  }
+
+  const data=[['M','gE',red,teal],['N','g0',plum,'#435b7d']]
+  function tag(x,y,id,col){
+    box(x-13,y-10,26,20,col,3)
+    text(id,x,y,13,white)
+  }
+  paper(0,L('액적마다 다른 바코드','Barcodes by droplet'),()=>{
+    data.forEach(([id,g,col,bar],i)=>{
+      const x=88+i*156
+      drop(x,151,72)
+      const bead=x-40
+      oval(bead,149,20,20,bar+'1f',bar,1.5)
+      text(id,bead,150,17,bar)
+      text(L('비드','Bead'),bead,183,12.5,bar)
+      ;[g,'X'].forEach((name,j)=>{
+        const y=119+63*j, colr=j?blue:col
+        const phase=t(4.5+i+j,8+i+j)
+        const dx=(1-phase)*Math.sin(time*1.35+i+j)*2
+        text(j?'X RNA':g,x+15,j?202:92,13,ink)
+        RNA(x+17+dx,y,colr,name,1)
+        fade(phase,()=>{
+          const z=y+(j?-16:19)
+          line(x-5,z,x+44,z,colr,2.8)
+          for(let n=0;n<10;n++)line(x+8+4*n,z,x+8+4*n,z+(j?4:-4),colr,1.5)
+          tag(mix(bead+17,x-5,phase),mix(j?162:138,z,phase),id,bar)
+        })
+      })
+    })
+    text(L('세포 바코드','Cell barcodes'),166,255,14,teal)
+  },L('모식도','Schematic'))
+  paper(1,L('두 자료에서 찾은 짝','Matching the records'),()=>{
+    text(L('가이드','Guide'),83,67,14,gray)
+    text(L('유전자 발현','Gene expression'),244,67,14,gray)
+    line(165,87,165,222,pale,1.5)
+    data.forEach(([id,g,col,bar],i)=>{
+      const y=113+82*i, other=195-82*i, move=t(17,21)
+      const v=i?t(24,26):t(21,23)
+      fade(v,()=>{
+        box(18,y-24,296,48,bar+'12',8)
+        line(134,y,194,y,bar,1.7)
+      })
+      ;[g,'X'].forEach((s,j)=>{
+        const incoming=t(10+1.5*j+(i===j?0:1),12.8+1.5*j+(i===j?0:1))
+        const xx=83+j*154+(j?(i?1:-1)*49*Math.sin(pi*move):0)
+        const yy=(j?mix(other,y,move):y)-17*(1-incoming)
+        at(xx,yy,()=>{
+          const cc=j?blue:col
+          line(-42,0,42,0,gray,1.5)
+          line(-2,0,42,0,cc,3)
+          for(let n=0;n<11;n++)line(2+4*n,0,2+4*n,-6,cc,1.7)
+          text(s,23,14,13,ink)
+          fade((i?t(24,25)-t(26.5,28):t(16,17)-t(22,24)),()=>box(-43,-14,34,28,gold))
+          tag(-26,0,id,bar)
+        },incoming)
+      })
+    })
+    fade(t(13,15)-t(16.8,18),()=>text(L('첫 줄의 M과 N은 서로 다른 세포다','M and N on the first line are different cells'),166,254,13,ink))
+    fade(t(23,26),()=>text(L('같은 세포 바코드끼리 짝짓기','Paired by cell barcode'),166,253,14,teal))
+  },sim)
+
+}
+const cues=[
+  [0,"각 액적에 세포가 1개씩 있었다고 하자. 두 세포에서 모두 X의 RNA가 나왔다.","Suppose each droplet held one cell. We found RNA from X in both cells."],
+  [5,"가이드 RNA와 X의 RNA는 서로 다른 분자다. 각 액적에서 두 분자를 복사한 기록에 비드의 바코드가 함께 남는다.","Guide RNA and RNA from X are separate molecules. Copies of both carry the barcode of the bead in their droplet."],
+  [11,"가이드 기록에는 M이 먼저 나온다. 유전자 발현 기록에서는 N이 먼저 나왔다고 하자.","Suppose M appears first in the guide records, while N appears first in the gene expression records."],
+  [17,"유전자 발현 기록에서 M을 찾아 가이드 기록의 M 옆으로 옮겨 보자. 이 세포에서는 gE와 X를 함께 읽었다.","Match M in the gene expression records to M in the guide records. This cell yielded both gE and X."],
+  [24,"N에서는 g0과 X를 읽었다. 두 기록에서 바코드가 같으면 읽은 순서가 달라도 짝을 찾을 수 있다.","N pairs g0 with X. Matching barcodes link the records even when the order differs."]
+]
+conceptAnimation({
+  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint,
+  caption(time,{L}){
+    const [,ko,en]=cues.filter(r=>time>=r[0]).pop()
+    return L(ko,en)
+  },
+  alt:({L})=>L(...["한 액적에서 나온 가이드와 X의 RNA가 같은 세포 바코드를 남긴다. 두 기록의 순서가 달라도 M에서는 gE와 X를, N에서는 g0과 X를 짝지을 수 있다.","Guide and gene records from the same droplet share a cell barcode. The records can be in a different order. Barcode M pairs gE with X and N pairs g0 with X."])
+})
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바코드 P가 가리키는 후보가 1개일 때와 2개일 때</title>
+</head>
+<body>
+<noscript><img src="ch30-pairs.png" alt="P와 R이 E-A를 가리키고 Q와 S가 E-G를 가리키면 P를 읽은 RNA를 E-A에 배정한다. P가 두 후보에 모두 있으면 배정할 수 없다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {phase,mix,clamp} = motion
+  const cues = [
+  [
+    "한 DNA에서 함께 확인한 후보와 바코드를 짝지었다고 하자.",
+    "Suppose we record the candidate and the barcode found on each DNA molecule."
+  ],
+  [
+    "E-A를 담은 DNA에서는 P 또는 R을, E-G를 담은 DNA에서는 Q 또는 S를 확인했다.",
+    "One E-A molecule carries P and another carries R. The E-G molecules carry Q and S."
+  ],
+  [
+    "RNA에서 P를 읽었다. 대응표에서 P를 찾으면 E-A가 나온다.",
+    "Suppose we read P in an RNA. Looking up P identifies E-A."
+  ],
+  [
+    "다른 라이브러리에서는 E-G를 담은 DNA에서도 P가 나왔다고 하자.",
+    "Now suppose a different library also contains a DNA molecule that pairs E-G with P."
+  ],
+  [
+    "이번에는 P에 해당하는 후보가 2개다. P를 여러 번 읽어도 두 후보에 나누어 배정할 수 없다.",
+    "P now matches two candidates. More reads of P cannot resolve their origins."
+  ]
+]
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?[350,608]:[722,316],
+    setup(){},
+    caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...["P와 R이 E-A를 가리키고 Q와 S가 E-G를 가리키면 P를 읽은 RNA를 E-A에 배정한다. P가 두 후보에 모두 있으면 배정할 수 없다.","With P and R linked to E-A and Q and S to E-G, an RNA carrying P identifies E-A. If both candidates carry P, assignment is ambiguous."]),
+    paint(p,t,{narrow,L,font}){
+      const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80'
+      const red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+      const k=(a,b)=>phase(t,a,b),lit=(a,b)=>k(a,a+.8)-k(b,b+.8)
+      function at(x,y,opacity,draw){
+        if(opacity<=0)return
+        p.save();p.translate(x,y);p.globalAlpha*=clamp(opacity)
+        draw();p.restore()
+      }
+      function txt(str,x,y,s=14,c=ink,align='center',weight=600){
+        p.fillStyle=c;p.font=weight+' '+s+'px '+font
+        p.textAlign=align;p.textBaseline='middle';p.fillText(str,x,y+.5)
+      }
+      function line(x,y,u,v,c=teal,w=2){
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v);p.strokeStyle=c;p.lineWidth=w;p.stroke()
+      }
+      function rect(x,y,w,h,c,r=3){
+        if(w<=0||h<=0)return
+        p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()
+      }
+      function panel(i,title,draw){
+        at(narrow?9:20+350*i,narrow?10+300*i:15,1,()=>{
+          p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+          rect(0,0,332,286,white,10);p.restore()
+          txt(title,16,23,16,teal,'left',700)
+          txt(L('모의 자료','Simulated data'),316,23,12,gray,'right',500)
+          line(16,43,316,43,pale,1.3)
+          draw()
+        })
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.fillStyle='#e9eeee';p.fillRect(0,0,722,608)
+      function dna(x,z,y,c){
+        for(let i=x+3;i<z-1;i+=5)line(i,y-5,i,y+5,c+'80',1.6)
+        for(let s of [-1,1])line(x,y+5*s,z,y+5*s,c,2.6)
+      }
+      function base(s,x,y){
+        const color=s==='A'?mint:'#d69614'
+        rect(x-11,y-13,22,26,white)
+        rect(x-11,y-13,22,26,color+'2d')
+        line(x-10,y+12,x+10,y+12,color,2.8)
+        txt(s,x,y,16,ink,'center',700)
+      }
+      function tag(code,x,y){
+        const color={P:teal,Q:'#aa4938',R:'#4b6798',S:'#705681'}[code]
+        rect(x-13,y-11,26,22,color,4)
+        txt(code,x,y,15,white,'center',700)
+      }
+      const original=[['A','P'],['A','R'],['G','Q'],['G','S']]
+      for(let j=0;j<2;j++){
+        const rows=j?[...original,['G','P']]:original
+        const matches=rows.filter(([,tag])=>tag==='P')
+        const readAt=j?21:11
+        panel(j,j?L('두 후보에 쓰인 P','Shared P'):L('한 후보에만 쓰인 P','Unique P'),()=>{
+          txt(L('리포터 DNA','Reporter DNA'),87,64,13,gray)
+          txt(L('대응표','Lookup'),192,64,13,gray)
+          txt('RNA',280,64,13,gray)
+          line(150,55,150,232,pale,1.4);line(234,55,234,232,pale,1.4)
+          rows.forEach(([s,code],i)=>{
+            const y=91+i*32,start=i===4?18:i*1.65
+            const show=i===4?k(start,start+1.5):1
+            const move=k(start+1,start+3.5)
+            const focus=code==='P'?k(readAt+2,readAt+4):0
+            at(0,0,show,()=>{
+              at(0,0,focus,()=>rect(155,y-13,74,26,gold+'86',5))
+              dna(19,59,y,s==='A'?mint:'#d69614')
+              dna(59,138,y,blue);base(s,39,y);tag(code,112,y)
+              at(0,0,move,()=>{
+                const x=mix(112,174,move)
+                tag(code,x,y)
+                at(0,0,phase(move,.45,1),()=>txt('E-'+s,208,y,14))
+              })
+            })
+          })
+          const fly=k(readAt,readAt+2.5)
+          const fy=120+35*fly
+          at(0,0,fly,()=>{
+            for(let x=246;x<313;x++){
+              const wave=x=>fy+3*Math.sin(.21*x)
+              line(x,wave(x),x+1,wave(x+1),blue,2.8)
+            }
+            tag('P',280,fy)
+          })
+          at(0,0,k(readAt+3.5,readAt+5),()=>{
+            const list=matches.map(([s])=>'E-'+s).join(L(' 또는 ',' or '))
+            line(16,235,316,235,pale,1.3)
+            txt(L('P의 후보','P matches')+'   '+list,166,259,15,teal)
+          })
+        })
+      }
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>
