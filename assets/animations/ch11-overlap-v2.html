@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCT 다음에 올 염기를 결정하는 단서</title></head>
+<body>
+<noscript><img src="ch11-overlap-v2.png" alt="CCT 다음에 올 염기를 결정하는 단서" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {mix,phase,clamp} = motion
+  const captions = [
+  [
+    "AACCT의 끝과 겹치는 read가 두 개 있다. CCTGA와 CCTTC 중 어느 쪽을 이을까?",
+    "Suppose either CCTGA or CCTTC could follow AACCT."
+  ],
+  [
+    "두 후보 모두 CCT가 겹친다. 겹친 염기는 한 번만 센다.",
+    "Both sequences share CCT. Each base in the overlap is counted once."
+  ],
+  [
+    "세 번째 조각에서는 ACCTG를 읽었다. 이 조각에는 CCT 양쪽의 염기가 모두 있다.",
+    "A separate read contains ACCTG. This read spans both sides of the overlap."
+  ],
+  [
+    "ACCTG의 마지막 G는 첫 번째 후보와 일치한다. 두 번째 후보에서는 CCT 다음에 T가 온다.",
+    "The G at the end of ACCTG matches the first candidate. The other candidate has T there."
+  ]
+]
+  const name = ["CCT 다음에 올 염기를 결정하는 단서","Spanning a shared overlap"]
+  const index = t => Math.min(3,Math.floor(t/7))
+  const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
+    blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
+    white='#fff', grey='#537070', dna={A:green,C:blue,G:ochre,T:coral}
+  conceptAnimation({
+    seconds:28, size:({narrow})=>[narrow?350:722,380],setup(){},
+    caption(t,{L}){return L(...captions[index(t)])},
+    alt({L}){return L(...name)+'. '+L(...captions[3])},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722, C=W/2, M=N?27:49, R=W-M, span=R-M, p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){if(v<=0)return;g.save();g.globalAlpha*=clamp(v);fn();g.restore()}
+      function draw(path,col,weight=1,fill=''){
+        g.beginPath(); path(); if(fill){g.fillStyle=fill;g.fill()}
+        if(col&&weight){g.strokeStyle=col;g.lineWidth=weight;g.stroke()}
+      }
+      function rect(x,y,w,h,fill,r=5,col='',weight=1){
+        draw(()=>g.roundRect(x,y,w,h,Math.min(Math.abs(w)/2,h/2,r)),col,weight,fill)
+      }
+      function dot(x,y,r,fill,col='',weight=1){draw(()=>g.arc(x,y,r,0,Math.PI*2),col,weight,fill)}
+      function path(points,col=ink,w=1,dash=[]){
+        g.setLineDash(dash);draw(()=>{points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))},col,w);g.setLineDash([])
+      }
+      function curve(x,y,cx,cy,dx,dy,tx,ty,col,w=2,d=[]){
+        g.setLineDash(d)
+        draw(()=>{g.moveTo(x,y);g.bezierCurveTo(cx,cy,dx,dy,tx,ty)},col,w);g.setLineDash([])
+      }
+      function text(s,x,y,sz=14,color=ink,align='center',weight=600,max=W-30){
+        g.fillStyle=color;g.font=weight+' '+(N?sz:sz+2)+'px '+font;g.textAlign=align;g.textBaseline='middle'
+        g.fillText(s,x,y,max)
+      }
+      function bracket(x,y,z,s,up=1,col=grey){
+        path([[x,y-5*up],[x,y],[z,y],[z,y-5*up]],col,1.3)
+        text(s,(x+z)/2,y+up*15,12,col)
+      }
+      function base(b,x,y,w=23,h=26,high=false){
+        if(high)rect(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+        rect(x-w/2,y-h/2,w,h,dna[b]||teal,4)
+        text(b,x,y+.5,Math.min(16,h*.61), b==='G' ? '#32250c':white)
+      }
+      function footer(s,col=teal) {
+        rect(13,317,W-26,50,'#eef5f4',7)
+        text(s,C,342,N?15:17,col,'center',600,W-56)
+      }
+      g.save();g.lineCap=g.lineJoin='round'
+      g.fillStyle=pale;g.fillRect(0,0,W,380)
+      g.save();g.shadowColor='rgba(20,52,55,.14)';g.shadowBlur=7;g.shadowOffsetY=3
+      rect(9,8,W-18,363,white,10);g.restore()
+      text(L(...name),M,34,15,ink,'left',600,span-60)
+      for(let i=0;i<4;i++){const x=R-48+i*13;dot(x,34,i===index(t)?4.4:3.5,i<=index(t)?teal:'#d7e3e2')}
+      path([[M,54],[R,54]],pale,1.5)
+      const d=N?35:55,B=(i)=>C+(i-3)*d
+      const join=p(4,10),proof=p(13,17),a='AACCT',b=['CCTGA','CCTTC'],r='ACCTG'
+      const str=(s,x,y,start=0,hi=-1)=>Array.from(s).forEach((q,i)=>base(q,x+(i+start)*d,y,d*.8,27,i===hi))
+      const full=b.map(x=>a+x.slice(3)), chosen=full.findIndex(x=>x.includes(r))
+      fade(1-p(4,8),()=>str(a,B(0),92))
+      for(let j=0;j<2;j++){
+       const y=145+107*j
+       fade(join,()=>{str(a.slice(0,2),B(0),y)
+         fade(j?1:1-p(14,16),()=>bracket(B(2)-d*.4,y+23,B(4)+d*.4,'CCT',1))
+       })
+       const right=mix(.6*d,0,join)
+       fade(j?1-p(20,25)*.69:1,()=>str(b[j],B(2)+right,y,0,p(19,21)>.5?3:-1))
+       fade(proof,()=>{
+         const y2=mix(j?195:92,y-39,p(16,19))
+         if(!j||t>16)fade(j?p(16,19):1,()=>str(r,B(1),y2,0,p(19,21)>.5?4:-1))
+       })
+       fade(p(20,22),()=>{
+         const x=B(6)+d*.88
+         if(j===chosen)path([[x-6,y-1],[x-2,y+4],[x+7,y-6]],green,3)
+         else {path([[x-5,y-5],[x+5,y+5]],coral,2.5);path([[x+5,y-5],[x-5,y+5]],coral,2.5)}
+       })
+      }
+      footer(t<7?'AACCT     +     CCT…':t<14?full.join('     /     '):t<21?'ACCTG':full[chosen])
+      g.restore()
+    }
+  })
+})()
+</script>
+</body></html>

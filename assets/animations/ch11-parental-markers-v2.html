@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어머니 쪽 표지의 회수율과 정밀도</title>
+</head>
+<body>
+<noscript><img src="ch11-parental-markers-v2.png" alt="어머니 쪽 표지의 회수율과 정밀도" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+ const {phase, clamp, mix} = motion
+ const title = ["어머니 쪽 표지의 회수율과 정밀도","Two hap-mer fractions"]
+ const cues = [
+  [0,"아이가 어머니에게서 물려받은 표지 1,000개를 짧은 세로선으로 하나씩 표시했다.","Suppose the child inherited 1,000 maternal markers. Each short vertical line is one marker."],
+  [5,"아이가 물려받은 표지와 어머니 쪽 조립에서 찾은 표지를 대조한다. 두 목록에 모두 있는 표지는 같은 색이다.","Look for these markers in the maternal assembly. Each match has the same color in both lists."],
+  [12.4,"물려받은 표지 1,000개 중 907개를 찾았다. 회수율은 90.7%다.","The maternal assembly contains 907 of the 1,000 inherited maternal markers. Recall is 90.7%."],
+  [17,"어머니 쪽 조립에는 아이가 아버지에게서 물려받은 표지도 8개 있다.","Suppose we also find eight paternal markers in that assembly."],
+  [22,"조립에서 찾은 표지 915개 중 어머니 쪽 표지는 907개다. 정밀도는 99.1%다.","Now the denominator is all 915 parental markers in the assembly. The 907 maternal markers account for 99.1%."],
+  [27,"회수율은 물려받은 표지 1,000개 중에서, 정밀도는 조립에서 찾은 표지 915개 중에서 907개가 차지하는 비율이다.","The numerator stays the same. Only the list used as the denominator changes."]
+ ]
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const seconds=32, H=404
+ conceptAnimation({
+  seconds, size:({narrow})=>[narrow?350:722,H], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){ const [,a,b]=cues.filter(row=>row[0]<=t).at(-1); return L(a,b) },
+  paint(g,t,{narrow:N,L,font}){
+   const W=N?350:722, M=N?21:38, R=W-M, D=R-M, C=W/2
+   const ph=(a,b)=>phase(t,a,b)
+   function fade(alpha,draw){
+    if(alpha<=0)return
+    g.save();g.globalAlpha*=clamp(alpha);draw();g.restore()
+   }
+   function line(x,y,u,v,col=ink,w=1,dash=[]){
+    g.beginPath(); g.strokeStyle=col; g.setLineDash(dash); g.lineWidth=w
+    g.moveTo(x,y); g.lineTo(u,v); g.stroke(); g.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=4,edge='',weight=1){
+    if(w<=0||h<=0)return
+    g.beginPath(); g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+    g.fillStyle=col; g.fill()
+    if(edge){g.lineWidth=weight;g.strokeStyle=edge;g.stroke()}
+   }
+   function txt(s,x,y,size=13,col=ink,align='center',weight=600){
+    g.textAlign=align; g.textBaseline='middle'; g.font=weight+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col; g.fillText(String(s),x,y+.5)
+   }
+   function foot(label){
+    rect(16,H-54,W-32,40,'#edf5f4',8)
+    txt(label,C,H-34,14,teal,'center',710)
+   }
+   g.save(); g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog; g.fillRect(0,0,W,H)
+   g.save(); g.shadowColor='#223c3e28'; g.shadowBlur=6; g.shadowOffsetY=2
+   rect(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,28,15,ink,'left',720)
+   txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+   line(M,46,R,46,fog,2);line(M,46,M+D*t/seconds,46,teal,2)
+   const inherited=1000, shared=907, other=8, assembled=shared+other
+   const fmt=v=>v.toLocaleString('en-US')
+   const percent=(a,b)=>(100*a/b).toFixed(1)+'%'
+   // Markers are sorted by agreement, then grouped in rows of 100.
+   const pitch=(D-4)/100, x=i=>M+2+(i%100+.5)*pitch
+   const y=(i,row)=>97+Math.floor(i/100)*8.1+row*144
+   const drawTag=(u,v,color,thick=false)=>{
+    rect(u-pitch*.315,v-2.9,.63*pitch,5.8,color,.45)
+    if(thick)rect(u-pitch*.47,v-3.6,.94*pitch,7.2,gold,.4)
+   }
+   const moved=Math.floor(clamp((t-5.83)/6.5)*shared)
+   const found=Math.floor(clamp((t-17)/3.44)*other)
+   txt(L('물려받은 어머니 표지','Inherited maternal markers'),M,69,13,ink,'left',690)
+   txt(fmt(inherited),R,69,14,ink,'right',700)
+   for(let i=0;i<inherited;i++){
+    drawTag(x(i),y(i,0),i<moved?teal:(t>11.5?'#c7d1d1':blue))
+   }
+   for(let i=0;i<shared;i++){
+    const start=5+(i+1)/shared*6.5
+    if(t<start)break
+    const a=ph(start,start+.83)
+    drawTag(x(i),mix(y(i,0),y(i,1),a),teal,a<1)
+   }
+   for(let i=0;i<found;i++){
+    const j=shared+i, progress=ph(17+(i+1)*.43,17.4+(i+1)*.43)
+    drawTag(x(j),mix(y(j,1)+24,y(j,1),progress),violet)
+   }
+   fade(ph(3,4.7),()=>{
+    rect(M-2,204,D+4,22,white)
+    txt(L('어머니 쪽 조립의 부모별 표지','Markers in maternal assembly'),M,215,13,ink,'left',690)
+    txt(fmt(moved+found),R,215,14,teal,'right',700)
+   })
+   const compare=(row,label,num,den,active)=>{
+    const pos=188+144*row
+    fade(active,()=>rect(M-4,pos-11,D+8,22,gold+'55',4))
+    txt(label,M,pos,12,gray,'left')
+    txt(fmt(num)+' / '+fmt(den)+' = '+percent(num,den),R,pos,13.5,teal,'right',730)
+   }
+   fade(ph(12.3,13.3),()=>compare(0,L('회수율','Recall'),shared,inherited,1-ph(17,18)))
+   fade(ph(21,22),()=>compare(1,L('정밀도','Precision'),shared,assembled,1-ph(26,27)))
+   if(t<4.5)foot(L('세로선 하나가 표지 하나','One mark per hap-mer'))
+   else if(t<12.4)foot(L('두 목록에 공통인 표지   ','Matching markers    ')+moved)
+   else if(t<17)foot(L('찾지 못한 어머니 표지   ','Missing maternal markers    ')+(inherited-shared))
+   else{
+    rect(M-4,H-54,D+8,40,'#edf5f4',8)
+    for(const [i,label] of [L('어머니   ','Maternal   ')+shared,L('아버지   ','Paternal   ')+found].entries()){
+     const start=M+D*(i?.57:.07)
+     line(start,H-40,start,H-28,i?violet:teal,4)
+     txt(label,start+12,H-34,13,ink,'left',690)
+    }
+   }
+   g.restore()
+  }
+ })
+})()
+</script>
+</body>
+</html>

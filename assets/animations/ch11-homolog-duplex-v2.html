@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 DNA 분자의 두 가닥과 두 상동염색체의 차이</title>
+</head>
+<body>
+<noscript><img src="ch11-homolog-duplex-v2.png" alt="상동염색체마다 이중 가닥 DNA가 한 분자씩 있다. 같은 방향으로 맞춘 두 염색체의 서열은 4번과 8번에서 다르다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {phase,mix,clamp} = motion
+  const cues = [
+    [0, "DNA 복제 전인 사람의 체세포에서 상염색체 한 쌍을 골랐다. 두 상동염색체의 같은 위치에서 9 bp씩 확대했다."],
+    [5, "염색체 하나에 이중 가닥 DNA가 한 분자씩 있다. 한 분자 안에서 A는 T와, G는 C와 짝을 이룬다."],
+    [9, "①의 두 가닥에서 오류 없이 9 bp를 읽는다. 두 가닥 모두 5′ 말단부터 읽으므로 위 가닥은 왼쪽에서, 아래 가닥은 오른쪽에서 시작한다."],
+    [14, "아래 가닥에서 마지막으로 읽은 염기는 T다. 그 짝인 A가 역상보 서열의 첫 염기다."],
+    [19, "아래 가닥의 read를 역상보 서열로 바꾸면 위 가닥에서 읽은 아홉 염기와 모두 일치한다."],
+    [23, "①과 ②의 위 가닥을 같은 방향으로 나란히 놓으면 몇 번 염기가 서로 다를까?"],
+    [27, "4번에서 ①은 T이고 ②는 C다. 8번에서도 두 상동염색체의 염기가 G와 A로 다르다."]
+  ]
+  const strands = ['AACTCAGGC','AACCCAGAC']
+  const complement = s => [...s].map(b=>({A:'T',T:'A',C:'G',G:'C'})[b]).join('')
+  const reverse = s => [...s].reverse().join('')
+  const lower = strands.map(complement)
+  const read = reverse(lower[0])
+  const aligned = complement(reverse(read))
+  const cols = Array.from(strands[0],(_,i)=>i)
+  const variants = cols.filter(i=>strands[0][i]!==strands[1][i])
+  const ink='#26383a', gray='#50696a', teal='#2d6a6a', violet='#9670a8'
+  const light='#e9eeee', gold='#ffcd48'
+  const dye={A:'#3a8e80', C:'#5c7eb2', G:'#d69614', T:'#d66a54'}
+  const H=429
+  conceptAnimation({
+    seconds: 32,
+    size: ({narrow})=>[narrow?350:722,H],
+    setup(){},
+    alt: ()=>cues.map(([,s])=>s).join(' '),
+    caption: t=>cues.filter(([at])=>at<=t).at(-1)[1],
+    paint(g,t,{narrow:N,font}) {
+      const W=N?350:722, M=N?22:37, R=W-M, C=W/2
+      const ph=(a,b)=>phase(t,a,b)
+      function fade(p,draw) {
+        if (p<=0) return
+        g.save(); g.globalAlpha*=clamp(p); draw(); g.restore()
+      }
+      function label(s,x,y,n=13,color=ink,align='center',weight=600) {
+        g.font=weight+' '+(n+(N?0:2))+'px '+font
+        g.textBaseline='middle'; g.textAlign=align; g.fillStyle=color
+        g.fillText(s,x,y+.5)
+      }
+      function line(x,y,u,v,color=light,w=1) {
+        g.beginPath(); g.moveTo(x,y); g.lineTo(u,v)
+        g.strokeStyle=color; g.lineWidth=w; g.stroke()
+      }
+      function rect(x,y,w,h,fill,r=4,edge='',lw=1.2) {
+        g.beginPath(); g.roundRect(x,y,w,h,r)
+        if (fill) { g.fillStyle=fill; g.fill() }
+        if (edge) { g.lineWidth=lw; g.strokeStyle=edge; g.stroke() }
+      }
+      function base(b,x,y,focus=false,step=d) {
+        const w=step*.8, h=N?20:22
+        if (focus) rect(x-w/2-3,y-h/2-3,w+6,h+6,gold,5)
+        rect(x-w/2,y-h/2,w,h,'white')
+        rect(x-w/2,y-h/2,w,h,dye[b]+'30',4,dye[b],1.5)
+        label(b,x,y,13,ink,'center',740)
+      }
+      g.save()
+      g.fillStyle=light; g.fillRect(0,0,W,H)
+      g.save(); g.shadowColor='#26383a35'; g.shadowBlur=7; g.shadowOffsetY=2
+      rect(8,7,W-16,H-15,'white',10); g.restore()
+      label('복제 전 체세포의 상동염색체 한 쌍',M,28,13,teal,'left',700)
+      label('모의 서열',R,28,11,gray,'right',500)
+      line(M,47,R,47,light,1.5)
+
+      const zoom=ph(1.6,5.1), lift=ph(6.5,8.85), next=ph(21.3,23.1)
+      const d=N?23:46, X=i=>C+(i-4)*d+(N?31:45)
+      const left=X(0)-d*.5-11, right=X(8)+d*.5+11
+      const Y=k=>mix(139+k*137,103+k*77,lift)
+      const marked=i=>variants.includes(i) && t>=26.5+1.7*variants.indexOf(i)
+      const colors=[teal,violet], ids=['①','②']
+      label(t<5?'두 염색체에서 같은 위치를 확대':'두 상동염색체에서 같은 위치의 9 bp',C,61,12,gray)
+      // The same nine positions in two unreplicated chromosomes. The
+      // schematic double helix opens into a flat alignment as we zoom in.
+      for (const k of [0,1]) {
+        const Y0=Y(k), col=colors[k]
+        label(ids[k],M+(N?11:27),Y0,19,col)
+        fade(1-ph(2.1,3.5),()=>{
+          const a=left, b=right, L=b-a, mid=(a+b)/2
+          const wave=x=>Math.cos((x-mid)/L*Math.PI*14)*13
+          for (let i=0;i<=74;i++) {
+            const x=a+L*i/74
+            line(x,Y0-wave(x),x,Y0+wave(x),col+'88',1.6)
+          }
+          for (let i=1;i<=240;i++) {
+            const x=a+L*(i-1)/240, u=a+L*i/240
+            for (const s of [-1,1]) line(x,Y0+s*wave(x),u,Y0+s*wave(u),col,2.7)
+          }
+          const w=mix(L*9/74,d*9,zoom)
+          rect(mid-w/2,Y0-25,w,50,'#ffcd4828',6,gold,2.5)
+        })
+        fade(ph(3.1,4),()=>{
+          const dx=d*mix(.62,1,zoom)
+          const x=i=>X(4)+(i-4)*dx
+          const rows=[Y0-16,Y0+16]
+          for (const r of [0,1]) {
+            label(r?'3′':'5′',left,rows[r],12,col)
+            label(r?'5′':'3′',right,rows[r],12,col)
+            line(x(0),rows[r],x(8),rows[r],col,2)
+          }
+          for (const i of cols) {
+            const b=strands[k][i]
+            const bonds='AT'.includes(b)?2:3
+            for (let n=0;n<bonds;n++) {
+              const xx=x(i)+(n-(bonds-1)/2)*3
+              line(xx,rows[0]+10,xx,rows[1]-10,gray,1)
+            }
+            const pair=t>=5 && t<8.6 && i===Math.floor((t-5)/.4)
+            const fromTop=k===0?9:23
+            const atTop=t>=fromTop+i*.29 && t<fromTop+(i+1)*.29
+            const atBottom=k===0 && t>=10.6+(8-i)*.29 && t<10.6+(9-i)*.29
+            base(b,x(i),rows[0],pair||atTop||marked(i),dx)
+            base(lower[k][i],x(i),rows[1],pair||atBottom,dx)
+          }
+        })
+      }
+      const caption=t<5?'상동염색체 두 개':t<9?'염색체마다 이중 가닥 DNA 한 분자':
+        t<14?'두 가닥에서 각각 5′부터 읽은 서열':t<19?'아래 가닥의 read를 역상보 서열로 변환':
+        t<23?'같은 분자에서 읽은 두 서열이 일치':t<28.2?'같은 방향으로 맞춘 두 염색체의 서열':
+        '서로 다른 염기     '+variants.map(i=>(i+1)+'번').join('과 ')
+      rect(M-4,378,R-M+8,33,'#ebf4f2',7)
+      label(caption,C,394,13,teal)
+      fade(ph(8.85,9.3),()=>{
+        line(M,213,R,213,light,1.5)
+        label(t<22?'①의 두 가닥에서 얻은 read':'①과 ②에서 읽은 서열 비교',C,232,13,ink,'center',700)
+        for (const i of cols) {
+          if (marked(i)) rect(X(i)-d*.48,247,d*.96,121,'#ffcd4870',5)
+          label(i+1,X(i),254,11,gray)
+        }
+        function row(name,y,color,opacity=1) {
+          fade(opacity,()=>{
+            label(name,M,y,N?11:13,color,'left',650)
+            label('5′',left,y,12,color); label('3′',right,y,12,color)
+          })
+        }
+        const Y1=279,Y2=315,Y3=351
+        row('① 위 가닥',Y1,teal)
+        for (const i of cols) {
+          const p=ph(9+i*.29,9.31+i*.29)
+          fade(p,()=>base(strands[0][i],X(i),mix(Y1-11,Y1,p),marked(i)))
+        }
+        fade(ph(10.4,11.2)*(1-ph(21.3,21.9)),()=>{
+          row('① 아래 가닥',Y2,teal)
+          for (const i of cols) {
+            const p=ph(10.6+i*.29,10.93+i*.29)
+            const active=t>=14+(8-i)*.5 && t<14+(9-i)*.5
+            fade(p,()=>base(read[i],X(i),mix(Y2-10,Y2,p),active))
+          }
+        })
+        const Yrc=mix(Y3,Y2,next)
+        row(N?'':'① 아래 가닥의 역상보',Yrc,teal,ph(13.8,14.5))
+        if (N) fade(ph(13.8,14.5),()=>{
+          label('① 아래 가닥',M,Yrc-7,11,teal,'left')
+          label('역상보',M+13,Yrc+7,11,teal,'left')
+        })
+        for (const i of cols) {
+          const p=ph(14+i*.5,14.5+i*.5)
+          fade(clamp(p*4),()=>{
+            const y=mix(Y2,Yrc,p)
+            base(p<.5?read[8-i]:aligned[i],mix(X(8-i),X(i),p),y,p<1||marked(i))
+          })
+          const same=strands[0][i]===aligned[i]
+          fade(ph(18.6+i*.2,18.9+i*.2)*(1-next),()=>{
+            if (same) {
+              for (const y of [Y1,Yrc]) line(X(i)-d*.36,y+13,X(i)+d*.36,y+13,teal,2)
+            }
+          })
+        }
+        fade(ph(23,23.6),()=>{
+          row('② 위 가닥',Y3,violet)
+          for (const i of cols) {
+            const p=ph(23+i*.29,23.34+i*.29)
+            fade(p,()=>base(strands[1][i],X(i),mix(Y3-10,Y3,p),marked(i)))
+          }
+        })
+      })
+      g.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

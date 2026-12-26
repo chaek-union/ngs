@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 가닥의 5′ 말단과 역상보 서열</title>
+</head>
+<body>
+<noscript><img src="ch11-reverse-read-v2.png" alt="두 가닥의 5′ 말단과 역상보 서열" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function show(title,cues,seconds,draw) {
+  const {clamp,phase,mix}=motion
+  const ink='#26383a',teal='#2d6a6a',gray='#50696a',mist='#e9eeee',white='#fff'
+  const green='#3a8e80',blue='#5c7eb2',ochre='#d69614',coral='#d66a54',purple='#9670a8',gold='#ffcd48'
+  const dye={A:green,C:blue,G:ochre,T:coral}
+  const comp=s=>[...s].map(c=>({A:'T',T:'A',G:'C',C:'G'})[c]).join('')
+  const rc=s=>[...comp(s)].reverse().join('')
+  const height=369
+  conceptAnimation({
+    seconds,
+    size:({narrow})=>[narrow?350:722,height],
+    setup(){},
+    alt:({L})=>[L(...title),...cues.map(([,a,b])=>L(a,b))].join(' '),
+    caption(t,{L}){const [,a,b]=cues.filter(([s])=>s<=t).at(-1); return L(a,b)},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722,C=W/2,M=N?22:38,R=W-M
+      const p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){
+        if(v<=0)return
+        g.save();g.globalAlpha*=clamp(v);fn();g.restore()
+      }
+      function line(x,y,X,Y,color=gray,w=1,dash=[]){
+        g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.setLineDash(dash)
+        g.lineWidth=w;g.strokeStyle=color;g.stroke();g.setLineDash([])
+      }
+      function rect(x,y,w,h,fill,r=4,edge='',lw=1.4){
+        if(w<=0||h<=0)return
+        g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+        if(fill){g.fillStyle=fill;g.fill()}
+        if(edge){g.lineWidth=lw;g.strokeStyle=edge;g.stroke()}
+      }
+      function txt(s,x,y,size=14,col=ink,align='center',weight=600,max=W-2*M,face=font){
+        g.textAlign=align;g.textBaseline='middle'
+        g.fillStyle=col;g.font=weight+' '+(size+(N?0:2))+'px '+face
+        g.fillText(s,x,y+.5,max)
+      }
+      function base(b,x,y,d,lit=false){
+        const w=Math.min(d-4,41),h=Math.min(d-3,30)
+        if(lit)rect(x-w/2-3,y-h/2-3,w+6,h+6,gold,7)
+        rect(x-w/2,y-h/2,w,h,white,4)
+        rect(x-w/2,y-h/2,w,h,dye[b]+'30',4,dye[b])
+        txt(b,x,y,Math.max(12,Math.min(16,h*.64)),ink,'center',720)
+      }
+      function seq(s,x,y,d,lit=()=>false){
+        for(let i=0;i<s.length;i++)base(s[i],x+d*i,y,d,lit(i))
+      }
+      function bracket(a,b,y,word,col=teal,up=1){
+        line(a,y,b,y,col,1.4)
+        for(const x of [a,b])line(x,y,x,y-5*up,col,1.4)
+        txt(word,(a+b)/2,y+14*up,13,col)
+      }
+      function result(word){
+        rect(16,height-54,W-32,38,'#ecf5f3',7)
+        txt(word,C,height-35,14,teal,'center',720,W-47)
+      }
+      g.save()
+      g.lineCap=g.lineJoin='round'
+      g.fillStyle=mist;g.fillRect(0,0,W,height)
+      g.save();g.shadowColor='#26383a24';g.shadowBlur=6;g.shadowOffsetY=2
+      rect(7,6,W-14,height-13,white,11)
+      g.restore()
+      txt(L(...title),M,28,15,ink,'left',720,W-2*M-94)
+      txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+      line(M,48,R,48,mist,2);line(M,48,mix(M,R,t/seconds),48,teal,2)
+      draw({t,N,L,W,C,M,R,p,fade,mix,line,rect,txt,base,seq,bracket,result,comp,rc,
+            ink,teal,gray,mist,white,green,blue,coral,purple,gold})
+      g.restore()
+    }
+  })
+})(["두 가닥의 5′ 말단과 역상보 서열","Reading each strand from its 5′ end"],[
+  [
+    0,
+    "위 가닥은 왼쪽부터 CCTGA로 읽힌다. 아래 가닥은 어느 쪽부터 읽을까?",
+    "Suppose the top strand reads CCTGA from left to right. Which end of the lower strand comes first?"
+  ],
+  [
+    5,
+    "위쪽 C는 아래쪽 G와, 위쪽 A는 아래쪽 T와 짝을 이룬다.",
+    "Each C on top faces a G below. The A on top faces a T."
+  ],
+  [
+    10,
+    "아래 가닥의 5′ 말단은 오른쪽이다. 오른쪽부터 왼쪽으로 읽은 순서대로 파일에 적는다.",
+    "The lower strand starts at the right. Copy its bases into the file from the 5′ end."
+  ],
+  [
+    17,
+    "파일의 마지막 G부터 거꾸로 염기의 짝을 하나씩 적으면 역상보 서열 CCTGA가 된다.",
+    "Start with the last G in the file and move backwards. Writing down each partner gives the reverse complement."
+  ],
+  [
+    24,
+    "AACCT의 끝과 역상보 서열의 처음에서 CCT가 겹친다. CCT 앞의 A는 첫 read에서만 읽었다.",
+    "The reverse complement starts with the CCT at the end of AACCT. Only the first read covers the preceding A."
+  ]
+],30,({t,N,L,C,M,R,p,fade,mix,line,rect,txt,base,seq,result,comp,rc,gray,teal,purple,gold,mist})=>{
+    const top='CCTGA',bottom=comp(top),file=[...bottom].reverse().join(''),other='AACCT'
+    const d=N?35:57,X=i=>C+(i-2)*d
+    const ends=(y,rev)=>[0,1].forEach(j=>txt((j===Number(rev)?'5′':'3′'),X(j?5:-1),y,14,teal))
+    seq(top,X(0),77,d);ends(77,false);ends(130,true)
+    for(let i=0;i<top.length;i++){
+      const show=p(2+i*1.2,3+i*1.2)
+      fade(show,()=>{
+        const y=mix(151,130,show)
+        line(X(i),94,X(i),y-17,gray,1.3,[2,4])
+        base(bottom[i],X(i),y,d,t>=10+(4-i)*1.18&&t<11.18+(4-i)*1.18)
+      })
+    }
+    line(M,159,R,159,mist,1.5)
+    txt(L('파일','File'),M,189,13,gray,'left')
+    const x=i=>C+(i-3)*(N?30:49)+ (N?34:45),s=N?30:49
+    for(let i=0;i<file.length;i++){
+      const q=p(10+i*1.18,11.18+i*1.18)
+      fade(q*4,()=>base(file[i],mix(X(4-i),X(i),q),mix(130,189,q),d,t>=17+(4-i)*1.2&&t<18.2+(4-i)*1.2))
+    }
+    fade(p(16,17),()=>txt(L('역상보','Rev. comp.'),M,236,12,gray,'left'))
+    for(let i=0;i<file.length;i++){
+      const q=p(17+i*1.2,18.2+i*1.2)
+      fade(q*3,()=>base(rc(file)[i],mix(X(4-i),x(2+i),q),mix(189,236,q),mix(d,s,q)))
+    }
+    const z=p(23.4,25.6)
+    fade(z,()=>{
+      txt(L('첫 read','Read 1'),M,282,12,gray,'left')
+      seq(other,x(0),mix(299,282,z),s)
+    })
+    fade(p(25.4,27),()=>rect(x(2)-s/2,216,3*s,87,'',6,teal,2.2))
+    result(t<10?L('마주 보는 두 가닥의 5′ 말단','The 5′ ends lie on opposite sides'):
+           t<17?L('아래 가닥의 읽기 방향    3′  ←  5′','Lower strand    3′  ←  5′'):
+           t<24?file+'    →    '+rc(file):L('두 read가 겹치는 서열    CCT','Sequence shared by the reads    CCT'))
+  })
+</script>
+</body>
+</html>

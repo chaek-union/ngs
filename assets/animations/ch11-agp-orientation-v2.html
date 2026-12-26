@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>역방향으로 이은 ctgB의 첫 염기</title></head>
+<body>
+<noscript><img src="ch11-agp-orientation-v2.png" alt="역방향으로 이은 ctgB의 첫 염기" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp, mix, phase} = motion
+  const ink = '#26383a', teal = '#2d6a6a', gray = '#516b6d', light = '#d6e4e3'
+  const gold = '#ffcd48', coral = '#d66a54', violet = '#9670a8'
+  const dna = {A:'#3a8e80', C:'#5c7eb2', T:coral, G:'#d69614'}
+  const cues = [
+    [0,"ctgA와 역방향으로 놓은 ctgB 사이에 간격이 있다. 이 간격은 scaffold의 몇 번 염기부터 몇 번 염기까지일까?","Suppose a gap separates ctgA from a reverse-oriented ctgB. Zoom in on the gap."],
+    [5,"6,000,001번부터 6,002,000번까지 양 끝을 포함하면 N이 2,000개다. 바로 뒤에 ctgB의 서열이 시작된다.","Counting both endpoints, positions 6,000,001 through 6,002,000 give 2,000 Ns. The next base comes from ctgB."],
+    [10,"ctgB는 원래 ACT로 시작해 TAG로 끝난다. AGP에서 ctgB의 방향은 마이너스로 표시했다.","Suppose ctgB begins with ACT and ends in TAG in the original file. The AGP entry for ctgB has a minus sign."],
+    [15,"ctgB를 거꾸로 놓으면 원래 4,000,000번의 G가 맨 앞으로 온다.","Reversing the order puts the G at position 4,000,000 first."],
+    [20,"역순으로 나열한 염기를 각각 그 짝으로 바꾼다. 맨 앞의 G는 C가 된다.","Complementing each base in the reversed sequence turns the first G into C."],
+    [25,"Scaffold의 6,002,001번 염기는 C다. 6,002,002번에는 ctgB의 끝에서 두 번째 염기 A와 짝을 이루는 T가 온다.","The C occupies scaffold position 6,002,001. The next base is T, complementary to the penultimate A in ctgB."]
+  ]
+  const a=6000000, gap=2000, b=4000000, start=a+gap+1, end=a+gap+b
+  const letters=[...'ACT…TAG'], comp={A:'T',C:'G',T:'A',G:'C','…':'…'}
+  const reverse=letters.slice().reverse(), sequence=reverse.map(s=>comp[s])
+  const format=n=>n.toLocaleString('en-US')
+  conceptAnimation({
+    seconds: 30, size: ({narrow}) => [narrow ? 350 : 722, 390], setup() {},
+    alt: ({L}) => L('역방향으로 이은 ctgB의 첫 염기', 'Mapping the last base of ctgB to scaffold coordinate 6,002,001') + '. ' + cues.map(([,k,e]) => L(k,e)).join(' '),
+    caption(t,{L}) {
+      const [,k,e] = cues.filter(([start]) => start <= t).at(-1)
+      return L(k,e)
+    },
+    paint(g,t,{narrow:N, L, font}) {
+      const W = N ? 350 : 722, H = 390, M = N ? 23 : 40, R = W-M, C = W/2
+      const ph = (a,b) => phase(t,a,b)
+      function fade(p,fn) {
+        if (p<=0) return
+        g.save(); g.globalAlpha *= clamp(p); fn(); g.restore()
+      }
+      function box(x,y,w,h,bg,r=5,edge='',weight=1.3) {
+        if (w<=0 || h<=0) return
+        g.beginPath(); g.roundRect(x,y,w,h,r)
+        g.fillStyle = bg; g.fill()
+        if (edge) { g.strokeStyle=edge; g.lineWidth=weight; g.stroke() }
+      }
+      function line(x,y,u,v,col=gray,width=1,dashes=[]) {
+        g.beginPath(); g.moveTo(x,y); g.lineTo(u,v)
+        g.strokeStyle=col; g.lineWidth=width; g.setLineDash(dashes); g.stroke(); g.setLineDash([])
+      }
+      function txt(s,x,y,size=13,color=ink,align='center',weight=600) {
+        g.fillStyle=color; g.textAlign=align; g.textBaseline='middle'
+        g.font=weight+' '+(size+(N?0:2))+'px '+font
+        g.fillText(String(s),x,y+.5)
+      }
+      function base(b,x,y,w=22,h=22,focus=false) {
+        const color = dna[b] || teal
+        if (focus) box(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+        box(x-w/2,y-h/2,w,h,'white',4)
+        box(x-w/2,y-h/2,w,h,color+'30',4,color,1.5)
+        txt(b,x,y,Math.max(11,Math.min(16,h*.65)),ink,'center',750)
+      }
+      g.save()
+      g.fillStyle='#e9eeee'; g.fillRect(0,0,W,H)
+      g.save(); g.shadowColor='#26383a35'; g.shadowOffsetY=2; g.shadowBlur=7
+      box(9,8,W-18,H-17,'white',10)
+      g.restore()
+      txt(L('AGP와 염기의 좌표','AGP coordinates'),M,28,13,teal,'left',700)
+      txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+      line(M,45,R,45,light)
+      const zoom=ph(1.2,4.7), Ns=ph(5,8.5), read=ph(9.8,11.2), turn=ph(14.8,19)
+      const place=ph(25,28)
+      const X0=M+(R-M)*a/end, X1=M+(R-M)*(a+gap)/end
+      const left=mix(X0,M+(R-M)*.25,zoom), right=mix(X1,M+(R-M)*.61,zoom)
+      const d=N?18:34, focus=right+d*.62
+      txt('s1',M,61,13,ink,'left',700)
+      txt(format(end)+' bp',R,61,12,gray,'right')
+      fade(zoom,()=>txt(L('간격 확대','Enlarged gap'),C,61,12,gray))
+      box(M,78,left-M,27,teal,4)
+      txt('ctgA  +',(M+left)/2,91,13,'white')
+      box(right,78,R-right,27,'#5c7eb2',4)
+      txt('ctgB  −',(right+R)/2,91,13,'white')
+      if (zoom>0) {
+        box(left,78,right-left,27,'#e4edeb',2)
+        fade(zoom,()=>txt('N × '+format(gap),.5*(left+right),91,12,teal))
+      }
+      fade(zoom,()=>{
+        line(left,105,left,139,gray); line(right,105,right,139,gray)
+        txt(format(a),left-4,122,11,ink,'right')
+        txt(format(start),right+3,122,11,ink,'left')
+        const X=i=>left+(right-left)*(i+.5)/5
+        for (let i=0;i<5;i++) fade(Ns*6-i,()=>{
+          if (i===2) txt('…',X(i),152,14)
+          else base('N',X(i),152,d,21)
+        })
+        fade(Ns,()=>{
+          txt(format(a+1),left+4,181,11,gray,'right')
+          txt(format(start-1),right-4,181,11,gray,'left')
+          line(left+6,165,left+3,172,gray)
+          line(right-6,165,right-3,172,gray)
+          txt(format(start-1)+' − '+format(a+1)+' + 1 = '+format(start-1-(a+1)+1),C,207,13,teal)
+        })
+      })
+      line(M,225,R,225,light)
+      fade(read,()=>{
+        const pitch=N?28:48, pos=j=>C+(j-3)*pitch
+        txt('ctgB',M,245,13,ink,'left')
+        txt('1',pos(0),245,12,gray)
+        txt(format(b),pos(6),245,12,gray)
+        for (let j=0;j<7;j++) {
+          if (j===3) txt('…',C,268,15)
+          else base(letters[j],pos(j),268,pitch*.78,21,j===6)
+        }
+        txt('5′',pos(0)-pitch,268,13,gray)
+        txt('3′',pos(6)+pitch,268,13,gray)
+        fade(ph(14,14.8),()=>{
+          for (let i=0;i<7;i++) {
+            const j=6-i, p=ph(20+i*.5,21+i*.5)
+            const reverseStep=ph(14.8+.55*i,15.7+.55*i)
+            const tx=mix(pos(j),pos(i),reverseStep), ty=mix(268,320,reverseStep)
+            fade(Math.min(1,reverseStep*4),()=>{
+              if (j===3) { txt('…',tx,ty,15); return }
+              const active=j===6 || (p>0 && p<1)
+              if (p<1) base(letters[j],tx,ty,pitch*.78,21,active)
+              fade(p,()=>base(sequence[i],tx,ty+12*(1-p),pitch*.78,21,active))
+            })
+          }
+          if (turn===1 && (t<20 || t>=24)) {
+            const complemented=t>=24
+            txt(complemented?'5′':'3′',pos(0)-pitch,320,13,gray)
+            txt(complemented?'3′':'5′',pos(6)+pitch,320,13,gray)
+          }
+          txt(turn<1?L('순서를 거꾸로 놓기','Reversing the order'):t<24?
+            L('상보적인 염기로 바꾸기','Complementing each base'):
+            L('ctgB의 역상보 서열','Reverse complement of ctgB'),C,354,13,teal)
+        })
+        fade(place,()=>{
+          for (let j=0;j<3;j++) {
+            const q=ph(25+j*.48,27.25+j*.48)
+            fade(q,()=>base(sequence[j],mix(pos(j),focus+j*d*1.14,q),mix(320,152,q),d,21,j===0))
+          }
+        })
+      })
+      g.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

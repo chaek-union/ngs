@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 분자에서 함께 읽은 4번과 8번 염기</title></head>
+<body>
+<noscript><img src="ch11-base-pairs-by-read-v2.png" alt="한 분자에서 함께 읽은 4번과 8번 염기" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp, mix, phase} = motion
+  const ink = '#26383a', teal = '#2d6a6a', gray = '#516b6d', light = '#d6e4e3'
+  const gold = '#ffcd48', coral = '#d66a54', violet = '#9670a8'
+  const dna = {A:'#3a8e80', C:'#5c7eb2', T:coral, G:'#d69614'}
+  const cues = [
+    [0,"일곱 분자에서 같은 구간의 아홉 염기를 읽었다. 한 줄이 한 분자에서 얻은 서열이다.","Suppose we read the same nine positions on seven molecules. Each row comes from one molecule."],
+    [4,"4번에서는 T를 네 번, C를 세 번 읽었다.","At position 4 we read four T bases and three C bases."],
+    [8,"8번에서는 G를 네 번, A를 세 번 읽었다. 열마다 가장 많이 읽은 염기를 하나씩 고르면 컨센서스 서열이 된다.","At position 8 we read four G bases and three A bases. Taking the most frequent base at each site gives a single consensus."],
+    [14,"분자 1에서 4번은 T이고 8번은 G다. 분자 2, 3, 4에서도 T와 G가 함께 나온다.","Follow the row for molecule 1 from T at position 4 to G at position 8. Molecules 2, 3 and 4 show the same combination."],
+    [20,"분자 5, 6, 7에서는 4번의 C와 8번의 A를 함께 읽었다.","On molecules 5, 6 and 7, C at position 4 occurs with A at position 8."],
+    [25,"분자별로 세면 T와 G의 조합이 네 번, 컨센서스에서 빠진 C와 A의 조합이 세 번 나온다.","Counting the combinations on individual molecules recovers the pairing of C with A that the consensus omitted."]
+  ]
+  const reads = [
+    'AACTCAGGC', 'AACTCAGGC', 'AACTCAGGC', 'AACTAAGGC',
+    'AACCCAGAC', 'AACCCAGAC', 'AACCCAGAC'
+  ]
+  const cols = Array.from(reads[0],(_,j) => j)
+  const count = (xs,b) => xs.filter(x => x===b).length
+  function most(xs) {
+    return xs.reduce((a,b) => count(xs,b)>count(xs,a) ? b : a)
+  }
+  const pair = s => s[3]+s[7]
+  const pairs = reads.map(pair)
+  const consensus = cols.map(j => most(reads.map(s=>s[j])))
+  const groups = [...new Set(pairs)]
+  const tally = j => groups.map(key => {
+    const b = key[j===3 ? 0 : 1]
+    return b+' × '+count(reads.map(s=>s[j]),b)
+  }).join('     ')
+  conceptAnimation({
+    seconds: 30, size: ({narrow}) => [narrow ? 350 : 722, 365], setup() {},
+    alt: ({L}) => L('한 분자에서 함께 읽은 4번과 8번 염기', 'Linking bases at positions 4 and 8 on the same molecule') + '. ' + cues.map(([,k,e]) => L(k,e)).join(' '),
+    caption(t,{L}) {
+      const [,k,e] = cues.filter(([start]) => start <= t).at(-1)
+      return L(k,e)
+    },
+    paint(g,t,{narrow:N, L, font}) {
+      const W = N ? 350 : 722, H = 365, M = N ? 23 : 40, R = W-M, C = W/2
+      const ph = (a,b) => phase(t,a,b)
+      function fade(p,fn) {
+        if (p<=0) return
+        g.save(); g.globalAlpha *= clamp(p); fn(); g.restore()
+      }
+      function box(x,y,w,h,bg,r=5,edge='',weight=1.3) {
+        if (w<=0 || h<=0) return
+        g.beginPath(); g.roundRect(x,y,w,h,r)
+        g.fillStyle = bg; g.fill()
+        if (edge) { g.strokeStyle=edge; g.lineWidth=weight; g.stroke() }
+      }
+      function line(x,y,u,v,col=gray,width=1,dashes=[]) {
+        g.beginPath(); g.moveTo(x,y); g.lineTo(u,v)
+        g.strokeStyle=col; g.lineWidth=width; g.setLineDash(dashes); g.stroke(); g.setLineDash([])
+      }
+      function txt(s,x,y,size=13,color=ink,align='center',weight=600) {
+        g.fillStyle=color; g.textAlign=align; g.textBaseline='middle'
+        g.font=weight+' '+(size+(N?0:2))+'px '+font
+        g.fillText(String(s),x,y+.5)
+      }
+      function base(b,x,y,w=22,h=22,focus=false) {
+        const color = dna[b] || teal
+        if (focus) box(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+        box(x-w/2,y-h/2,w,h,'white',4)
+        box(x-w/2,y-h/2,w,h,color+'30',4,color,1.5)
+        txt(b,x,y,Math.max(11,Math.min(16,h*.65)),ink,'center',750)
+      }
+      g.save()
+      g.fillStyle='#e9eeee'; g.fillRect(0,0,W,H)
+      g.save(); g.shadowColor='#26383a35'; g.shadowOffsetY=2; g.shadowBlur=7
+      box(9,8,W-18,H-17,'white',10)
+      g.restore()
+      txt(L('한 분자에 있는 두 염기','Two sites per read'),M,28,13,teal,'left',700)
+      txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+      line(M,45,R,45,light)
+      const step = N?21:41, x = j => (N?65:121)+step*j
+      const u = N?266:547, v = R-9, y = i => 91+28*i
+      const paired = ph(13,14), result = ph(24,25)
+      txt(L('분자','Read'),M+12,63,11,gray)
+      fade(paired,() => {
+        txt('4',u,63,12,teal); txt('8',v,63,12,teal)
+        line((u+x(8))/2,54,(u+x(8))/2,275,light)
+      })
+      for (const j of cols) {
+        const mark = j===3 ? ph(4,5) : j===7 ? ph(8,9) : 0
+        fade(mark,() => box(x(j)-step*.47,52,step*.94,224,'#ffe7a0'))
+        txt(j+1,x(j),63,12,mark?ink:gray)
+      }
+      reads.forEach((s,i) => {
+        const start = i<4 ? 14+1.28*i : 20+1.32*(i-4)
+        const enter=ph(.34*i-.85,1.25+.34*i), trace=ph(start,start+.66), take=ph(start+.55,start+1.3)
+        const Y=y(i), accent=i<4?teal:violet
+        fade(enter,() => {
+          const shift=(1-enter)*(N?45:120)
+          txt(i+1,M+12,Y,13,ink)
+          if (trace) {
+            box(x(3)-step*.5,Y-13,step*5*trace,26,accent+'37')
+            line(x(3),Y+12,mix(x(3),x(7),trace),Y+12,accent,2.3)
+          }
+          for (const j of cols) {
+            const dim=paired*(j!==3 && j!==7 ? .45 : 0)
+            fade(1-dim,()=>base(s[j],x(j)+shift,Y,step*.8,19))
+          }
+          fade(take,() => {
+            const a=mix(x(3),u,take), b=mix(x(7),v,take)
+            line(a,Y,b,Y,accent,2,[3,2])
+            base(s[3],a,Y,step*.8,19); base(s[7],b,Y,step*.8,19)
+          })
+        })
+      })
+      line(M,286,R,286,light)
+      fade(1-ph(10,10.7),() => {
+        for (const j of [3,7]) {
+          const p = j===3?ph(5,6):ph(9,9.8)
+          fade(p,()=> {
+            const pos=C+(j===3?-1:1)*(N?74:145)
+            txt(L((j+1)+'번 염기','Site '+(j+1)),pos,303,12,gray)
+            txt(tally(j),pos,329,15)
+          })
+        }
+      })
+      fade(ph(10.5,11.1)*(1-result),() => {
+        txt(L('컨센서스','Consensus'),C,302,12,teal)
+        for (const j of cols) {
+          const p=ph(10.7+j*.17,11.7+j*.17)
+          fade(p,()=>base(consensus[j],C+(j-4)*step,mix(303,329,p),step*.8,21,j===3||j===7))
+        }
+      })
+      fade(result,() => {
+        groups.forEach((key,k) => {
+          const mid=C+(k?1:-1)*(N?76:150), d=N?15:24
+          const ids=reads.map((s,i)=>pair(s)===key?i+1:null).filter(Boolean)
+          txt(L('분자 ','Molecules ')+ids[0]+'–'+ids.at(-1),mid,303,12,k?violet:teal)
+          line(mid-2*d,329,mid,329,gray,2,[3,2])
+          base(key[0],mid-2*d,329,step*.8,21); base(key[1],mid,329,step*.8,21)
+          txt('× '+ids.length,mid+2*d,329,15)
+        })
+      })
+      g.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

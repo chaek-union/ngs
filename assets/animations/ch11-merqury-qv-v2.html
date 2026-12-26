@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21-mer 일치율로 구한 QV</title>
+</head>
+<body>
+<noscript><img src="ch11-merqury-qv-v2.png" alt="21-mer 일치율로 구한 QV" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+ const {phase, clamp, mix} = motion
+ const title = ["21-mer 일치율로 구한 QV","From 21-mers to QV"]
+ const cues = [
+  [0,"조립 서열에서 얻은 21-mer 100만 개 중 원자료에도 있는 것은 997,902개다.","Suppose the reads contain 997,902 of the million 21-mers in the assembly."],
+  [5,"오류가 없는 21-mer만 원자료에서 모두 찾을 수 있다고 가정한다. 각 염기가 맞을 확률은 p로 같고 오류는 서로 독립적으로 생긴다.","Assume that the reads contain all correct 21-mers and no others. Each base is correct independently with probability p."],
+  [9,"염기 하나가 맞을 확률이 0.9999라면 두 염기가 모두 맞을 확률은 0.9999를 두 번 곱한 값이다.","If one base is correct with probability 0.9999, the probability of two correct bases is 0.9999 times 0.9999."],
+  [13,"염기를 하나 더 포함할 때마다 0.9999를 한 번 더 곱한다. 모두 맞을 확률이 조금씩 낮아진다.","Multiply by 0.9999 for each additional base. The probability that every base is correct falls with each step."],
+  [21,"21개 염기가 모두 맞을 확률은 약 0.997902다. 원자료에서도 찾은 21-mer의 비율과 일치한다.","At 21 bases the probability is about 0.997902, matching the observed fraction."],
+  [26,"염기 하나가 틀릴 확률은 약 0.0001이다. 이 확률로 계산한 조립 서열의 QV는 약 40이다.","The estimated error probability per base is about 0.0001. On the Phred scale the assembly QV is about 40."]
+ ]
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const seconds=31, H=392
+ conceptAnimation({
+  seconds, size:({narrow})=>[narrow?350:722,H], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){ const [,a,b]=cues.filter(row=>row[0]<=t).at(-1); return L(a,b) },
+  paint(g,t,{narrow:N,L,font}){
+   const W=N?350:722, M=N?21:38, R=W-M, D=R-M, C=W/2
+   const ph=(a,b)=>phase(t,a,b)
+   function fade(alpha,draw){
+    if(alpha<=0)return
+    g.save();g.globalAlpha*=clamp(alpha);draw();g.restore()
+   }
+   function line(x,y,u,v,col=ink,w=1,dash=[]){
+    g.beginPath(); g.strokeStyle=col; g.setLineDash(dash); g.lineWidth=w
+    g.moveTo(x,y); g.lineTo(u,v); g.stroke(); g.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=4,edge='',weight=1){
+    if(w<=0||h<=0)return
+    g.beginPath(); g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+    g.fillStyle=col; g.fill()
+    if(edge){g.lineWidth=weight;g.strokeStyle=edge;g.stroke()}
+   }
+   function txt(s,x,y,size=13,col=ink,align='center',weight=600){
+    g.textAlign=align; g.textBaseline='middle'; g.font=weight+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col; g.fillText(String(s),x,y+.5)
+   }
+   function foot(label){
+    rect(16,H-54,W-32,40,'#edf5f4',8)
+    txt(label,C,H-34,14,teal,'center',710)
+   }
+   g.save(); g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog; g.fillRect(0,0,W,H)
+   g.save(); g.shadowColor='#223c3e28'; g.shadowBlur=6; g.shadowOffsetY=2
+   rect(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,28,15,ink,'left',720)
+   txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+   line(M,46,R,46,fog,2);line(M,46,M+D*t/seconds,46,teal,2)
+   const seq='AACCTGACAGTGCTTAGGCAC'
+   const k=seq.length, total=1000000, found=997902
+   const share=found/total, p=share**(1/k), err=1-p
+   const baseColors={A:green,C:blue,G:ochre,T:coral}
+   const left=M+(N?41:64), step=(R-left)/k
+   const X=i=>left+(i-.5)*step
+   const Y=prob=>153+(1-prob)*49000
+   const pos=1+ph(10,11.5)+(k-2)*clamp((t-13)/7.9)
+   const n=Math.min(k,Math.round(pos))
+   txt(L('원자료와 일치','In reads'),M,67,12,gray,'left')
+   txt(found.toLocaleString('en-US')+' / '+total.toLocaleString('en-US')+' = '+share.toFixed(6),R,67,13,teal,'right',720)
+   if(t>7&&t<22)rect(X(pos)-step*.5,86,step,29,gold,3)
+   txt(L('염기','Base'),M,101,11,gray,'left')
+   for(const [i,b] of [...seq].entries()){
+    const x=X(i+1), color=baseColors[b]
+    rect(x-step*.46,89,step*.92,23,white,3)
+    rect(x-step*.46,89,step*.92,23,color+((i<n&&t>7)?'54':'18'),3,color,1)
+    txt(b,x,101,N?11:14,ink,'center',670)
+   }
+   txt(L('모두 맞을 확률','Probability that all bases are correct'),M,131,12,ink,'left',660)
+   for(const prob of [1,.999,.998]){
+    const y=Y(prob)
+    line(left,y,R,y,fog,1.5)
+    txt(prob.toFixed(3),left-7,y,11,gray,'right')
+   }
+   fade(ph(2,4),()=>{
+    line(left,Y(share),R,Y(share),coral,1.4,[4,4])
+    txt(L('관측값  ','Observed   ')+share.toFixed(6),left,271,11.5,ink,'left')
+   })
+   const mark=(x,y,r,col)=>rect(x-r,y-r,2*r,2*r,col,r)
+   fade(ph(7,9),()=>{
+    let cursor=1
+    while(cursor<pos){
+     const next=Math.min(pos,cursor+1)
+     line(X(cursor),Y(p**cursor),X(next),Y(p**next),teal,2.3)
+     cursor=next
+    }
+    for(let i=1;i<=n;i++)mark(X(i),Y(p**i),N?2.25:3,teal)
+    const x=X(pos), y=Y(p**pos)
+    line(x,114,x,119,teal,1.2,[2,3]);line(x,142,x,y,teal,1.2,[2,3])
+    mark(x,y,6,gold);mark(x,y,3,teal)
+    txt(L('염기 '+n+'개',n+(n===1?' base':' bases')),R,271,12,teal,'right')
+   })
+   const sup=u=>String(u).split('').map(a=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+a]).join('')
+   if(t<7)txt(L('21개를 모두 맞힐 확률','Probability for 21 correct bases'),C,307,14,teal)
+   else txt('p ≈ '+p.toFixed(4)+'       p'+sup(n)+' ≈ '+(p**n).toFixed(6),C,307,15,teal,'center',700)
+   if(t<7)foot(L('조립에서만 관찰   ','Assembly only   ')+(total-found).toLocaleString('en-US'))
+   else if(t<25)foot(L('한 염기씩 늘려 관측값과 비교','Compare the product with the data'))
+   else foot('E = 1 − p ≈ '+err.toFixed(4)+'        QV ≈ '+Math.round(-10*Math.log10(err)))
+   g.restore()
+  }
+ })
+})()
+</script>
+</body>
+</html>
