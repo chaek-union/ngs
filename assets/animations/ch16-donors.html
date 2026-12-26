@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세포 수와 사람별 UMI 합계</title>
+</head>
+<body>
+<noscript><img src="ch16-donors.png" alt="세 사람의 조직에서 같은 종류의 면역세포를 200개씩 분석했다. 첫 번째 사람에게서 같은 종류의 세포 200개를 더 분석하자 유전자 X의 UMI 합계가 120에서 228로 늘었다. 세포 수가 200개에서 400개로 늘었으므로 세포당 평균 UMI 수는 오히려 조금 감소했다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ const extra=k(17.5,21.9),add=k(22,25),picked=k(5.5,9)
+ const addDots=Math.floor(100*extra),chosen=i=>(i*23+7)%100<20
+ const sets=[100+addDots,100,100],selected=sets.map(n=>range(n).filter(i=>chosen(i%100)).length*10)
+ const counts=[120,58,67],more=108
+ const donor=i=>L((i+1)+'번','Donor '+(i+1))
+ paper(0,L('사람별 세포','Cells by donor'),()=>{
+  sets.forEach((n,i)=>{
+   const y=72+i*60
+   text(donor(i),19,y+14,13,gray,'left')
+   range(n).forEach(j=>{
+    const a=j%100
+    const x=76+(a%20)*5.5+(j>=100?116:0),yy=y+Math.floor(a/20)*6
+    arc(x,yy,2.26,2.26,pale)
+    if(chosen(a))fade(picked,()=>arc(x,yy,2.48,2.48,j<100?teal:plum))
+   })
+  })
+  text(L('점 하나에 세포 10개','10 cells per dot'),22,250,13,gray,'left')
+  text((sets.reduce((a,b)=>a+b)*10).toLocaleString('en-US')+L('개',' cells'),304,250,16,teal,'right')
+ },sim)
+ paper(1,L('같은 종류의 면역세포','One immune cell type'),()=>{
+  const x=i=>126+i*76
+  text(L('세포 수','Cells'),18,119,13,gray,'left');text('X (UMI)',18,171,13,gray,'left')
+  sets.forEach((n,i)=>{
+   const c=i===0&&addDots?plum:teal
+   text(donor(i),x(i),71,14,c)
+   box(x(i)-34,92,68,104,c+'11')
+   fade(picked,()=>text(selected[i],x(i),119,17,c))
+   line(x(i)-27,145,x(i)+27,145,pale,1.4)
+   fade(k(11.7+i,14+i),()=>text(counts[i]+(i===0?Math.round(add*more):0),x(i),171,17,c))
+  })
+  fade(k(21.5,23)*(1-k(25,27)),()=>text('+'+more,x(0),216,14,plum))
+  fade(k(14,17),()=>text(L('사람별 UMI 합계','One column per donor'),166,251,15,teal))
+ },sim)
+
+
+}
+const cues=[["세 사람의 조직에서 각각 세포 1,000개를 분석했다. 점 1개는 세포 10개를 나타낸다.","Suppose three people supply 1,000 cells each. Each dot stands for ten cells."],
+["그중 같은 종류의 면역세포가 사람마다 200개씩 나왔다고 하자.","Suppose each donor has 200 cells of the immune cell type we want to compare."],
+["각 사람의 면역세포에서 유전자 X의 UMI를 합산해 사람별로 한 열씩 표시한다.","Sum the UMI counts for gene X in those cells. Grouping by donor gives three columns."],
+["첫 번째 사람에게서 세포 1,000개를 더 분석해 같은 종류의 면역세포 200개를 더 찾았다.","Suppose another 1,000 cells from donor 1 yield 200 more cells of this type."],
+["새로 얻은 UMI도 첫 열에 합산한다. 분석한 세포는 4,000개로 늘었지만 표본을 제공한 사람은 여전히 3명이다.","The additional UMIs go into the first column. There are now 4,000 cells from the same three donors."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["세 사람의 조직에서 같은 종류의 면역세포를 200개씩 분석했다. 첫 번째 사람에게서 같은 종류의 세포 200개를 더 분석하자 유전자 X의 UMI 합계가 120에서 228로 늘었다. 세포 수가 200개에서 400개로 늘었으므로 세포당 평균 UMI 수는 오히려 조금 감소했다.","Each donor initially provides 200 immune cells of the selected type. Another 200 from donor 1 add to that same column. The study still includes three donors."])
+})
+})()
+</script>
+</body>
+</html>

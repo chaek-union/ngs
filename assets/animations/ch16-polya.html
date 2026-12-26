@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>poly(A) 꼬리가 남은 조각</title></head>
+<title>poly(A) 꼬리로 선별한 RNA의 3′ 조각</title></head>
 <body>
-<noscript><img src="ch16-polya.png" alt="poly(A) 꼬리가 남은 조각" style="width:100%"></noscript>
+<noscript><img src="ch16-polya.png" alt="poly(A) 꼬리로 선별한 RNA의 3′ 조각" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -14,7 +14,7 @@
     "Suppose an RNA molecule ends in a long run of A bases at its 3′ end."
   ],
   [
-    "RNA가 중간에서 끊어졌다. 두 조각 중 한쪽에만 꼬리가 남는다.",
+    "RNA가 중간에서 끊어지면 3′ 쪽 조각에만 꼬리가 붙어 있다.",
     "A break splits the RNA. Only one fragment keeps the tail."
   ],
   [
@@ -22,11 +22,11 @@
     "The T bases on a short DNA strand pair with the A bases in the tail."
   ],
   [
-    "3′ 쪽 조각이 선택되면 원래 분자의 5′ 쪽은 기록에서 빠질 수 있다.",
+    "3′ 쪽 조각만 읽으면 같은 분자의 5′ 쪽 서열은 알 수 없다.",
     "Selecting the 3′ fragment can leave the 5′ portion of the original molecule unobserved."
   ]
 ]
-  const name = ["poly(A) 꼬리가 남은 조각","A fragment with a poly(A) tail"]
+  const name = ["poly(A) 꼬리로 선별한 RNA의 3′ 조각","A fragment with a poly(A) tail"]
   const index = t => Math.min(3,Math.floor(t/7))
   const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
     blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
@@ -117,7 +117,7 @@
       text('poly(A)',(tail+last)/2,yr-34,14,teal)
       fade(p(10,13),()=>text('DNA',tail+tx-pitch*.5-7,ty,13,coral,'right'))
       fade(lift,()=>bracket(edge+9,277,last+pitch/2,L('선택된 조각','Selected fragment')))
-      footer(t<7?'RNA     5′  …  AAAA  3′':t<14?L('한 분자에서 나온 두 조각','Two fragments of one RNA'):t<21?'A  ·  T':L('꼬리가 남은 3′ 쪽','The 3′ fragment retains its tail'))
+      footer(t<7?'RNA     5′  …  AAAA  3′':t<14?L('한 분자에서 나온 두 조각','Two fragments of one RNA'):t<21?'A  ·  T':L('꼬리가 붙은 3′ 조각','The 3′ fragment retains its tail'))
       g.restore()
     }
   })

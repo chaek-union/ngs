@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14번째 염기로 구별하는 R1과 R2의 어댑터</title>
+</head>
+<body>
+<noscript><img src="ch01-adapter-prefix.png" alt="14번째 염기로 구별하는 R1과 R2의 어댑터" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [[0, "R1에서 찾을 어댑터 서열을 5′부터 읽는다.", "Reveal the trimming motif at the end reached by R1."], [5, "R2에서 찾을 서열도 처음 열 염기가 같다.", "The R2 motif begins with the same ten bases."], [10, "13번째 염기까지도 두 서열은 같다.", "The two motifs match for thirteen bases."], [15, "14번째 염기가 한쪽은 A이고 다른 쪽은 G다.", "Position fourteen is A in one and G in the other."], [20, "TruSeq 단일 인덱스에서 R1과 R2의 어댑터를 찾을 때 쓰는 두 서열은 5′ 쪽의 첫 13개 염기가 같다. 둘을 구별하려면 14번째 염기까지 읽어야 한다.", "The first thirteen bases do not identify the read in these TruSeq single-index trimming motifs."]]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => cues.map(x=>L(x[1],x[2])).join(" "),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+
+      const H=(s,x,y,w=300)=>{c.save();c.font='700 15px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=teal;c.fillText(s,x,y,w);c.restore()}
+      const box=(x,y,w,h,col,text)=>{rect(x,y,w,h,4,col+'22');rect(x,y,w,h,4,col,1.5);label(text,x+w/2,y+h/2,13)}
+      const seq=(s,x,y,dx=26,sz=dx-4)=>[...s].forEach((b,i)=>base(b,x+dx*i,y,sz))
+      const px=(start,n=4)=>p(start,start+n)
+      const arrow=(x,y,X,col=teal)=>{const d=Math.sign(X-x)*6;line(x,y,X,y,col,2);if(Math.abs(X-x)>9){line(X-d,y-4,X,y,col,2);line(X-d,y+4,X,y,col,2)}}
+      const glow=(x,y,col,a=1)=>{part(a,()=>{const g=c.createRadialGradient(x,y,0,x,y,19);g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(1,col+'00');dot(x,y,19,g)})}
+      const rule=(x,X,y,s)=>{line(x,y,X,y,gray);for(let xx of [x,X])line(xx,y-4,xx,y+4,gray);label(s,(x+X)/2,y+14,13)}
+      const s=['AGATCGGAAGAGCACACGTCTGAACTCCAGTCA','AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT'],d=[...s[0]].findIndex((b,i)=>b!==s[1][i])
+      panel(0,L('서열의 시작 · 5′ → 3′','Trimming motifs · 5′ → 3′'),()=>{
+       for(let j=0;j<2;j++){let y=84+j*60;label('R'+(j+1),35,y,13);for(let i=0;i<d+1;i++)part(px(i<10?j*5+i*.35:i<d?10+(i-10):15,1),()=>base(s[j][i],64+19*i,y,16))}
+       rule(56,56+d*19,177,L('같은 ','Shared ')+d+' nt')
+       part(px(14),()=>rect(54+19*d,64,21,100,5,red,2))
+      })
+      panel(1,L('14번째 염기와 이웃 염기','Around base fourteen'),()=>{
+       for(let i=0;i<7;i++){const pos=d-3+i;label(pos+1,66+i*36,58,12,gray)
+       for(let j=0;j<2;j++)part(px(12+.85*i,1),()=>base(s[j][pos],66+i*36,93+46*j,31))}
+       part(px(15),()=>{rect(155,69,38,95,5,red,2);H('R1   '+s[0][d]+'           R2   '+s[1][d],175,193)})
+       label(L('각 서열의 길이','Full motif length')+'   '+s[0].length+' nt',175,221,12,gray)
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

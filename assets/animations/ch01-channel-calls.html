@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 채널이 모두 밝을 때 장비별 염기 판정</title>
+</head>
+<body>
+<noscript><img src="ch01-channel-calls.png" alt="두 채널이 모두 밝을 때 장비별 염기 판정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [[0, "4채널 방식에서는 네 염기마다 별도의 영상을 얻는다.", "A four-channel instrument records one image for each base type."], [5, "NovaSeq 6000에서 두 채널이 함께 밝으면 A다.", "On NovaSeq 6000 both channels light up for A."], [10, "같은 장비에서 T는 녹색 채널만 밝다.", "T emits only in the green channel on that system."], [15, "G는 알려진 클러스터 위치에서 두 채널이 모두 어둡다.", "At a known cluster position both channels are dark for G."], [20, "두 채널이 모두 밝은 조합을 NovaSeq 6000은 A로, NovaSeq X는 C로 읽는다.", "The same two positive channels encode A on NovaSeq 6000 and C on NovaSeq X."]]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => cues.map(x=>L(x[1],x[2])).join(" "),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+
+      const H=(s,x,y,w=300)=>{c.save();c.font='700 15px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=teal;c.fillText(s,x,y,w);c.restore()}
+      const box=(x,y,w,h,col,text)=>{rect(x,y,w,h,4,col+'22');rect(x,y,w,h,4,col,1.5);label(text,x+w/2,y+h/2,13)}
+      const seq=(s,x,y,dx=26,sz=dx-4)=>[...s].forEach((b,i)=>base(b,x+dx*i,y,sz))
+      const px=(start,n=4)=>p(start,start+n)
+      const arrow=(x,y,X,col=teal)=>{const d=Math.sign(X-x)*6;line(x,y,X,y,col,2);if(Math.abs(X-x)>9){line(X-d,y-4,X,y,col,2);line(X-d,y+4,X,y,col,2)}}
+      const glow=(x,y,col,a=1)=>{part(a,()=>{const g=c.createRadialGradient(x,y,0,x,y,19);g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(1,col+'00');dot(x,y,19,g)})}
+      const rule=(x,X,y,s)=>{line(x,y,X,y,gray);for(let xx of [x,X])line(xx,y-4,xx,y+4,gray);label(s,(x+X)/2,y+14,13)}
+      const tiles=(y,active,colors,a)=>{active.forEach((on,i)=>{const x=175+52*(i-(active.length-1)/2);rect(x-23,y-22,46,44,5,ink);if(on)glow(x,y,colors[i],a)})}
+      panel(0,'HiSeq 2500  ·  4',()=>{
+       const b='ACGT',i=t<5?Math.floor(t)%4:0
+       tiles(105,[0,1,2,3].map(j=>i===j),['#45cfaa','#57acff','#ffba48','#ff7766'],1)
+       ;[...b].forEach((l,j)=>label(l,97+52*j,65))
+       base(b[i],175,164,32)
+       label(L('한 클러스터 · 색은 설명용','One cluster · illustrative colors'),175,211,13,gray)
+      })
+      panel(1,'NovaSeq 6000  ·  2',()=>{
+       const rows=[['A',1,1,5],['T',0,1,10],['G',0,0,15]]
+       label(L('적색','Red'),149,48,12);label(L('녹색','Green'),201,48,12)
+       rows.forEach(([b,x,y,a],i)=>part(px(a,2.5),()=>{const Y=80+50*i;tiles(Y,[x,y],['#ff5353','#52ef80'],1);base(b,270,Y,29);label(i+1,77,Y,13,gray)}))
+       part(px(19),()=>H(L('NovaSeq X에서 둘 다 밝으면 C','Both on in NovaSeq X → C'),175,222))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

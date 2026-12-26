@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hi-C 접촉 한 쌍과 대칭인 두 칸</title>
+<title>Hi-C 접촉 행렬의 대칭성</title>
 </head>
 <body>
 <noscript><img src="ch26-hic.png" alt="접힌 DNA에서 E와 X의 프로모터가 가까워진다. 한 쌍의 접촉이 행렬의 대칭인 두 칸에 나타난다. E와 X 사이의 접촉 30회는 주변 평균 5회의 여섯 배다." style="width:100%"></noscript>
@@ -170,9 +170,9 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"조절 후보 E와 X의 프로모터가 서열을 따라 100만 염기 떨어져 있다고 해 보자.","Suppose candidate element E and the promoter of gene X are one million bases apart."],
-  [5,"DNA가 접히면 두 구간이 공간적으로 가까워질 수 있다. 두 위치를 함께 읽은 한 쌍이 접촉 기록 하나가 된다.","Folding can bring the two regions together. A read pair linking the two positions gives one contact record."],
-  [11,"행렬에서 E 행과 X 열이 만나는 칸에 이 접촉이 기록된다. 반대쪽의 대칭인 칸에도 같은 기록이 보인다.","The contact appears in row E and column X. The symmetric entry shows the same record."],
+  [0,"조절 부위 후보 E와 유전자 X의 프로모터는 유전체에서 100만 염기 떨어져 있다.","Suppose candidate element E and the promoter of gene X are one million bases apart."],
+  [5,"DNA가 접히면 두 구간이 공간적으로 가까워질 수 있다. 두 구간을 연결한 read 쌍 1개를 접촉 1회로 센다.","Folding can bring the two regions together. A read pair linking the two positions gives one contact record."],
+  [11,"E행 X열에 접촉 1회를 더하면 대각선 건너편 X행 E열에도 같은 값이 표시된다.","The contact appears in row E and column X. The symmetric entry shows the same record."],
   [17,"여러 핵에서 접촉을 모았다고 하자. 가까운 두 구간은 100회, E와 X는 30회 만났다.","Suppose many nuclei yield 100 contacts for a nearby pair and 30 contacts for E and X."],
   [23,"거리가 비슷한 주변 쌍과 비교하면 가까운 쌍은 평균과 같다. E와 X는 평균의 여섯 배다.","Compared with pairs at similar genomic distances, the nearby pair matches its local mean. E and X show sixfold enrichment."]
 ]

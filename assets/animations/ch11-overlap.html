@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>겹침을 넘는 서열의 단서</title></head>
+<title>CCT 다음에 올 염기를 결정하는 단서</title></head>
 <body>
-<noscript><img src="ch11-overlap.png" alt="겹침을 넘는 서열의 단서" style="width:100%"></noscript>
+<noscript><img src="ch11-overlap.png" alt="CCT 다음에 올 염기를 결정하는 단서" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -18,7 +18,7 @@
     "Both sequences share CCT. Each base in the overlap is counted once."
   ],
   [
-    "다른 조각에서 ACCTG가 관측되었다. 이 조각은 겹침의 양옆을 함께 덮는다.",
+    "세 번째 조각에서는 ACCTG를 읽었다. 이 조각에는 CCT 양쪽의 염기가 모두 있다.",
     "A separate read contains ACCTG. This read spans both sides of the overlap."
   ],
   [
@@ -26,7 +26,7 @@
     "The G at the end of ACCTG matches the first candidate. The other candidate has T there."
   ]
 ]
-  const name = ["겹침을 넘는 서열의 단서","Spanning a shared overlap"]
+  const name = ["CCT 다음에 올 염기를 결정하는 단서","Spanning a shared overlap"]
   const index = t => Math.min(3,Math.floor(t/7))
   const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
     blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',

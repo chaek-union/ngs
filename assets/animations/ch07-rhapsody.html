@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>마이크로웰과 세포를 기준으로 센 동시 포획 비율</title>
+<title>웰을 셀 때와 세포를 셀 때 달라지는 동시 포획률</title>
 </head>
 <body>
-<noscript><img src="ch07-rhapsody.png" alt="마이크로웰과 세포를 기준으로 센 동시 포획 비율" style="width:100%"></noscript>
+<noscript><img src="ch07-rhapsody.png" alt="웰을 셀 때와 세포를 셀 때 달라지는 동시 포획률" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"마이크로웰 100개 중 18개에 세포가 하나씩, 두 곳에 두 개씩 들어간다고 해 보자.","Suppose 18 of 100 wells get one cell each and two wells get two cells each."],
+    [0,"마이크로웰 100개 중 18개에는 세포가 하나씩, 두 곳에는 두 개씩 들어 있다.","Suppose 18 of 100 wells get one cell each and two wells get two cells each."],
     [7,"세포가 두 개 든 웰이 전체 웰에서 차지하는 비율은 2%다.","Two wells with two cells each account for 2% of all wells."],
     [12,"빈 웰 80개를 빼면 세포가 든 웰은 20개다. 이 중 두 곳은 10%에 해당한다.","Excluding 80 empty wells leaves 20 occupied wells. Two of these represent 10%."],
-    [18,"세포 수를 세면 같은 웰에 있는 세포가 두 곳에서 두 개씩 모두 네 개다.","Counting individual cells gives four sharing a well, two in each of two wells."],
+    [18,"세포가 둘씩 든 웰이 두 곳이므로 여기에 든 세포는 모두 네 개다.","Counting individual cells gives four sharing a well, two in each of two wells."],
     [23,"전체 세포 22개에서 하나를 고르면 다른 세포와 웰을 공유할 확률은 약 18%다.","A cell chosen from all 22 has about an 18% chance of sharing a well."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("세포가 두 개씩 든 웰 두 곳은 전체 100개 웰의 2%이고 세포가 든 20개 웰의 10%다. 세포를 기준으로 세면 전체 22개 가운데 네 개가 다른 세포와 웰을 공유한다. 같은 영상에서 집계한 비율이 약 18%까지 올라간다.", "Suppose 18 of 100 wells get one cell each and two wells get two cells each. Two wells with two cells each account for 2% of all wells. Excluding 80 empty wells leaves 20 occupied wells. Two of these represent 10%. Counting individual cells gives four sharing a well, two in each of two wells. A cell chosen from all 22 has about an 18% chance of sharing a well."),
+    alt: ({L}) => L("세포가 두 개씩 든 웰은 두 곳이다. 웰 100개를 모두 세면 2%, 세포가 든 웰 20개만 세면 10%다. 세포를 하나씩 세면 다른 세포와 웰을 공유하는 세포가 22개 중 네 개로 약 18%다.", "Suppose 18 of 100 wells get one cell each and two wells get two cells each. Two wells with two cells each account for 2% of all wells. Excluding 80 empty wells leaves 20 occupied wells. Two of these represent 10%. Counting individual cells gives four sharing a well, two in each of two wells. A cell chosen from all 22 has about an 18% chance of sharing a well."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

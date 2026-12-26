@@ -12,10 +12,10 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"새 가닥의 시작이 AAAGT이고 T, G, C, A 순으로 공급을 반복한다고 해 보자.","Suppose the new strand begins AAAGT and the flows repeat T, G, C, A."],
+    [0,"새 가닥은 AAAGT로 시작한다. 장비는 T, G, C, A 순으로 염기를 공급한다.","Suppose the new strand begins AAAGT and the flows repeat T, G, C, A."],
     [5,"가장 먼저 필요한 염기가 A이므로 T와 G에 이어 C를 공급해도 가닥이 자라지 않는다.","The strand needs A first. T, G and C each give no extension."],
-    [12,"네 번째 플로에서는 A를 세 개 연달아 넣는다. 다음 자리에는 G가 필요하다.","Three A bases enter in the fourth flow. The next position requires G."],
-    [16,"다시 T가 들어와도 G 자리를 건너뛸 수 없다.","The next T cannot skip the position waiting for G."],
+    [12,"네 번째 플로에서 A가 세 개 연달아 붙는다. 그다음에 필요한 염기는 G다.","Three A bases enter in the fourth flow. The next position requires G."],
+    [16,"다섯 번째로 공급하는 염기는 T여서 합성이 다시 멈춘다.","The next T cannot skip the position waiting for G."],
     [20,"여섯 번째 플로에서 G 하나가 들어간다.","One G enters during the sixth flow."],
     [24,"공급 순서에 맞춰 합성 길이를 읽으면 AAAG를 복원할 수 있다.","Reading extension lengths in flow order gives AAAG."]
   ]
@@ -23,7 +23,7 @@
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("합성할 서열이 AAAGT로 시작할 때 첫 세 플로에 공급한 T, G, C는 새 가닥에 들어가지 않는다. 네 번째 플로의 A 세 개와 여섯 번째 플로의 G 한 개가 이어져 AAAG가 된다. 합성 길이가 0인 플로도 다음에 공급한 염기를 찾는 데 필요하다.", "Suppose the new strand begins AAAGT and the flows repeat T, G, C, A. The strand needs A first. T, G and C each give no extension. Three A bases enter in the fourth flow. The next position requires G. The next T cannot skip the position waiting for G. One G enters during the sixth flow. Reading extension lengths in flow order gives AAAG."),
+    alt: ({L}) => L("AAAGT로 시작하는 가닥을 합성할 때 처음 세 번에 걸쳐 공급한 T, G, C는 하나도 붙지 않는다. 네 번째에 A 세 개가, 여섯 번째에 G 한 개가 붙는다. 합성이 일어나지 않은 플로까지 세어야 어느 염기를 공급했을 때 가닥이 길어졌는지 알 수 있다.", "Suppose the new strand begins AAAGT and the flows repeat T, G, C, A. The strand needs A first. T, G and C each give no extension. Three A bases enter in the fourth flow. The next position requires G. The next T cannot skip the position waiting for G. One G enters during the sixth flow. Reading extension lengths in flow order gives AAAG."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

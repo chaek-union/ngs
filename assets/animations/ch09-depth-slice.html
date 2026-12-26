@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영상의 깊이에 따른 RNA 검출 수</title></head>
+<body>
+<noscript><img src="ch09-depth-slice.png" alt="영상의 깊이에 따른 RNA 검출 수" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const w=N?88:214,x=ease(C-w/2,M+(N?38:68),5,8),y=69,d=20,k=4
+   const z=x+w*.49,y0=y+(k+1)*d,a=x+w+(N?18:36),w2=R-a,X=a+w2/2
+   const points=[[-.63,-.23],[-.36,-.54],[.05,-.77],[.47,-.52],[.69,-.18],[.2,.49]]
+   const low=points.filter(p=>p[1]>0).length
+   shape(x,y,w,10*d,'#e7f1ef',4)
+   g.save();g.beginPath();g.rect(x,y,w,10*d);g.clip()
+   for(let j=0;j<5;j++)for(let i=-1;i<=1;i++){
+    if(j===2&&i===0)continue
+    cell(z+i*w*.44+5*Math.sin(j+i),y+19+40*j,15,'#93b1b1',i+j)
+   }
+   cell(z,y0,18,teal)
+   for(const [i,j] of points)dot(z+i*18,y0+j*18,2.2,coral,white,.6)
+   for(let j=1;j<10;j++)stroke(x,y+d*j,x+w*ph(5+j*.24,7+j*.24),y+d*j,gray,1.1,[3,3])
+   g.restore()
+   for(const j of [0,5,10])txt(j*d/2,x-8,y+d*j,11,gray,'right')
+   txt('µm',x-8,y+37,11,gray,'right')
+   const zoom=ph(8,11),cut=ph(18,21)
+   fade(zoom,()=>{
+    for(const side of [-1,1])stroke(x+w,y0+20*side,a,y0+side*58,gray,1,[3,3])
+    shape(x,y0-d,w,d,blue+'1a',0,blue)
+    shape(x,y0,w,d,gold+'30',0,ochre)
+    shape(a,y0-58,w2,58,'#e9eff7',1)
+    shape(a,y0,w2,58,'#fdf3dc',1)
+    cell(X,y0,52,teal)
+    for(const [i,j] of points)dot(X+i*52,y0+j*52,5.5,coral,white,1.2)
+    stroke(a,y0,R,y0,ink,1,[3,3])
+    fade(.8*cut,()=>{shape(a,y0-58,w2,58,white,0);shape(x,y0-d,w,d,white,0)})
+    fade(ph(11,13),()=>{
+     txt(L('위    ','Above    ')+(points.length-low),X,85,13,blue)
+     txt(L('아래    ','Below    ')+low+'    ·    10 µm',X,252,13,ink)
+    })
+   })
+   foot(t<11?L('조직 두께    100 µm','Tissue thickness    100 µm'):t<19?L('한 세포에 든 RNA    ','RNA molecules in this cell    ')+points.length:L('아래쪽만 세면    ','Lower slice only    ')+low+' × 2 ≠ '+points.length)
+
+   g.restore()
+  }
+ })
+})(["영상의 깊이에 따른 RNA 검출 수","RNA in a thin slice"], [
+ [
+  0,
+  "두께 100 µm인 조직을 옆에서 본다고 하자. 점 하나는 RNA 한 분자다.",
+  "Imagine a side view through 100 µm of tissue. Each dot represents one RNA molecule."
+ ],
+ [
+  6,
+  "영상을 깊이에 따라 10 µm씩 열 층으로 나눈다. 한 세포가 두 층에 걸쳐 있다.",
+  "Divide the image into ten slabs, each 10 µm thick. One cell spans two slabs."
+ ],
+ [
+  12,
+  "이 세포의 위쪽 절반에는 RNA 다섯 분자가 있고 아래쪽에는 한 분자가 있다고 하자.",
+  "Suppose the upper part of the cell has five RNA molecules and the lower part has one."
+ ],
+ [
+  19,
+  "아래쪽 층만 관찰하면 위쪽의 다섯 분자를 놓친다.",
+  "Keep only the lower slab and all five molecules above it disappear."
+ ],
+ [
+  25,
+  "아래쪽 절반에서 검출한 수를 두 배 해도 세포 전체의 분자 수에 못 미친다.",
+  "Doubling the count in this half of the cell fails to recover the total."
+ ]
+])
+</script>
+</body></html>

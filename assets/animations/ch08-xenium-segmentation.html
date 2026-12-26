@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xenium에서 한 분자를 배정하는 법</title></head>
+<body>
+<noscript><img src="ch08-xenium-segmentation.png" alt="Xenium에서 한 분자를 배정하는 법" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const {phase,clamp,mix,seeded}=motion
+ const ink='#26383a',teal='#2d6a6a',gray='#50696a',fog='#e9eeee',white='#fff'
+ const blue='#5c7eb2',green='#3a8e80',gold='#ffcd48',orange='#ef9026'
+ const dark=['#294c81','#125c54'],light=['#bdd9f5','#ace4d5']
+ const tau=Math.PI*2
+ conceptAnimation({
+  seconds:34, size:({narrow})=>[narrow?350:722,350],setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,ko,en])=>L(ko,en)).join(' '),
+  caption(t,{L}){const [,ko,en]=cues.filter(c=>c[0]<=t).at(-1);return L(ko,en)},
+  paint(g,t,{narrow:N,L,font}){
+   const W=N?350:722,C=W/2,M=N?19:32,right=W-M,D=W-2*M
+   const ph=(a,b)=>phase(t,a,b),rand=seeded(839)
+   const names=[L('가','A'),L('나','B')]
+   function fade(a,f){if(a<=0)return;g.save();g.globalAlpha*=clamp(a);f();g.restore()}
+   function box(x,y,w,h,c,r=0){
+    g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill()
+   }
+   function label(s,x,y,k=14,c=ink,align='center',w=D,b=650){
+    g.fillStyle=c;g.font=b+' '+(k+(N?0:2))+'px '+font;g.textAlign=align
+    g.textBaseline='middle';g.fillText(s,x,y+.4,w)
+   }
+   function line(x,y,a,b,c=ink,k=1){
+    g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.strokeStyle=c;g.lineWidth=k;g.stroke()
+   }
+   function dot(x,y,r,c,e='',k=1){
+    g.beginPath();g.arc(x,y,Math.max(0,r),0,tau);g.fillStyle=c;g.fill()
+    if(e){g.strokeStyle=e;g.lineWidth=k;g.stroke()}
+   }
+   function ring(p,fill,edge='',k=1){
+    if(fill){g.fillStyle=fill;g.fill(p)}
+    if(edge){g.strokeStyle=edge;g.lineWidth=k;g.stroke(p)}
+   }
+   function foot(s){
+    box(17,294,W-34,42,'#edf5f4',8)
+    label(s,C,315,14,teal,'center',W-53,700)
+   }
+   function stage(s){label(s,C,69,13,gray)}
+   function nucleus(p,x,y,r,i,a){
+    g.save();g.clip(p)
+    const grad=g.createRadialGradient(x-r*.28,y-r*.37,r*.13,x,y,r)
+    grad.addColorStop(0,'#64669c');grad.addColorStop(1,'#302949');ring(p,grad)
+    fade(a,()=>ring(p,dark[i]+'e0'))
+    const noise=seeded(i+42)
+    for(let j=0;j<110;j++){
+     const u=noise()*tau,v=noise()*r
+     dot(x+v*Math.cos(u),y+v*Math.sin(u),.6+noise()*1.5,j%2?'#ffffff20':'#170d342b')
+    }
+    dot(x-.33*r,y+.19*r,r*.16,'#140f3848')
+    g.restore()
+    fade(a,()=>label(names[i],x,y,14,white))
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   box(-1,-1,W+2,352,fog)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;box(7,6,W-14,338,white,11);g.restore()
+   label(L(...title),M,29,N?13:15,ink,'left',D-(N?51:94),720)
+   label(L('가상 예','Illustration'),right,29,11,gray,'right',N?48:92,500)
+   line(M,48,right,48,fog,2);line(M,48,M+D*clamp(t/32),48,teal,2)
+   // All shapes use the same x,y frame. Only the alternative nuclear model expands by 5 µm.
+   const u=N?9.7:12,cy=185,X=x=>C+u*x,Y=y=>cy+u*y
+   const alt=ph(15,15.65)*(1-ph(24,24.85))
+   const nuclei=[-5.8,5.8],rn=2.45
+   const areas=[new Path2D(),new Path2D()]
+   const [A,B]=areas
+   A.moveTo(X(-2.1),Y(-6.3))
+   A.bezierCurveTo(X(-7),Y(-8.6),X(-15),Y(-5.6),X(-14.4),Y(.2))
+   A.bezierCurveTo(X(-14),Y(5.8),X(-6.8),Y(7.6),X(-2.3),Y(6.4))
+   A.bezierCurveTo(X(-1.5),Y(2.8),X(-2.4),Y(-2.8),X(-2.1),Y(-6.3))
+   A.closePath()
+   B.moveTo(X(-2.1),Y(-6.3))
+   B.bezierCurveTo(X(5),Y(-7.5),X(12),Y(-7.7),X(14.4),Y(-1.2))
+   B.bezierCurveTo(X(15.8),Y(3.9),X(8.5),Y(7.4),X(5.8),Y(6.6))
+   B.bezierCurveTo(X(3.7),Y(6),X(1.4),Y(8.6),X(-2.3),Y(6.4))
+   B.bezierCurveTo(X(-1.5),Y(2.8),X(-2.4),Y(-2.8),X(-2.1),Y(-6.3))
+   B.closePath()
+   const panelW=31*u
+   box(C-panelW/2,86,panelW,198,'#f3f6fa',8)
+   stage(t<4?L('DAPI로 염색한 핵','DAPI-stained nuclei'):
+    t<9?L('가의 세포 표면 단백질','Cell A   ·   surface proteins'):
+    t<15?L('나의 세포 내부   ·   18S rRNA','Cell B   ·   interior 18S rRNA'):
+    t<24.6?L('별도 예   ·   DAPI만 염색','Separate example   ·   DAPI only'):
+    L('표지를 이용한 2차원 세포 영역','2D cell masks from marker stains'))
+   fade(1-alt,()=>{
+    // Surface and interior signals are visualized independently for A and B.
+    fade(ph(4,5)*(1-.83*ph(8,10)),()=>{
+     g.save()
+     for(const [w,c] of [[10,'#5c7eb22a'],[6,'#5c7eb26b'],[2.7,blue]])ring(A,'',c,w)
+     g.setLineDash([1,3,3,2,7,2,6,2]);ring(A,'','#304e80',2)
+     g.restore()
+    })
+    fade(ph(6,8),()=>ring(A,light[0]+'c9'))
+    fade(ph(5,5.5),()=>{
+     g.save()
+     g.setLineDash([u*49*ph(5,7.6),u*60]);ring(A,'',dark[0],2.3)
+     g.restore()
+    })
+    fade(ph(9,10.2)*(1-.83*ph(13,15)),()=>{
+     g.save();g.clip(B)
+     const grad=g.createRadialGradient(X(6),cy,u,X(6),cy,10*u)
+     grad.addColorStop(0,'#64bfa5');grad.addColorStop(1,'#a2dac4')
+     ring(B,grad)
+     for(let j=0;j<900;j++){
+      dot(X(rand()*18-3),Y(rand()*16-8),.6+rand()*2.1,j%2?'#ffffff50':'#1a866848')
+     }
+     g.restore()
+    })
+    fade(ph(10.3,11),()=>{
+     g.save();g.beginPath();g.arc(X(nuclei[1]),cy,u*(rn+8.8*ph(10.3,13.8)),0,tau);g.clip()
+     ring(B,light[1]+'cc',dark[1],2);g.restore()
+    })
+   })
+   fade(alt,()=>{
+    const extent=5*ph(16.4,21)
+    for(const [i,x] of nuclei.entries()){
+     g.save();g.beginPath();g.rect(i?C:C-15*u,86,15*u,198);g.clip()
+     dot(X(x),cy,(rn+extent)*u,light[i],dark[i],1.8)
+     g.restore()
+    }
+    const h=Math.sqrt(Math.max(0,(rn+extent)**2-nuclei[0]**2))
+    if(h>0)line(C,Y(-h),C,Y(h),teal,2.2)
+    fade(ph(20.3,21.2),()=>{
+     const x=X(nuclei[0]),a=Y(-rn),b=Y(-rn-extent)
+     line(x,a,x,b,dark[0],1.8)
+     for(const y of [a,b])line(x-5,y,x+5,y,dark[0],1.8)
+     label('5 µm',x-6,(a+b)/2,12,dark[0],'right')
+     line(C,cy-9,C,cy+9,teal,6);line(C,cy-8,C,cy+8,gold,3)
+    })
+   })
+   nuclei.forEach((x,i)=>{
+    const path=new Path2D()
+    path.arc(X(x),cy,rn*u,0,tau)
+    nucleus(path,X(x),cy,rn*u,i,ph(.35,1.9))
+    const progress=ph(.25+i*.5,2.65+i*.5)
+    g.beginPath();g.arc(X(x),cy,rn*u,-tau/4,(progress-.25)*tau)
+    g.strokeStyle=t<3.5?gold:dark[i];g.lineWidth=1.9;g.stroke()
+   })
+   // Use the two paths directly for membership. RNA positions never change.
+   const points=[[-12,-1],[-9.7,-3.8],[-5.1,-4.3],[-10.5,2.3],[-6.1,4.2],[-3.4,2.7],
+    [8.5,-3.2],[10.2,1.8],[.5,-2.7],[.1,2.9]]
+   const total=[0,0]
+   for(const [j,[x,y]] of points.entries()){
+    const px=X(x),py=Y(y),b=g.getTransform().transformPoint({x:px,y:py})
+    const owner=areas.findIndex(p=>g.isPointInPath(p,b.x,b.y))
+    if(owner>=0)total[owner]++
+    const a=ph(25+.34*j,25.6+.34*j)
+    fade(a,()=>{
+     const focus=j>=8
+     dot(px,py,(N?5.1:6.5)*a,focus?orange:white,ink,1.5)
+     if(focus)fade(ph(28.1,28.6)*(1-ph(30,31)),()=>dot(px,py,9.2,'transparent','#a45305',1.6))
+    })
+   }
+   foot(t<4?L('두 핵의 위치와 크기','Positions and sizes of two nuclei'):
+    t<9?L('가    표면 표지','A    Surface stain'):
+    t<15?L('가    표면 표지     ·     나    내부 표지','A    Surface stain     ·     B    Interior stain'):
+    t<20?L('핵의 윤곽에서 바깥쪽으로','Expansion from the nuclear edge'):
+    t<24.6?L('최대 5 µm 또는 두 영역이 맞닿는 곳까지','Up to 5 µm or until regions meet'):
+    t<30?L('점 하나는 X의 RNA 한 분자','One point per X transcript'):
+    L('X의 RNA    가  '+total[0]+'분자     나  '+total[1]+'분자','X transcripts    A  '+total[0]+'     B  '+total[1]))
+   g.restore()
+  }
+ })
+})(["Xenium에서 한 분자를 배정하는 법","Assigning RNA to cells in Xenium"], [
+ [
+  0,
+  "DAPI로 염색한 핵이 두 개 보인다고 하자. Xenium은 핵을 찾은 뒤 세포마다 어떤 표지가 보이는지에 따라 영역을 추정한다.",
+  "Consider two nuclei stained with DAPI. Xenium uses the stains available for each cell to estimate its extent."
+ ],
+ [
+  4,
+  "가에서는 세포 표면 단백질을 염색한 신호가 선명하다. 이 신호를 따라 가의 윤곽을 추정한다.",
+  "Cell A shows a clear surface protein stain. The stained outline guides the estimate for A."
+ ],
+ [
+  9,
+  "나에서는 표면 표지가 보이지 않는다. 핵 주변에서 18S rRNA가 염색된 범위를 이용해 나의 윤곽을 추정한다.",
+  "Cell B lacks a clear surface stain. Its region extends from the nucleus toward the edge of the 18S rRNA stain."
+ ],
+ [
+  15,
+  "두 세포 모두에서 표면과 내부 표지가 보이지 않는 경우를 따로 생각해 보자. 이때는 핵의 윤곽에서 바깥쪽으로 영역을 넓힌다.",
+  "Now consider a separate case with neither surface nor interior staining. Each region grows outward from its nuclear edge."
+ ],
+ [
+  20,
+  "XOA 4.1에서는 최대 5 µm까지 넓힌다. 두 영역이 그보다 먼저 맞닿으면 그 방향으로는 더 넓히지 않는다.",
+  "XOA 4.1 expands each region by up to 5 µm. Expansion stops sooner where the regions meet."
+ ],
+ [
+  25,
+  "표면과 내부 표지로 구분한 두 세포의 2차원 영역에 X의 RNA를 검출한 좌표를 표시한다. 주황색 점 두 개는 모두 나에 속한다.",
+  "Back in the stained example, each X transcript has an x,y position on the 2D mask. Both orange points lie in cell B."
+ ],
+ [
+  30,
+  "점 하나가 X의 RNA 한 분자다. 가의 영역에는 여섯 분자, 나의 영역에는 주황색 두 점을 포함해 네 분자가 있다.",
+  "Each point marks one X transcript. Six lie in cell A and four in cell B, including the two orange points."
+ ]
+])
+</script>
+</body></html>

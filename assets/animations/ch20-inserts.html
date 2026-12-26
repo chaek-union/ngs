@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeRIP-seq에서 겹쳐 읽은 인서트와 어댑터</title>
+</head>
+<body>
+<noscript><img src="ch20-inserts.png" alt="250 bp 인서트의 가운데 50 bp는 두 read에 모두 포함된다. 인서트가 120 bp로 짧아지면 두 read가 인서트 전체를 덮고 각각 어댑터의 염기 30개씩을 더 읽는다. 어댑터 서열을 제외한 두 read가 대표하는 RNA 조각은 하나다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ const read=150
+ ;[250,120].forEach((len,j)=>{
+  const gap=(read-len>0?read-len:0), overlap=Math.min(len,2*read-len)
+  paper(j,L('인서트 ','Insert ')+len+' bp',()=>{
+   const w=274/310,x=i=>166+(i-len/2)*w
+   const t0=12*j,step=k(t0+.5,t0+6),n=Math.round(step*read)
+   const cut=j?k(21,25):0
+   box(x(-30),80,w*30,17,plum);box(x(len),80,w*30,17,plum)
+   box(x(0),80,len*w,17,teal)
+   text(len+' bp',166,88,13,white)
+   text(L('어댑터','Adapter'),x(-15),63,12,gray);text(L('어댑터','Adapter'),x(len+15),63,12,gray)
+   const left=Math.max(0,len-n),right=Math.min(n,len),common=Math.max(0,right-left)
+   box(x(left),106,w*common,78,'#e3f1ec')
+   ;[0,1].forEach(b=>{
+    const y=124+41*b,c=b?mint:blue
+    const start=b?len:0,d=b?-1:1
+    if(n>0)arrow(x(start),y,x(start+d*Math.min(n,len)),c,10)
+    if(n>len)fade(1-cut,()=>{
+     const f=start+d*len
+     arrow(x(f),y-14*cut*d,x(f+(n-len)*d),plum,10)
+    })
+    text('R'+(b+1),x(start)-d*11,y,13,c,d>0?'right':'left')
+   })
+   if(step>0&&step<1)text(n+' / '+read,166,210,14,gray)
+   if(!j)fade(k(6,9),()=>{
+    const pos=125
+    line(x(pos),100,x(pos),182,gold,3);text(pos,x(pos),145,12,ink)
+   })
+   fade(k(t0+6,t0+8),()=>{
+    span(x(Math.max(len-read,0)),x(Math.min(read,len)),194,L('겹침 ','Overlap ')+overlap+' bp')
+    text(j?L('어댑터 ','Adapters  ')+gap+' + '+gap+' = '+(2*gap):L('125번 염기 판독 2회','Position 125 read twice'),166,240,14,gray)
+   })
+   fade(k(t0+(j?12:9),t0+(j?14:11)),()=>text(L('read 두 개 · 조각 한 개','Two reads · one fragment'),166,263,15,teal))
+  },'2 × '+read+'   ·   '+sim)
+ })
+
+
+}
+const cues=[["항체로 모은 RNA에서 만든 250 bp 인서트를 양쪽에서 150개씩 읽는다고 하자.","Suppose each end of a 250 bp insert derived from an RNA fragment is read for 150 bases."],
+["두 read가 101번부터 150번까지 겹친다. 125번 염기를 두 번 읽어도 항체로 회수한 조각은 하나다.","The reads overlap at positions 101 to 150. Two calls at position 125 come from one captured fragment."],
+["120 bp 인서트에서는 두 read 모두 반대편 끝에 닿은 뒤에도 30개를 더 읽는다.","On a 120 bp insert, both reads reach the far end and continue for another 30 bases."],
+["양쪽에서 각각 끝의 30개 염기는 어댑터에 속한다. 인서트에서 읽은 240개 염기는 같은 120개 염기를 두 번씩 읽은 결과다.","The last 30 bases on each end come from adapters. The other 240 calls cover the same 120 positions twice."],
+["어댑터를 제외해도 두 read가 인서트 전체에서 겹친다. 조각 수를 집계할 때는 이 한 쌍을 한 번만 센다.","The entire insert is covered twice even after trimming. For fragment counts, this pair contributes one."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["250 bp 인서트의 가운데 50 bp는 두 read에 모두 포함된다. 인서트가 120 bp로 짧아지면 두 read가 인서트 전체를 덮고 각각 어댑터의 염기 30개씩을 더 읽는다. 어댑터 서열을 제외한 두 read가 대표하는 RNA 조각은 하나다.","Paired 150-base reads overlap by 50 bases on a 250 bp insert. Each traverses a 120 bp insert and reads 30 adapter bases. Even after trimming, both reads come from a single fragment."])
+})
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 위상 가설의 불일치 염기 수</title></head>
+<body>
+<noscript><img src="ch14-conflicting-reads.png" alt="두 위상 가설의 불일치 염기 수" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const reads=['AT','AT','GC','GC','AC'],sets=[['AT','GC'],['AC','GT']]
+   const width=N?18:27,dx=width+4
+   const drawPair=(s,x,y,compare='')=>[...s].forEach((a,j)=>base(a,x+(j-.5)*dx,y,width,19,!!compare&&compare[j]!==a))
+   const distances=(a,b)=>[...a].filter((v,i)=>v!==b[i]).length
+   const a=M+D*.135,xs=[M+D*.49,M+D*.86]
+   txt(L('관측','Observed'),a,70,13,gray)
+   reads.forEach((s,i)=>drawPair(s,a,103+i*34))
+   for(let j=0;j<2;j++){
+    const x=xs[j],set=sets[j],at=j?17:5
+    let total=0
+    fade(ph(at-1,at+.5),()=>{
+     txt(set.join(' / '),x,70,14,j?violet:teal)
+     stroke(x-D*.18,61,x-D*.18,278,fog,1.8)
+    })
+    for(const [i,s] of reads.entries()){
+     const d=set.map(q=>distances(q,s)),best=Math.min(...d),hit=d.indexOf(best)
+     const start=j?at+i*1.13:at+i*1.37,p=ph(start,start+1.9)
+     total+=best
+     fade(p,()=>{
+      const u=mix(j?x-20:a,x,p),v=103+i*34
+      drawPair(set[hit],u,v,s)
+      fade(p,()=>txt(best?'1':'0',x+(N?34:55),v,13,best?coral:gray))
+     })
+    }
+    fade(ph(at+6,at+8),()=>txt(L('차이   ','Total   ')+total,x,270,14,j?violet:teal))
+   }
+   foot(t<11?L('한 행은 한 분자의 두 염기','Two sites on one molecule per row'):t<21?L('AC는 AT와도 GC와도 한 염기가 다르다','AC differs from AT and GC by one base'):L('AT와 GC    1개      ·      AC와 GT    4개','AT and GC    1      ·      AC and GT    4'))
+
+   g.restore()
+  }
+ })
+})(["두 위상 가설의 불일치 염기 수","Five molecules, two phase choices"], [
+ [
+  0,
+  "두 위치에서 AT를 두 번, GC를 두 번, AC를 한 번 읽었다고 하자.",
+  "Suppose five molecules show AT twice, GC twice and AC once at two sites."
+ ],
+ [
+  6,
+  "두 염색체의 조합이 AT와 GC라면 처음 네 분자의 염기가 모두 일치한다.",
+  "With AT and GC, the first four rows agree exactly."
+ ],
+ [
+  12,
+  "AC는 어느 조합과 비교해도 한 염기가 다르다. 노란 테두리는 불일치한 염기를 표시한다.",
+  "AC differs by one base from either choice. A yellow outline marks a difference."
+ ],
+ [
+  18,
+  "두 염색체에 AC와 GT가 있을 때도 같은 방식으로 비교한다.",
+  "Now suppose the two chromosome copies carry AC and GT."
+ ],
+ [
+  24,
+  "다섯째 분자만 일치하고 나머지 네 분자에서 한 염기씩 다르다. 모든 불일치에 같은 가중치를 주었다.",
+  "The last row fits, but each of the first four differs by one letter. Every mismatch has equal weight."
+ ]
+])
+</script>
+</body></html>

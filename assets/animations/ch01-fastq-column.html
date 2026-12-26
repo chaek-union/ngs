@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FASTQ에서 염기와 품질 문자를 짝짓는 법</title>
+</head>
+<body>
+<noscript><img src="ch01-fastq-column.png" alt="FASTQ에서 염기와 품질 문자를 짝짓는 법" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [[0, "FASTQ의 두 번째와 네 번째 줄을 함께 읽는다.", "Match lines two and four of one FASTQ record."], [5, "둘째 열의 물음표는 위의 C에 해당하는 품질 문자다.", "The question mark encodes the score of C above it."], [10, "문자의 번호에서 33을 빼면 Q가 나온다.", "Subtract 33 from the character code to obtain Q."], [15, "그렇다면 세 번째 열의 문자 5는 품질 점수로 몇 점일까?", "Does the character 5 at the next position mean a score of five?"], [20, "Phred+33에서 물음표는 Q30이고 문자 5는 Q20이다. Q20의 예상 오류 확률은 Q30의 열 배다.", "Under Phred+33, ? gives Q30 and 5 gives Q20. Q20 has ten times the error probability of Q30."]]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => cues.map(x=>L(x[1],x[2])).join(" "),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+
+      const H=(s,x,y,w=300)=>{c.save();c.font='700 15px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=teal;c.fillText(s,x,y,w);c.restore()}
+      const box=(x,y,w,h,col,text)=>{rect(x,y,w,h,4,col+'22');rect(x,y,w,h,4,col,1.5);label(text,x+w/2,y+h/2,13)}
+      const seq=(s,x,y,dx=26,sz=dx-4)=>[...s].forEach((b,i)=>base(b,x+dx*i,y,sz))
+      const px=(start,n=4)=>p(start,start+n)
+      const arrow=(x,y,X,col=teal)=>{const d=Math.sign(X-x)*6;line(x,y,X,y,col,2);if(Math.abs(X-x)>9){line(X-d,y-4,X,y,col,2);line(X-d,y+4,X,y,col,2)}}
+      const glow=(x,y,col,a=1)=>{part(a,()=>{const g=c.createRadialGradient(x,y,0,x,y,19);g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(1,col+'00');dot(x,y,19,g)})}
+      const rule=(x,X,y,s)=>{line(x,y,X,y,gray);for(let xx of [x,X])line(xx,y-4,xx,y+4,gray);label(s,(x+X)/2,y+14,13)}
+      const s='ACGT',r='I?5I',j=t<5?0:t<15?1:2
+      panel(0,L('한 read의 네 줄','Four lines of one read'),()=>{
+       label('@fragment_01/1',68,63,15,gray,'left')
+       seq(s,83,105,58,32);label('+',82,145,18)
+       ;[...r].forEach((v,i)=>label(v,83+58*i,177,20))
+       rect(61+58*j,83,44,114,6,teal,2)
+       label('Phred+33',175,218,14,gray)
+      })
+      panel(1,L('문자 번호와 오류 확률','Code and error probability'),()=>{
+       for(let i=1;i<=2;i++){
+       const code=r.charCodeAt(i),q=code-33,y=75+85*(i-1)
+       part(px(i==1?5:15,3),()=>{base(s[i],64,y,32);label(r[i]+'     '+code+' − 33  =  Q'+q,204,y,17)})
+       part(px(i==1?9:19),()=>{label('1 / '+10**(q/10),103,y+37,14);rect(158,y+32,140,9,2,pale);rect(158,y+32,140*10**((20-q)/10),9,2,teal)})
+       }
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

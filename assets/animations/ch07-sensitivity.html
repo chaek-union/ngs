@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평가 대상에 따른 이중체 검출 민감도</title></head>
+<body>
+<noscript><img src="ch07-sensitivity.png" alt="평가 대상에 따른 이중체 검출 민감도" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L(...["연구 자료","Study data"]),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const groups=[[73,93],[64,82]],names=[L('유전형','Genotypes'),L('시료 표지','Sample tags')]
+   const mode=[L('전체','All'),L('제외 후','Subset')],x=M+(N?60:94),w=R-x-(N?50:90)
+   for(const [j,rates] of groups.entries()){
+    const y=70+110*j,start=j?22:0
+    fade(j?ph(21.5,23):1,()=>{
+     txt(names[j],M,y,14,teal,'left')
+     txt(L('평가 대상의 100%','100% of each set'),x+w,y,11,gray,'right')
+     for(const [i,val] of rates.entries()){
+      const yy=y+31+i*31,at=j?22.5+i*1.9:i?12:2,d=ph(at,at+(j?2:4))
+      fade(i?ph(at-1,at+.25):1,()=>{
+       txt(mode[i],M,yy,12,gray,'left')
+       shape(x,yy-9,w,18,fog,3)
+       const v=w*val/100
+       g.save();g.beginPath();g.rect(x,yy-10,w*d,21);g.clip()
+       shape(x,yy-9,v,18,i?green:blue,3)
+       for(let xx=x+v+5;xx<x+w-1;xx+=7)stroke(xx-2,yy+5,xx+1,yy-5,'#b2c2c1',1)
+       g.restore()
+       fade(ph(at+(j?1.45:3),at+(j?2:4)),()=>txt(val+'%',R,yy,14,i?teal:blue,'right'))
+      })
+     }
+    })
+   }
+   stroke(M,154,R,154,fog,1.4)
+   txt('McGinnis et al. 2019',C,275,11,gray)
+   foot(t<12?L('색칠한 몫    찾아낸 이중체의 비율','Filled portion    sensitivity'):L('판정은 그대로 두고 평가할 집단을 바꾼다','Same calls, different evaluation sets'))
+
+   g.restore()
+  }
+ })
+})(["평가 대상에 따른 이중체 검출 민감도","Scoring the same calls twice"], [
+ [
+  0,
+  "유전형으로 확인한 이중체 중 DoubletFinder가 검출한 비율을 계산한다.",
+  "Consider the fraction of doublets identified by DoubletFinder among those confirmed by genotype."
+ ],
+ [
+  6,
+  "유전형으로 확인한 이중체를 모두 포함하면 민감도는 73%다.",
+  "Using the full set of genotype-defined doublets gives a sensitivity of 73%."
+ ],
+ [
+  12,
+  "발현이 비슷한 두 세포가 함께 잡혔다고 추정한 이중체를 평가 대상에서 제외한다.",
+  "Exclude putative doublets of similar cells. The remaining set now represents 100%."
+ ],
+ [
+  18,
+  "같은 검출 결과로 다시 계산한 민감도는 93%다.",
+  "Sensitivity in this subset is 93%. The original calls have not changed."
+ ],
+ [
+  24,
+  "시료 표지로 이중체를 확인한 다른 자료에서도 제외 전에는 64%, 제외 후에는 82%였다.",
+  "In another dataset with sample tags, the two evaluation sets yielded 64% and 82%."
+ ]
+])
+</script>
+</body></html>

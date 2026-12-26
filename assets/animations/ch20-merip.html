@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MeRIP-seq에서 함께 회수되는 아데노신</title>
+<title>MeRIP-seq에서 메틸화 위치가 다른 두 RNA 조각</title>
 </head>
 <body>
-<noscript><img src="ch20-merip.png" alt="서로 다른 자리에 m⁶A가 있는 조각이 같은 서열로 읽힌다. IP에서 같은 수의 조각을 얻어도 input에 대한 비는 구간마다 다를 수 있다." style="width:100%"></noscript>
+<noscript><img src="ch20-merip.png" alt="m⁶A의 위치가 다른 두 조각에서 같은 서열을 읽는다. IP에서 같은 수의 조각을 얻어도 input에 대한 비는 구간마다 다를 수 있다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -98,7 +98,7 @@ function paint(p, time, {L, font, narrow}) {
   }
 
   const cols=[78,166,254]
-  page(0,L('세 자리를 포함한 RNA 조각','Three sites per fragment'),()=>{
+  page(0,L('아데노신 3개를 포함한 RNA','Three sites per fragment'),()=>{
     const release=step(9,12), align=step(11,15)
     for(let j=0;j<2;j++) {
       const drift=(1-2*j)*17*(1-align)
@@ -128,7 +128,7 @@ function paint(p, time, {L, font, narrow}) {
         line(x,178,x,201,pale)
         txt('?',x,214,21,plum)
       })
-      txt(L('항체가 결합한 자리의 후보 3개','Three possible binding sites'),166,256,14,teal)
+      txt(L('항체 결합 후보 3곳','Three possible binding sites'),166,256,14,teal)
     })
   },'MeRIP-seq')
   page(1,L('구간별 조각 수','Fragments per region'),()=>{
@@ -151,9 +151,9 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"같은 서열의 RNA 조각 두 개에서 각각 첫 번째와 마지막 아데노신에 메틸기가 붙어 있다고 해 보자.","Suppose two identical RNA sequences have m⁶A at different sites, one at the first adenosine and one at the last."],
-  [5,"항체가 m⁶A에 결합하면 그 자리를 포함한 조각 전체가 함께 회수될 수 있다.","When an antibody binds m⁶A, the entire RNA fragment can be recovered with it."],
-  [11,"서열을 정렬하면 두 조각이 정확히 겹친다. 세 아데노신 중 어느 자리가 항체에 붙었는지는 알 수 없다.","The two sequences align over the same interval. Any of the three adenosines remains a candidate."],
+  [0,"서열이 같은 두 RNA 조각에서 각각 첫 번째와 마지막 아데노신이 메틸화되었다.","Suppose two identical RNA sequences have m⁶A at different sites, one at the first adenosine and one at the last."],
+  [5,"항체가 m⁶A에 결합하면 그 아데노신을 포함한 RNA 조각 전체를 회수할 수 있다.","When an antibody binds m⁶A, the entire RNA fragment can be recovered with it."],
+  [11,"두 조각의 정렬 구간은 일치한다. 아데노신 3개 중 어느 것에 항체가 결합했는지는 알 수 없다.","The two sequences align over the same interval. Any of the three adenosines remains a candidate."],
   [17,"두 자료에서 비교할 수 있는 전체 조각 수가 같다고 하자. 면역침강으로 X와 Y에서 각각 80개를 얻었다.","Suppose input and IP libraries have equal totals. Immunoprecipitation yields 80 fragments each from X and Y."],
   [23,"면역침강 전의 조각 수와 비교하면 X에서는 4배로 늘었고 Y에서는 그대로다. 이 비로 메틸화된 분자의 비율을 바로 알 수는 없다.","Relative to input, X is enriched fourfold and Y is unchanged. This ratio does not directly give a methylated fraction."]
 ]
@@ -166,7 +166,7 @@ conceptAnimation({
     const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
     return L(ko,en)
   },
-  alt:({L})=>L(...["서로 다른 자리에 m⁶A가 있는 조각이 같은 서열로 읽힌다. IP에서 같은 수의 조각을 얻어도 input에 대한 비는 구간마다 다를 수 있다.","Two fragments with m⁶A at different positions yield identical sequences. Equal counts after immunoprecipitation can give different enrichments."])
+  alt:({L})=>L(...["m⁶A의 위치가 다른 두 조각에서 같은 서열을 읽는다. IP에서 같은 수의 조각을 얻어도 input에 대한 비는 구간마다 다를 수 있다.","Two fragments with m⁶A at different positions yield identical sequences. Equal counts after immunoprecipitation can give different enrichments."])
 })
 })()
 </script>

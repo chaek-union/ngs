@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RNA 분자 수로 추정한 세포 수</title></head>
+<body>
+<noscript><img src="ch08-mixture.png" alt="RNA 분자 수로 추정한 세포 수" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const totals=[12,9],per=[12,3],colors=[blue,coral]
+   const cols=totals.map((n,i)=>n/per[i])
+   for(const i of [0,1]){
+    const x=C+(i?1:-1)*D*.25,n=totals[i],r=i?Math.min(31,D*.09):Math.min(55,D*.174)
+    const col=colors[i],gen=i?'Y':'X'
+    txt(gen+'   '+n,x,72,16,col)
+    const target=j=>i?[x+(j-.5)*r*2.2,146]:[x,175]
+    for(let j=0;j<cols[i];j++){
+     const [u,y]=i&&j===2?[x,146+1.92*r]:target(j)
+     fade(ph(i?12+j*2:6,i?14+j*2:9),()=>cell(u,y,r,col,.4*j))
+     for(let k=0;k<per[i];k++){
+      const v=j*per[i]+k,start=i?12+j*2:6
+      const z=ph(start+k*.17,start+3.3+k*.17)
+      const a=2*Math.PI*k/per[i]+.2,rad=r*.708
+      const tX=x+(v%(i?3:4)-(i?1:1.5))*22,tY=145+Math.floor(v/(i?3:4))*23
+      dot(mix(tX,u+rad*Math.cos(a),z),mix(tY,y+rad*Math.sin(a),z),N?4.5:5.5,col,white,1)
+     }
+    }
+    fade(ph(i?19:9,i?21:11),()=>txt(n+' ÷ '+per[i]+' = '+cols[i],x,264,15,col))
+   }
+   stroke(C,70,C,278,fog,1.5)
+   foot(t<20?L('분자 수    X : Y = 12 : 9','Molecules    X : Y = 12 : 9'):L('이 가정에서 세포 수   ','Cell counts in this model   ')+cols.join(' : '))
+
+   g.restore()
+  }
+ })
+})(["RNA 분자 수로 추정한 세포 수","Molecules and cells"], [
+ [
+  0,
+  "한 지점에서 X 열두 분자와 Y 아홉 분자를 검출했다고 하자. 점 하나는 RNA 한 분자다.",
+  "Suppose a spot has 12 X molecules and 9 Y molecules. Each dot is one RNA molecule."
+ ],
+ [
+  6,
+  "첫째 유형의 세포 하나에서 X 열두 분자를 검출한다고 가정한다.",
+  "Suppose one cell of the first type contributes 12 X molecules."
+ ],
+ [
+  12,
+  "둘째 유형의 세포 하나에서는 Y 세 분자를 검출한다고 가정한다.",
+  "Suppose a cell of the second type contributes three Y molecules."
+ ],
+ [
+  19,
+  "Y 아홉 분자를 검출하려면 세포 세 개가 필요하다. X보다 분자 수는 적지만 세포는 더 많다.",
+  "Three cells account for the nine Y molecules. Fewer molecules can come from more cells."
+ ],
+ [
+  25,
+  "세포별 발현량을 가정해 계산한 한 가지 예다. 각 분자가 유래한 세포는 알 수 없다.",
+  "This is one possible mixture. The origin of each molecule is still unknown."
+ ]
+])
+</script>
+</body></html>

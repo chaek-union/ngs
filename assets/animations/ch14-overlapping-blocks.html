@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서로 다른 블록에 속한 220번 염기</title></head>
+<body>
+<noscript><img src="ch14-overlapping-blocks.png" alt="서로 다른 블록에 속한 220번 염기" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const sites=[100,160,220,290],alleles=['AG','TC','TA','CG'],ps=[100,100,220,100]
+   const left=M+(N?50:96),width=R-left-25
+   const X=i=>left+width*(sites[i]-sites[0])/(sites.at(-1)-sites[0])
+   const Y=i=>140+i*69
+   txt('POS',M,71,12,gray,'left')
+   txt('PS',M,101,12,gray,'left')
+   for(let i=0;i<4;i++){
+    txt(sites[i],X(i),71,13)
+    txt(ps[i],X(i),101,13,i===2?violet:teal)
+   }
+   const link=[0,1,3]
+   for(const i of [0,1]){
+    const y=Y(i),col=i?blue:teal
+    const k=ph(5+i*1.4,9+i*1.4),x=mix(X(0),X(3),k)
+    stroke(X(0),y,x,y,col,3)
+    if(k>0&&k<1)dot(x,y,5,gold,ink)
+    for(const j of link)base(alleles[j][i],X(j),y,N?24:35,27)
+   }
+   fade(ph(11,13),()=>{
+    const mid=(Y(0)+Y(1))/2
+    shape(X(2)-31,119,62,112,white,8,violet,1.5)
+    const theta=ph(18,24)*Math.PI
+    for(const i of [0,1]){
+     const u=i?1:-1
+     base(alleles[2][i],X(2)+u*15*Math.sin(theta),mid+u*34.5*Math.cos(theta),24,27)
+    }
+   })
+   fade(ph(12,14),()=>txt(L('PS 220의 두 가지 배치','Possible placements of PS 220'),C,254,13,violet))
+   fade(ph(15,17),()=>txt('A T T C     /     A T A C',C,276,13,ink))
+   foot(t<12?'PS 100     A · T · C      /      G · C · G':L('PS 100의 한 염색체     A · T · ? · C','Upper row of PS 100     A · T · ? · C'))
+
+   g.restore()
+  }
+ })
+})(["서로 다른 블록에 속한 220번 염기","A phase set that skips site 220"], [
+ [
+  0,
+  "네 위치 중 세 곳의 위상 블록 번호 PS가 100이라고 하자.",
+  "Suppose three of four sites belong to the same phase set, PS 100."
+ ],
+ [
+  6,
+  "100번의 A와 160번의 T, 290번의 C가 한 염색체에 있다.",
+  "Start at A at 100 and continue through T at 160 to C at 290."
+ ],
+ [
+  12,
+  "그 사이의 220번은 PS가 220이다. 이 블록의 다른 위치는 생략했다.",
+  "Position 220 has PS 220. The other sites in that phase set are omitted."
+ ],
+ [
+  18,
+  "220번이 속한 블록의 위아래를 바꿔 표시해도 나머지 세 위치의 위상은 같다.",
+  "Flipping the entire block containing 220 preserves the relationship among the first three sites."
+ ],
+ [
+  25,
+  "첫 블록의 A와 C가 있는 염색체에서 220번 염기가 A인지 T인지는 알 수 없다.",
+  "The phase sets do not tell us whether T or A at 220 lies between A and C of the first block."
+ ]
+])
+</script>
+</body></html>

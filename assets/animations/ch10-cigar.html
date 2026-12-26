@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>삽입 앞뒤의 두 좌표</title></head>
+<title>두 염기가 삽입된 read와 참조 서열의 좌표</title></head>
 <body>
-<noscript><img src="ch10-cigar.png" alt="삽입 앞뒤의 두 좌표" style="width:100%"></noscript>
+<noscript><img src="ch10-cigar.png" alt="두 염기가 삽입된 read와 참조 서열의 좌표" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const {mix,phase,clamp} = motion
   const captions = [
   [
-    "참조 유전체의 101번에서 정렬이 시작된다고 해 보자. 두 줄의 번호는 서로 다른 서열에서 센 위치다.",
+    "read의 첫 염기가 참조 유전체의 101번 염기와 정렬된다.",
     "Suppose an alignment starts at reference position 101. Each row uses its own coordinates."
   ],
   [
-    "처음 4개 위치에서는 두 서열의 좌표가 한 칸씩 함께 나아간다.",
+    "처음 네 염기까지는 read와 참조 서열에서 좌표가 하나씩 함께 증가한다.",
     "The first four positions advance both coordinates together."
   ],
   [
-    "삽입된 두 자리는 read에만 있다. 참조 서열에서는 104번까지 왔다.",
+    "다음 두 염기는 read에만 있다. 참조 서열에서는 여전히 104번까지 읽었다.",
     "Only the read contains these two inserted positions. The last aligned reference position is 104."
   ],
   [
@@ -26,7 +26,7 @@
     "When alignment resumes, read position 7 faces reference position 105."
   ]
 ]
-  const name = ["삽입 앞뒤의 두 좌표","Coordinates across an insertion"]
+  const name = ["두 염기가 삽입된 read와 참조 서열의 좌표","Coordinates across an insertion"]
   const index = t => Math.min(3,Math.floor(t/7))
   const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
     blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',

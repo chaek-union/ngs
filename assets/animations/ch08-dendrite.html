@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수상돌기의 RNA와 이웃 세포의 핵</title>
+</head>
+<body>
+<noscript><img src="ch08-dendrite.png" alt="가의 수상돌기에 있는 한 분자가 나의 핵에 더 가깝다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const cues = [
+    [0, '주황색 점은 신경세포 가의 수상돌기에 있는 RNA 한 분자다.', 'The orange dot marks one RNA molecule inside a dendrite of neuron A.'],
+    [5, '수상돌기를 따라가면 가의 세포체에 이른다. 바로 아래에는 나의 세포체가 있다.', 'Follow the dendrite back to the cell body of A. It passes just above cell B.'],
+    [11, '같은 곳에서 핵만 염색했다고 하자. 두 핵과 RNA의 위치는 그대로다.', 'What if only the nuclei were stained? The positions of the nuclei and RNA stay fixed.'],
+    [16, '점에서 두 핵의 가장자리까지 거리를 재면 나의 핵이 더 가깝다.', 'Measure from the dot to the edge of each nucleus. The nucleus of B is closer.'],
+    [21, '두 핵에서 같은 거리만큼 영역을 넓힌다. 나의 영역에 주황색 점이 들어간다.', 'Expand both nuclear outlines by the same distance. The dot now falls in the area assigned to B.'],
+    [27, '가의 수상돌기에 있는 한 분자를 나의 것으로 세게 된다.', 'One RNA in the dendrite of A has been counted as belonging to B.']
+  ]
+  conceptAnimation({
+    seconds:33,
+    size:({narrow})=>narrow?[350,346]:[722,222],
+    setup(){},
+    alt:({L})=>L('파란 수상돌기 안에 있는 주황색 RNA 한 분자는 신경세포 가에 속한다. 이 분자는 이웃 세포 나의 핵에 더 가까워 핵에서 같은 거리만큼 영역을 넓히면 나에 배정된다.','A single RNA lies inside the blue dendrite of neuron A, closer to the nucleus of B. Nuclear expansion assigns this RNA to B.'),
+    caption(t,{L}){
+      const [,ko,en]=cues.filter(([start])=>t>=start).pop()
+      return L(ko,en)
+    },
+    paint(c,t,{narrow,L,font}){
+      const blue='#235784',cyan='#8ac2ed',green='#176653',mint='#80d2b6'
+      const ink='#293e4d',edge='#77658d',paper='#fff',p=(a,b)=>motion.phase(t,a,b)
+      const A=[66,72],B=[247,86],R=[227,48],r=14
+      const cellA=new Path2D('M 10 81 Q 28 76 38 64 C 44 57 42 51 31 39 L 17 34 Q 31 34 35 37 L 31 21 Q 44 45 54 44 Q 65 43 68 28 L 72 10 Q 74 23 71 32 Q 69 46 83 47 C 107 56 118 48 131 37 Q 141 29 153 13 Q 150 26 143 35 L 172 24 Q 151 35 149 41 C 184 38 197 44 221 40 Q 237 41 252 28 L 273 10 L 264 24 Q 279 15 295 16 Q 274 21 257 37 C 273 37 304 27 328 38 Q 309 35 298 40 L 321 53 Q 297 43 282 46 Q 262 47 240 54 C 217 61 184 55 164 59 C 147 62 142 68 137 79 L 128 93 Q 133 79 133 70 Q 111 68 98 81 Q 91 87 86 95 Q 80 102 87 119 Q 75 103 68 103 Q 52 103 46 98 Q 36 94 17 113 L 31 93 L 14 93 Q 33 90 39 82 Q 37 76 10 81 Z')
+      const cellB=new Path2D('M 220 83 C 224 65 237 59 250 60 C 268 61 284 75 276 94 C 269 114 242 119 229 105 Q 216 96 220 83 Z')
+      function fade(amount,f){
+        if(amount<=0)return
+        c.save();c.globalAlpha*=amount;f();c.restore()
+      }
+      function draw(shape,fill,stroke,w=1.5){
+        if(fill){c.fillStyle=fill;c.fill(shape)}
+        if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(shape)}
+      }
+      function disk([x,y],rad,fill,stroke,w){
+        const a=new Path2D();a.arc(x,y,rad,0,Math.PI*2);draw(a,fill,stroke,w)
+      }
+      function label(text,x,y,s=13,color=ink,weight=600){
+        c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y)
+      }
+      function measure([x,y],progress){
+        const [u,v]=R,dx=x-u,dy=y-v,d=Math.hypot(dx,dy)
+        const line=new Path2D()
+        line.moveTo(u+dx*6/d,v+dy*6/d)
+        line.lineTo(u+dx*(6+progress*(d-r-6))/d,v+dy*(6+progress*(d-r-6))/d)
+        c.save();c.setLineDash([3,4]);draw(line,null,ink,1.6);c.restore()
+      }
+      function field(i){
+        c.save()
+        const h=narrow?165:206
+        c.translate(narrow?5:11+i*360,narrow?5+i*171:8)
+        const frame=new Path2D();frame.roundRect(0,0,340,h,12)
+        draw(frame,paper)
+        const title=i?L('핵에서 넓힌 영역','Nuclear expansion'):L('수상돌기가 보이는 영상','Dendrite in view')
+        label(title,170,narrow?16:21,15,ink,700)
+        c.save();c.translate(narrow?17:0,narrow?20:42)
+        if(narrow)c.scale(.9,.9)
+        const hidden=i?p(11,15):0
+        fade(1-hidden,()=>{
+          draw(cellA,cyan,blue)
+          draw(cellB,mint,green)
+        })
+        if(!i){
+          const trace=new Path2D('M 227 48 C 179 52 152 44 114 59 Q 102 62 88 65')
+          const f=p(4.6,9)
+          fade(f,()=>{
+            c.save();c.setLineDash([150*f,180])
+            draw(trace,null,paper,4.6);draw(trace,null,blue,2.1);c.restore()
+          })
+          fade(p(2,4),()=>{
+            label(L('수상돌기','Dendrite'),201,14,13,blue)
+            draw(new Path2D('M201 23 L201 40'),null,blue,1)
+          })
+        }else{
+          const f=p(21,26.5)
+          fade(f,()=>{
+            for (const [center,fill,color] of [[A,cyan,blue],[B,mint,green]]){
+              disk(center,r+36*f,fill+'9f',color,1.6)
+            }
+          })
+          fade(hidden,()=>{measure(A,p(15,18.5));measure(B,p(18.5,20))})
+        }
+        for(const [center,ko,en] of [[A,'가','A'],[B,'나','B']]){
+          disk(center,r,'#ece6f3',edge)
+          label(L(ko,en),...center,14,ink,700)
+        }
+        const pulse=i?p(24.6,26.5)-p(27,29):p(.1,1.6)-p(2.6,4)
+        fade(pulse,()=>disk(R,7+pulse*5,null,'#b96917',1.6))
+        disk(R,5.6,'#ffb333','#52350c',1.6)
+        c.restore()
+        if(i){
+          const assigned=14+36*p(21,26.5)>=Math.hypot(R[0]-B[0],R[1]-B[1])
+          label(assigned?L('나에 배정한 RNA','RNA assigned to B'):
+            t>=20?L('가장 가까운 핵은 나의 핵','Nearest nucleus in B'):
+            t>=12?L('두 핵과 RNA 한 분자','Two nuclei and one RNA'):L('같은 조직의 같은 위치','The same tissue'),170,h-12,13,assigned?green:ink)
+        }else{
+          label(L('가의 수상돌기 안에 있는 RNA','RNA inside the dendrite of A'),170,h-12,13,blue)
+        }
+        c.restore()
+      }
+      c.save();c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e8eff1';c.fillRect(0,0,722,346)
+      field(0);field(1)
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

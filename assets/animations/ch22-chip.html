@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChIP-seq에서 정렬한 전체 조각 수의 영향</title>
+<title>ChIP-seq와 input의 정렬 조각 수 보정</title>
 </head>
 <body>
 <noscript><img src="ch22-chip.png" alt="전사인자 P와 함께 선택된 DNA를 input과 비교한다. 100만 개당 조각 수로 환산하면 첫 구간은 10개와 10개, 둘째 구간은 10개와 1개다." style="width:100%"></noscript>
@@ -163,9 +163,9 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"전사인자 P가 결합한 DNA 조각이 여러 조각 사이에 섞여 있다고 해 보자.","Suppose a fragment associated with transcription factor P is mixed with other fragments."],
-  [5,"항체가 P에 붙으면 함께 있는 DNA 조각도 따라온다. 선택하기 전의 염색질 일부로 input 자료를 얻는다.","An antibody binding P can retrieve the associated DNA. Input represents chromatin before selection."],
-  [11,"두 구간에서 ChIP 조각을 각각 120개 얻었다고 하자. input에서는 같은 구간에 각각 40개와 4개가 놓였다.","Suppose both regions have 120 ChIP fragments. Their input counts are 40 and 4."],
+  [0,"여러 DNA 조각 중 일부에 전사인자 P가 결합해 있다.","Suppose a fragment associated with transcription factor P is mixed with other fragments."],
+  [5,"항체로 P를 분리할 때 P에 붙은 DNA도 회수한다. 분리 전 염색질의 일부는 input으로 쓴다.","An antibody binding P can retrieve the associated DNA. Input represents chromatin before selection."],
+  [11,"두 구간에서 ChIP 조각은 각각 120개, input 조각은 각각 40개와 4개였다.","Suppose both regions have 120 ChIP fragments. Their input counts are 40 and 4."],
   [17,"정렬한 전체 조각 수는 ChIP가 input의 세 배다. 각 자료를 100만 개당 조각 수로 환산한다.","Three times as many fragments mapped in ChIP as in input. Scale each count to a million mapped fragments."],
   [23,"첫 구간은 양쪽에서 10개씩이다. 둘째 구간에서만 ChIP 신호가 input보다 높다.","Both values are 10 for the first region. Only the second region has a higher normalized ChIP signal than input."]
 ]

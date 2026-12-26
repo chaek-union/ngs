@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 클러스터 안에서 가닥마다 합성 속도가 다르면</title>
+</head>
+<body>
+<noscript><img src="ch01-phase-drift.png" alt="한 클러스터 안에서 가닥마다 합성 속도가 다르면" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [[0, "세 가닥이 차례로 A, C, T, G를 합성한다고 하자.", "Three copies should add A, C, T and G."], [5, "첫 주기에 A 하나를 붙인 가닥은 가운데 가닥뿐이다.", "Only the middle strand added precisely one A in cycle one."], [10, "둘째 주기에는 가닥마다 합성하는 염기가 다르다.", "Different positions are copied in cycle two."], [15, "셋째 주기에는 같은 클러스터에서 C, T, G의 신호가 섞인다.", "C, T and G are incorporated within one cluster in cycle three."], [20, "가운데 가닥에 T가 붙는 동안 한 주기 늦은 가닥에는 C가, 한 주기 앞선 가닥에는 G가 붙는다. 세 가닥만 그린 이 예에서 장비는 세 신호를 한꺼번에 받는다.", "The flanking C and G can affect the call of T. Three strands are shown for illustration."]]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => cues.map(x=>L(x[1],x[2])).join(" "),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+
+      const H=(s,x,y,w=300)=>{c.save();c.font='700 15px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=teal;c.fillText(s,x,y,w);c.restore()}
+      const box=(x,y,w,h,col,text)=>{rect(x,y,w,h,4,col+'22');rect(x,y,w,h,4,col,1.5);label(text,x+w/2,y+h/2,13)}
+      const seq=(s,x,y,dx=26,sz=dx-4)=>[...s].forEach((b,i)=>base(b,x+dx*i,y,sz))
+      const px=(start,n=4)=>p(start,start+n)
+      const arrow=(x,y,X,col=teal)=>{const d=Math.sign(X-x)*6;line(x,y,X,y,col,2);if(Math.abs(X-x)>9){line(X-d,y-4,X,y,col,2);line(X-d,y+4,X,y,col,2)}}
+      const glow=(x,y,col,a=1)=>{part(a,()=>{const g=c.createRadialGradient(x,y,0,x,y,19);g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(1,col+'00');dot(x,y,19,g)})}
+      const rule=(x,X,y,s)=>{line(x,y,X,y,gray);for(let xx of [x,X])line(xx,y-4,xx,y+4,gray);label(s,(x+X)/2,y+14,13)}
+      const s='ACTG',cycle=Math.min(3,Math.floor(t/5))
+      panel(0,L('합성된 가닥의 끝','Ends of growing strands'),()=>{
+       for(let j=0;j<3;j++){
+       let y=75+50*j;label([L('한 칸 뒤','Behind'),L('정상','In step'),L('한 칸 앞','Ahead')][j],61,y,13)
+       line(113,y,300,y,pale,2)
+       let n=cycle===0?0:cycle+j-1
+       seq(s.slice(0,n),139,y,44,34)
+       if(n)rect(120+44*(n-1),y-20,38,40,5,teal,2)
+       }
+       H(cycle?L(cycle+'주기', 'Cycle '+cycle):L('합성 직전','Before synthesis'),175,218)
+      })
+      panel(1,L('세 번째 촬영 · 4채널 예','Third image · four channels'),()=>{
+       for(let i=0;i<3;i++){
+       const x=78+i*97,b=s[1+i];label([L('뒤','Behind'),L('동시','In step'),L('앞','Ahead')][i],x,65,14,gray)
+       part(px(14+i,2),()=>{base(b,x,99,34);line(x,124,175+(x-175)*(1-px(18)),124+px(18)*48,bases[b],2)})
+       }
+       part(px(18),()=>{rect(151,151,48,48,6,ink);glow(175,175,'#fff6c2',1);label(L('한 점에서 나온 신호','One cluster signal'),175,218,13)})
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CUT&RUN 조각에서 갈라지는 두 경계</title>
+<title>CUT&RUN 조각의 절단점과 중심</title>
 </head>
 <body>
 <noscript><img src="ch23-cutrun.png" alt="단백질의 양옆에서 잘린 세 DNA 조각의 끝은 101번과 140번 부근에 모이지만 중심은 120번 부근에 모인다." style="width:100%"></noscript>
@@ -182,7 +182,7 @@ function paint(p, time, {L, font, narrow}) {
 const cues = [
   [0,"항체가 DNA에 붙어 있는 단백질을 인식한다. 표적 아래는 가려져 있고 양옆에는 DNA가 드러나 있다.","An antibody recognizes a DNA-bound protein. DNA on either side of the protein is exposed."],
   [5,"항체 가까이에 있는 뉴클레아제가 양옆을 자르면 표적과 함께 짧은 DNA 조각이 떨어져 나올 수 있다.","A nuclease near the antibody cuts exposed DNA. Cuts on both sides can release a short fragment with the protein."],
-  [11,"한 표적 부근에서 나온 조각 세 개를 유전체에 정렬했다고 하자. 자른 위치는 조금씩 다르다.","Suppose three fragments from the same target align with slightly different endpoints."],
+  [11,"같은 표적 부근에서 얻은 조각 3개를 유전체에 정렬했다. 조각마다 절단 위치가 조금씩 다르다.","Suppose three fragments from the same target align with slightly different endpoints."],
   [17,"양 끝을 표시하면 왼쪽 끝은 101번 부근에, 오른쪽 끝은 140번 부근에 모인다.","Left ends cluster near base 101 and right ends near base 140."],
   [23,"세 조각의 중심은 120번 부근에 모인다. 단백질이 한 곳에만 결합해도 양 끝을 따로 세면 신호가 두 곳에 나타날 수 있다.","Midpoints cluster near base 120. A single bound protein can produce two groups of endpoints."]
 ]

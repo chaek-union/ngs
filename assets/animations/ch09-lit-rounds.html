@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바코드별 형광 신호와 검출 누락</title></head>
+<body>
+<noscript><img src="ch09-lit-rounds.png" alt="바코드별 형광 신호와 검출 누락" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const first=['0010000000000000','1111111111111110']
+   const balanced=['0010010001000100','0100001000100010']
+   const words=t<12?first:balanced,cover=ph(22,25),at=t<12?ph(0,6):ph(12,18)
+   const left=M,step=D/16
+   txt(L('촬영 순서','Imaging round'),M,67,13,gray,'left')
+   txt(L('기대 신호 수','Expected signals'),R,67,12,gray,'right')
+   for(let i=0;i<16;i++)txt(i+1,left+step*(i+.5),92,11,i===2&&cover>.1?coral:gray)
+   words.forEach((word,j)=>{
+    const y=120+j*93
+    shape(M,y-18,D,36,'#183b45',5)
+    for(const [i,b] of [...word].entries()){
+     const x=left+step*(i+.5),k=clamp(at*17-i)
+     if(b==='1')fade(k*(i===2?1-cover:1),()=>{
+      const glow=g.createRadialGradient(x,y,0,x,y,step*.5)
+      glow.addColorStop(0,'#f2fffe');glow.addColorStop(.35,'#7af0d2');glow.addColorStop(1,'#48e3b500')
+      dot(x,y,step*.5,glow);dot(x,y,3.2,white)
+     })
+     if(i===2&&cover>0)fade(cover,()=>shape(x-step*.44,y-16,step*.88,32,'#00000000',2,coral,2))
+     fade(k,()=>txt(b,x,y+31,12,b==='1'?teal:'#849b99'))
+    }
+    fade(clamp(at*6-5),()=>txt(L('예상   ','Expected   ')+[...word].filter(b=>b==='1').length,R,y+52,12,teal,'right'))
+   })
+   foot(t<12?L('1회와 15회','One signal versus 15'):t<22?L('번호마다 네 번씩','Four signals per word'):L('셋째 사진    위에서만 신호 하나를 놓친다','Round 3    only the upper signal is lost'))
+
+   g.restore()
+  }
+ })
+})(["바코드별 형광 신호와 검출 누락","How many signals could be missed?"], [
+ [
+  0,
+  "열여섯 번 촬영한다고 하자. 형광이 나타나야 하는 촬영 순서에 1을 표시한다.",
+  "Imagine 16 imaging rounds. A one means a signal is expected."
+ ],
+ [
+  6,
+  "첫 분자는 한 번, 둘째 분자는 열다섯 번 빛나야 한다. 둘째 분자에서 신호를 놓칠 기회가 더 많다.",
+  "The first molecule should light up once and the second 15 times. Their chances to lose a signal differ."
+ ],
+ [
+  12,
+  "두 분자에 모두 네 번씩 빛나는 바코드를 부여한다.",
+  "Now choose two words with exactly four signals each."
+ ],
+ [
+  18,
+  "기대하는 신호는 각각 네 개지만 형광이 나타나는 촬영 순서는 다르다.",
+  "Each word has four expected signals in different rounds."
+ ],
+ [
+  24,
+  "셋째 영상에서 형광을 검출하지 못하면 첫 분자에서만 신호 하나를 놓친다.",
+  "If the third image goes dark, only the upper word loses an expected one."
+ ]
+])
+</script>
+</body></html>

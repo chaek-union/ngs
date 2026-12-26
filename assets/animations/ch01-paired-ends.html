@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DNA 조각 길이에 따른 페어드엔드의 겹침</title>
+<title>인서트 길이에 따라 달라지는 R1과 R2의 겹침</title>
 </head>
 <body>
-<noscript><img src="ch01-paired-ends.png" alt="DNA 조각 길이에 따른 페어드엔드의 겹침" style="width:100%"></noscript>
+<noscript><img src="ch01-paired-ends.png" alt="인서트 길이에 따라 달라지는 R1과 R2의 겹침" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"길이가 400 bp인 DNA 조각의 왼쪽 끝에서 150 bp를 읽는다고 해 보자.","Suppose read 1 covers 150 bp from the left end of a 400 bp fragment."],
+    [0,"400 bp인 DNA 조각의 왼쪽 끝에서 150 bp를 읽는다.","Suppose read 1 covers 150 bp from the left end of a 400 bp fragment."],
     [5,"반대쪽 끝에서 150 bp를 더 읽는다. R1과 R2 사이의 100 bp는 읽지 못한다.","Read 2 covers 150 bp from the opposite end. The middle 100 bp remain unread."],
-    [12,"이번에는 조각의 길이를 250 bp로 줄이고 R1과 R2의 길이는 그대로 둔다.","Now shorten the fragment to 250 bp and keep both read lengths fixed."],
-    [18,"R2가 101번째 위치까지 다다르면 R1과 50 bp가 겹친다.","When read 2 reaches position 101, it overlaps read 1 by 50 bp."],
-    [23,"겹치는 구간을 한 번만 세면 R1과 R2는 서로 다른 250개 위치를 덮는다.","Counting the overlap once gives 250 distinct positions."]
+    [12,"읽는 길이는 그대로 두고 DNA 조각만 250 bp로 줄였다.","Now shorten the fragment to 250 bp and keep both read lengths fixed."],
+    [18,"오른쪽에서 읽은 R2는 101번째 염기까지 이른다. R1과 겹치는 구간은 50 bp다.","When read 2 reaches position 101, it overlaps read 1 by 50 bp."],
+    [23,"따라서 두 번 읽은 50 bp를 한 번만 세면 길이가 250 bp가 된다.","Counting the overlap once gives 250 distinct positions."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("양 끝에서 150 bp씩 읽으면 R1과 R2의 길이를 합한 값은 300 bp다. DNA 조각이 400 bp이면 가운데 100 bp가 남는다. 조각이 250 bp이면 101번째부터 150번째까지 같은 자리를 두 번 읽는다.", "Suppose read 1 covers 150 bp from the left end of a 400 bp fragment. Read 2 covers 150 bp from the opposite end. The middle 100 bp remain unread. Now shorten the fragment to 250 bp and keep both read lengths fixed. When read 2 reaches position 101, it overlaps read 1 by 50 bp. Counting the overlap once gives 250 distinct positions."),
+    alt: ({L}) => L("양쪽 끝에서 150 bp씩 읽으면 서열 두 개를 합해 300 bp를 얻는다. 400 bp인 DNA 조각은 가운데 100 bp를 읽지 못한다. 조각이 250 bp라면 101번째부터 150번째 염기까지 두 번 읽는다.", "Suppose read 1 covers 150 bp from the left end of a 400 bp fragment. Read 2 covers 150 bp from the opposite end. The middle 100 bp remain unread. Now shorten the fragment to 250 bp and keep both read lengths fixed. When read 2 reaches position 101, it overlaps read 1 by 50 bp. Counting the overlap once gives 250 distinct positions."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A로 읽힌 비율 20%의 표준오차</title>
+</head>
+<body>
+<noscript><img src="ch19-precision.png" alt="청록색으로 표시한 분자 하나에서 A 대신 G를 읽으면 A의 비율은 분자 10개를 읽은 표본에서 10%포인트, 100개를 읽은 표본에서 1%포인트 하락한다. 보라색 선의 길이는 두 표본에서 처음 관측한 20%의 표준오차를 나타낸다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ const pA=.2
+ ;[10,100].forEach((n,j)=>paper(j,L('분자 '+n+'개',n+' molecules'),()=>{
+  const c=n*pA,cols=j?20:10
+  const replace=k(6+6*j,8.8+6*j)*(1-k(17,19.3)),reset=k(19.3,22)
+  const m=c-(replace>.5?1:0)
+  const est=Math.sqrt(pA*(1-pA)/n),x=a=>34+660*a
+  range(n).forEach(i=>{
+   const px=166+(i%cols-(cols-1)/2)*(j?14:28),py=j?60+13*Math.floor(i/cols):86
+   const side=j?11:23,changed=i===c-1
+   const a=i<m
+   if(changed)fade(replace,()=>box(px-side/2-2,py-side/2-2,side+4,side+4,gold))
+   box(px-side/2,py-side/2,side,side,a?mint:'#f5dab1')
+   text(a?'A':'G',px,py+.5,j?11:15,a?white:'#825b00')
+  })
+  text('A     '+m+' / '+n+' = '+Math.round(100*m/n)+'%',166,139,16,teal)
+  line(x(0),196,x(.4),196,gray,1.1)
+  range(5).forEach(i=>{
+   const xx=x(.1*i)
+   line(xx,191,xx,201,gray,1)
+   text((10*i)+'%',xx,215,12,gray)
+  })
+  const pos=x(pA-replace/n)
+  line(pos,167,pos,193,teal,2)
+  arc(pos,180,4.6,4.6,teal)
+  fade(reset,()=>{
+   const end=x(pA+est*k(20,24))
+   line(x(pA),180,end,180,plum,3);line(end,174,end,186,plum,2.5)
+   const value=(100*est).toFixed(1).replace(/\.0$/,'')
+   text(L('표준오차 '+value+'%포인트','SE '+value+' percentage points'),166,251,15,plum)
+  })
+ },sim))
+
+
+}
+const cues=[["분자를 각각 10개와 100개 읽은 두 표본에서 A의 비율은 모두 20%다.","Suppose samples of ten and a hundred molecules both yield 20% A calls."],
+["분자 10개 중 하나에서 A 대신 G를 읽으면 A의 비율은 10%다.","Replace one A call with a G in the smaller sample. Now 10% of the calls are A."],
+["분자 100개 중 하나에서 A 대신 G를 읽으면 A의 비율은 19%다.","In a sample of one hundred, the same substitution leaves 19% A calls."],
+["분자별 판독이 서로 독립이라고 가정하고 두 표본에서 처음 관측한 20%의 표준오차를 구한다.","Restore the original 20%. Estimate the standard error assuming independent observations."],
+["보라색 선의 길이는 표준오차를 나타낸다. 분자가 10개면 약 12.6%포인트, 100개면 4%포인트다.","Each purple segment spans one standard error of the A fraction, about 12.6 or 4 percentage points."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["청록색으로 표시한 분자 하나에서 A 대신 G를 읽으면 A의 비율은 분자 10개를 읽은 표본에서 10%포인트, 100개를 읽은 표본에서 1%포인트 하락한다. 보라색 선의 길이는 두 표본에서 처음 관측한 20%의 표준오차를 나타낸다.","Starting at 20%, replacing one A call with a G changes the observed fraction by ten or one percentage points. The purple segments mark one standard error from the original 20%, assuming independent observations."])
+})
+})()
+</script>
+</body>
+</html>

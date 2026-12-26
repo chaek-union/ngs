@@ -12,17 +12,17 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"두 액적에서 유전자 X의 RNA를 포획했다고 해 보자. 비드마다 세포 바코드가 다르다.","Suppose two droplets capture RNA from gene X. Each bead supplies its own cell barcode."],
+    [0,"두 액적에서 모두 유전자 X의 RNA를 포획했다. 각 액적에 든 비드의 세포 바코드는 서로 다르다.","Suppose two droplets capture RNA from gene X. Each bead supplies its own cell barcode."],
     [5,"가에서 얻은 read 네 개의 UMI는 P, P, P, Q다.","The four reads in droplet A carry UMIs P, P, P and Q."],
     [10,"나에서 얻은 read 두 개의 UMI는 모두 P다.","Both reads in droplet B carry P."],
     [14,"같은 액적에서 유전자 X에 속하는 read를 UMI별로 모은다.","Within each droplet, group reads that share gene X and the same UMI."],
-    [20,"가는 두 분자, 나는 한 분자로 추정한다. 같은 P라도 세포 바코드가 다르면 따로 센다.","The estimates are two molecules in A and one in B. P counts separately in each droplet."]
+    [20,"액적 가에서는 두 분자, 액적 나에서는 한 분자를 포획한 것으로 추정한다. 두 액적에서 나온 P는 각각 센다.","The estimates are two molecules in A and one in B. P counts separately in each droplet."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("유전자 X에 속하는 read 여섯 개를 세포 바코드별로 나누면 가에 네 개, 나에 두 개가 남는다. 가에서 세 번 관측한 P는 한 번만 세고 나에서 두 번 관측한 P도 따로 한 번 센다. 가의 Q까지 더하면 X의 추정 분자 수는 모두 세 개다.", "Suppose two droplets capture RNA from gene X. Each bead supplies its own cell barcode. The four reads in droplet A carry UMIs P, P, P and Q. Both reads in droplet B carry P. Within each droplet, group reads that share gene X and the same UMI. The estimates are two molecules in A and one in B. P counts separately in each droplet."),
+    alt: ({L}) => L("유전자 X의 read 여섯 개 중 네 개는 액적 가에서, 두 개는 액적 나에서 나왔다. 가에서 세 번 읽은 P와 나에서 두 번 읽은 P를 액적별로 한 번씩 센다. 가에서 읽은 Q까지 합하면 RNA 분자는 모두 세 개로 추정된다.", "Suppose two droplets capture RNA from gene X. Each bead supplies its own cell barcode. The four reads in droplet A carry UMIs P, P, P and Q. Both reads in droplet B carry P. Within each droplet, group reads that share gene X and the same UMI. The estimates are two molecules in A and one in B. P counts separately in each droplet."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

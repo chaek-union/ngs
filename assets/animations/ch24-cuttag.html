@@ -6,7 +6,7 @@
 <title>열린 DNA에 CUT&Tag 신호가 생기는 두 경로</title>
 </head>
 <body>
-<noscript><img src="ch24-cuttag.png" alt="항체에 붙잡힌 Tn5와 자유로운 Tn5가 각각 열린 DNA에 어댑터를 삽입할 수 있다. 두 경우 모두 ATAC-seq 신호와 겹칠 수 있다." style="width:100%"></noscript>
+<noscript><img src="ch24-cuttag.png" alt="항체를 통해 표적에 결합한 Tn5와 결합하지 않은 Tn5 모두 열린 DNA에 어댑터를 삽입할 수 있다. 두 경우 모두 ATAC-seq 신호와 겹칠 수 있다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -188,7 +188,7 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"열린 DNA 가까이에 H3K27me3 표지가 있는 뉴클레오솜이 있다고 해 보자.","Suppose a nucleosome bearing H3K27me3 lies next to accessible DNA."],
+  [0,"열린 DNA 가까이에 H3K27me3 표지가 있는 뉴클레오솜이 있다.","Suppose a nucleosome bearing H3K27me3 lies next to accessible DNA."],
   [5,"항체가 표지를 인식하면 Tn5가 그 근처에 머물면서 DNA에 어댑터를 삽입할 수 있다.","An antibody recognizes the mark and tethers Tn5 nearby. Tn5 can tag the exposed DNA."],
   [11,"다른 경우에는 표적에 붙잡히지 않은 Tn5가 열린 구간에 접근해 어댑터를 삽입할 수 있다.","Alternatively, untethered Tn5 can reach and tag the same open region."],
   [17,"두 경우 모두 ATAC-seq에서 접근하기 쉽다고 본 구간에 CUT&Tag 신호가 나타난다.","Either route can produce CUT&Tag signal in a region accessible by ATAC-seq."],
@@ -203,7 +203,7 @@ conceptAnimation({
     const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
     return L(ko,en)
   },
-  alt:({L})=>L(...["항체에 붙잡힌 Tn5와 자유로운 Tn5가 각각 열린 DNA에 어댑터를 삽입할 수 있다. 두 경우 모두 ATAC-seq 신호와 겹칠 수 있다.","Either antibody-tethered Tn5 or untethered Tn5 can tag open DNA, giving overlap with ATAC-seq in both cases."])
+  alt:({L})=>L(...["항체를 통해 표적에 결합한 Tn5와 결합하지 않은 Tn5 모두 열린 DNA에 어댑터를 삽입할 수 있다. 두 경우 모두 ATAC-seq 신호와 겹칠 수 있다.","Either antibody-tethered Tn5 or untethered Tn5 can tag open DNA, giving overlap with ATAC-seq in both cases."])
 })
 })()
 </script>

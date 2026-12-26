@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visium HD의 위치 바코드와 빈 집계</title>
+<title>Visium HD에서 16칸을 한 빈으로 묶으면</title>
 </head>
 <body>
-<noscript><img src="ch08-visium.png" alt="Visium HD의 위치 바코드와 빈 집계" style="width:100%"></noscript>
+<noscript><img src="ch08-visium.png" alt="Visium HD에서 16칸을 한 빈으로 묶으면" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"한 변이 2 µm인 정사각형마다 위치 바코드가 다르다고 해 보자.","Each 2 µm square has its own spatial barcode."],
-    [4,"왼쪽 여덟 칸에서 X가 12개, 오른쪽 여덟 칸에서 Y가 9개 검출되었다고 해 보자.","Suppose the left eight squares contain 12 X molecules and the right eight contain 9 Y molecules."],
+    [0,"한 변이 2 µm인 정사각형마다 다른 위치 바코드를 붙였다.","Each 2 µm square has its own spatial barcode."],
+    [4,"왼쪽 여덟 칸에서 X를 12개, 오른쪽 여덟 칸에서 Y를 9개 검출했다.","Suppose the left eight squares contain 12 X molecules and the right eight contain 9 Y molecules."],
     [11,"가로와 세로로 네 칸씩 묶으면 한 변이 8 µm인 빈이 된다.","Grouping four squares on each side gives an 8 µm bin."],
     [16,"한 빈에서 유전자별 합계를 구하면 X와 Y가 같은 위치에 기록된다.","Summing by gene assigns X and Y to the same bin."],
     [22,"작은 칸에서 두 신호는 겹치지 않는다. 같은 빈에 있어도 같은 세포에서 나왔는지는 알 수 없다.","The signals occupy separate squares. A shared bin alone cannot identify a shared cell."]
@@ -22,7 +22,7 @@
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("한 변이 2 µm인 정사각형 16개를 한 변이 8 µm인 빈 하나로 묶어 보자. 왼쪽에서만 검출된 X와 오른쪽에서만 검출된 Y가 빈 하나에 함께 기록된다. 두 유전자가 같은 세포에서 발현되었는지 판단하려면 세포 경계가 어디를 지나는지 알아야 한다.", "Each 2 µm square has its own spatial barcode. Suppose the left eight squares contain 12 X molecules and the right eight contain 9 Y molecules. Grouping four squares on each side gives an 8 µm bin. Summing by gene assigns X and Y to the same bin. The signals occupy separate squares. A shared bin alone cannot identify a shared cell."),
+    alt: ({L}) => L("한 변이 2 µm인 정사각형 16개를 묶으면 한 변이 8 µm인 빈 하나가 된다. 왼쪽에서만 검출한 X와 오른쪽에서만 검출한 Y가 이 빈에 함께 집계된다. 두 유전자가 같은 세포에서 발현됐는지 알려면 세포의 윤곽을 확인해야 한다.", "Each 2 µm square has its own spatial barcode. Suppose the left eight squares contain 12 X molecules and the right eight contain 9 Y molecules. Grouping four squares on each side gives an 8 µm bin. Summing by gene assigns X and Y to the same bin. The signals occupy separate squares. A shared bin alone cannot identify a shared cell."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

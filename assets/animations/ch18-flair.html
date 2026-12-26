@@ -1,32 +1,32 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FLAIR의 엑손 경계 보정</title></head>
+<title>FLAIR의 엑손 끝 좌표 보정</title></head>
 <body>
-<noscript><img src="ch18-flair.png" alt="FLAIR의 엑손 경계 보정" style="width:100%"></noscript>
+<noscript><img src="ch18-flair.png" alt="FLAIR의 엑손 끝 좌표 보정" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const {mix,phase,clamp} = motion
   const captions = [
   [
-    "롱리드 10개 중 8개에서 엑손 끝이 500번에, 2개에서는 501번에 놓였다고 하자.",
+    "롱리드 10개를 정렬했더니 8개에서 엑손이 500번에서 끝났고 2개에서는 501번에서 끝났다.",
     "Suppose the exon ends at base 500 in eight long reads and at base 501 in two others."
   ],
   [
-    "다른 자료는 500번에서 끝나는 경계만 뒷받침한다고 가정한다.",
+    "다른 자료에서는 500번에서 끝나는 엑손만 확인되었다.",
     "Assume independent data support only the boundary at base 500."
   ],
   [
-    "끝이 501번에 놓인 두 정렬을 500번으로 보정하면 경계가 모두 같아진다.",
+    "501번까지 정렬된 read 2개의 엑손 끝을 500번으로 보정한다.",
     "Moving the two alignments from 501 to 500 brings all ten boundaries into agreement."
   ],
   [
-    "이 차이로 나뉘었던 두 집단이 하나가 된다. 드물게 쓰인 실제 경계도 이렇게 사라질 수 있다.",
+    "이제 10개 모두 같은 구조로 분류된다. 드물게 501번까지 쓰이는 엑손이 실제로 있어도 보정 후에는 구별할 수 없다.",
     "The groups that differed only at this boundary merge. A genuine rare boundary could also be lost."
   ]
 ]
-  const name = ["FLAIR의 엑손 경계 보정","Exon boundary correction in FLAIR"]
+  const name = ["FLAIR의 엑손 끝 좌표 보정","Exon boundary correction in FLAIR"]
   const index = t => Math.min(3,Math.floor(t/7))
   const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
     blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
@@ -103,11 +103,11 @@
        text(L('다른 자료의 지지','Independent support'),X,292,13,teal)
       })
       fade(collapse,()=>{
-       rect(x(supported)-54,122,108,24,white);text(L('공통 경계','Shared boundary'),x(supported),134,12,teal)
+       rect(x(supported)-54,122,108,24,white);text(L('공통 엑손 끝','Shared boundary'),x(supported),134,12,teal)
        bracket(M,222,R,L('같은 구조를 지지하는 read ','Reads supporting this structure    ')+edges.length+L('개',''))
       })
       const counts=[500,501].map(v=>edges.filter(e=>e===v).length)
-      footer(t<13?'500    × '+counts[0]+'             501    × '+counts[1]:t<21?'501      →      500':L('이 경계로 나눈 집단    ','Groups by boundary    ')+new Set(edges).size+'  →  '+distinct)
+      footer(t<13?'500    × '+counts[0]+'             501    × '+counts[1]:t<21?'501      →      500':L('엑손 끝에 따른 분류    ','Groups by boundary    ')+new Set(edges).size+'  →  '+distinct)
       g.restore()
     }
   })

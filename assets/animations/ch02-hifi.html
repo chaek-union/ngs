@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>원형 주형에서 같은 자리의 반복 관측</title>
+<title>한 분자를 다섯 번 읽어 얻은 합의 서열</title>
 </head>
 <body>
-<noscript><img src="ch02-hifi.png" alt="원형 주형에서 같은 자리의 반복 관측" style="width:100%"></noscript>
+<noscript><img src="ch02-hifi.png" alt="한 분자를 다섯 번 읽어 얻은 합의 서열" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"DNA 한 조각의 양 끝에 고리 모양 어댑터가 달려 있다고 해 보자.","Suppose hairpin adapters link both ends of a DNA fragment."],
+    [0,"DNA 한 조각의 양 끝을 고리 모양의 어댑터로 이었다.","Suppose hairpin adapters link both ends of a DNA fragment."],
     [4,"중합효소가 고리를 돌아 반대쪽 가닥을 지난다. 어댑터 사이의 구간 하나가 subread다.","The polymerase rounds a hairpin and follows the other strand. Each stretch between adapters yields a subread."],
-    [8,"두 가닥에서 얻은 서열은 방향을 맞춘 뒤 같은 자리를 비교한다.","Orient the subreads from both strands consistently before comparing a site."],
-    [13,"세 번째 구간에서는 같은 자리에 G가 나타났다.","The third subread shows G at that position."],
-    [20,"다섯 구간에서 A가 네 번, G가 한 번 관측되었다. 모두 한 분자에서 나온 관측이다.","Four A calls and one G call all come from one molecule."],
-    [24,"A가 합의 염기 후보가 된다. 구간을 올바르게 맞췄는지도 확인해야 한다.","A is a consensus candidate. The alignment of the subreads still matters."]
+    [8,"두 가닥을 서로 반대 방향으로 읽었으므로 서열의 방향을 먼저 맞춘다.","Orient the subreads from both strands consistently before comparing a site."],
+    [13,"나머지 네 subread에서 A로 읽은 염기를 세 번째 subread에서만 G로 읽었다.","The third subread shows G at that position."],
+    [20,"A를 네 번, G를 한 번 읽었다. 다섯 번 모두 같은 DNA 분자를 읽은 결과다.","Four A calls and one G call all come from one molecule."],
+    [24,"A가 네 번 나왔다. 이제 다섯 서열을 제대로 정렬했는지 확인한다.","A is a consensus candidate. The alignment of the subreads still matters."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("원형 주형을 한 바퀴 돌면 중합효소는 같은 DNA 조각의 두 가닥을 차례로 지난다. 방향을 맞춘 다섯 구간에서 한 자리에 A가 네 번 관측되어도 원래 DNA 분자는 하나다. 합의 염기를 정하려면 다섯 구간이 같은 위치에 맞춰졌는지도 확인해야 한다.", "Suppose hairpin adapters link both ends of a DNA fragment. The polymerase rounds a hairpin and follows the other strand. Each stretch between adapters yields a subread. Orient the subreads from both strands consistently before comparing a site. The third subread shows G at that position. Four A calls and one G call all come from one molecule. A is a consensus candidate. The alignment of the subreads still matters."),
+    alt: ({L}) => L("중합효소가 원형 주형을 한 바퀴 도는 동안 DNA 한 조각의 두 가닥을 차례로 읽는다. 이렇게 얻은 subread 다섯 개를 정렬했더니 한 위치에서 A가 네 번, G가 한 번 나왔다. 모두 같은 DNA 분자를 읽은 결과다.", "Suppose hairpin adapters link both ends of a DNA fragment. The polymerase rounds a hairpin and follows the other strand. Each stretch between adapters yields a subread. Orient the subreads from both strands consistently before comparing a site. The third subread shows G at that position. Four A calls and one G call all come from one molecule. A is a consensus candidate. The alignment of the subreads still matters."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

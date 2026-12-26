@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인서트 길이와 라이브러리 길이</title>
+</head>
+<body>
+<noscript><img src="ch01-three-lengths.png" alt="인서트 길이와 라이브러리 길이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [[0, "표본에서 얻은 DNA 조각의 길이는 250 bp다.", "Measure only the fragment from the sample."], [5, "양 끝에 어댑터를 붙였다. 그림에는 두 어댑터의 길이를 합해 표시했다.", "Adapters extend both ends. Only their combined length is specified."], [10, "어댑터까지 포함한 라이브러리의 길이는 385 bp다.", "An end-to-end measurement includes both adapters."], [15, "인서트 길이를 구하려면 전체 길이에서 두 어댑터의 길이를 뺀다.", "Subtract the combined contribution once."], [20, "전체 385 bp 중 250 bp가 인서트다. 따라서 두 어댑터를 합한 길이는 135 bp다.", "Here the difference between 385 bp and 250 bp is the combined 135 bp contribution."]]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => cues.map(x=>L(x[1],x[2])).join(" "),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+
+      const H=(s,x,y,w=300)=>{c.save();c.font='700 15px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=teal;c.fillText(s,x,y,w);c.restore()}
+      const box=(x,y,w,h,col,text)=>{rect(x,y,w,h,4,col+'22');rect(x,y,w,h,4,col,1.5);label(text,x+w/2,y+h/2,13)}
+      const seq=(s,x,y,dx=26,sz=dx-4)=>[...s].forEach((b,i)=>base(b,x+dx*i,y,sz))
+      const px=(start,n=4)=>p(start,start+n)
+      const arrow=(x,y,X,col=teal)=>{const d=Math.sign(X-x)*6;line(x,y,X,y,col,2);if(Math.abs(X-x)>9){line(X-d,y-4,X,y,col,2);line(X-d,y+4,X,y,col,2)}}
+      const glow=(x,y,col,a=1)=>{part(a,()=>{const g=c.createRadialGradient(x,y,0,x,y,19);g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(1,col+'00');dot(x,y,19,g)})}
+      const rule=(x,X,y,s)=>{line(x,y,X,y,gray);for(let xx of [x,X])line(xx,y-4,xx,y+4,gray);label(s,(x+X)/2,y+14,13)}
+      const insert=250,ends=135,full=insert+ends,k=296/full,l=(350-k*insert)/2,r=350-l
+      panel(0,L('원래 조각과 두 끝','Insert and flanking DNA'),()=>{
+       H(L('인서트','Insert'),175,61)
+       for(let y of [87,97]){line(l,y,r,y,teal,4); for(let x=l+2;x<r;x+=5)line(x,87,x,97,teal,1.3)}
+       rule(l,l+(r-l)*px(0),119,insert+' bp')
+       const a=px(5)
+       for(let y of [87,97]){line(l-a*(l-27),y,l,y,blue,4);line(r,y,r+a*(323-r),y,purple,4)}
+       part(a,()=>{rule(27,l,118,'');rule(r,323,118,'');line(53,131,104,166,blue);line(297,131,246,166,purple);H(L('양쪽 합계','Combined')+'  '+ends+' bp',175,183)})
+       label(L('가상 예시 · 양 끝의 개별 길이는 생략','Example · individual end lengths unspecified'),175,219,12,gray)
+      })
+      panel(1,L('전기영동에서 재는 길이','Electrophoretic length'),()=>{
+       for(let i=0;i<=400;i+=50){let x=31+i*.72;line(x,96,x,106,gray);if(i%100==0)label(i,x,120,12,gray)}
+       line(31,96,319,96)
+       let x=31+full*.72*px(10)
+       rect(31,81,x-31,13,2,blue)
+       part(px(12),()=>label(full+' bp',x,63,15,ink,'right'))
+       part(px(15),()=>{box(31,147,insert*.72,24,teal,insert+' bp');box(31+insert*.72,147,ends*.72,24,purple,ends+' bp')})
+       part(px(19),()=>H(full+' − '+ends+' = '+insert+' bp',175,207))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

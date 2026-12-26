@@ -90,7 +90,7 @@ function paint(p, time, {L, font, narrow}) {
     oval(x,y,r,15,'#fff',baseColor[s])
     txt(s,x,y,15,s==='G'?'#855800':s==='I'?'#67427e':teal)
   }
-  page(0,L('같은 자리의 세 가지 경우','Three outcomes at one site'),()=>{
+  page(0,L('한 위치에서의 세 가지 결과','Three outcomes at one site'),()=>{
     const xs=[48,165,284]
     ;[L('원래 RNA','RNA'),L('전환 후','After GLORI'),L('읽은 염기','Base call')].forEach((s,i)=>txt(s,xs[i],65,13))
     const rows=[['m⁶A','m⁶A','A'],['A','I','G'],['A','A','A']]
@@ -101,8 +101,17 @@ function paint(p, time, {L, font, narrow}) {
       trace(t=>[48+117*t,y-9*Math.sin(t*Math.PI)],45,pale,2)
       trace(t=>[165+119*t,y-9*Math.sin(t*Math.PI)],45,pale,2)
       base(row[0],xs[0],y)
-      if(f) base(row[f>.54?1:0],mix(48,165,f),y-9*Math.sin(f*Math.PI))
-      if(g) base(row[g>.54?2:1],mix(165,284,g),y-9*Math.sin(g*Math.PI))
+      // Keep the original symbol legible until its moving copy clears it.
+      const movingBase=(from,to,progress,j)=>{
+        const gap=row[j]==='m⁶A'?46:32
+        const distance=(to-from)*progress
+        if(distance<=gap)return
+        fade(Math.min(1,(distance-gap)/13),()=>{
+          base(row[progress>.54?j+1:j],from+distance,y-9*Math.sin(progress*Math.PI))
+        })
+      }
+      movingBase(xs[0],xs[1],f,0)
+      movingBase(xs[1],xs[2],g,1)
     })
     fade(step(10,11),()=>{
       line(303,106,311,106,teal)
@@ -149,10 +158,10 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"같은 자리에 m⁶A가 있는 RNA와 메틸화되지 않은 RNA가 섞여 있다고 해 보자.","Suppose that some RNA molecules have m⁶A at a particular site and others have unmodified A."],
+  [0,"같은 위치에 m⁶A를 지닌 RNA와 메틸화되지 않은 아데노신을 지닌 RNA가 섞여 있다.","Suppose that some RNA molecules have m⁶A at a particular site and others have unmodified A."],
   [5,"아데노신이 이노신(I)으로 바뀌면 G로 읽힌다. 이노신으로 바뀌지 않은 아데노신은 m⁶A와 똑같이 A로 읽힌다.","Adenosine converted to inosine (I) reads as G. Unconverted adenosine and m⁶A both read as A."],
-  [11,"비메틸화 대조 RNA에서 A가 5% 남았다고 하자. 표본에서도 메틸화되지 않은 분자의 5%가 A로 읽힌다고 가정한다.","Suppose that 5% of the unmethylated control reads as A. Assume the same rate for unmethylated molecules in the sample."],
-  [17,"m⁶A가 모두 A로 읽힌다면 관측되는 A의 비율은 5%에서 100% 사이에 놓인다.","If all m⁶A reads as A, the expected A fraction ranges from 5% to 100%."],
+  [11,"대조 RNA에서 아데노신의 5%가 A로 읽혔다. 표본에서도 메틸화되지 않은 아데노신의 5%가 A로 읽힌다고 가정한다.","Suppose that 5% of the unmethylated control reads as A. Assume the same rate for unmethylated molecules in the sample."],
+  [17,"m⁶A가 모두 A로 읽히면 메틸화 비율이 0%일 때 A의 비율은 5%, 100%일 때는 100%다.","If all m⁶A reads as A, the expected A fraction ranges from 5% to 100%."],
   [23,"표본에서 A로 읽힌 비율 20%는 대조군보다 15%포인트 높다. 메틸화 비율의 추정값은 15를 95로 나눈 약 15.8%다.","An observed A fraction of 20% is 15 percentage points above the baseline. Dividing by the 95-point range gives an estimated 15.8% methylation."]
 ]
 conceptAnimation({

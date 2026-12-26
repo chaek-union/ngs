@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>길이 분포로 추정한 결실 크기</title></head>
+<body>
+<noscript><img src="ch15-span-distribution.png" alt="길이 분포로 추정한 결실 크기" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const vals=[1,3,7,12,19,27,35,39,35,27,19,12,7,3,1]
+   const X=b=>M+D*(b-290)/220,scale=1.63
+   txt(L('인서트 길이 분포','Insert length distribution'),M,68,13,ink,'left')
+   txt(L('쌍 수','Pairs'),R,68,12,gray,'right')
+   shape(X(350),84,X(450)-X(350),72,'#e8f4f1',2)
+   const select=ph(12,15),pick=Math.round(ease(350,450,18,23))
+   const test=t<14?430:pick, mid=400
+   for(const [j,count] of vals.entries()){
+    const bp=330+j*10,dh=count*scale*ph(j*.18,3+j*.18)
+    shape(X(bp-4.2),156-dh,X(bp+4.2)-X(bp-4.2),dh,t>=6&&bp===test?ochre:green,2)
+   }
+   stroke(M,156,R,156,ink,1)
+   for(const bp of [350,mid,450])txt(bp+(bp===450?' bp':''),X(bp),170,12,gray)
+   fade(ph(6,7),()=>{
+    const x=X(test)
+    stroke(x,89,x,157,ochre,1.8,[2,2])
+    dot(x,89,4,ochre)
+    txt(test+' bp',x+(test<=mid?-9:9),91,12,ink,test<=mid?'right':'left')
+   })
+   const span=1400,w=D/span,end=(t<15?400:pick),Lx=M+end*w/2,Rx=R-end*w/2
+   txt(L('참조 위의 r42','r42 on reference'),M,202,13,ink,'left')
+   fade(select,()=>txt('TLEN   '+span+' bp',R,202,13,coral,'right'))
+   fade(ph(10,12),()=>{
+    shape(M,221,Lx-M,16,blue,2);shape(Rx,221,R-Rx,16,green,2)
+    shape(Lx,221,Rx-Lx,16,'#f8e5df',2)
+    txt('A',(M+Lx)/2,229,12,white);txt('C',(R+Rx)/2,229,12,white)
+    txt('B',(Lx+Rx)/2,229,12,ink)
+    arrow(M,M+150*w*select,247,blue,3);arrow(R,R-150*w*select,247,green,3)
+    fade(ph(15,17),()=>bracket(Lx,Rx,259,span+' − '+end+' = '+(span-end)+' bp',1,teal))
+   })
+   foot(t<12?L('중앙값   400 bp','Median   400 bp'):t<18?L('같은 방향 관계 · 더 긴 거리','Same orientation · longer span'):L('추정 결실    ','Inferred deletion    ')+(span-450)+'–'+(span-350)+' bp')
+
+   g.restore()
+  }
+ })
+})(["길이 분포로 추정한 결실 크기","A deletion and the length distribution"], [
+ [
+  0,
+  "두 끝이 서로 마주 보는 쌍의 정렬 길이를 집계했다고 하자. 막대 높이는 각 길이 구간의 쌍 수다.",
+  "Suppose we tally inward-facing read pairs. Bar height counts pairs in each interval."
+ ],
+ [
+  6,
+  "대부분의 길이가 350~450 bp다. 430 bp도 흔히 관찰할 수 있다.",
+  "Most spans fall between 350 and 450 bp. A 430 bp span fits this group."
+ ],
+ [
+  12,
+  "두 끝이 서로 마주 보는 r42는 참조에서 1,400 bp에 걸쳐 정렬된다.",
+  "The r42 reads face inward but span 1,400 bp on the reference."
+ ],
+ [
+  18,
+  "인서트 길이를 350 bp로 가정했을 때보다 450 bp로 가정했을 때 추정한 결실 길이가 짧다.",
+  "As the assumed insert grows from 350 to 450 bp, the inferred deletion shrinks."
+ ],
+ [
+  24,
+  "한 쌍의 TLEN만으로는 실제 인서트 길이와 결실 크기를 확정할 수 없다.",
+  "TLEN alone leaves uncertainty in both insert length and deletion size."
+ ]
+])
+</script>
+</body></html>
