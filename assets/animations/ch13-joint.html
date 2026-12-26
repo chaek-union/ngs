@@ -10,15 +10,15 @@
   const {mix,phase,clamp} = motion
   const captions = [
   [
-    "표본 A의 두 염색체 중 한쪽에 대체 염기가 있다고 하자.",
+    "샘플 A의 두 염색체 중 한쪽에 대체 염기가 있다고 하자.",
     "Suppose sample A has one copy of the alternate allele."
   ],
   [
-    "표본 B에서는 그 위치를 덮은 read 30개가 모두 참조 염기와 일치한다.",
+    "샘플 B에서는 그 위치를 덮은 read 30개가 모두 참조 염기와 일치한다.",
     "All 30 observations at the same site in B match the reference."
   ],
   [
-    "표본 C에서는 이 위치를 한 번도 읽지 못했다. 두 염색체의 allele을 모두 결측으로 표시한다.",
+    "샘플 C에서는 이 위치를 한 번도 읽지 못했다. 두 염색체의 allele을 모두 결측으로 표시한다.",
     "C has no observations at the site. Both alleles remain missing."
   ],
   [
@@ -80,7 +80,7 @@
       const center=M+span*.35,start=M+span*.13,end=M+span*.57,gt=M+span*.78,rows=['0/1','0/0','./.']
       const chrom=rows.flatMap(q=>q.split('/')).filter(x=>x!=='.'),alt=chrom.filter(x=>x==='1').length
       const scan=center
-      text(L('표본','Sample'),M,78,12,grey,'left')
+      text(L('샘플','Sample'),M,78,12,grey,'left')
       text(L('같은 위치의 관측','Site evidence'),center,78,12,grey)
       text(L('유전형','Genotype'),gt,78,12,grey)
       rect(scan-7,97,14,174,'#fff3c9',3)

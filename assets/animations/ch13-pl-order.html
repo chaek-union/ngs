@@ -77,7 +77,7 @@
    const pairs=s=>[...s].flatMap((b,j)=>[...s.slice(0,j+1)].map(a=>a+b))
    const src='AT',dst='AGT',a=pairs(src),b=pairs(dst)
    const x=(i,n)=>M+D*(i+.5)/n,index=(seq,k)=>seq.indexOf(k[0])+'/'+seq.indexOf(k[1])
-   txt(L('표본 D','Sample D')+'      0 = A       1 = T',M,71,13,ink,'left')
+   txt(L('샘플 D','Sample D')+'      0 = A       1 = T',M,71,13,ink,'left')
    const show=ph(7,10)
    a.forEach((s,i)=>{
     const j=b.indexOf(s),u=x(i,3),v=x(j,6),f=ph(13+i,18+i)
@@ -106,7 +106,7 @@
 })(["대체 염기의 번호와 PL 순서","Where the T likelihoods go"], [
  [
   0,
-  "표본 D에서 A와 T만 고려했다고 하자. 가능한 유전형은 AA, AT, TT다.",
+  "샘플 D에서 A와 T만 고려했다고 하자. 가능한 유전형은 AA, AT, TT다.",
   "Suppose D lists only A and T. The possible genotypes are AA, AT and TT."
  ],
  [

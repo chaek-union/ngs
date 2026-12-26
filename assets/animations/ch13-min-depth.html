@@ -98,7 +98,7 @@
    txt('END  107',C-D*.06,260,13,ink)
    fade(z,()=>txt('MIN_DP  '+low,R-10,260,13,teal,'right'))
    fade(4*z*(1-z),()=>dot(mix(X(which),R-26,z),mix(baseY-low*height,260,z),5,gold,ink))
-   foot(t<6?L('표본 B   ·   위치별 깊이','Sample B   ·   Depth by position'):t<18?'MIN_DP   =   '+low:L('105번의 깊이    ≥    ','Depth at 105    ≥    ')+low)
+   foot(t<6?L('샘플 B   ·   위치별 깊이','Sample B   ·   Depth by position'):t<18?'MIN_DP   =   '+low:L('105번의 깊이    ≥    ','Depth at 105    ≥    ')+low)
 
    g.restore()
   }
@@ -106,7 +106,7 @@
 })(["한 블록의 최소 판독 깊이","Minimum depth across five sites"], [
  [
   0,
-  "표본 B의 103번부터 107번까지 한 블록에 기록했다고 하자. 막대 높이는 위치별 판독 깊이다.",
+  "샘플 B의 103번부터 107번까지 한 블록에 기록했다고 하자. 막대 높이는 위치별 판독 깊이다.",
   "Suppose one gVCF block spans 103 through 107 in sample B. Each bar shows the depth at one site."
  ],
  [
