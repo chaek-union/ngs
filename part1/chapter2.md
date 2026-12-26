@@ -766,11 +766,13 @@ HiFi reads 쪽에는 예상 품질이 Q20 이상인 합의 서열이 820만 개 
 
 ## 24시간 동안 활성 ZMW가 줄어드는 두 곡선 비교하기
 
-두 칩에서 얻은 HiFi 양이 다르다면 언제부터 차이가 났을까? 이번에는 [Revio 해설서 그림 1](https://www.pacb.com/wp-content/uploads/Revio-run-evaluation-and-troubleshooting-guide.pdf#page=5)의 위 두 줄을 따라가 보자. SMRT Link v13.0에서 사람 표준 시료 HG002의 17 kb 라이브러리를 측정한 Acq29와 Acq30이다. 앞의 표 2-3과는 별개의 측정이다. 이 그림에는 측정 중에 본 예측값까지만 나온다.
+두 칩에서 얻은 HiFi 양이 다르다면 언제부터 차이가 났을까? 이번에는 [Revio 해설서 그림 1](https://www.pacb.com/wp-content/uploads/Revio-run-evaluation-and-troubleshooting-guide.pdf#page=5)에서 좌우 두 칸을 비교해 보자. SMRT Link v13.0에서 사람 표준 시료 HG002의 17 kb 라이브러리를 측정한 Acq29와 Acq30이다. 앞의 표 2-3과는 별개의 측정이다. 두 칩의 상태는 모두 Complete다. 다만 이 그림에서 HiFi 산출량을 볼 수 있는 곳은 종료 한 시간 전의 예측란뿐이다.
 
 Sequencing ZMWs의 가로축은 관측 시작 후 지난 시간이고 세로축은 그때 합성 신호가 보이는 구멍의 비율이다. Acq29의 최고점은 38.4%, 마지막 표시값은 29.6%다. Acq30은 37.5%에서 27.9%로 내려왔다. 최고점에서 마지막까지 각각 8.8%포인트와 9.6%포인트가 줄었다. 최고점 차이는 0.9%포인트였는데 마지막에는 1.7%포인트로 벌어졌다.
 
 <iframe src="../assets/animations/ch02-activity-pair.html" title="HG002를 읽은 두 칩의 활성 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+
+\clearpage
 
 ![HG002를 읽은 두 칩의 활성 비율](../assets/animations/ch02-activity-pair.png)
 
@@ -784,7 +786,7 @@ Sequencing ZMWs의 가로축은 관측 시작 후 지난 시간이고 세로축�
 
 네 시간째 평균 길이 추정값은 Acq29가 15.8 kb, Acq30이 16.0 kb였다. 23시간째에는 각각 16.8 kb와 17.3 kb였고 품질 중앙값은 둘 다 Q31이었다. 이때 예측한 산출량은 순서대로 109.3 Gb와 101.6 Gb다. 오히려 더 긴 쪽이 7.7 Gb 적다. 산출량을 평균 길이로 나눠 보면 약 651만 개와 587만 개다. 두 번째 칩에서 예상한 read 수가 약 64만 개 적어 길이의 이득을 상쇄한다.
 
-처음부터 낮게 출발한 곡선과 처음에는 비슷하다가 가파르게 내려가는 곡선은 구별할 필요가 있다. 전자라면 신호를 전혀 얻지 못한 P0가 많은지, 후자라면 중합효소의 긴 기록이 줄었는지 확인한다. Acq30의 차이가 얼마부터 비정상인지는 이 두 줄만으로 정할 수 없다. 같은 시약과 관측 시간, 비슷한 인서트 길이에서 얻은 여러 칩의 변동 폭이 필요하다.
+처음부터 낮게 출발한 곡선과 처음에는 비슷하다가 가파르게 내려가는 곡선은 구별할 필요가 있다. 전자라면 신호를 전혀 얻지 못한 P0가 많은지, 후자라면 중합효소의 긴 기록이 줄었는지 확인한다. Acq30의 차이가 얼마부터 비정상인지는 두 곡선만으로 정할 수 없다. 같은 시약과 관측 시간, 비슷한 인서트 길이에서 얻은 여러 칩의 변동 폭이 필요하다.
 
 [해설서 그림 4](https://www.pacb.com/wp-content/uploads/Revio-run-evaluation-and-troubleshooting-guide.pdf#page=9)에는 여러 측정에서 얻은 점들이 나온다. 여섯 패널의 가로축은 모두 P1이다. 길이 밀도 그림에서는 구멍 하나가 점 하나였다. 여기서는 칩 한 장에서 한 번 측정한 결과가 점 하나다. 같은 P1 부근에서 점들이 위아래로 퍼진 폭을 보면 P1만으로 결과를 예측할 때 놓치는 차이가 보인다.
 
@@ -830,9 +832,9 @@ Missing adapter 4.7%는 소프트웨어가 어댑터를 찾지 못한 경우를 
 
 15 kb 부근에 있어야 할 HiFi read가 드물다. 처음부터 짧은 조각이 많았을까, 긴 조각을 읽고도 Q20을 넘지 못했을까? 합의가 끝난 뒤의 길이 분포 하나만으로는 두 경우를 구별하기 어렵다.
 
-[Revio 해설서 그림 9](https://www.pacb.com/wp-content/uploads/Revio-run-evaluation-and-troubleshooting-guide.pdf#page=15)의 첫 두 줄에는 같은 라이브러리를 측정 전과 후에 각각 관찰한 결과가 나란히 있다. 왼쪽 Femto Pulse는 DNA 조각을 크기별로 분리하면서 형광을 잰 곡선이다. 오른쪽 HiFi Read Length Distribution은 가로축의 길이 구간마다 최종 read가 몇 개 들어왔는지 센 막대그래프다. 두 그림의 세로축 단위가 다르므로 봉우리의 가로 위치와 분포의 폭을 비교한다.
+[Revio 해설서 그림 9](https://www.pacb.com/wp-content/uploads/Revio-run-evaluation-and-troubleshooting-guide.pdf#page=15)에서 오른쪽 두 열의 제목은 15~18 kb와 22 kb 유전체 DNA다. 같은 열에서 아래 그림부터 읽자. 아래의 Femto Pulse는 측정 전에 DNA 조각을 크기별로 분리하면서 형광을 잰 곡선이다. 위의 HiFi Read Length Distribution은 가로축의 길이 구간마다 최종 read가 몇 개 들어왔는지 센 막대그래프다. 위아래의 세로축 단위와 가로축 눈금이 모두 다르므로 봉우리가 어느 길이에 있는지 각 축에서 따로 읽는다.
 
-첫 줄에서 준비한 라이브러리의 봉우리는 약 17.6 kb다. 오른쪽에서 가장 높은 막대는 약 15~16 kb에 있다. 둘째 줄에서는 왼쪽 약 26.3 kb에 대응하는 큰 봉우리가 오른쪽 약 21~22 kb에 보인다. 이처럼 긴 쪽으로 함께 이동하되 위치가 정확히 일치하지는 않는다. 두 그림에서 같은 분자를 하나씩 짝지어 추적한 자료가 아니므로 봉우리 사이 거리만큼 각 분자가 잘렸다고 말할 수도 없다.
+15~18 kb 열에서 준비한 라이브러리의 봉우리는 약 17.6 kb다. 위에서 가장 높은 막대는 약 15 kb에 있고 높이는 약 48만 개다. 이 한 막대가 세는 것은 그 길이 구간에 들어간 read뿐이다. 전체 개수를 알려면 양옆의 막대까지 더해야 한다. 22 kb 열에서는 아래쪽 약 26.3 kb에 대응하는 큰 봉우리가 위쪽 약 20~21 kb에 보인다. 이처럼 긴 쪽으로 함께 이동하되 위치가 정확히 일치하지는 않는다. 두 그림에서 같은 분자를 하나씩 짝지어 추적한 자료가 아니므로 봉우리 사이 거리만큼 각 분자가 잘렸다고 말할 수도 없다.
 
 주된 봉우리 왼쪽 5 kb 부근의 작은 봉우리도 살펴보자. 짧은 조각이 섞여 있으면 그중 일부가 긴 조각보다 ZMW에 더 잘 들어가 최종 분포에서 두드러질 수 있다. 가령 15 kb짜리 100만 개가 5 kb짜리 100만 개로 바뀌면 전체 read 수는 같아도 산출량은 10 Gb 줄어든다. 준비 단계부터 짧은 조각이 많았다면 측정 전 분포에도 그 흔적이 있는지 확인할 수 있다.
 
@@ -845,6 +847,8 @@ Read Quality Distribution에서는 가로축이 길이에서 예상 품질 Q로 
 Read Length vs Predicted Accuracy는 각 read를 길이와 예상 정확도가 만나는 칸에 넣고 그 수를 색의 진하기로 표시한다. Q20의 점선은 예상 정확도 99%에 해당한다. 첫 시료에서 점선 아래의 짙은 칸은 긴 쪽에 있다. 점선 위에 남는 50개는 10 kb씩이므로 총 0.5 Mb다. 두 번째에서는 긴 쪽이 남아 1.0 Mb다. 합의한 개수와 통과율이 모두 같은데 얻은 양이 두 배 차이 난다.
 
 <iframe src="../assets/animations/ch02-quality-pairs.html" title="Q20을 넘은 50개의 길이에 따라 달라지는 양" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+
+\clearpage
 
 ![Q20을 넘은 50개의 길이에 따라 달라지는 양](../assets/animations/ch02-quality-pairs.png)
 
