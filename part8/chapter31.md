@@ -145,6 +145,8 @@ E 안에서 서로 다른 자리를 가리키는 가이드들로 나누어 보�
 
 <iframe src="../assets/animations/ch31-distribution.html" title="평균은 2개지만 X를 검출한 세포 수가 다른 두 경우" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![평균은 2개지만 X를 검출한 세포 수가 다른 두 경우](../assets/animations/ch31-distribution.png)
 
 </iframe>

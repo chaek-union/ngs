@@ -131,6 +131,8 @@ X의 발현량은 둘째 생쥐에서 더 많다. 대조군 세포의 10%만 둘
 
 <iframe src="../assets/animations/ch32-pooling.html" title="생쥐별 비교와 세포를 합친 뒤의 비교" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![생쥐별 비교와 세포를 합친 뒤의 비교](../assets/animations/ch32-pooling.png)
 
 </iframe>
