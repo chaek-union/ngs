@@ -6,7 +6,7 @@
 <title>DNA 한 분자에서 나온 세 개의 서열</title>
 </head>
 <body>
-<noscript><img src="ch04-duplex.png" alt="아래 가닥을 5′부터 읽으면 TACGT다. 순서를 거꾸로 적고 각 염기를 상보적인 염기로 바꾸면 위 가닥과 같은 ACGTA가 된다. 도라도는 두 가닥을 읽을 때 측정한 전류와 각 가닥의 서열, 품질을 함께 고려해 한 번 더 염기를 판정한다. 이로써 DNA 한 분자에 대해 서열 세 개를 얻었다." style="width:100%"></noscript>
+<noscript><img src="ch04-duplex-v2.png" alt="아래 가닥을 5′ 끝부터 읽은 TACGT의 역상보 서열은 위 가닥과 같은 ACGTA다. 도라도는 두 가닥에서 측정한 전류와 각각의 서열, 품질 점수를 함께 사용해 듀플렉스 서열을 구한다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -87,15 +87,15 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["한 DNA 분자의 두 가닥에서 각각 다섯 염기를 읽었다. 위 가닥을 5′부터 읽으면 ACGTA다.","Suppose we have five bases from each strand of a molecule. Reading the upper strand from its 5′ end gives ACGTA."],
-["아래 가닥은 오른쪽에 5′ 끝이 있다. 여기서 왼쪽으로 가면 TACGT가 나온다.","The lower strand has its 5′ end on the right. Following it to the left gives TACGT."],
-["아래 가닥의 서열을 역순으로 쓰면 원래 위 가닥과 마주 보던 순서가 된다.","Reversing the second call restores the order in which its bases faced those on the first strand."],
-["각 염기를 상보적인 염기로 바꾸면 위 가닥의 서열과 일치한다.","Substituting the complement of each base brings the two calls into agreement."],
-["두 전류 기록과 각 가닥의 서열, 품질을 종합해 세 번째 서열을 얻는다. 세 서열 모두 한 분자에서 나왔다.","The third call uses both signals, both strand calls and their qualities. All three records come from one molecule."]]
+const cues=[["한 분자의 두 가닥을 차례로 읽는다고 하자. 위 가닥은 왼쪽 5′ 끝에서 시작하므로 ACGTA다.","Suppose we have five bases from each strand of a molecule. Reading the upper strand from its 5′ end gives ACGTA."],
+["아래 가닥의 5′ 끝은 오른쪽에 있다. 오른쪽부터 읽으면 TACGT다.","The lower strand has its 5′ end on the right. Following it to the left gives TACGT."],
+["아래 가닥에서 읽은 TACGT를 거꾸로 쓰면 위 가닥과 짝을 이루던 순서대로 놓인다.","Reversing the second call restores the order in which its bases faced those on the first strand."],
+["각 염기를 상보적인 염기로 바꾸면 위 가닥과 같은 ACGTA가 된다.","Substituting the complement of each base brings the two calls into agreement."],
+["두 가닥에서 얻은 전류와 서열, 염기별 품질 점수로 듀플렉스 서열을 구한다. 한 분자에서 서열 세 개를 얻었다.","The third call uses both signals, both strand calls and their qualities. All three records come from one molecule."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["아래 가닥을 5′부터 읽으면 TACGT다. 순서를 거꾸로 적고 각 염기를 상보적인 염기로 바꾸면 위 가닥과 같은 ACGTA가 된다. 도라도는 두 가닥을 읽을 때 측정한 전류와 각 가닥의 서열, 품질을 함께 고려해 한 번 더 염기를 판정한다. 이로써 DNA 한 분자에 대해 서열 세 개를 얻었다.","The second 5′ to 3′ call TACGT becomes ACGTA after reverse complementation. Two simplex records and a duplex result can represent the same physical molecule."])
+ alt:({L})=>L(...["아래 가닥을 5′ 끝부터 읽은 TACGT의 역상보 서열은 위 가닥과 같은 ACGTA다. 도라도는 두 가닥에서 측정한 전류와 각각의 서열, 품질 점수를 함께 사용해 듀플렉스 서열을 구한다.","The second 5′ to 3′ call TACGT becomes ACGTA after reverse complementation. Two simplex records and a duplex result can represent the same physical molecule."])
 })
 })()
 </script>

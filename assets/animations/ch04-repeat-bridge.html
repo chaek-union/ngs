@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시작 위치가 다른 13 kb짜리 두 read</title>
+</head>
+<body>
+<noscript><img src="ch04-repeat-bridge.png" alt="반복 서열이 시작되기 4 kb 전부터 13 kb를 읽으면 10 kb 반복 서열의 마지막 1 kb를 읽지 못한다. 2 kb 전부터 읽으면 L과 P를 모두 읽는다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix, clamp} = motion
+  const story = [
+    [0,"똑같은 10 kb 서열이 두 곳에 있다고 하자. L 다음의 반복 서열 뒤에는 P와 Q 중 어느 쪽이 올까?","Suppose two identical repeats span 10 kb each. Does L connect to P or to Q?"],
+    [5,"첫 번째 가닥에서는 전체 13 kb 중 왼쪽 서열 L을 4 kb 읽는다.","The first read starts 4 kb before the repeat. It spends 4 of its 13 kb on the left."],
+    [10,"반복 서열을 9 kb 읽은 곳에서 가닥이 끝났다. 마지막 1 kb를 읽지 못했다.","After 9 kb of the repeat the read ends, still 1 kb short of the far boundary."],
+    [15,"두 번째 가닥도 13 kb다. 이번에는 반복 서열이 시작되기 2 kb 전부터 읽는다.","A second read of the same length starts just 2 kb before the repeat."],
+    [20,"L에서 2 kb, 반복 서열에서 10 kb를 읽고도 오른쪽으로 1 kb를 더 읽을 수 있다.","It spans the last 2 kb on the left and all 10 kb of the repeat, with 1 kb to spare."],
+    [25,"마지막 1 kb가 P의 일부라면 한 가닥에서 L과 P를 함께 읽은 셈이다. 두 배열 중 첫 번째가 맞는다.","Suppose that final 1 kb identifies P. L and P occur on one read, ruling out the second arrangement."]
+  ]
+  conceptAnimation({
+    seconds:32,
+    size:({narrow})=>narrow?[350,450]:[722,424],
+    setup(){},
+    alt:({L})=>L(...["반복 서열이 시작되기 4 kb 전부터 13 kb를 읽으면 10 kb 반복 서열의 마지막 1 kb를 읽지 못한다. 2 kb 전부터 읽으면 L과 P를 모두 읽는다.","A 13 kb read starting 4 kb before the repeat stops 1 kb short. Starting 2 kb before it links L to P."]),
+    caption(t,{L}) {
+      const row=story.filter(s=>t>=s[0]).pop()
+      return L(row[1],row[2])
+    },
+    paint(c,t,{narrow:N,font,L}) {
+      const W=N?350:722, H=N?450:424, m=N?7:12, mid=W/2
+      const ink='#26383a',teal='#2d6a6a',grey='#526d70',gold='#ffcd48',blue='#5c7eb2',purple='#9670a8',red='#d66a54'
+      const f=N?13:16, small=N?11.5:14, big=N?16:20
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,W,H)
+      c.lineCap='round'; c.lineJoin='round'
+      function box(x,y,w,h,r,color) {
+        c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle=color; c.fill()
+      }
+      function sheet(x,y,w,h) {
+        c.save(); c.shadowBlur=10; c.shadowColor='#143c3d1c'; c.shadowOffsetY=2
+        box(x,y,w,h,12,'white'); c.restore()
+      }
+      function text(s,x,y,size=f,col=ink,weight=650,align='center') {
+        c.font=weight+' '+size+'px '+font; c.textAlign=align; c.textBaseline='middle'
+        c.fillStyle=col; c.fillText(s,x,y)
+      }
+      function line(x,y,X,Y,col=teal,b=1.5) {
+        c.strokeStyle=col; c.lineWidth=b; c.beginPath(); c.moveTo(x,y); c.lineTo(X,Y); c.stroke()
+      }
+      function fade(a,draw) {
+        if(a<=0)return
+        c.save(); c.globalAlpha*=clamp(a); draw(); c.restore()
+      }
+      const p=(a,b)=>phase(t,a,b)
+      const span=10,len=13, left=m+(N?16:36), u=(W-left*2)/(span+6)
+      const X=kb=>left+(4+kb)*u
+      const tint={L:teal,M:purple,P:blue,Q:red}
+      const found=p(24,25.2)
+      sheet(m,m,W-2*m,123)
+      text(L('가능한 두 배열','Two possible arrangements'),mid,31,big)
+      const wid=(W-m*2-(N?60:122))/2
+      for(let i=0;i<2;i++){
+        const y=66+i*37
+        fade(i?1-found*.62:1,()=>{
+          text(i+1,m+(N?16:36),y,f,grey)
+          const pairs=i?['LQ','MP']:['LP','MQ']
+          for(const [j,[first,last]] of pairs.entries()){
+            const x=m+(N?35:67)+j*(wid+(N?11:24)),r=wid*.19
+            box(x,y-12,r,24,3,tint[first])
+            box(x+r,y-12,wid-r*2,24,1,'#e2ebea')
+            box(x+wid-r,y-12,r,24,3,tint[last])
+            text(first,x+r/2,y+.5,f,'white',800)
+            text('10 kb',x+wid/2,y+.5,small,grey)
+            text(last,x+wid-r/2,y+.5,f,'white',800)
+            if(i===0&&j===0)fade(found,()=>{
+              c.lineWidth=2.5;c.strokeStyle=teal;c.beginPath()
+              c.roundRect(x-3,y-15,wid+6,30,5);c.stroke()
+            })
+          }
+        })
+        if(i===1)fade(p(25,26),()=>line(m+30,y+3,W-m-14,y-3,red,2.5))
+      }
+      const top=m+135
+      sheet(m,top,W-2*m,H-top-m)
+      const ruler=top+50
+      text(L('반복 10 kb','Repeat 10 kb'),X(span/2),ruler-24,f,grey)
+      // The measured DNA runs from −4 to +12 kb relative to the left repeat boundary.
+      box(X(-4),ruler-11,u*4,22,4,teal)
+      box(X(0),ruler-11,u*span,22,1,'#dfeae9')
+      box(X(span),ruler-11,2*u,22,3,found>.5?blue:'#e6edef')
+      text('L',X(-2),ruler,f,'white',800)
+      text(found>.5?'P':'?',X(span+1),ruler,f,found>.5?'white':grey,780)
+      for(let k=0;k<span;k++)line(X(k+.5),ruler-7,X(k+.5),ruler+7,'#99b7b5',2)
+      const levels=[ruler+56,ruler+(N?158:146)]
+      for(const idx of [0,span]){
+        c.save(); c.setLineDash([4,4]); line(X(idx),ruler-18,X(idx),levels[0]+14,'#829f9f',1.4)
+        line(X(idx),levels[0]+59,X(idx),levels[1]+10,'#829f9f',1.4); c.restore()
+      }
+      for(const [i,before] of [4,2].entries()){
+        const start=i?15:5, through=Math.min(len-before,span),tail=len-before-through
+        const progress=before*p(start,start+2)+through*p(start+2,start+(i?7.5:6))+
+          tail*p(22.5,24)
+        const y=levels[i], x0=X(-before), x1=X(-before+progress)
+        fade(p(start-.6,start+.3),()=>{
+          if(progress<len)line(x0,y,X(len-before),y,'#e5eceb',4)
+          for(let z=0;z<progress;z++){
+            const a=z-before,b=Math.min(z+1,progress)-before
+            const col=a<0?teal:a<span?'#7e999b':blue
+            line(X(a),y,X(b),y,col,7)
+            if(b-a>.5)line(X(a+.5),y-6,X(a+.5),y+6,col,2)
+          }
+          line(x0,y-8,x0,y+8,teal,2)
+          if(progress<len){
+            box(x1-4,y-8,8,16,3,gold)
+          }
+          fade(p(start+1,start+2),()=>text(before+' kb',X(-before/2),y-20,small,teal,750))
+          fade(p(start+(i?6.5:5),start+(i?7.5:6)),()=>text(through+' kb',X(through/2),y-20,small,grey))
+          fade(p(i?24:11,i?25:12),()=>{
+            const center=X(span+(i?.5:-.5)),col=i?blue:red
+            line(X(span),y+11,X(span+(i?1:-1)),y+11,col,2)
+            for(const k of [span,span+(i?1:-1)])line(X(k),y+8,X(k),y+14,col,1.6)
+            text('1 kb',center,y+27,small,col)
+            const a=i?L('L과 P를 연결','L linked to P'):L('반복 안에서 끝남','Ends inside repeat')
+            text(before+' + '+through+(i?' + '+tail:'')+' = '+len+' kb',left,y+47,f,ink,700,'left')
+            text(a,W-left,y+47,f,i?teal:grey,750,'right')
+          })
+        })
+      }
+    }
+  })
+})()
+</script>
+</body>
+</html>

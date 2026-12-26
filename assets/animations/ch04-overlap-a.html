@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연속한 A의 수에 따른 AAAAA의 출현 횟수</title>
+</head>
+<body>
+<noscript><img src="ch04-overlap-a.png" alt="A 여섯 개에서는 AAAAA가 두 번, 다섯 개에서는 한 번, 네 개에서는 한 번도 나오지 않는다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase} = motion
+  const story = [
+    [0, '같은 전류 기록을 두 판정기가 각각 A 여섯 개와 다섯 개로 읽었다고 하자.'],
+    [4, 'A가 여섯 개라면 첫 번째부터 다섯 번째까지 읽어서 AAAAA를 한 번 찾는다.'],
+    [9, '두 번째부터 여섯 번째까지도 AAAAA다. 가운데 네 글자가 겹친다.'],
+    [14, 'A가 다섯 개라면 처음부터 다섯 글자를 읽을 때만 AAAAA가 나온다.'],
+    [19, '두 번째 A부터 세면 네 글자밖에 없다. 두 번째 묶음에는 여섯 번째 A가 필요하다.'],
+    [23, 'A가 네 개라면 AAAAA는 한 번도 나오지 않는다.'],
+    [27, 'A 여섯 개 중 하나를 놓치면 AAAAA가 두 번에서 한 번으로 줄어든다.']
+  ]
+  const motif = 'AAAAA'
+  const rows = [6,5,4].map(n => {
+    const s = 'A'.repeat(n)
+    const hits = [...s].map((_,i)=>i).filter(i=>s.startsWith(motif,i))
+    return {s,hits}
+  })
+  conceptAnimation({
+    seconds:32, size:({narrow})=>narrow?[350,424]:[722,400], setup(){},
+    caption(t){return story.filter(row=>row[0]<=t).at(-1)[1]},
+    alt(){return '같은 전류에서 판정한 A의 개수를 바꾼 예다. 여섯 개일 때 1~5번과 2~6번의 두 묶음이 겹치고, 다섯 개이면 1~5번만 가능하다.'},
+    paint(c,t,{font,narrow:N}){
+      const W=N?350:722, H=N?424:400, pad=N?7:12
+      const ink='#26383a', teal='#2d6a6a', gray='#526d70', A='#3a8e80', gold='#ffcd48'
+      const step=N?32:57, first=W/2-step*2.65, last=first+5*step
+      const yp=N?110:103, pitch=N?109:103
+      function box(x,y,w,h,r,fill) {
+        c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+      }
+      function label(txt,x,y,size=14,col=ink,weight=650,align='center') {
+        c.fillStyle=col;c.font=weight+' '+size+'px '+font;c.textAlign=align
+        c.textBaseline='middle';c.fillText(txt,x,y)
+      }
+      function line(x,y,X,Y,col,w=1) {
+        c.beginPath();c.strokeStyle=col;c.lineWidth=w
+        c.moveTo(x,y);c.lineTo(X,Y);c.stroke()
+      }
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,W,H)
+      label('모의 전류',pad+5,22,N?12:15,teal,700,'left')
+      label('시간 →',W-pad-4,22,N?11:13,gray,600,'right')
+      const x0=N?74:117,x1=W-(N?55:95)
+      c.beginPath();c.strokeStyle=teal;c.lineWidth=2
+      for(let i=0;i<=180;i++){
+        const x=x0+(x1-x0)*i/180
+        const y=16+19*phase(i,24,28)-15*phase(i,150,154)+1.7*Math.sin(i*3)+2*Math.sin(i*1.35)
+        if(!i)c.moveTo(x,y);else c.lineTo(x,y)
+      }
+      c.stroke()
+      const a=x0+(x1-x0)*28/180,b=x0+(x1-x0)*150/180
+      line(a,43,a,48,gray);line(a,48,b,48,gray);line(b,43,b,48,gray)
+      label('같은 구간에서 읽은 서열',W/2,62,N?12:14,teal,700)
+      const times=[[4.6,9.3],[14.5],[]]
+      for (let k=0;k<rows.length;k++){
+        const {s,hits}=rows[k], y=yp+k*pitch
+        box(pad,y-34,W-2*pad,pitch-7,9,'#fff')
+        const begin=[0.4,13.6,22.6][k], f=phase(t,begin,begin+1.15)
+        label('A '+s.length+'개',pad+(N?25:60),y+8,N?12:16,teal)
+        for(let i=0;i<6;i++){
+          const x=first+step*i
+          label(String(i+1),x,y-19,N?11:12,gray,550)
+          if(i<s.length){
+            const show=phase(f,i/s.length,(i+1)/s.length)
+            const hot=(k===0&&t>=9&&t<14&&i>=1&&i<=4)
+            box(x-step*.38,y-7,step*.76,29,6,hot?'#ffdf86':'#e2f1ee')
+            c.save();c.globalAlpha=show
+            label('A',x,y+8+(1-show)*5,N?18:21,A,800);c.restore()
+          }else{
+            line(x-step*.28,y+8,x+step*.28,y+8,'#d0dcdd',1.6)
+          }
+        }
+        let count=0
+        for (const [j,idx] of hits.entries()){
+          const start=times[k][j], extent=phase(t,start,start+1.75)
+          if(!extent)continue
+          const y0=y+33+16*j, X=first+idx*step-step*.37, width=(motif.length-.26)*step
+          const color=j?'#5c7eb2':teal
+          box(X,y0-4,width*extent,8,4,extent<1?gold:color)
+          if(extent===1){
+            count++
+            label((idx+1)+'~'+(idx+motif.length)+'번',X+width+5,y0,N?11:13,color,700,'left')
+          }
+        }
+        if(k===1&&t>=19&&t<23){
+          const x=first+step*.63,w=step*4.74
+          c.save();c.strokeStyle='#bb543c';c.setLineDash([4,3]);c.lineWidth=1.5
+          c.strokeRect(x,y+45,w,9);c.restore()
+          label('4개뿐',x+w+5,y+50,12,'#a84934',700,'left')
+        }
+        if(k===2&&t>=24)label('다섯 글자를 만들 수 없다',W/2,y+39,N?12:14,gray)
+        const cx=W-pad-(N?34:72)
+        label(motif,cx,y-17,N?11:15,gray,650)
+        const ready=t>=[6.35,16.25,24][k]
+        if(ready)label(count+'번',cx,y+10,N?18:23,ink,750)
+        else label('?',cx,y+10,17,gray)
+      }
+    }
+  })
+})()
+</script>
+</body>
+</html>

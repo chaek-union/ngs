@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q10과 Q30에서 예상한 오류 101개</title>
+</head>
+<body>
+<noscript><img src="ch04-phred-pair.png" alt="AC를 1,000번 읽으면 Q10인 A에서 오류 100개, Q30인 C에서 오류 한 개를 예상한다. 평균 오류 확률은 0.0505이고 품질 점수는 약 Q13이다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const cues = [
+    [
+        0,
+        "서로 다른 분자에서 AC를 1,000번 읽을 때마다 A는 Q10, C는 Q30으로 판정했다고 하자.",
+        "Read AC from 1,000 different molecules. A always receives Q10 and C receives Q30."
+    ],
+    [
+        5,
+        "Q10이면 틀릴 확률이 0.1이다. A를 천 번 읽었을 때 예상되는 오류 100개를 붉게 표시했다.",
+        "At Q10 the error probability is 0.1. Red marks 100 expected errors per 1,000 calls of A."
+    ],
+    [
+        11,
+        "Q30이면 틀릴 확률이 0.001이므로 C를 천 번 읽으면 한 번쯤 틀릴 것으로 예상한다.",
+        "At Q30 the error probability is 0.001. Expect one error per 1,000 calls of C."
+    ],
+    [
+        16,
+        "두 염기를 합쳐 2,000번 읽으면 오류가 101번쯤 생긴다. 평균 오류 확률은 0.0505다.",
+        "For the two positions together, expect 101 errors in 2,000 calls. The mean error probability is 0.0505."
+    ],
+    [
+        21,
+        "0.0505를 품질 점수로 환산하면 약 Q13이다. 예상한 오류 대부분이 A에서 나온다.",
+        "Converting 0.0505 back to a quality score gives about Q13. Most expected errors come from A."
+    ],
+    [
+        26,
+        "Q10과 Q30의 산술평균은 Q20이다. 두 염기가 모두 Q20이라면 예상 오류는 20개뿐이다.",
+        "The two scores average to Q20. If both positions were Q20, only 20 errors would be expected."
+    ]
+]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>[narrow?350:722,408],
+    setup(){},
+    alt:({L})=>L("AC를 1,000번 읽으면 Q10인 A에서 오류 100개, Q30인 C에서 오류 한 개를 예상한다. 평균 오류 확률은 0.0505이고 품질 점수는 약 Q13이다.","For 1,000 AC reads, expect 100 errors at Q10 and one at Q30. The mean error probability is 0.0505, about Q13."),
+    caption(t,{L}){const a=cues.filter(v=>v[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{L,narrow:N,font}){
+      const W=N?350:722, H=408, M=W/2, pad=N?7:13, U=N?12:15
+
+      const {phase,clamp,mix}=motion, p=(a,b)=>phase(t,a,b)
+      const ink='#26383a', teal='#2d6a6a', grey='#526d70', red='#ba4938', blue='#466da2'
+      const pale='#e6f1ef', gold='#ffcd48', muted='#cddcde'
+      const colors={A:'#3a8e80',C:'#5c7eb2',G:'#d69614',T:'#d66a54'}
+      function text(s,x,y,size=U,col=ink,weight=600,align='center'){
+        c.font=weight+' '+size+'px '+font;c.fillStyle=col;c.textAlign=align
+        c.textBaseline='middle';c.fillText(s,x,y)
+      }
+      function rect(x,y,w,h,fill,r=4){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
+      }
+      function paper(x,y,w,h){
+        c.save();c.shadowColor='#143c3d20';c.shadowBlur=7;c.shadowOffsetY=2
+        rect(x,y,w,h,'#fff',10);c.restore()
+      }
+      function line(x,y,a,b,col=muted,w=1){
+        c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()
+      }
+      function base(b,x,y,s=22,lit=false){
+        rect(x-s/2,y-s/2,s,s,lit?'#ffdf81':'#f0f5f5',5)
+        text(b,x,y+1,Math.max(12,s*.72),lit&&b==='G'?'#825610':colors[b],800)
+      }
+      c.lineCap='round';c.lineJoin='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+
+      const scores=[10,30], b='AC',count=1000,cols=40,rows=count/cols
+      const err=q=>10**(-q/10), errors=scores.map(q=>Math.round(count*err(q)))
+      const sum=errors[0]+errors[1], mean=sum/(count*b.length), Q=Math.round(-10*Math.log10(mean))
+      const w=(W-3*pad)/2,du=(w-24)/cols,dv=108/rows
+      text(L('AC 판독 1,000회  ·  한 칸은 염기 한 개','1,000 reads of AC  ·  One cell per base call'),M,20,U,ink,700)
+      for(let j of [0,1]){
+        const x=pad+j*(w+pad),cx=x+w/2, q=scores[j],s=5+j*6
+        paper(x,39,w,222)
+        base(b[j],cx-24,62,25)
+        text('Q'+q,cx+17,63,U+5,ink,750)
+        text(t>=s?L('오류 확률  ','Error probability  ')+err(q):L('1,000회 판독','1,000 calls'),cx,93,U,grey,640)
+        const visible=Math.round(count*p(.4,4)), n=Math.round(errors[j]*p(s,s+3.3))
+        for(let i=0;i<visible;i++){
+          const X=x+12+i%cols*du,Y=111+Math.floor(i/cols)*dv
+          c.fillStyle=i<n?red:'#d7e7e6';c.fillRect(X,Y,du-.65,dv-.65)
+        }
+        if(j&&n){
+          c.strokeStyle=red;c.lineWidth=1.3;c.beginPath();c.arc(x+12+du/2,111+dv/2,7,0,Math.PI*2);c.stroke()
+        }
+        if(t>=s)text(L('예상 오류 '+errors[j]+'개',errors[j]+' expected error'+(errors[j]===1?'':'s')),cx,239,U+1,red,740)
+      }
+      paper(pad,271,W-2*pad,H-281)
+      if(t<16){
+        text(L('두 염기의 평균 오류 확률은 얼마일까?','What is the mean error probability?'),M,309,U+2,teal,700)
+        if(t<5)text('Q10   ·   Q30',M,348,U+5,ink,720)
+        else {
+          const q=scores[+(t>=11)]
+          text('1,000 × '+err(q)+' = '+Math.round(1000*err(q)),M,348,U+5,ink,720)
+        }
+      }else{
+        text(L('평균 오류 확률','Mean error probability'),M,291,U,grey)
+        text('('+errors.join(' + ')+') ÷ 2,000 = '+mean,M,319,U+4,ink,750)
+        if(t>=21)text('−10 log₁₀('+mean+') ≈ Q'+Q,M,348,U+3,teal,760)
+        if(t>=26){
+          const same=(scores[0]+scores[1])/2,n=Math.round(2*count*err(same))
+          text(L('둘 다 Q'+same+'이면 예상 오류는 '+n+'개다.','Both Q'+same+' would give '+n+' expected errors.'),M,380,U,grey,650)
+        }
+      }
+
+    }
+  })
+})()
+</script>
+</body>
+</html>

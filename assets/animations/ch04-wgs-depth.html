@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>120 Gb를 한 명부터 네 명까지 나눌 때의 평균 깊이</title>
+</head>
+<body>
+<noscript><img src="ch04-wgs-depth.png" alt="한 벌의 길이가 31억 bp일 때 120 Gb를 한 명부터 네 명까지 균등하게 나누면 한 명당 평균 깊이는 각각 38.7×, 19.4×, 12.9×, 9.7×다. 30×에는 한 명당 93 Gb가 필요하다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix} = motion
+  const total = 120, genome = 3.1, target = 30, needed = genome * target
+  const count = 12, groups = [1, 2, 3, 4], starts = [0, 10, 17, 22]
+  const share = n => total/n, depth = n => (share(n)/genome).toFixed(1) + '×'
+  const colors = ['#23756b', '#4b6fa4', '#ae503e', '#865da0']
+  const ink = '#26383a', dark = '#2d6a6a', soft = '#526d70', accent = '#9b4635'
+  const captions = [
+    [0, '플로셀 한 장에서 분석에 쓸 서열을 120 Gb 얻었다고 하자. 한 묶음이 10 Gb다.'],
+    [5, '한 사람의 DNA라면 120 Gb를 유전체 한 벌의 길이인 31억 bp로 나눈다. 평균 깊이는 '+depth(1)+'다.'],
+    [10, '두 사람의 DNA를 같은 양만큼 읽었다면 바코드별로 여섯 묶음씩 모인다.'],
+    [14, '한 명당 60 Gb를 3.1 Gb로 나누면 평균 깊이는 '+depth(2)+'다.'],
+    [17, '세 사람에게 네 묶음씩 나누면 한 명당 40 Gb다. 평균 깊이는 '+depth(3)+'다.'],
+    [22, '네 사람의 DNA를 30 Gb씩 읽으면 한 명당 평균 깊이는 '+depth(4)+'다.'],
+    [28, '평균 30×로 읽으려면 한 명당 '+needed+' Gb가 필요하다. 120 Gb로는 한 명만 30×를 넘는다.']
+  ]
+  conceptAnimation({
+    seconds:34,
+    size:({narrow})=>narrow?[350,427]:[722,405],
+    setup(){},
+    caption(t){return captions.filter(row=>row[0]<=t).at(-1)[1]},
+    alt(){return '플로셀 한 장에서 얻은 120 Gb를 바코드에 따라 나누어 한 명당 염기 수와 평균 깊이를 비교한다. 한 명에게 모두 배정하면 '+depth(1)+', 두 명에게 절반씩 배정하면 '+depth(2)+'다.'},
+    paint(c,t,{font,narrow:N}){
+      const W=N?350:722, H=N?427:405, pad=N?7:12, margin=N?17:30
+      const idx=starts.filter(s=>s<=t).length-1, n=groups[idx], local=t-starts[idx]
+      const top=N?169:154, x0=margin, x1=W-margin
+      function rect(x,y,w,h,r,fill){
+        if(w<=0)return
+        c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+      }
+      function label(s,x,y,pt,fill=ink,weight=650,align='center'){
+        c.fillStyle=fill;c.font=weight+' '+pt+'px '+font
+        c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)
+      }
+      function line(x,y,X,Y,color,w=1,dash=[]){
+        c.save();c.beginPath();c.setLineDash(dash);c.lineWidth=w;c.strokeStyle=color
+        c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.restore()
+      }
+      rect(0,0,W,H,0,'#e9eeee')
+      rect(pad,8,W-2*pad,top-16,10,'#fff')
+      label('플로셀 1장  ·  '+total+' Gb',x0,26,N?14:17,dark,750,'left')
+      label('한 묶음  '+total/count+' Gb',x1,26,N?12:14,soft,600,'right')
+      const step=(x1-x0)/count
+      const sorted=phase(local,1.95,3.1), yFinal=N?83:71
+      const per=count/n
+      // A bundle depicts an equal quantity of reads. The short leading stripe is the sample barcode.
+      for(let i=0;i<count;i++){
+        const person=i%n, index=person*per+Math.floor(i/n)
+        const speed=phase(local,.4+i*.045,2.45+i*.055)
+        const cx=x0+(mix(i,index,speed)+.5)*step
+        const cy=mix(57,yFinal,speed)-Math.sin(speed*Math.PI)*(index>i?8:-11)
+        const w=step*.82, left=cx-w/2
+        for(let j=0;j<5;j++){
+          const y=cy-12+j*6, dx=((i+j*2)%4)*w*.04
+          const len=w*(.73+((i*2+j)%3)*.065)
+          rect(left+dx,y-1.8,len,3.6,1.8,'#acc4c4')
+          rect(left+dx,y-2,w*.22,4,1,colors[person])
+        }
+      }
+      for(let i=0;i<n;i++){
+        const a=x0+i*step*per+2,b=a+step*per-4,y=yFinal+22
+        c.save();c.globalAlpha=sorted
+        line(a,y,b,y,colors[i],1.7);line(a,y-4,a,y,colors[i],1.7);line(b,y-4,b,y,colors[i],1.7)
+        label((i+1)+'번  '+share(n)+' Gb',(a+b)/2,y+14,N?11.5:15,colors[i],700)
+        c.restore()
+      }
+      if(local<2.6){
+        label(n===1?'한 사람의 유전체 한 벌  ·  31억 bp':n+'명  ·  앞쪽의 색 띠는 샘플 바코드',W/2,top-24,N?13:15,dark)
+      }else{
+        label('한 명당  '+share(n)+' ÷ '+genome+' = '+depth(n), W/2,top-24,N?14:16,dark,750)
+      }
+      rect(pad,top,W-2*pad,H-top-8,10,'#fff')
+      const left=N?103:194, end=W-(N?66:100), len=end-left
+      const mark=left+len*needed/total
+      const row0=top+66, dy=N?48:46
+      label('샘플',x0,top+20,N?12:14,soft,650,'left')
+      label('한 명당',N?77:126,top+20,N?12:14,soft)
+      label('평균 깊이',W-margin,top+20,N?12:14,soft,650,'right')
+      label('목표 30×',mark,top+18,N?12:15,accent,750)
+      label(needed+' Gb',mark,top+35,N?11:13,accent)
+      for(const [j,k] of groups.entries()){
+        const y=row0+j*dy, p=phase(t,starts[j]+2.55,starts[j]+4.55)
+        const hot=(j===idx&&t<28)||(t>=28&&share(k)>=needed)
+        if(hot)rect(x0-5,y-18,W-2*x0+10,36,6,'#fff5d7')
+        label(k+'명',x0,y,N?13:16,ink,700,'left')
+        rect(left,y-7,len,14,3,'#e7eeee')
+        rect(left,y-7,len/k*p,14,3,k===1?dark:'#7294ac')
+        if(p>0){
+          c.save();c.globalAlpha=p
+          label(share(k)+' Gb',N?73:126,y,N?12:15,ink)
+          label(depth(k),W-margin,y,N?14:18,k===1?dark:ink,750,'right')
+          c.restore()
+        }
+      }
+      line(mark,top+46,mark,row0+3*dy+18,'#fff',3.6)
+      line(mark,top+46,mark,row0+3*dy+18,accent,1.8,[4,3])
+    }
+  })
+})()
+</script>
+</body>
+</html>

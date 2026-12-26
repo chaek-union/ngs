@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DNA 길이와 같은 자리를 읽은 횟수</title>
+<title>인서트 길이에 따른 패스 수와 판독 정확도</title>
 </head>
 <body>
-<noscript><img src="ch04-hifi-length.png" alt="같은 위치를 관측한 횟수와 HiFi 및 듀플렉스의 길이별 정확도 경향" style="width:100%"></noscript>
+<noscript><img src="ch04-hifi-length-v2.png" alt="같은 위치를 관측한 횟수와 HiFi 및 듀플렉스의 길이별 정확도 경향" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
@@ -15,21 +15,21 @@
   const teal='#2d6a6a', ink='#26383a', grey='#526d70', blue='#5c7eb2', mark='#ffcd48'
   const color={T:'#d66a54',A:'#3a8e80'}
   const captions=[
-    [0,'팩바이오의 중합효소가 어댑터를 빼고 총 150 kb를 합성한다고 해 보자. 두 장비에서 같은 위치를 몇 번 지날까?',
+    [0,'중합효소가 어댑터를 제외하고 총 150 kb를 합성한다고 하자.',
        'Suppose a PacBio polymerase copies 150 kb, excluding adapters. How often does each system visit the marked site?'],
-    [3.5,'15 kb씩 한 가닥을 읽을 때마다 한 패스다. 한 바퀴에 두 패스이므로 다섯 바퀴를 돌면 같은 자리를 열 번 본다.',
+    [3.5,'15 kb짜리 한 가닥을 읽으면 한 패스다. 다섯 바퀴면 열 패스다.',
        'Each 15 kb strand is one pass. Five laps give ten views of the site, two per lap.'],
-    [8,'DNA를 30 kb로 늘리면 다섯 패스가 된다. 나노포어에서는 가닥이 길어져도 그 자리의 T가 한 번만 지나간다.',
+    [8,'인서트가 30 kb이면 다섯 패스다. 나노포어에서는 가닥이 길어져도 표시한 T는 한 번만 지나간다.',
        'A 30 kb insert allows five passes. In the nanopore, T still passes the sensor once on this strand.'],
-    [14,'DNA를 150 kb로 늘려 보자. 나노포어에서 처음 15 kb가 지나면 같은 가닥에 아직 135 kb가 남아 있다.',
+    [14,'150 kb 중 15 kb가 통로를 지나면 아직 135 kb가 남는다.',
        'Now consider a 150 kb molecule. After 15 kb, another 135 kb remains on the same nanopore strand.'],
-    [17.5,'팩바이오에서는 150 kb를 한 번 읽으면 합성이 끝난다. 한 패스만으로는 HiFi 합의 서열을 얻지 못한다.',
+    [17.5,'팩바이오에서는 150 kb를 한 번만 읽어 합의 서열을 얻지 못한다.',
        'At 150 kb, the polymerase finishes just one pass. There is no second pass for a HiFi consensus.'],
-    [21,'실제 자료에서 판독 길이와 정확도는 어떤 관계였을까? 이번에는 나노포어에서 두 가닥을 모두 읽은 듀플렉스와 HiFi를 비교한다.',
+    [21,'사람 DNA를 읽은 HiFi와 나노포어 듀플렉스의 품질 점수를 비교해 보자.',
        'How did accuracy vary with read length in a real study? The comparison now uses HiFi and nanopore duplex reads from both strands.'],
-    [25,'HG002의 X 염색체에 정렬한 HiFi read는 길수록 품질 점수가 낮아지는 경향이 있었다.',
+    [25,'HG002의 X 염색체에서는 긴 HiFi read일수록 품질 점수가 대체로 낮았다.',
        'Among HiFi reads aligned to the HG002 X chromosome, longer reads tended to have lower quality scores.'],
-    [29,'같은 자료에서 듀플렉스 read에는 뚜렷한 하락 경향이 없었다. 한 가닥만 읽은 경우의 정확도는 이 비교로 알 수 없다.',
+    [29,'듀플렉스에서는 그런 경향이 뚜렷하지 않았다. 이 비교에는 한 가닥만 읽은 결과가 없다.',
        'Duplex reads showed no clear decline in this study. These results do not establish accuracy for single-strand reads.']
   ]
   conceptAnimation({

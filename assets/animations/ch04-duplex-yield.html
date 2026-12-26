@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분자 수, 서열 수, 염기 수로 계산한 듀플렉스 비율</title>
+</head>
+<body>
+<noscript><img src="ch04-duplex-yield.png" alt="두 분자 중 한 분자, 서열 네 개 중 하나가 듀플렉스다. 단일 가닥에서 읽은 20 kb 중 12 kb를 듀플렉스 판정에 썼으므로 비율은 60%다. 둘째 분자가 16 kb라면 약 43%다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const cues = [
+    [
+        0,
+        "6 kb인 첫 분자에서는 두 가닥을 모두 읽고 8 kb인 둘째 분자에서는 한 가닥만 읽었다고 하자.",
+        "The first molecule gives two 6 kb strands. The second gives one 8 kb strand."
+    ],
+    [
+        5,
+        "첫 분자에서만 듀플렉스 서열을 얻었다. 두 분자 중 하나이므로 50%다.",
+        "The two strands of the first molecule give one duplex sequence. One of two molecules is 50%."
+    ],
+    [
+        10,
+        "단일 가닥 서열 세 개와 듀플렉스 서열 하나를 모두 저장하면 네 개 중 하나, 곧 25%다.",
+        "There are three single-strand records. Including the duplex, one of four records is duplex, or 25%."
+    ],
+    [
+        15,
+        "도라도는 단일 가닥 서열 세 개의 길이를 더한다. 6 + 6 + 8 = 20 kb다.",
+        "Dorado adds the single-strand lengths. Two strands from the first molecule and one from the second give 20 kb."
+    ],
+    [
+        20,
+        "듀플렉스 서열 6 kb를 구하는 데 두 가닥을 읽었다. 전체 20 kb 중 12 kb이므로 60%다.",
+        "Two strands contributed to the 6 kb duplex. They account for 12 of 20 kb, or 60%."
+    ],
+    [
+        25,
+        "둘째 분자가 16 kb라면 세 가닥은 모두 28 kb다. 이 중 12 kb는 약 43%다.",
+        "Double the second molecule to 16 kb. Molecule and record counts stay fixed. The larger total lowers the duplex rate to about 43%."
+    ]
+]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>[narrow?350:722,429],
+    setup(){},
+    alt:({L})=>L("두 분자 중 한 분자, 서열 네 개 중 하나가 듀플렉스다. 단일 가닥에서 읽은 20 kb 중 12 kb를 듀플렉스 판정에 썼으므로 비율은 60%다. 둘째 분자가 16 kb라면 약 43%다.","One of two molecules and one of four records give a duplex. The duplex rate by length is 12 of 20 kb, or 60%. Doubling the second molecule lowers it to about 43%."),
+    caption(t,{L}){const a=cues.filter(v=>v[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{L,narrow:N,font}){
+      const W=N?350:722, H=429, M=W/2, pad=N?7:13, U=N?12:15
+
+      const {phase,clamp,mix}=motion, p=(a,b)=>phase(t,a,b)
+      const ink='#26383a', teal='#2d6a6a', grey='#526d70', red='#ba4938', blue='#466da2'
+      const pale='#e6f1ef', gold='#ffcd48', muted='#cddcde'
+      const colors={A:'#3a8e80',C:'#5c7eb2',G:'#d69614',T:'#d66a54'}
+      function text(s,x,y,size=U,col=ink,weight=600,align='center'){
+        c.font=weight+' '+size+'px '+font;c.fillStyle=col;c.textAlign=align
+        c.textBaseline='middle';c.fillText(s,x,y)
+      }
+      function rect(x,y,w,h,fill,r=4){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
+      }
+      function paper(x,y,w,h){
+        c.save();c.shadowColor='#143c3d20';c.shadowBlur=7;c.shadowOffsetY=2
+        rect(x,y,w,h,'#fff',10);c.restore()
+      }
+      function line(x,y,a,b,col=muted,w=1){
+        c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()
+      }
+      function base(b,x,y,s=22,lit=false){
+        rect(x-s/2,y-s/2,s,s,lit?'#ffdf81':'#f0f5f5',5)
+        text(b,x,y+1,Math.max(12,s*.72),lit&&b==='G'?'#825610':colors[b],800)
+      }
+      c.lineCap='round';c.lineJoin='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+
+      const kb=6,other=8,paired=2*kb,tot=paired+other,stretch=p(25.2,28)
+      const extra=Math.round(other*stretch),len=other+extra
+      const a=pad+(N?14:24),wid=W-2*a,dx=wid/28
+      const pc=(v,w)=>Math.round(v/w*100)+'%'
+      const row=(y,x,v,col,h=10)=>{
+        if(v<=0)return
+        rect(x,y-h/2,dx*v,h,col,3)
+        for(let i=1;i<v;i++)line(x+i*dx,y-h/2+1,x+i*dx,y+h/2-1,'#ffffff80',1)
+      }
+      paper(pad,9,W-2*pad,189)
+      const x=a+(N?73:119), right=W-a
+      text(L('DNA 분자','Molecule'),a,30,U,grey,660,'left')
+      text(L('판독 기록','Read records'),x,30,U,grey,660,'left')
+      text('dx',right,30,U,grey,660,'right')
+      line(a,46,right,46);line(a,144,right,144)
+      for(let j of [0,1]){
+        const y=j?169:92,span=(j?len:kb)*(N?3.4:5.8)
+        const center=a+(N?27:43),beg=center-span/2,end=center+span/2
+        text(L('분자 '+(j+1),'DNA '+(j+1)),(beg+end)/2,y-12,U,ink,700)
+        const nb=j?len:kb
+        for(let k=0;k<=nb;k++)line(beg+k*(end-beg)/nb,y+3,beg+k*(end-beg)/nb,y+12,'#98afb6',1.4)
+        line(beg,y+2,end,y+2,j?blue:teal,2.6)
+        line(beg,y+13,end,y+13,j?muted:teal,2.6)
+      }
+      for(let i=0;i<4;i++){
+        const y=[64,92,123,168][i],col=i===3?blue:i===2?'#87629c':teal
+        const u=i===2?p(5,7):p(i*.8,2+i*.8),n=i===3?len:kb
+        if(!u)continue
+        row(y,x,n*u,col,12)
+        if(i===2&&t>=5&&t<7){
+          c.save();c.globalAlpha=1-u
+          for(let sy of [64,92])row(mix(sy,123,u),x,kb,teal,9)
+          c.restore()
+        }
+        if(u>=1){
+          const tag=i===2?L('듀플렉스  ','Duplex  '):''
+          text(tag+n+' kb',x+dx*n+7,y,U,col,700,'left')
+          text(['−1','−1','1','0'][i],right,y,U,ink,700,'right')
+        }
+      }
+      const cellw=(W-3*pad)/2
+      for(let j of [0,1]){
+        let left=pad+j*(cellw+pad),cx=left+cellw/2
+        paper(left,206,cellw,59)
+        text(j?L('듀플렉스 기록','Duplex records'):L('두 가닥을 읽은 분자','Paired molecules'),cx,222,U,grey,650)
+        const den=j?4:2
+        text(t>=(j?10:7)?'1 / '+den+'  =  '+pc(1,den):'·',cx,247,U+3,teal,730)
+      }
+      paper(pad,273,W-2*pad,H-282)
+      text(L('단일 가닥 길이로 계산한 듀플렉스 비율','Duplex rate by single-strand length'),M,294,U+1,ink,730)
+      if(t<15){
+        text(L('두 가닥이 기여한 길이는 얼마일까?','How much length came from paired strands?'),M,348,U+1,teal)
+      }else{
+        for(let j=0;j<2;j++){
+          if(j&&t<25)continue
+          const y=320+56*j, n=j?len:other
+          const reveal=j?1:p(15,18.8)
+          for(let k=0;k<3;k++){
+            const m=k===2?n:kb, X=a+k*kb*dx
+            row(y,X,Math.max(0,Math.min(m,(paired+n)*reveal-k*kb)),k===2?blue:teal,18)
+            if((paired+n)*reveal>=(k*kb+m)-.001)text(m+' kb',X+dx*m/2,y,N?11:13,'white',680)
+          }
+          if(!j&&t<20)text([kb,kb,other].join(' + ')+' = '+tot+' kb',a,y+24,U+1,ink,670,'left')
+          else text('2 × '+kb+' / '+(paired+n)+(paired*100%(paired+n)?'  ≈  ':'  =  ')+pc(paired,paired+n),a,y+24,U+1,teal,750,'left')
+        }
+      }
+
+    }
+  })
+})()
+</script>
+</body>
+</html>

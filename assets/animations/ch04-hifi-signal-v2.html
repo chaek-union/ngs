@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>네 번째 T를 알려 주는 형광과 전류</title>
+<title>네 번째 염기가 T일 때의 형광과 전류</title>
 </head>
 <body>
-<noscript><img src="ch04-hifi-signal.png" alt="같은 DNA의 네 번째 T가 붙을 때의 형광과 세 염기가 만드는 전류" style="width:100%"></noscript>
+<noscript><img src="ch04-hifi-signal-v2.png" alt="같은 DNA의 네 번째 T가 붙을 때의 형광과 세 염기가 만드는 전류" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
@@ -19,19 +19,19 @@
   const expected = {ACG:80, CGT:100, CGA:100, GTA:90, GAA:76}
   const stops = [4.3,13.8,21]
   const story = [
-    [0, '서열이 같은 두 DNA 조각에서 다섯 염기를 확대해 보자. 네 번째 T는 어떤 신호를 남길까?',
+    [0, '같은 서열을 두 장비로 읽을 때 네 번째 T를 어떻게 알아낼까?',
       'Look at five bases in each of two identical DNA fragments. What signal reveals the fourth base, T?'],
-    [4, '팩바이오에서는 중합효소가 아래 가닥을 따라가며 A, C, G를 차례로 붙인다. 나노포어에는 위 가닥의 ACG가 함께 들어 있다.',
+    [4, '왼쪽에서는 중합효소가 아래 가닥을 따라 A, C, G를 차례로 붙인다. 오른쪽에서는 위 가닥의 ACG가 함께 통로를 지난다.',
       'PacBio adds A, C and G opposite the lower strand. In the nanopore, ACG on the upper strand contributes to one current level.'],
-    [11.5, '중합효소가 주형의 네 번째 자리인 A 맞은편에 T를 붙일 때 T에 해당하는 색의 형광이 보인다.',
+    [11.5, '주형의 네 번째 A 맞은편에 T가 붙자 T에 해당하는 색의 형광이 보인다.',
       'A pulse marks the addition of T opposite the fourth base of the template, A.'],
-    [15.5, '나노포어에서 잰 전류는 100 pA다. 이 모형에서는 CGT와 CGA가 모두 같은 값을 낸다.',
+    [15.5, '나노포어에서 잰 100 pA는 CGT와 CGA에서 모두 나올 수 있다.',
       'The current is 100 pA. In this model, CGT and CGA have the same expected current.'],
-    [19.5, 'T가 한 칸 움직이면서 뒤의 A가 통로로 들어온다. 전류가 91 pA로 바뀐다.',
+    [19.5, 'T가 한 칸 움직이고 뒤의 A가 들어오자 전류가 91 pA로 바뀐다.',
       'The strand shifts one base. As the next A enters the pore, the current changes to 91 pA.'],
-    [23, '91 pA는 GTA의 예상값과 1 pA, GAA의 예상값과 15 pA 차이가 난다. 이제 T가 든 후보가 더 그럴듯하다.',
+    [23, '91 pA는 GTA의 예상 전류와 1 pA, GAA의 예상 전류와 15 pA 차이가 난다.',
       'The signal differs by 1 pA from the prediction for GTA and by 15 pA from that for GAA. The evidence now favors T.'],
-    [28, '팩바이오에서는 T가 붙을 때 형광이 나타났다. 나노포어에서는 그 T의 이웃이 바뀐 뒤에야 두 후보의 전류가 달라졌다.',
+    [28, '형광으로는 T가 붙을 때, 전류로는 다음 A가 들어온 뒤에 T와 A를 구별할 수 있었다.',
       'PacBio recorded a pulse as T was added. The two nanopore predictions separated only after the neighbors of T changed.']
   ]
   conceptAnimation({

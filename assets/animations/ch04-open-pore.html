@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA가 통로에 들어올 때 달라지는 이온 전류</title>
+</head>
+<body>
+<noscript><img src="ch04-open-pore.png" alt="빈 나노포어를 서로 반대 방향으로 지나는 양이온과 음이온, 모터가 DNA 한 가닥을 통과시킬 때 낮아지는 모의 전류" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix, clamp} = motion
+  const ink='#26383a',teal='#2d6a6a',grey='#526d70',gold='#ffcd48',blue='#5c7eb2',red='#d66a54'
+  const bases={A:'#3a8e80',C:blue,G:'#d69614',T:red}
+  const story=[
+    [0, "막 양쪽에 전압을 걸면 DNA가 들어오기 전부터 전류가 흐른다.", "Apply a voltage across the membrane. A current flows even before DNA enters."],
+    [5, "양이온은 위로, 음이온은 아래로 움직인다. 전하의 부호가 반대여서 전류의 방향은 같다.", "Positive ions move up and negative ions move down. Both contribute to the current in the same direction."],
+    [10, "오른쪽에서는 모터 단백질이 DNA 두 가닥을 풀어 그중 한 가닥을 통로로 보낸다.", "On the right, the motor protein reaches the pore. The two strands separate and one enters the pore."],
+    [16, "전압은 그대로지만 DNA가 들어오면서 이온이 지나갈 공간이 좁아졌다.", "The voltage stays the same. DNA occupies the narrow part of the pore, changing the path available to ions."],
+    [21, "모터가 DNA를 조금씩 옮길 때마다 통로 안의 염기 조합이 바뀌면서 전류가 달라진다.", "The motor feeds DNA through the pore in steps. Different combinations of bases change the current."],
+    [26, "오른쪽에서도 이온은 DNA 옆을 지나간다. 여기서는 DNA가 들어오자 전류가 약해졌다.", "Ions carry the current in both cases. Here the current falls after DNA enters."]
+  ]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,415]:[722,405],
+    setup(){},
+    alt:({L})=>L('빈 나노포어를 서로 반대 방향으로 지나는 양이온과 음이온, 모터가 DNA 한 가닥을 통과시킬 때 낮아지는 모의 전류','Ions move in opposite directions through an open pore. In this example the current drops when a motor feeds one DNA strand through the pore.'),
+    caption(t,{L}) {const a=story.filter(r=>r[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{narrow:N,font,L}) {
+      const W=N?350:722,H=N?415:405,mid=W/2,m=N?8:14
+      const small=N?12:14, normal=N?14:17, big=N?17:21
+      function box(x,y,w,h,r,f){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()
+      }
+      function dot(x,y,r,f){
+        c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()
+      }
+      function text(v,x,y,size=normal,col=ink,weight=600,align='center'){
+        c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+size+'px '+font
+        c.fillStyle=col;c.fillText(v,x,y)
+      }
+      function line(x,y,a,b,col='#c3d6d6',d=1){
+        c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=d;c.stroke()
+      }
+      c.lineJoin='round';c.lineCap='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+      c.save();c.shadowBlur=10;c.shadowColor='#143c3d20';c.shadowOffsetY=2
+      box(m,m,W-2*m,H-2*m,12,'white');c.restore()
+      const x0=(mid+m)/2,edge=N?16:35,reach=x0-edge,advance=phase(t,8,13)
+      const motionStep=[14,15.8,18.1,20.6,22.4,24.2,26,27.8].reduce((s,h)=>s+phase(t,h,h+.78),0)
+      line(mid,29,mid,269)
+      for(const i of [0,1]){
+        const x=i?W-x0:x0
+        text(i?L('DNA가 들어온 통로','Pore with DNA'):L('빈 통로','Open pore'),x,36,normal,teal,750)
+        c.save();c.beginPath();c.rect(x-reach,53,2*reach,203);c.clip()
+        box(x-reach,53,2*reach,203,8,'#f1f8f8')
+        // The membrane is impermeable away from the pore.
+        for(const side of [-1,1]){
+          c.save();c.translate(x,175);c.scale(side,1)
+          box(36,-21,reach,42,0,'#e1eeee')
+          for(let k=43;k<reach+4;k+=10){
+            for(const dir of [1,-1]){
+              line(k-1.7,dir*19,k-1.7,dir*2,'#adcbca',1.7);line(k+1.7,dir*19,k+1.7,dir*2,'#adcbca',1.7)
+              dot(k,dir*21,4.5,'#93bbbb')
+            }
+          }
+          const pore=new Path2D('M 27 -15 C 26 -35 43 -48 59 -42 C 79 -33 62 -14 49 -17 C 39 3 53 28 39 37 C 29 41 23 32 26 17 Q 29 5 24 0 Q 23 -3 27 -15')
+          c.fillStyle='#b6cae4';c.fill(pore);c.strokeStyle=blue;c.lineWidth=1.6;c.stroke(pore)
+          c.restore()
+        }
+        if(i){
+          const h=mix(-46,112,advance), tip=h+18+motionStep*17
+          // The template passes through the central opening. The other strand peels away.
+          c.save();c.translate(x,h)
+          const motor=new Path2D('M -29 8 C -40 -8 -25 -26 -7 -23 C 7 -36 20 -18 18 -10 C 43 -8 36 22 16 22 Q 6 29 -4 20 Q -33 25 -29 8')
+          c.fillStyle='#ebdeef';c.fill(motor);c.strokeStyle='#9670a8';c.lineWidth=1.7;c.stroke(motor)
+          c.restore()
+          line(x,-20,x,tip,teal,3)
+          line(x+13,-20,x+13,h-24,grey,2.5)
+          c.beginPath();c.moveTo(x+13,h-24);c.bezierCurveTo(x+13,h-5,x+47,h-6,x+54,h-22-motionStep*6)
+          c.strokeStyle=grey;c.lineWidth=2.5;c.stroke()
+          for(let a=0;a<15;a++){
+            const y=tip-a*17
+            if(y<h-22){line(x,y,x+13,y,'#7b9b9a',2);dot(x+13,y,3.3,grey)}
+            dot(x,y,3.4,teal)
+          }
+          if(advance===1){
+            text(L('모터','Motor'),x-42,87,small,'#78468c',700)
+            line(x-32,91,x-20,99,'#9670a8',1.4)
+            text('DNA',x-36,65,small,teal,700);line(x-19,65,x-6,65,teal)
+          }
+        }
+        // Anions follow the negative strand down. Cations move up.
+        for(const direction of [-1,1]){
+          const count=7
+          for(let k=0;k<count;k++){
+            const u=(k/count+t*.165+(direction===1?.08:0))%1
+            const y=155+direction*(u-.5)*232
+            if(i && t>8 && y<143)continue
+            if(i && t>15 && k%2)continue
+            const spread=clamp((Math.abs(y-175)-73)/24)
+            const a=x+direction*(13+spread*(22+6*Math.cos(6*u)))
+            const col=direction===1?blue:red
+            line(a,y-direction*10,a,y-direction*19,col+'65',2)
+            dot(a,y,7.2,col);text(direction===1?'−':'+',a,y,13,'white',800)
+          }
+        }
+        c.restore()
+        if(!i){
+          text(L('막','Membrane'),x-reach*.75,222,N?11:small,grey)
+          line(x-reach*.76,211,x-reach*.8,199,grey)
+          text(L('나노포어','Pore'),x-reach*.68,102,N?11:small,teal,750)
+          line(x-reach*.65,119,x-47,136,teal)
+        }
+        for(const d of [-1,1])text(d>0?L('음이온 ↓','Anions ↓'):L('양이온 ↑','Cations ↑'),x+d*(N?36:60),271,small,d>0?blue:'#b24732')
+      }
+      line(m+12,288,W-m-12,288)
+      text(L('모의 전류','Current model'),edge+7,307,small,teal,700,'left')
+      const X=s=>edge+9+(W-2*edge-18)*s/31
+      function Y(s){
+        return 327+phase(s,14,16)*32+phase(s,18.1,18.88)*9-phase(s,20.6,21.38)*17+phase(s,24.2,24.98)*9+1.7*Math.sin(s*9)+Math.sin(s*21)
+      }
+      line(X(0),375,X(31),375);text(L('시간','Time'),X(31),381,small,grey,550,'right')
+      if(t>=14){
+        c.setLineDash([3,4]);line(X(15),314,X(15),376,grey);c.setLineDash([])
+        text(L('DNA 진입','DNA entry'),X(15),307,small,ink,700)
+      }
+      c.beginPath();c.moveTo(X(0),Y(0))
+      for(let j=1;j<=Math.floor(t*30);j++)c.lineTo(X(j/30),Y(j/30))
+      c.strokeStyle=teal;c.lineWidth=2.6;c.stroke()
+      dot(X(t),Y(t),5,gold);dot(X(t),Y(t),2.5,teal)
+    }
+  })
+})()
+</script>
+</body>
+</html>

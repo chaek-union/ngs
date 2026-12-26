@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역상보 서열 GT와 원신호의 측정 번호</title>
+</head>
+<body>
+<noscript><img src="ch04-raw-offset.png" alt="이동 표 번호에 12를 더하면 A는 원신호 22~26번, C는 32~36번에 놓인다. 역상보 서열 GT의 첫 G는 C에 대응한다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const cues = [
+    [
+        0,
+        "전류 측정값 37개 중 처음 열두 개를 잘라 냈다고 하자. 나머지 25개를 0번부터 다시 센다.",
+        "The raw signal has 37 samples. Remove the first 12 and renumber the 25 that remain."
+    ],
+    [
+        5,
+        "잘라 낸 열두 개만큼 옮겨 놓으면 이동 표의 0번과 원신호의 12번이 일치한다.",
+        "Slide the move table twelve places to the right. Its first sample now aligns with raw sample 12."
+    ],
+    [
+        10,
+        "A를 판정한 구간은 이동 표에서 10~14번이다. 12씩 더하면 원신호의 22~26번이다.",
+        "A was called at 10–14. Adding 12 to both ends gives raw samples 22–26."
+    ],
+    [
+        15,
+        "C를 판정한 20~24번은 원신호의 32~36번이다. 36번이 마지막 측정값이다.",
+        "C at 20–24 maps to 32–36. The last raw sample is number 36."
+    ],
+    [
+        20,
+        "반대 가닥에 정렬하면 파일에는 AC의 역상보 서열 GT가 기록된다.",
+        "In a reverse alignment, AC is reversed and complemented. The file stores GT."
+    ],
+    [
+        26,
+        "전류를 잰 순서는 그대로다. GT의 첫 글자 G는 C를 읽은 원신호 32~36번에 해당한다.",
+        "The current stays in time order. For the first G in the file, inspect samples 32–36, where C was called."
+    ]
+]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>[narrow?350:722,394],
+    setup(){},
+    alt:({L})=>L("이동 표 번호에 12를 더하면 A는 원신호 22~26번, C는 32~36번에 놓인다. 역상보 서열 GT의 첫 G는 C에 대응한다.","Add 12 to the move table indices. A maps to raw samples 22\u201326 and C to 32\u201336. The first G in the reverse complement GT pairs with C."),
+    caption(t,{L}){const a=cues.filter(v=>v[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{L,narrow:N,font}){
+      const W=N?350:722, H=394, M=W/2, pad=N?7:13, U=N?12:15
+
+      const {phase,clamp,mix}=motion, p=(a,b)=>phase(t,a,b)
+      const ink='#26383a', teal='#2d6a6a', grey='#526d70', red='#ba4938', blue='#466da2'
+      const pale='#e6f1ef', gold='#ffcd48', muted='#cddcde'
+      const colors={A:'#3a8e80',C:'#5c7eb2',G:'#d69614',T:'#d66a54'}
+      function text(s,x,y,size=U,col=ink,weight=600,align='center'){
+        c.font=weight+' '+size+'px '+font;c.fillStyle=col;c.textAlign=align
+        c.textBaseline='middle';c.fillText(s,x,y)
+      }
+      function rect(x,y,w,h,fill,r=4){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
+      }
+      function paper(x,y,w,h){
+        c.save();c.shadowColor='#143c3d20';c.shadowBlur=7;c.shadowOffsetY=2
+        rect(x,y,w,h,'#fff',10);c.restore()
+      }
+      function line(x,y,a,b,col=muted,w=1){
+        c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()
+      }
+      function base(b,x,y,s=22,lit=false){
+        rect(x-s/2,y-s/2,s,s,lit?'#ffdf81':'#f0f5f5',5)
+        text(b,x,y+1,Math.max(12,s*.72),lit&&b==='G'?'#825610':colors[b],800)
+      }
+      c.lineCap='round';c.lineJoin='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+
+      const ts=12,ns=37,stride=5,d=(W-2*pad-32)/ns,a=pad+16
+      const raw=i=>a+(i+.5)*d, move=i=>raw(i+ts*p(5,9))
+      const bases=['A','C'],idx=[10,20],pair={A:'T',C:'G'}
+      const range=i=>i+'–'+(i+stride-1)
+      paper(pad,10,W-2*pad,241)
+      text(L('원신호의 측정 번호','Raw sample index'),a,33,U+2,ink,730,'left')
+      text('POD5   ·   ns = '+ns,W-a,33,U,grey,650,'right')
+      rect(a,57,ts*d,34,'#ecefef')
+      rect(a+ts*d,57,(ns-ts)*d,34,pale)
+      for(let j=0;j<2;j++)if(t>=10+5*j)rect(raw(ts+idx[j])-d*.5,57,stride*d,34,j?'#dbe7f6':'#c2e3dd')
+      for(let i=0;i<ns;i++){
+        const x=raw(i),h=6
+        line(x,74-h,x,74+h,i<ts?'#95aaad':teal,N?2.3:3.4)
+      }
+      for(let i of [0,12,22,26,32,36])text(i,raw(i),48,N?11:13,grey)
+      text(L('앞의 '+ts+'개','Trim '+ts),a+ts*d/2,106,U,grey)
+      text(L('판독에 쓴 '+(ns-ts)+'개',(ns-ts)+' retained'),a+(ts+ns)*d/2,106,U,teal,700)
+      text(L('이동 표의 측정 번호','Move table index'),a,137,U+1,ink,700,'left')
+      text('ts = '+ts,W-a,137,U+1,teal,700,'right')
+      if(t>=9)for(let i of [0,10,15,20,25]){
+        const x=move(i)-d/2
+        c.setLineDash([3,4]);line(x,115,x,126,'#7a9fa0',1);line(x,148,x,157,'#7a9fa0',1);c.setLineDash([])
+      }
+      for(let i=0;i<ns-ts;i+=stride){
+        const x=move(i+2),k=idx.indexOf(i),on=k>=0&&t>=10+5*k
+        rect(x-d*2.5+1,157,d*5-2,35,on?(k?'#dbe7f6':'#c2e3dd'):pale)
+        for(let h=0;h<5;h++)line(move(i+h),162,move(i+h),168,on?teal:'#8dadad',2)
+        text(range(i),x,181,N?11:14,on?ink:grey,700)
+        if(on){line(x,193,x,205,colors[bases[k]],2);base(bases[k],x,218,24)}
+      }
+      paper(pad,259,W-2*pad,H-269)
+      const stop=[M+(N?53:72),M-(N?53:72)]
+      const u=p(20,24)
+      for(let j of [0,1]){
+        if(t<10+5*j)continue
+        const b=bases[j], x=move(idx[j]+2), X=mix(x,stop[j],u),Y=252+45*u+(j?-18:18)*Math.sin(Math.PI*u)
+        if(t>=20){
+          c.beginPath();c.moveTo(x,231);c.bezierCurveTo(x,Math.max(235,Y-36),X,Math.max(236,Y-30),X,Y-12)
+          c.strokeStyle=colors[b];c.lineWidth=j?2.6:1.8;c.stroke()
+          base(u>.55?pair[b]:b,X,Y,24,j&&t>=26)
+        }
+      }
+      if(t>=24)text(L('역상보','Reverse'),M,297,N?11:13,grey)
+      if(t<10)text(L('원신호 번호 = 이동 표 번호 + '+ts,'Raw index = move index + '+ts),M,326,U+2,teal,700)
+      else if(t<20){
+        const j=+(t>=15),i=idx[j]
+        text(L('원신호에서 찾은 ','Raw samples for ')+bases[j],M,296,U+2,teal,700)
+        text(i+' + '+ts+' = '+(i+ts)+'      '+(i+stride-1)+' + '+ts+' = '+(i+ts+stride-1),M,342,N?15:20,ink,740)
+      }else if(t>=23.5){
+        text(L('파일의 첫 G  ·  원래의 C','First G in file  ·  original C'),M,330,U+1,ink,720)
+        text(L('원신호  '+range(idx[1]+ts)+'번','Raw samples  '+range(idx[1]+ts)),M,359,U+4,blue,760)
+      }
+
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 채널에서 기록한 눈금 420과 410의 보정</title>
+</head>
+<body>
+<noscript><img src="ch04-calibration.png" alt="420과 410에서 각각 20과 10을 빼고 눈금당 0.2 pA를 곱하면 두 채널에서 모두 80 pA가 나온다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix, clamp} = motion
+  const ink='#26383a',teal='#2d6a6a',grey='#526d70',gold='#ffcd48',blue='#5c7eb2',red='#d66a54'
+  const bases={A:'#3a8e80',C:blue,G:'#d69614',T:red}
+  const story=[
+    [0, "같은 시각에 두 채널에서 각각 420과 410을 기록했다고 하자.", "Suppose two channels record 420 and 410. How different are the currents?"],
+    [5, "첫 채널에서는 420에서 20을 빼고 옆 채널에서는 410에서 10을 뺀다.", "Subtract 20 from the first channel and 10 from the second."],
+    [10, "영점을 맞추면 두 채널의 눈금이 모두 400을 가리킨다.", "The points now align at 400. How many picoamperes correspond to one count?"],
+    [14, "한 눈금이 0.2 pA라면 두 채널에서 측정한 전류는 모두 400 × 0.2 = 80 pA다.", "Suppose each count represents 0.2 pA in both channels. Both readings convert to 80 pA."],
+    [20, "첫 채널의 눈금이 420에서 425로 다섯 칸 올라갔다. 전류가 1 pA 증가했다.", "The next value on the first channel is five counts higher at 425. This is a change of 1 pA."],
+    [25, "세 번째 눈금 415는 79 pA다. 파일에서 pA 단위로 읽은 전류는 이미 보정한 값이다.", "The third value, 415, corresponds to 79 pA. The calibrated signal needs no further conversion."]
+  ]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,415]:[722,405],
+    setup(){},
+    alt:({L})=>L('420과 410에서 각각 20과 10을 빼고 눈금당 0.2 pA를 곱하면 두 채널에서 모두 80 pA가 나온다.','Two different raw values, 420 and 410, both convert to 80 pA after applying their respective offsets and a scale of 0.2 pA per count.'),
+    caption(t,{L}) {const a=story.filter(r=>r[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{narrow:N,font,L}) {
+      const W=N?350:722,H=N?415:405,mid=W/2,m=N?8:14
+      const small=N?12:14, normal=N?14:17, big=N?17:21
+      function box(x,y,w,h,r,f){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()
+      }
+      function dot(x,y,r,f){
+        c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()
+      }
+      function text(v,x,y,size=normal,col=ink,weight=600,align='center'){
+        c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+size+'px '+font
+        c.fillStyle=col;c.fillText(v,x,y)
+      }
+      function line(x,y,a,b,col='#c3d6d6',d=1){
+        c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=d;c.stroke()
+      }
+      c.lineJoin='round';c.lineCap='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+      c.save();c.shadowBlur=10;c.shadowColor='#143c3d20';c.shadowOffsetY=2
+      box(m,m,W-2*m,H-2*m,12,'white');c.restore()
+      const left=(mid+m)/2,right=W-left
+      const reads=[[420,425,415],[410]],offsets=[-20,-10],step=.2
+      const zero=phase(t,4.5,10),scale=phase(t,14,17)
+      text(L('두 채널의 첫 측정값','First sample on each channel'),mid,39,big,ink,750)
+      text(L('모의 데이터','Simulated data'),mid,64,small,grey)
+      const Y=v=>216-(v-400)*4.1
+      const s=N?14:27
+      for(const [i,x] of [left,right].entries()){
+        const side=i?1:-1,col=i?blue:teal
+        const raw=reads[i][0],offset=offsets[i],fix=raw+offset
+        text(L('채널 ','Channel ')+(i+1),x,92,normal,col,750)
+        for(let n=395;n<=425;n++){
+          const y=Y(n),wide=n%5===0
+          line(x+side*s,y,x+side*(s+(wide?12:5)),y,wide?grey:'#aabfc2',wide?1.4:1)
+          if(wide)text(n,x+side*(s+30),y,small,grey)
+        }
+        const y=Y(raw+offset*zero)
+        if(zero>0){
+          line(x,Y(raw),x,y,col+'80',3)
+          dot(x,Y(raw),5,col);dot(x,Y(raw),3,'white')
+          if(zero>.75)text('−'+Math.abs(offset),x-side*(N?25:40),Y((raw+fix)/2),small,col,700)
+        }
+        if(i===0)text(L('ADC 눈금','ADC counts'),mid,92,small,grey)
+        if(zero===1)line(x,y,mid,y,'#92b4ad',1.8)
+        dot(x,y,9,gold);dot(x,y,5,col)
+        if(zero===1&&scale===1)text('('+raw+' − '+Math.abs(offset)+') × '+step,x,258,small,col,700)
+        if(zero===1&&i===1) {
+          box(mid-33,202,66,28,8,'#d8eee8')
+          text(scale===1?fix*step+' pA':fix,mid,217,normal,teal,750)
+        }
+      }
+      if(zero===1&&scale===1)text('400',mid,187,normal,ink,700)
+      line(m+14,280,W-m-14,280)
+      text(L('채널 1','Channel 1'),m+14,301,normal,ink,750,'left')
+      text('signal',m+14,330,small,grey,600,'left')
+      text('signal_pa',m+14,364,small,teal,650,'left')
+      const X=i=>N?126+i*80:240+i*184
+      for(let k=0;k<3;k++){
+        const raw=reads[0][k], v=(raw+offsets[0])*step
+        const p=phase(t,[15,19,24][k],[18,22,27][k])
+        if(k&&t<[0,19,24][k])continue
+        const x=X(k),y=365-(v-80)*12
+        text(raw,x,328,normal,ink,700)
+        if(!p)continue
+        if(k){
+          const prev=365-((reads[0][k-1]+offsets[0])*step-80)*12
+          line(X(k-1),prev,mix(X(k-1),x,p),mix(prev,y,p),'#81b1a8',2.4)
+        }
+        dot(x,mix(334,y,p),5,teal)
+      }
+      for(let k=0;k<3;k++){
+        const x=X(k),v=(reads[0][k]+offsets[0])*step,y=365-(v-80)*12
+        if(t<[18,22,27][k])continue
+        box(x-25,y-11,50,22,6,'#e0f1ec')
+        text(v+' pA',x,y+.2,small,teal,750)
+      }
+    }
+  })
+})()
+</script>
+</body>
+</html>

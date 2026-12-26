@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 시간 동안 움직인 DNA와 멈춘 DNA</title>
+</head>
+<body>
+<noscript><img src="ch04-sampling.png" alt="0.2 ms마다 두 통로에서 전류를 재면 한 가닥만 움직여도 두 그래프에 각각 비슷한 높이의 점 12개가 찍힐 수 있다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix, clamp} = motion
+  const ink='#26383a',teal='#2d6a6a',grey='#526d70',gold='#ffcd48',blue='#5c7eb2',red='#d66a54'
+  const bases={A:'#3a8e80',C:blue,G:'#d69614',T:red}
+  const story=[
+    [0, "두 통로에서 동시에 0.2 ms마다 전류를 잰다고 하자. 첫 점의 번호는 0이다.", "Measure current every 0.2 ms and call the first sample zero. Both clocks run at the same rate."],
+    [5, "위쪽 DNA는 잠시 멈췄다. 아래쪽 DNA에서 색으로 표시한 A는 왼쪽으로 움직인다.", "The upper strand pauses. The marked A on the lower strand shifts to the left."],
+    [11, "아래쪽에서는 A가 하나 빠져나갈 때마다 다른 A가 들어와 통로 안에 계속 A만 보인다.", "On the lower strand each A that leaves is replaced by another A. Only A bases are in the pore."],
+    [17, "열두 번째 점은 11번이다. 첫 점과의 간격은 0.2 ms의 11배인 2.2 ms다.", "Sample 11 is the twelfth point. Eleven intervals have elapsed since the first point, or 2.2 ms."],
+    [22, "다음 점을 찍을 때까지 세면 간격이 열두 개다. 0.2 ms에 12를 곱하면 2.4 ms다.", "The span up to the next measurement covers twelve intervals of 0.2 ms. The two strands travelled different distances."],
+    [27, "두 그래프의 점은 12개씩이지만 그사이 한 가닥만 움직였다.", "Both traces have twelve points. Counting samples cannot tell us how many A bases passed through."]
+  ]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,415]:[722,405],
+    setup(){},
+    alt:({L})=>L('0.2 ms마다 두 통로에서 전류를 재면 한 가닥만 움직여도 두 그래프에 각각 비슷한 높이의 점 12개가 찍힐 수 있다.','At 0.2 ms intervals, twelve similar readings can represent a stationary strand or a moving run of A bases.'),
+    caption(t,{L}) {const a=story.filter(r=>r[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{narrow:N,font,L}) {
+      const W=N?350:722,H=N?415:405,mid=W/2,m=N?8:14
+      const small=N?12:14, normal=N?14:17, big=N?17:21
+      function box(x,y,w,h,r,f){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()
+      }
+      function dot(x,y,r,f){
+        c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()
+      }
+      function text(v,x,y,size=normal,col=ink,weight=600,align='center'){
+        c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+size+'px '+font
+        c.fillStyle=col;c.fillText(v,x,y)
+      }
+      function line(x,y,a,b,col='#c3d6d6',d=1){
+        c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=d;c.stroke()
+      }
+      c.lineJoin='round';c.lineCap='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+      c.save();c.shadowBlur=10;c.shadowColor='#143c3d20';c.shadowOffsetY=2
+      box(m,m,W-2*m,H-2*m,12,'white');c.restore()
+      const dt=1000/5000,count=12,elapsed=Math.min(11,clamp((t-1)/16)*11)+phase(t,21,23)
+      const x=i=>m+22+(W-2*m-44)*i/count
+      const pitch=N?23:35,r=N?9:13
+      text(L('모의 전류','Simulated current'),m+14,35,normal,teal,750,'left')
+      text('5,000 Hz   ·   '+dt+' ms',W-m-14,35,normal,grey,600,'right')
+      for(let i=0;i<=count;i++){
+        const pos=x(i)
+        if(i%2===0||i===11)text(i,pos,66,small,i===11?teal:grey,i===11?800:500)
+        line(pos,80,pos,321,'#e3e9e9')
+      }
+      for(const j of [0,1]){
+        const center=115+j*140, y=center+64
+        box(m+5,center-27,W-2*m-10,54,7,'#f3f7f7')
+        text(j?L('이동','Moving'):L('정지','Paused'),m+12,center,small,teal,750,'left')
+        const shift=j?[4,7,9.7].reduce((s,n)=>s+phase(elapsed,n-.6,n),0):0
+        c.save();c.beginPath();c.rect(mid-4.7*pitch,center-24,9.4*pitch,48);c.clip()
+        line(mid-5*pitch,center,mid+5*pitch,center,'#91b2b1',3)
+        for(let a=-5;a<=8;a++){
+          const px=mid+(a-shift)*pitch
+          if(a===1){dot(px,center,r+3,gold)}
+          dot(px,center,r,a===1?'white':'#d8eae7')
+          text('A',px,center+.5,normal,a===1?ink:bases.A,750)
+        }
+        c.restore()
+        for(const d of [-1,1]){
+          const b=center+d*(r+6),half=pitch*1.48
+          line(mid-half,b,mid+half,b,teal,4)
+          line(mid-half,b,mid-half-4,b+d*4,teal,4)
+          line(mid+half,b,mid+half+4,b+d*4,teal,4)
+        }
+        const n=Math.min(count,Math.floor(elapsed)+1)
+        for(let k=0;k<n;k++){
+          const Y=i=>y+2*Math.sin(i*3.7+j)
+          if(k)line(x(k-1),Y(k-1),x(k),Y(k),teal,1.9)
+          dot(x(k),Y(k),N?4.3:5,teal)
+        }
+        if(n===count)text(L(n+'개',n+' pts'),x(11),y-16,small,ink,750)
+      }
+      const p=x(elapsed), completed=Math.floor(elapsed)
+      line(p,77,p,87,'#c58b06',2.5)
+      for(const y of [179,319]){
+        if(elapsed<11.99){dot(p,y,8,'#ffcd4866');line(p,y-10,p,y+10,'#c58b06',1.7)}
+      }
+      line(x(0),348,x(completed),348,grey,1.6)
+      line(x(0),343,x(0),353,grey,1.6);line(x(completed),343,x(completed),353,grey,1.6)
+      text('0',x(0),362,small,grey)
+      if(completed>1)text((completed*dt).toFixed(1)+' ms',Math.min(W-m-32,x(completed)),362,small,teal,750)
+      text(L('측정 간격','Sample interval')+'  '+dt+' ms  ×  '+Math.floor(elapsed)+'  =  '+(dt*Math.floor(elapsed)).toFixed(1)+' ms',mid,380,N?13:16,ink,700)
+    }
+  })
+})()
+</script>
+</body>
+</html>

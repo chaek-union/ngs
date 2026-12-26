@@ -6,24 +6,24 @@
 <title>나노포어를 지나는 염기 조합과 전류</title>
 </head>
 <body>
-<noscript><img src="ch04-pore.png" alt="나노포어를 지나는 염기 조합과 전류" style="width:100%"></noscript>
+<noscript><img src="ch04-pore-v2.png" alt="나노포어를 지나는 염기 조합과 전류" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"이 그림에서는 ACGTA 가운데 통로에 있는 세 염기가 함께 전류에 영향을 준다.","Suppose three bases in the strand ACGTA affect the pore current together."],
-    [5,"가닥이 한 염기만큼 이동하면 A가 빠지고 T가 들어온다. 이제 통로에는 C, G, T가 있다.","One step removes A and brings in T. C and G stay inside the pore."],
-    [9,"두 번째 전류는 CGT와 CGA 어느 쪽에서도 나올 수 있다.","Suppose the middle current is consistent with either CGT or CGA."],
-    [14,"한 염기만큼 더 이동한 뒤의 전류는 GTA에 해당한다.","One more step yields a current consistent with GTA."],
-    [19,"GTA의 첫 두 염기 GT는 바로 앞서 읽은 세 염기 중 마지막 둘과 같아야 한다.","The preceding group must end in GT, the start of GTA."],
-    [23,"두 후보 중 CGT만 이 조건을 만족한다.","Only CGT matches this overlap."]
+    [0,"ACGTA가 통로를 지날 때 처음 세 염기 ACG가 함께 전류에 영향을 준다고 하자.","Suppose three bases in the strand ACGTA affect the pore current together."],
+    [5,"한 칸 움직이면 A가 빠지고 T가 들어와 통로에는 CGT가 남는다.","One step removes A and brings in T. C and G stay inside the pore."],
+    [9,"두 번째로 측정한 전류만 보면 통로에 CGA가 들어왔을 가능성도 있다.","Suppose the middle current is consistent with either CGT or CGA."],
+    [14,"가닥이 한 칸 더 움직였을 때의 전류로 세 염기를 GTA로 판정했다.","One more step yields a current consistent with GTA."],
+    [19,"GTA에서 G와 T는 방금 전에도 통로 안에 있었다.","The preceding group must end in GT, the start of GTA."],
+    [23,"두 후보 중 끝 두 글자가 GT인 서열은 CGT뿐이다.","Only CGT matches this overlap."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("가닥이 한 염기씩 이동할 때마다 바로 앞서 판독한 세 염기 중 두 개는 여전히 통로 안에 있다. 두 번째 전류에 맞는 서열이 CGT와 CGA 두 가지라도 세 번째에 GTA를 읽었다면 그 직전 서열은 GT로 끝나야 한다. 두 후보 중에는 CGT만 그렇다.", "Suppose three bases in the strand ACGTA affect the pore current together. One step removes A and brings in T. C and G stay inside the pore. Suppose the middle current is consistent with either CGT or CGA. One more step yields a current consistent with GTA. The preceding group must end in GT, the start of GTA. Only CGT matches this overlap."),
+    alt: ({L}) => L("가닥이 한 칸 움직일 때 세 염기 중 두 개는 통로에 남는다. 세 번째 조합이 GTA라면 두 번째 조합은 GT로 끝난다. CGT와 CGA 중 GT로 끝나는 서열은 CGT뿐이다.", "Suppose three bases in the strand ACGTA affect the pore current together. One step removes A and brings in T. C and G stay inside the pore. Suppose the middle current is consistent with either CGT or CGA. One more step yields a current consistent with GTA. The preceding group must end in GT, the start of GTA. Only CGT matches this overlap."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

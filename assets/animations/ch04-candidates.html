@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>셋째 구간의 전류로 구별한 ACGTA와 ACGAA</title>
+</head>
+<body>
+<noscript><img src="ch04-candidates.png" alt="두 후보의 예상 전류는 처음 두 구간에서 같다. 셋째 구간에서 잰 91 pA는 GTA의 예상 전류와 1 pA, GAA의 예상 전류와 15 pA 차이가 난다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix, clamp} = motion
+  const ink='#26383a',teal='#2d6a6a',grey='#526d70',gold='#ffcd48',blue='#5c7eb2',red='#d66a54'
+  const bases={A:'#3a8e80',C:blue,G:'#d69614',T:red}
+  const story=[
+    [0, "두 서열은 네 번째 염기만 다르다. 세 염기씩 전류에 영향을 준다고 하자.", "Consider two sequences that differ at base four. Assume that three adjacent bases affect the current."],
+    [5, "두 서열 모두 ACG로 시작한다. 측정한 전류도 예상과 같은 80 pA다.", "Both begin with ACG. The first measurement of 80 pA matches both predictions."],
+    [10, "한 칸 움직이면 위에는 CGT, 아래에는 CGA가 온다. 둘 다 예상 전류는 100 pA다.", "After one step the groups differ, CGT above and CGA below. Both predict 100 pA in this model."],
+    [16, "T와 A가 가운데에 오면 예상 전류는 GTA에서 90 pA, GAA에서 76 pA다.", "One more step places T and A at the center of the groups. The predictions separate."],
+    [21, "셋째 구간에서 잰 91 pA는 GTA의 예상 전류와 1 pA, GAA의 예상 전류와 15 pA 차이가 난다.", "The last reading is 91 pA. It differs by 1 pA from the prediction for GTA and by 15 pA from that for GAA."],
+    [26, "두 조합에서 측정값이 평균 근처에 비슷하게 모인다면 네 번째 염기는 T일 가능성이 더 크다.", "If both groups have similarly narrow spreads, the observations favor T at position four."]
+  ]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,415]:[722,405],
+    setup(){},
+    alt:({L})=>L('두 후보의 예상 전류는 처음 두 구간에서 같다. 셋째 구간에서 잰 91 pA는 GTA의 예상 전류와 1 pA, GAA의 예상 전류와 15 pA 차이가 난다.','Both candidates predict the same first two current levels. The third observation of 91 pA is 1 pA away from GTA and 15 pA away from GAA.'),
+    caption(t,{L}) {const a=story.filter(r=>r[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{narrow:N,font,L}) {
+      const W=N?350:722,H=N?415:405,mid=W/2,m=N?8:14
+      const small=N?12:14, normal=N?14:17, big=N?17:21
+      function box(x,y,w,h,r,f){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()
+      }
+      function dot(x,y,r,f){
+        c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()
+      }
+      function text(v,x,y,size=normal,col=ink,weight=600,align='center'){
+        c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+size+'px '+font
+        c.fillStyle=col;c.fillText(v,x,y)
+      }
+      function line(x,y,a,b,col='#c3d6d6',d=1){
+        c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=d;c.stroke()
+      }
+      c.lineJoin='round';c.lineCap='round'
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+      c.save();c.shadowBlur=10;c.shadowColor='#143c3d20';c.shadowOffsetY=2
+      box(m,m,W-2*m,H-2*m,12,'white');c.restore()
+      const seq=['ACGTA','ACGAA'],actual=[80,100,91],expected={ACG:80,CGT:100,CGA:100,GTA:90,GAA:76}
+      const move=phase(t,8,10)+phase(t,15,17), step=Math.round(move)
+      const pitch=N?24:38, x=i=>mid+(i-2)*pitch
+      const Y=v=>290-(v-76)*4.2
+      const pad=N?53:107,span=(W-pad*2)/3,X=i=>pad+i*span
+      text(L('모의 전류 (pA)','Simulated current (pA)'),mid,35,big,ink,750)
+      for(let j=0;j<2;j++){
+        const y=78+41*j, col=j?red:teal
+        line(x(-.3),y,x(4.3),y,'#b4c9c9',2)
+        box(x(move-.48),y-15,2.96*pitch,30,8,col+'20')
+        line(x(move-.42),y+15,x(move+2.42),y+15,col,2)
+        for(let i=0;i<5;i++){
+          if(i===3&&t>8)box(x(i)-11,y-13,22,26,7,gold)
+          else dot(x(i),y,N?9:12,i>=step&&i<step+3?'#ebf4f4':'white')
+          text(seq[j][i],x(i),y+.5,N?17:21,bases[seq[j][i]],800)
+        }
+        const k=seq[j].slice(step,step+3)
+        text(L('후보 ','Candidate ')+(j+1),m+(N?12:30),y,small,col,750,'left')
+        text(k+'   '+expected[k],W-m-(N?12:30),y,small,col,750,'right')
+      }
+      dot(m+22,157,4.7,ink)
+      text(L('측정값','Measured'),m+33,157,small,ink,650,'left')
+      line(W-m-84,157,W-m-65,157,teal,6);line(W-m-84,157,W-m-65,157,red,3)
+      text(L('예상값','Expected'),W-m-10,157,small,grey,650,'right')
+      const meas=(q)=>phase(t,q,q+2)
+      for(const v of [80,90,100]){
+        text(v,pad-10,Y(v),small,grey,550,'right')
+        line(pad,Y(v),W-pad,Y(v),'#d4e3e3')
+      }
+      for(let i=0;i<3;i++){
+        const u=meas([3,10,17][i]),v=meas([5,12,20][i]),y=Y(actual[i]),cx=X(i+.5)
+        if(!u)continue
+        if(i)line(X(i),Y(actual[i-1]),X(i),y,grey,1.2)
+        for(let j=0;j<2;j++){
+          const k=seq[j].slice(i,i+3),py=Y(expected[k])
+          if(i===2&&j)line(X(i),Y(100),X(i),py,red,1.5)
+          line(X(i),py,X(i+u),py,j?red:teal,j?3:7)
+          if(i===2&&j===1)text(expected[k],cx,py+14,small,red,750)
+          if(i===2&&!j)text(expected[k],cx,py+18,small,teal,750)
+        }
+        if(v>0){
+          const px=X(i+v*.5)
+          dot(px,y,7,'white');dot(px,y,4.7,ink)
+          text(actual[i],px,y-17,normal,ink,750)
+        }
+      }
+      line(m+15,319,W-m-15,319)
+      text(L('셋째 구간의 차이','Last interval'),mid,336,small,grey)
+      for(let j=0;j<2;j++){
+        const k=seq[j].slice(2),col=j?red:teal,v=expected[k],y=365
+        const a=j?W*.72:W*.28
+        if(t<20)continue
+        text(k+'   '+v+' pA',a,y-7,normal,col,700)
+        if(t>=22)text(L('차이 ','Gap ')+Math.abs(actual[2]-v)+' pA',a,y+13,small,ink,750)
+      }
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <title>메틸화 비율의 분모에 포함할 read</title>
 </head>
 <body>
-<noscript><img src="ch04-valid-c.png" alt="각 칸은 같은 위치에 정렬된 read 하나다. 청록색 m은 메틸화한 C, 파란색 C는 메틸화하지 않은 C를 뜻한다. A로 읽은 두 개와 메틸화 여부가 불확실한 두 개를 제외해도 청록색 칸은 여전히 열 개다. 분모가 24에서 20으로 줄어들면서 메틸화 비율은 41.7%에서 50%로 올라간다." style="width:100%"></noscript>
+<noscript><img src="ch04-valid-c-v2.png" alt="한 칸은 read 하나다. 청록색 m은 메틸화된 C, 파란색 C는 메틸기가 없는 C다. A로 읽은 두 개와 메틸화 여부가 불확실한 두 개를 빼면 분모가 24에서 20으로 줄어든다. 메틸화된 C는 10개로 같지만 계산한 비율은 41.7%에서 50%로 바뀐다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -93,15 +93,15 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["같은 위치에 read 24개가 정렬돼 있다. 이 중 열 개에서 메틸화한 C를 읽었다.","Suppose 24 reads cover one site. Ten support methylated C."],
-["24개를 모두 분모에 넣으면 41.7%다. 이렇게 세면 다른 14개를 모두 메틸화하지 않은 C로 간주하게 된다.","Dividing by all 24 yields 41.7%. This effectively treats every other read as unmodified C."],
-["그런데 두 read에서는 C 대신 A를 읽었다.","Two reads carry another base at this site. In this example both show A."],
-["다른 두 read에서는 C의 메틸화 여부를 판단할 수 없었다. 네 개를 빼면 분모는 20이다.","Two further reads lack a confident modification call. After excluding them, 20 valid C calls remain."],
-["메틸화한 C 열 개를 유효한 스무 개로 나누면 50%다.","Ten methylated calls divided by 20 valid calls give 50%."]]
+const cues=[["같은 위치에 정렬된 read 24개 중 10개에서 메틸화된 C를 읽었다고 하자.","Suppose 24 reads cover one site. Ten support methylated C."],
+["10을 24로 나누면 41.7%다. 나머지 14개에서는 모두 메틸기가 없는 C를 읽었을까?","Dividing by all 24 yields 41.7%. This effectively treats every other read as unmodified C."],
+["두 read에서는 이 위치의 염기가 A였다. 이 둘을 분모에서 뺀다.","Two reads carry another base at this site. In this example both show A."],
+["다른 두 read에서는 C를 읽었지만 메틸화 여부를 판정하지 못했다. 네 개를 빼면 20개가 남는다.","Two further reads lack a confident modification call. After excluding them, 20 valid C calls remain."],
+["메틸화 여부를 판정한 C 20개 중 10개에 메틸기가 붙어 있으므로 메틸화 비율은 50%다.","Ten methylated calls divided by 20 valid calls give 50%."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["각 칸은 같은 위치에 정렬된 read 하나다. 청록색 m은 메틸화한 C, 파란색 C는 메틸화하지 않은 C를 뜻한다. A로 읽은 두 개와 메틸화 여부가 불확실한 두 개를 제외해도 청록색 칸은 여전히 열 개다. 분모가 24에서 20으로 줄어들면서 메틸화 비율은 41.7%에서 50%로 올라간다.","Ten methylated C calls and ten unmodified C calls are valid. Two different bases and two uncertain calls do not count toward effective coverage, so the fraction is 10/20."])
+ alt:({L})=>L(...["한 칸은 read 하나다. 청록색 m은 메틸화된 C, 파란색 C는 메틸기가 없는 C다. A로 읽은 두 개와 메틸화 여부가 불확실한 두 개를 빼면 분모가 24에서 20으로 줄어든다. 메틸화된 C는 10개로 같지만 계산한 비율은 41.7%에서 50%로 바뀐다.","Ten methylated C calls and ten unmodified C calls are valid. Two different bases and two uncertain calls do not count toward effective coverage, so the fraction is 10/20."])
 })
 })()
 </script>
