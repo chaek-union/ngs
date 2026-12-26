@@ -272,9 +272,9 @@ P–N 결합을 포함한 이 구조를 포스포르아미데이트(phosphoramid
 
 펄스를 주는 동안에는 표지가 제자리에 있어도 전류가 커질 수 있다. 저항이 같아도 전압을 높였기 때문이다. 따라서 펄스 직전의 전류와 비교할 값은 전압을 원래대로 낮추고 전류가 다시 안정된 뒤에 얻어야 한다. 아래 장면에서는 분자가 움직이는 모습과 전류 기록을 함께 볼 수 있다.
 
-<iframe src="../assets/animations/ch05-step.html" title="전압과 전류를 같은 시간축에서 읽는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+위쪽에서 전류가 처음 크게 흔들린 시각을 짚어 보자. 바로 아래의 전압도 그때 바뀌었을까?
 
-\clearpage
+<iframe src="../assets/animations/ch05-step.html" title="전압과 전류를 같은 시간축에서 읽는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
 ![전압과 전류를 같은 시간축에서 읽는 법](../assets/animations/ch05-step.png)
 
