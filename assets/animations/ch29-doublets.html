@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 항체 표지에 같은 바코드가 붙는 경우</title>
+</head>
+<body>
+<noscript><img src="ch29-doublets.png" alt="따로 들어간 T 세포와 B 세포에서 나온 CD3와 CD19의 표지는 서로 다른 바코드를 받는다. 같은 액적에 들어가면 두 표지에 같은 바코드가 남는다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+ function antibody(x,y,c,angle=0,size=1,detached=0){
+  at(x,y,()=>{
+   p.rotate(angle);p.scale(size,size)
+   line(0,9,0,-1,c,4);line(0,0,-8,-10,c,4);line(0,0,8,-10,c,4)
+   line(-10,-8,-5,-2,c,1.7);line(10,-8,5,-2,c,1.7)
+   fade(1-detached,()=>{p.beginPath();p.moveTo(0,10);p.bezierCurveTo(-4,16,11,16,7,22);p.strokeStyle=ink;p.lineWidth=1.6;p.stroke()
+   line(7,22,16,22,c,2.6)})
+  })
+ }
+ function bead(x,y,s=1){
+  at(x,y,()=>{
+   p.scale(s,s)
+   for(let i=0;i<12;i++)at(0,0,()=>{p.rotate(Math.PI*i/6);line(12,0,20,0,teal,1.4);line(18,0,21,2,teal,1.4)})
+   arc(0,0,14,14,'#c1dfdb',mint);arc(-4,-5,4,3,'#e6f2f2')
+  })
+ }
+ function cell(x,y,c,r=23){
+  arc(x,y,r,r,'#f0f6f7',c);arc(x,y,r-3,r-3,'#e3eef3',c)
+  arc(x-3,y+1,r*.62,r*.56,c+'40',c);arc(x-6,y+3,3,2,c+'90')
+ }
+
+ function pair(j,x,y){
+  const c=j?plum:blue
+  cell(x,y,c,21)
+  line(x+17,y-12,x+23,y-16,c,3)
+  antibody(x+33,y-18,c,3.78,.77)
+  text(j?L('B 세포','B cell'):L('T 세포','T cell'),x,y+34,13,ink)
+  text(j?'CD19':'CD3',x+3,y-40,13,c)
+ }
+ function record(x,y,j,bc){
+  const c=j?plum:blue
+  at(x,y,()=>{
+   line(-49,0,54,0,gray,2)
+   box(-44,-11,29,22,teal);text(bc,-30,0,14,white)
+   for(let i=0;i<5;i++)line(-10+i*3,0,-10+i*3,-5,gray,1.5)
+   box(7,-11,43,22,c);text(j?'CD19':'CD3',28,0,13,white)
+  })
+ }
+ paper(0,L('서로 다른 액적','Separate droplets'),()=>{
+  const u=k(5,10)
+  range(2).forEach(j=>{
+   const x=88+156*j
+   fade(k(8,11),()=>arc(x,121,67,63,'#eff6f6','#8ab7b0'))
+   pair(j,x-17-17*(1-u),122)
+   bead(x+30+19*(1-u),140,.82)
+   fade(k(11,14),()=>record(x-15+15*k(11,14),212,j,String(1+j)))
+  })
+  fade(k(12,15),()=>text(L('세포 바코드 1과 2','Cell barcodes 1 and 2'),166,256,15,teal))
+ },sim)
+ paper(1,L('같은 액적에 들어간 두 세포','Two cells in one droplet'),()=>{
+  const u=k(18,22)
+  fade(k(20,23),()=>arc(166,121,123,68,'#eff6f6','#8ab7b0'))
+  fade(k(16,19),()=>{
+   pair(0,60+30*u,124);pair(1,253-39*u,124);bead(166,153,.82)
+  })
+  range(2).forEach(j=>{
+   const x=88+156*j
+   fade(k(23,25),()=>record(x-15+15*k(23,25),212,j,'3'))
+   fade(k(25,27),()=>{p.strokeStyle=gold;p.lineWidth=3;p.strokeRect(x-47,198,35,28)})
+  })
+  fade(k(25,27),()=>text(L('공통 세포 바코드 3','Shared cell barcode 3'),166,256,15,teal))
+ },sim)
+
+}
+const cues=[["T 세포의 CD3와 B 세포의 CD19에 항체가 각각 붙었다고 하자.", "Suppose antibodies bind CD3 on a T cell and CD19 on a B cell."], ["두 세포가 서로 다른 액적에 들어가면 각 액적의 비드가 따로 표지를 붙잡는다.", "When the cells enter separate droplets, a different bead captures the tags in each droplet."], ["CD3 표지와 CD19 표지에서 서로 다른 세포 바코드를 읽는다.", "The CD3 and CD19 tags carry different cell barcodes."], ["이번에는 두 세포가 같은 액적에 비드 하나와 함께 들어갔다고 하자.", "Now suppose the two cells enter a single droplet with one bead."], ["같은 바코드에서 두 표지가 검출되지만 두 항체가 붙었던 세포는 다르다.", "Both tags now share a barcode, even though the antibodies bound different cells."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["따로 들어간 T 세포와 B 세포에서 나온 CD3와 CD19의 표지는 서로 다른 바코드를 받는다. 같은 액적에 들어가면 두 표지에 같은 바코드가 남는다.", "CD3 and CD19 tags from a T cell and a B cell receive different cell barcodes in separate droplets. When the cells enter one droplet together, the tags share a barcode."])
+})
+})()
+</script>
+</body>
+</html>

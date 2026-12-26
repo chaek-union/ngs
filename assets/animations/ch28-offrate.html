@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결합이 풀리는 속도에 따라 달라지는 압타머 수</title>
+</head>
+<body>
+<noscript><img src="ch28-offrate.png" alt="결합이 풀리는 속도에 따라 달라지는 압타머 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0, "같은 종류의 압타머가 P와 Q에 각각 64개씩 붙어 있다고 하자. 떨어진 압타머는 다시 붙지 않는다고 가정한다.", "Suppose 64 aptamers of the same kind bind to P and 64 bind to Q. Assume that they cannot bind again once released."],
+    [5, "Q에 붙은 압타머는 1분이 지날 때마다 절반으로 줄어든다.", "The number of aptamers bound to Q halves every minute."],
+    [10, "2분 뒤 Q에는 처음의 4분의 1이 남지만 P에는 아직 절반 넘게 남아 있다.", "After two minutes a quarter remain bound to Q. More than half remain bound to P."],
+    [16, "4분이 지나면 P에 붙어 있던 압타머는 절반이 남는다. Q에는 16분의 1이 남는다.", "At four minutes, half the aptamers remain on P and one in sixteen remains on Q."],
+    [22, "처음에는 P와 Q에 같은 수가 붙어 있었다. 이제 P에 붙은 압타머가 Q에 붙은 것보다 8배 많다.", "The counts started equal. Now eight times as many aptamers are bound to P as to Q."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("4분 동안 P에 붙은 압타머 수는 한 번 절반으로 줄어 32개가 남는다. Q에 붙은 압타머 수는 1분마다 절반으로 줄어 32개, 16개, 8개, 4개가 차례로 남는다. 4분 뒤에도 결합을 유지한 압타머 36개 중 P에 붙은 것은 32개다.", cues.map(cue => cue[2]).join(" ")),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      // Equal time is spent at the four whole-minute snapshots.
+      const mins=[4,8,12,16].reduce((m,start)=>m+p(start,start+2.7),0)
+      const sec=Math.round(60*mins)
+      for(const [k,protein,half,color] of [[0,'P',4,blue],[1,'Q',1,purple]]){
+        panel(k,L('단백질 '+protein+' · 반감기 '+half+'분','Protein '+protein+' · half-life '+half+' min'),()=>{
+          const expected=64*Math.pow(2,-mins/half),count=Math.round(expected)
+          // Assign a distinct release threshold to each of the 64 complexes.
+          const order=Array.from({length:64},(_,i)=>i),rand=motion.seeded(2818+k)
+          for(let i=63;i>0;i--){
+            const j=Math.floor(rand()*(i+1)); [order[i],order[j]]=[order[j],order[i]]
+          }
+          order.forEach((rank,i)=>{
+            const x=30+i%8*21, y=59+Math.floor(i/8)*20
+            const release=half*Math.log2(64/(rank+.5)), free=phase(mins,release,Math.min(Math.ceil(release),release+.16))
+            part(rank<count?1:.16,()=>{
+              c.beginPath()
+              c.moveTo(x-8,y+1);c.bezierCurveTo(x-10,y-6,x-4,y-8,x,y-6)
+              c.bezierCurveTo(x+6,y-11,x+11,y-2,x+6,y+2)
+              c.bezierCurveTo(x+6,y+10,x-5,y+10,x-8,y+1);path(color)
+            })
+            part(1-free,()=>{
+              c.save(); c.translate(x+free*6,y-free*14)
+              c.beginPath();c.moveTo(-9,-8);c.bezierCurveTo(-5,-3,-4,-12,-1,-5)
+              c.bezierCurveTo(5,3,5,-9,9,-7);path('#fff',3.6);path(ink,2);c.restore()
+            })
+          })
+          label(Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),260,65,18,gray)
+          line(212,84,308,84,'#dce9e7',5);part(mins,()=>line(212,84,212+24*mins,84,teal,5))
+          label(L('붙어 있는 압타머','Bound aptamers'),260,112,13,teal)
+          label(count+' / 64',260,147,24,color)
+          label(L('모의 데이터','Simulated data'),260,191,12,gray)
+          label(L('진한 색은 압타머가 붙은 단백질','Dark proteins still have an aptamer bound'),175,223,12,gray)
+        })
+      }
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -33,3 +33,7 @@
   * [24장. CUT&Tag와 항체로 지정한 표지 위치](part6/chapter24.md)
   * [25장. 단일세포 멀티오믹스와 RNA 발현](part6/chapter25.md)
   * [26장. Hi-C와 유전체의 공간 접촉](part6/chapter26.md)
+* 7부. NGS를 이용한 단백질체 분석
+  * [27장. Olink와 근접 연장 분석법](part7/chapter27.md)
+  * [28장. SomaScan과 SomaSeq의 DNA 압타머](part7/chapter28.md)
+  * [29장. CITE-seq와 단일세포 단백질 측정](part7/chapter29.md)

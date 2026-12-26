@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>압타머가 결합한 탐침의 위치와 형광 세기</title>
+</head>
+<body>
+<noscript><img src="ch28-array.png" alt="압타머가 결합한 탐침의 위치와 형광 세기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0, "압타머의 일부가 TTAC라고 하자. 마이크로어레이에는 이 구간과 짝을 이루는 탐침이 있다.", "Suppose an aptamer contains TTAC. A probe on the microarray can pair with this segment."],
+    [5, "TTAC에 마주 놓일 탐침의 서열을 3′에서 5′ 방향으로 읽으면 AATG다.", "Read from 3′ to 5′, the probe segment opposite TTAC is AATG."],
+    [10, "형광 표지를 단 압타머가 탐침에 붙는다. 실제로는 네 염기보다 긴 구간이 결합한다.", "The labeled aptamer binds to the probe. The actual binding region spans more than four bases."],
+    [16, "한 자리에 같은 탐침이 여러 개 있다. 압타머가 더 많이 붙을수록 형광 표지가 더 많이 모인다.", "Each spot holds many copies of one probe. As more aptamers bind, more fluorescent labels collect there."],
+    [22, "그 자리의 형광 세기를 측정한다. 어느 압타머가 붙었는지는 탐침의 위치로 구별한다.", "The instrument measures fluorescence at that spot. The position of the probe identifies the aptamer."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("탐침의 위치를 알면 밝은 자리가 어느 압타머에 해당하는지 찾을 수 있다. 한 자리에는 같은 탐침이 여러 개 있어 그 자리에 모인 형광을 함께 측정한다. SomaScan에서는 이 세기를 상대 형광 단위(relative fluorescence unit, RFU)로 나타낸다.", cues.map(cue => cue[2]).join(" ")),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const a=[...'TTAC'],capture=p(2,10),bright=p(13,21),x=i=>115+i*40
+      panel(0,L('압타머와 탐침의 일부','Aptamer and probe segments'),()=>{
+        const y=mix(77,103,capture)
+        label(L('압타머','Aptamer'),175,y-28,14,teal)
+        line(71,y,248,y,teal,3)
+        dot(65,y,7,green);dot(65,y,11,green+'66',2)
+        label('5′',88,y-17,12);label('3′',262,y,12)
+        const py=157
+        line(102,py,247,py,purple,3)
+        label('3′',88,py,12);label('5′',262,py,12)
+        label(L('탐침','Probe'),175,185,14,purple)
+        a.forEach((b,i)=>{
+          const u=x(i)
+          part(p(8.5+i*.8,9.6+i*.8),()=>{
+            for(const dx of ('AT'.includes(b)?[-2,2]:[-4,0,4]))
+              line(u+dx,y+14,u+dx,py-14,gray,1.5)
+          })
+          for(const [nt,z] of [[b,y],[match[b],py]]){
+            rect(u-14,z-14,28,28,6,'white');base(nt,u,z,28)
+          }
+        })
+        dot(125,219,5,green);label(L('형광 표지','Fluorescent label'),137,219,13,gray,'left')
+      })
+      panel(1,L('마이크로어레이의 형광','Microarray fluorescence'),()=>{
+        rect(30,47,290,150,10,'#142d31')
+        const rand=motion.seeded(2804)
+        for(let row=0;row<5;row++)for(let col=0;col<9;col++){
+          const cx=55+col*30,cy=66+row*28,target=row===2&&col===4
+          const strength=target ? .06+bright*.94 : .09+rand()*.58
+          const glow=c.createRadialGradient(cx,cy,1,cx,cy,13)
+          glow.addColorStop(0,'#d1ffed');glow.addColorStop(.48,'#6de9b8')
+          glow.addColorStop(.77,'#3db992');glow.addColorStop(1,'#4de4bd00')
+          part(strength,()=>dot(cx,cy,13,glow))
+          if(target)part(p(10,12),()=>{
+            dot(cx,cy,14,bright===1?'#fff':gold,1.7)
+            line(cx,cy+14,cx,203,'#9eb9b7',1.5)
+          })
+        }
+        part(p(10,12),()=>label(L('이 압타머에 해당하는 자리','Spot for this aptamer'),175,220,14,teal))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>
