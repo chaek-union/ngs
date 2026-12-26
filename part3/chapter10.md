@@ -98,6 +98,8 @@ G와 A 사이에 두 칸을 비워도 된다면 한 칸씩 두 번 비워도 될
 
 <iframe src="../assets/animations/ch10-chain.html" title="롱리드에서 찾은 세 일치 구간의 순서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![롱리드에서 찾은 세 일치 구간의 순서](../assets/animations/ch10-chain.png)
 
 </iframe>
@@ -277,6 +279,8 @@ r6처럼 정렬 기록이 두 줄인데 두 줄 모두 한쪽 끝에서 읽은 �
 | b | 2,048 | chr2의 901번 | `8S8M` |
 
 <iframe src="../assets/animations/ch10-split.html" title="같은 여덟 염기와 서로 다른 여덟 염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+
+\clearpage
 
 ![같은 여덟 염기와 서로 다른 여덟 염기](../assets/animations/ch10-split.png)
 
@@ -485,6 +489,8 @@ TT 자리에 read 하나보다 긴 구간 X가 들어 있다면 차이가 더 �
 | 양쪽에서 각각 절반만 남긴 경우 | 5 | 5 | 5/10 |
 
 <iframe src="../assets/animations/ch10-bias.html" title="TT를 지지하는 조각의 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+
+\clearpage
 
 ![TT를 지지하는 조각의 비율](../assets/animations/ch10-bias.png)
 
