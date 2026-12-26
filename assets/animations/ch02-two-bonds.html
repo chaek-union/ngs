@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 번의 합성에서 산소와 인산의 출처</title></head>
+<body>
+<noscript><img src="ch02-two-bonds.png" alt="두 번의 합성에서 산소와 인산의 출처" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "기존 가닥 끝은 T다. 새로 들어온 A의 5′ 쪽에는 인산 세 개와 형광 표지가 있다.",
+    "The terminal T faces the incoming A and its three phosphates."
+  ],
+  [
+    "T의 3′ 산소가 A의 α 인산과 결합한다. 표지가 달린 β와 γ가 함께 떠난다.",
+    "The 3′ oxygen of T bonds to alpha. Beta and gamma depart."
+  ],
+  [
+    "A의 3′ 수산기는 그대로 남았다. 이번에는 C가 인산 세 개를 가지고 들어온다.",
+    "The free 3′ hydroxyl of A faces the incoming C."
+  ],
+  [
+    "A의 3′ 산소가 C의 α 인산과 결합한다. 두 번째 표지는 C에서 갈라져 나온다.",
+    "The oxygen on A bonds to the alpha phosphate of C."
+  ],
+  [
+    "인산 여섯 개 중 두 개가 가닥에 남았다. 다음에 쓸 3′ 수산기는 C에 있다.",
+    "Two of six phosphates remain. C carries the next 3′ hydroxyl."
+  ]
+]
+const draw=({c,n,M,W,L,t,p,box,line,dot,txt,ink,teal,muted,blue,green,pale,gold,red,fade,label,result})=>{
+ label('연속한 두 인산다이에스터 결합','Two successive phosphodiester bonds')
+ const d=n?107:183,x=i=>M+(i-1)*d-11,y=184
+ const atom=(a,b,s,k)=>{dot(a,b,12,k);txt(a,b,s,13,'white')}
+ const ring=(a,b,s,k)=>{
+  c.beginPath();for(let i=0;i<5;i++)c.lineTo(a+21*Math.sin(i*Math.PI*.4),b-21*Math.cos(i*Math.PI*.4))
+  c.closePath();c.fillStyle=pale;c.fill();c.lineWidth=1.6;c.strokeStyle=teal;c.stroke()
+  txt(a,b,L('당','Sugar'),11,ink)
+  line(a,b+18,a,b+33,k,2);box(a-12,b+32,24,24,k,5);txt(a,b+44,s,14,'white')
+ }
+ const phosph=(i,k,start)=>{
+  const enter=p(start,start+2.8),join=p(start+4,start+5.5),leave=p(start+5.5,start+9.8)
+  const a=x(i),h=x(i-1),q=a-d*.39,F=y-32*(1-enter),U=F-33-54*leave
+  const dy=U-30,gx=q+24
+  fade(p(start,start+.9),()=>{
+   line(q,F,a,F,teal,2.6)
+   fade(1-join,()=>line(q,F,q,U,k,2.5))
+   line(q,U,gx,dy,k,2.5);line(gx,dy,gx+24,dy,k,2)
+   dot(gx+27,dy,7,k)
+   atom(q,U,'β',blue);atom(gx,dy,'γ',blue)
+   fade(join,()=>line(h+27,y,q,F,teal,3))
+   atom(q,F,'α',teal);ring(a,F,i===1?'A':'C',k)
+   fade(leave,()=>txt(q+32,108,L('표지','Dye'),11,k))
+   fade(join,()=>txt((q+a)/2,154,'5′ O',11,teal))
+  })
+ }
+ phosph(1,green,1.5);phosph(2,blue,13.2)
+ ring(x(0),y,'T',red)
+ for(let i=0;i<3;i++){
+  const h=x(i),e=i===0?1:p(i===1?4:15.7,i===1?4.5:16.2)
+  const v=i===2?0:p(i===0?5.5:17.2,i===0?7:18.7)
+  fade(e,()=>{
+   line(h+16,y,h+26,y,teal,2)
+   dot(h+30,y,10,v>.01&&v<1?gold:'white');txt(h+30,y,'O',13,ink)
+   txt(h+30,y+21,'3′',11,teal)
+   fade(1-v,()=>txt(h+40,y-8,'H',11,ink))
+  })
+ }
+ const count=Number(t>6.4)+Number(t>18)
+ result('새 결합  '+count+'개     ·     떠난 인산  '+(2*count)+'개','New bonds  '+count+'   ·   Released phosphates  '+(2*count))
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("아래쪽은 합성이 끝난 가닥이다. 가운데 A의 왼쪽 인산은 A가 가져왔고 오른쪽 인산은 C가 가져왔다. 위로 떨어져 나간 두 쌍의 인산에는 각각 형광 표지가 달려 있다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>
