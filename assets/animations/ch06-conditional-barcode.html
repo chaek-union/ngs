@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 아홉 건을 두 번 나누면</title></head>
+<body>
+<noscript><img src="ch06-conditional-barcode.png" alt="같은 아홉 건을 두 번 나누면" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const n=[900,100],rates=[.01,.03],cnt=n.map((v,i)=>Math.round(v*rates[i])),total=cnt[0]+cnt[1]
+   const vals=['GA','AG'],colors=[teal,violet],a=M+D*.16,b=M+D*.55,step=N?21:26
+   const column=M+D*.325
+   txt(L('실제 끝 두 자리','True suffix'),M+D*.135,69,12,gray,'center',D*.29)
+   txt(L('전체','Reads'),column,69,12,gray,'center',D*.13)
+   txt(L('잘못 읽은 자리','Error'),b,69,12,gray,'center',D*.295)
+   txt(L('GG로 읽힌 비율','Fraction read as GG'),M+D*.85,69,12,gray,'center',D*.3)
+   for(let i=0;i<2;i++){
+    const y=104+52*i,col=colors[i],at=6+6*i,k=ph(at,at+2.5)
+    shape(M-4,y-20,D+8,40,col+'0e',8)
+    txt(i?L('나','B'):L('가','A'),M+8,y,13,col)
+    ;[...vals[i]].forEach((u,j)=>{
+     const pos=(j-.5)*step
+     base(u,a+pos,y,step-3,21)
+     fade(k,()=>base(j===1-i&&k<.63?'A':'G',b+pos,y,step-3,21,j===1-i))
+    })
+    txt(n[i],column,y,14,col)
+    fade(ph(at+2.3,at+3.5),()=>txt(cnt[i]+' / '+n[i]+' = '+Math.round(100*rates[i])+'%',M+D*.85,y,13,col,'center',D*.29))
+   }
+   const gap=(D-10)/total,side=Math.min(gap*.88,36)
+   fade(ph(17.8,18.6),()=>txt(L('GG로 읽힌 기록 한 건에 한 칸','One tile per GG read'),C,196,12,gray))
+   for(let j=0;j<total;j++){
+    const i=+(j>=cnt[0]),m=ph(18+j*.225,19.7+j*.225),col=colors[i]
+    fade(m,()=>{
+     const x=mix(b,M+5+(j+.5)*gap,m),y=mix(104+52*i,226,m)
+     shape(x-side/2,y-11,side,22,col,4)
+     txt('GG',x,y,N?11:12,white,'center',side-2)
+    })
+   }
+   let split=M+5+cnt[0]*gap
+   fade(ph(22,23.6),()=>{
+    bracket(M+6,split-2,244,L('가에서 온 '+cnt[0]+'건',cnt[0]+' from A'),1,teal)
+    bracket(split+2,R-6,244,L('나 '+cnt[1]+'건',cnt[1]+' from B'),1,violet)
+   })
+   fade(ph(24,26),()=>stroke(M+5,273,R-5,273,ink,1.3))
+   foot(t<6?L('첫 14염기는 같고 끝 두 자리만 다르다','The first 14 bases match'):
+    t<12?L('가에서 GG로 읽힌 비율','Fraction of A read as GG'):
+    t<18?L('나에서 GG로 읽힌 비율','Fraction of B read as GG'):
+    t<24?L('GG로 읽힌 기록만 모은다','Group all the GG reads'):
+    L('GG 중 가의 비율','A among GG')+'    '+cnt[0]+' / '+total+' = '+Math.round(100*cnt[0]/total)+'%')
+   g.restore()
+  }
+ })
+})(["같은 아홉 건을 두 번 나누면","Two denominators for nine reads"], [[0,"실제 바코드가 가인 기록이 900건, 나인 기록이 100건이라고 하자. 두 바코드는 끝의 두 자리에서만 다르다.","There are 900 reads from one barcode and 100 from another. Only the last two bases differ."],[6,"가의 끝 두 자리는 GA다. 마지막 A를 잘못 읽어 900건 중 9건이 GG로 남았다.","In 9 of 900 reads from GA, an error at the last base produced GG."],[12,"나의 끝 두 자리는 AG다. 여기서는 끝에서 두 번째 자리를 잘못 읽어 100건 중 3건이 GG로 남았다.","In 3 of 100 reads from AG, an error at the penultimate base produced GG."],[18,"GG로 읽힌 기록만 모으면 가에서 온 아홉 건과 나에서 온 세 건이 남는다.","Among the GG reads, nine came from GA and three from AG."],[24,"가에서 GG가 나온 비율은 1%다. GG로 읽힌 기록 중 가에서 온 비율은 75%다.","Of all GA reads, 1% gave GG. Of all reads observed as GG, 75% came from GA."]])
+</script>
+</body></html>

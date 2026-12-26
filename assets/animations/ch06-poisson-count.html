@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>액적 하나에 든 세포 수</title></head>
+<body>
+<noscript><img src="ch06-poisson-count.png" alt="액적 하나에 든 세포 수" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const lambda=1, p=[Math.exp(-lambda)]
+   for(let k=1;k<=2;k++)p.push(p[k-1]*lambda/k)
+   p.push(1-p.reduce((s,x)=>s+x,0))
+   const multi=p[2]+p[3], pct=q=>(q*100).toFixed(1)+'%'
+   const step=D/p.length, baseline=252, scale=64/Math.max(...p)
+   const xs=p.map((_,k)=>M+(k+.5)*step), colors=['#82a9c4',green,coral,coral]
+   const times=[[6,8.6],[8.6,11.8],[12,16.8],[18,22.8]]
+   const wide=N?37:65
+   txt(L('포아송 모형   ·   액적당 평균 세포 수  λ = ','Poisson model   ·   mean cells per droplet  λ = ')+lambda,C,67,13,ink)
+   fade(ph(4,5.9),()=>stroke(M,baseline,R,baseline,'#a7babb',1.2))
+   for(let k=0;k<p.length;k++){
+    const x=xs[k], a=times[k][0], b=times[k][1], rise=ph(a,b)
+    const gather=ph(.1+k*.94,2.9+k*.94)
+    const radius=mix(N?30:42,N?23:26,gather)
+    const y=112+(1-gather)*(k%2?59:47), cx=x
+    const spot=1.42*k
+    const scan=ph(spot,spot+.48)*(1-ph(spot+.92,spot+1.58))+ph(a-.2,a+.8)*(1-ph(b,b+.75))
+    const sum=k>1?ph(23.8+(k-2)*1.5,25.2+(k-2)*1.5)*(1-ph(28.5,29.9)):0
+    fade(scan+sum,()=>dot(cx,y,radius+4,gold))
+    dot(cx,y,radius,'#e9f4f8',colors[k],1.9)
+    // The last specimen illustrates three cells. Its bar includes every K >= 3.
+    for(let j=0;j<k;j++){
+     const d=k===1?.07:k===2?.43:.506, angle=j*2*Math.PI/k-(k===3?Math.PI/2:0)+.13*Math.sin(.75*t+k)
+     cell(cx+radius*d*Math.cos(angle),y+radius*d*Math.sin(angle),radius*.345,green,angle+t*.17)
+    }
+    txt(k===3?'K ≥ '+k:'K = '+k,x,y+radius+mix(17,N?18:15,gather),13,ink)
+    const h=scale*p[k]
+    shape(x-wide/2,baseline-h*rise,wide,h*rise,colors[k],2)
+    fade(ph(b-1.15,b),()=>txt(pct(p[k]),x,baseline-h-13,14,k>1?'#aa4937':ink))
+   }
+   // Extend each reference line from the top of the newly completed bar.
+   const ref=(i,j,y,v)=>fade(v,()=>stroke(xs[i]+wide/2,y,mix(xs[i]+wide/2,xs[j]-wide/2,v),y,gray,1.3,[3,4]))
+   ref(0,1,baseline-scale*p[0],ph(8.6,11.5))
+   fade(1-ph(17,18),()=>ref(1,2,baseline-scale*p[2],ph(13,16.8)))
+   const add=ph(24,28.6), x0=xs[2]-wide/2, x1=xs[3]+wide/2
+   fade(add,()=>{
+    const edge=mix(x0,x1,add)
+    stroke(x0,256,x0,262,coral,1.7);stroke(x0,262,edge,262,coral,1.7)
+    stroke(edge,262,edge,256,coral,1.7)
+   })
+   fade(ph(26.8,29.7),()=>txt('K ≥ 2',(x0+x1)/2,276,13,ink))
+   foot(t<6?L('K는 액적 하나에 든 세포 수다','K counts cells in one droplet'):t<12?'P(K = 0) = P(K = 1) ≈ '+pct(p[0]):t<18?'P(K = 2) = P(K = 1) ÷ 2':t<24?'P(K ≥ 3) = 1 − P(K ≤ 2) ≈ '+pct(p[3]):'P(K ≥ 2) ≈ '+pct(p[2])+' + '+pct(p[3])+' = '+pct(multi))
+   g.restore()
+  }
+ })
+})(["액적 하나에 든 세포 수","Cells in a single droplet"], [[0,"액적당 세포 수가 평균 한 개라고 하자. 액적 하나를 무작위로 골랐을 때 그 안의 세포 수를 K라고 한다.","Suppose the mean is one cell per droplet. Let K be the number of cells in a randomly chosen droplet."],[6,"포아송 모형에서 빈 액적을 뽑을 확률은 약 36.8%다. 세포가 한 개 든 액적을 뽑을 확률도 같다.","Under the Poisson model, an empty droplet and a droplet with one cell each have a probability of about 36.8%."],[12,"세포가 두 개 든 액적을 뽑을 확률은 약 18.4%다. 막대의 높이가 바로 왼쪽 막대의 절반이다.","The probability of two cells is about 18.4%. The third bar is half as tall as the second."],[18,"앞의 세 경우를 빼면 세포가 세 개 이상 든 액적이 남는다. 마지막 액적은 그중 세 개가 든 예다.","The remaining droplets contain at least three cells. The last droplet illustrates the case of three cells."],[24,"세포가 두 개 이상 든 액적을 뽑을 확률은 마지막 두 막대의 높이를 더한 약 26.4%다.","Adding the last two bars gives a probability of about 26.4% for two or more cells."]])
+</script>
+</body></html>

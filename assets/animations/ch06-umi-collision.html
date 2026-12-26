@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네 분자에서 UMI가 겹칠 확률</title></head>
+<body>
+<noscript><img src="ch06-umi-collision.png" alt="네 분자에서 UMI가 겹칠 확률" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const letters=[...'ACGT'], library=letters.flatMap(x=>letters.map(y=>x+y)), count=library.length
+   const distinct=['AC','GT','CA','TG'], repeated=['AC','GT','AC','GT']
+   const m=distinct.length, before=distinct.map((_,i)=>new Set(distinct.slice(0,i)).size)
+   const free=before.map(k=>count-k), fractions=free.slice(1).map(k=>k+'/'+count)
+   const none=free.reduce((p,n)=>p*n/count,1)
+   const percent=x=>(100*x).toFixed(2)+'%'
+   const pairs=repeated.flatMap((u,i)=>repeated.map((v,j)=>({i,j,equal:u===v})).filter(o=>o.i<o.j))
+   const matches=pairs.filter(p=>p.equal), mean=pairs.length/count
+   const width=D*.452, dx=width/letters.length, dy=27, row=i=>116+i*dy
+   const pos=i=>[M+dx*(i%letters.length+.5),row(Math.floor(i/letters.length))]
+   const which=t<6?0:t<11.2?1:t<14.6?2:3
+   const moves=[[1,4.5],[7.7,10.8],[12.1,14.3],[15.6,17.8]].map(([a,b])=>ph(a,b))
+   const different=ph(17.9,18.5), complement=ph(21.4,22.8), example=ph(23.7,25.2)
+   const idX=M+D*.51, tagX=M+D*.61, geneX=M+D*.747, odds=M+D*.919
+   const spacing=N?14:23
+   function tag(s,x,y){
+    for(let j=0;j<s.length;j++){
+     const u=x+(j-.5)*spacing, color=dna[s[j]]
+     shape(u-spacing*.46,y-9,spacing*.92,18,white,3)
+     shape(u-spacing*.46,y-9,spacing*.92,18,color+'30',3,color,1)
+     txt(s[j],u,y,11,ink,'center',spacing-1)
+    }
+   }
+   txt(L('같은 세포  ·  유전자 X  ·  분자 4개','One cell  ·  gene X  ·  four molecules'),C,66,12,teal)
+   txt(L('두 염기 UMI '+count+'가지',count+' two-base UMIs'),M+width/2,90,12,gray)
+   fade(1-clamp(example*2),()=>{
+    txt(L('분자','Molecule'),idX,90,11,gray,'center',D*.094)
+    txt('UMI',tagX,90,11,gray)
+    txt(L('다를 확률','No match'),odds,90,11,gray,'center',D*.16)
+   })
+   fade(clamp(example*2-1),()=>txt(L('두 쌍에서 겹친 예','Example with two matching pairs'),M+D*.743,90,12,gray))
+   const selected=distinct.slice(0,which), used=example>.5?repeated:selected
+   for(const [k,s] of library.entries()){
+    const [x,y]=pos(k), reused=used.includes(s), marked=distinct.indexOf(s)
+    const emphasis=marked<0?0:moves[marked]*(1-example)
+    const tint=reused?violet+'27':'#f3f6f6'
+    shape(x-dx*.48,y-12,dx*.96,24,tint,4,reused?violet:'',1.5)
+    if(emphasis>0&&!reused)fade(emphasis,()=>shape(x-dx*.48,y-12,dx*.96,24,gold+'4a',4,ochre,1.1))
+    tag(s,x,y)
+   }
+   for(const [i,s] of distinct.entries()){
+    const y=row(i), u=moves[i], [sx,sy]=pos(library.indexOf(s))
+    const stride=N?4:8, start=tagX+spacing+5, end=geneX+D*.052
+    txt(i+1,idX,y,12,ink)
+    stroke(start-5,y,end,y,gray,1.6)
+    for(let j=start;j<end;j+=stride)stroke(j,y-5,j,y+5,green,1.4)
+    stroke(start,y-5,end,y-5,teal,2);stroke(start,y+5,end,y+5,teal,2)
+    shape(geneX-8,y-8,16,16,white,3)
+    txt('X',geneX,y,11,teal)
+    shape(tagX-spacing-1,y-10,spacing*2+2,20,white,4,gray+'99',1)
+    if(u>0){
+     const arc=Math.sin(Math.PI*u), x=mix(sx,tagX,u), yy=mix(sy,y,u)-17*arc
+     fade(arc,()=>shape(x-spacing-4,yy-13,2*spacing+8,26,gold,5))
+     if(s===repeated[i])tag(s,x,yy)
+     else{
+      fade(1-clamp(example*2),()=>tag(s,x,yy))
+      fade(clamp(example*2-1),()=>tag(repeated[i],x,yy))
+     }
+    }
+    if(i&&i<=which){
+     fade((1-example)*(1-ph(18,18.35)+ph(20.55,21)),()=>{
+      if(i===which&&t<18)shape(odds-D*.076,y-10,D*.152,20,gold+'68',4)
+      txt(fractions[i-1],odds,y,12,teal)
+     })
+    }
+   }
+   // A collision is an event. Repeated tags in one outcome can create several matching pairs.
+   for(const [k,pair] of matches.entries()){
+    const show=ph(25.1+k*1.3,26.5+k*1.3), x=geneX+D*.067
+    if(show>0){
+     const right=odds+(k?D*.048:-D*.026), y=row(pair.i), bottom=mix(y,row(pair.j),show)
+     const c=k?coral:blue
+     for(const [col,w] of [[white,5],[c,2.2]]){
+      stroke(x,y,right,y,col,w);stroke(right,y,right,bottom,col,w)
+      stroke(right,bottom,mix(right,x,show),bottom,col,w)
+     }
+     fade(show,()=>{
+      for(const j of [pair.i,pair.j])shape(tagX-spacing-3,row(j)-11,spacing*2+6,22,'#ffffff01',4,c,1.7)
+     })
+    }
+   }
+   fade(1-different,()=>{
+    txt(which?L('앞의 UMI와 겹치지 않는 칸','Choices avoiding prior UMIs'):
+     L('첫 분자에 붙을 수 있는 UMI','Choices for the first molecule'),M,230,12,gray,'left')
+    txt(free[which]+L('칸 / ',' of ')+count+L('칸',''),R,230,14,teal,'right')
+    const segment=(D-2*(count-1))/count
+    for(let j=0;j<count;j++){
+     const x=M+j*(segment+2), marker=selected.indexOf(library[j])
+     shape(x,250,segment,12,green,2)
+     if(marker>=0){
+      const begin=[6,11.2,14.6][marker], fill=ph(begin,begin+.75)
+      shape(x,250,segment*fill,12,violet,2)
+     }
+    }
+   })
+   // Copy the conditional probabilities, then take the complement. The denominator
+   // remains 16 even after tags on previous molecules have been observed.
+   const pitch=N?55:81, ty=246, mid=C-.52*pitch+14*(1-complement)
+   const heading=t<22.1?L('네 UMI가 모두 다를 확률','All four UMIs differ'):L('한 쌍 이상 겹칠 확률','At least one matching pair')
+   fade(ph(20.4,20.9)*Math.abs(1-2*complement),()=>txt(heading,C,224,12,gray))
+   for(const [i,f] of fractions.entries()){
+    const u=ph(18.1+i*.52,19.45+i*.52)
+    const x=mid+pitch*(i-1), tx=mix(odds,x,u*u*u), y=mix(row(i+1),ty,1-(1-u)**2)
+    fade(clamp(u*5),()=>{
+     if(i>0)fade(clamp(u*3-2),()=>txt('×',x-pitch/2,ty,14,ink))
+     shape(tx-pitch*.39,y-10,pitch*.78,20,white,3)
+     fade(4*u*(1-u),()=>shape(tx-pitch*.39,y-10,pitch*.78,20,gold+'80',3))
+     txt(f,tx,y,13,teal)
+    })
+   }
+   fade(clamp(2*complement-1),()=>txt('1 −',mid-1.87*pitch,ty,14,ink))
+   const answer=t<22.1?none:1-none
+   fade(ph(20.5,21.2)*Math.abs(1-2*complement),()=>txt('≈ '+percent(answer),mid+2.22*pitch,ty,14,teal))
+   fade(ph(24.6,27.5),()=>txt(L('평균 충돌 쌍 수    ','Mean matching pairs    ')+pairs.length+' × 1/'+count+' = '+mean+L('쌍',''),C,273,13,ink))
+   foot(t<6?L('첫 UMI에는 어떤 서열도 가능하다','Any UMI is possible for the first molecule'):
+    t<18?L('앞의 UMI와 다를 확률    ','Chance of avoiding a match    ')+fractions[which-1]:
+    t<22.1?L('모두 다를 확률은 세 확률의 곱','Multiply all three to avoid a match'):
+    t<25.3?L('적어도 한 쌍이 같을 확률    ','Chance of at least one match    ')+percent(1-none):
+    L('충돌이 일어난 실험 1회  ·  겹친 분자 '+matches.length+'쌍','One experiment with a match  ·  '+matches.length+' matching pairs'))
+   g.restore()
+  }
+ })
+})(["네 분자에서 UMI가 겹칠 확률","Matching UMIs among four molecules"], [[0,"한 세포에서 유전자 X의 네 분자에 UMI가 독립적으로 붙는다고 하자. 16가지가 붙을 확률은 모두 같다.","Suppose four molecules from gene X in one cell receive independent two-base UMIs. All 16 choices are equally likely."],[6,"첫 분자에 AC가 붙었다면 둘째에 붙어도 겹치지 않는 UMI는 15가지다. 둘째에 GT가 붙었다고 하자.","If the first UMI is AC, 15 choices would avoid a match for the second. Suppose the second molecule receives GT."],[12,"셋째에 붙어도 앞의 두 UMI와 겹치지 않는 것은 14가지다. 셋째까지 모두 다르다면 앞의 셋과 다른 UMI는 13가지다.","Fourteen UMIs differ from the first two. If the first three are all distinct, 13 choices for the fourth avoid a match."],[18,"세 확률을 곱하면 네 UMI가 모두 다를 확률이다. 이 값을 1에서 빼면 한 쌍 이상 겹칠 확률이 나온다.","Multiply the three probabilities to find the chance that all four UMIs differ. Subtract it from one to find the chance of any match."],[24,"한 번에 두 쌍이 겹쳐도 충돌이 일어난 실험은 한 번이다. 여섯 쌍이 각각 1/16의 확률로 겹치므로 평균은 6/16쌍이다.","Two matching pairs in one experiment count as one experiment with a match. Across the six pairs the mean is 6/16 matching pairs per experiment."]])
+</script>
+</body></html>

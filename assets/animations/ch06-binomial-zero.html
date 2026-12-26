@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>처음의 분자 수와 0이 나올 확률</title></head>
+<body>
+<noscript><img src="ch06-binomial-zero.png" alt="처음의 분자 수와 0이 나올 확률" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const p=.2,q=1-p, amounts=[2,5,10], x=f=>M+D*f
+   const pct=u=>Number((u*100).toFixed(1))+'%'
+   const power=n=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')
+   const compress=ph(3,5.8), accent=ph(24,27)
+   // The matrix always holds a molecule count. Probabilities belong to the chart below it.
+   const mx=mix(C,x(.213),compress), my=mix(142,93,compress), w=mix(D*.195,D*.105,compress)
+   const h=mix(48,28,compress), barX=x(.48), barWidth=D*.334
+   const records=[2,1,0]
+   fade(1-ph(2.8,3.6),()=>txt(L('발현 행렬','Expression matrix'),C,68,14,ink))
+   txt('X',mx-1.94*w,my,15,teal)
+   for(const [i,value] of records.entries()){
+    const px=mx+(i-1)*w
+    txt(L('가나다','ABC')[i],px,my-h/2-12,12,gray)
+    const v=ph(.45,2.8), hot=value===0
+    shape(px-w/2+1,my-h/2,w-2,h,hot?teal+'20':fog,3)
+    if(hot){
+     shape(px-w/2+1,my-h/2,(w-2)*v,h,green+'55',3)
+     fade(accent,()=>shape(px-w/2+1,my-h/2,w-2,h,gold+'b3',3))
+     shape(px-w/2+1,my-h/2,w-2,h,'transparent',3,teal,1.6)
+    }
+    txt(value,px,my,hot?17:14,hot?teal:gray)
+   }
+   fade(1-compress,()=>{
+    const u=ph(.9,2.6)
+    txt(L('한 분자를 놓칠 확률','Chance of one miss'),C,208,13,gray)
+    fade(u,()=>txt('1 − '+p+' = '+q,C,243,19,teal))
+   })
+   fade(ph(4.65,5.8),()=>{
+    txt(L('한 분자를 놓칠 확률','Chance of one miss'),x(.716),68,12,gray)
+    txt('1 − '+p+' = '+q,x(.716),94,16,teal)
+    stroke(M,119,R,119,fog,1.6)
+    txt(L('처음 분자 수','Initial RNA'),x(.143),134,12,gray)
+    txt(L('모두 놓칠 확률','Chance of missing all'),x(.665),134,12,gray)
+   })
+   const y=r=>166+47*r
+   const strand=(cx,cy,dx,phase,c)=>{
+    const a=u=>2.7*Math.sin(7.1*u+phase)
+    g.beginPath()
+    for(let k=0;k<=20;k++)g.lineTo(cx+dx*(k/20-.5),cy+a(k/20))
+    g.lineWidth=2;g.strokeStyle=c;g.stroke()
+    dot(cx-dx/2,cy+a(0),1.8,c)
+   }
+   for(const [r,n] of amounts.entries()){
+    const start=5.8+r*6, yy=y(r), reveal=ph(start-.45,start+.55), step=4.85/n
+    const prob=q**n, c=[teal,blue,'#795392'][r]
+    const shrink=i=>ph(start+.35+i*step,start+.35+(i+1)*step)
+    // Each missed molecule retains a fraction q of the previous probability.
+    let exponent=0
+    fade(reveal,()=>{
+     shape(M,yy-20,D,40,r%2===0?'#f5f8f8':'#eef3f2',5)
+     txt(n,x(.035),yy,14,ink)
+     for(let j=0;j<n;j++){
+      const k=shrink(j), xx=x(.095+(j%5)*.045), sy=yy+(n>5?(j<5?-7:7):0)
+      const len=Math.min(22,D*.033)
+      if(k===1)exponent++
+      if(k>0&&k<1)shape(xx-len*.58,sy-6.5,len*1.16,13,gold,4)
+      strand(xx,sy,len,j+t*.58,k>.6?gray:c)
+      fade(k,()=>stroke(xx-len*.42,sy+4,xx+len*.42,sy-4,gray,1))
+     }
+     txt(q+power(exponent),x(.386),yy,14,c)
+     shape(barX,yy-7,barWidth,14,'#dce6e6',3)
+     // Only complete factors enter the exponent. Highlight the part about to be removed.
+     const len=barWidth*q**exponent
+     shape(barX,yy-7,len,14,c,3)
+     if(exponent<n){
+      const progress=shrink(exponent)
+      shape(barX+len*(1-p*progress),yy-7,len*p*progress,14,gold,2)
+     }
+     const done=ph(start+5.2,start+5.85)
+     fade(done,()=>txt(pct(prob),R-2,yy,14,ink,'right',D*.17))
+    })
+   }
+   // The same matrix entry is possible for every starting amount.
+   for(const [r,n] of amounts.entries()){
+    const k=ph(24+r*1.67,26.1+r*1.67)
+    if(k>0){
+     const end=barX+barWidth*q**n
+     stroke(end,y(r)-10,end,y(r)+10,ink,1.6)
+     shape(R-D*.17,y(r)+10,D*.164*k,2.5,teal,1)
+    }
+   }
+   if(t<6)foot(L('발현 행렬의 0은 무엇을 뜻할까?','What does a zero mean in the matrix?'))
+   else if(t<12)foot(q+' × '+q+' = '+(q**amounts[0]).toFixed(2))
+   else if(t<24){
+    const n=amounts[t<18?1:2]
+    foot(q+power(n)+' ≈ '+pct(q**n))
+   }else foot(L('처음 '+amounts[2]+'분자여도 행렬에 0이 나올 수 있다','Even '+amounts[2]+' molecules can give a zero'))
+   g.restore()
+  }
+ })
+})(["처음의 분자 수와 0이 나올 확률","Starting amounts and zero counts"], [[0,"X의 RNA를 한 분자씩 독립적으로 검출한다고 하자. 검출 확률이 0.2이면 한 분자를 놓칠 확률은 0.8이다.","Suppose each X molecule is detected independently with probability 0.2. The chance of missing it is 0.8."],[6,"두 분자를 모두 놓쳐야 행렬의 X 행에 0이 적힌다. 0.8에 0.8을 곱하면 0.64다.","Both molecules must be missed for a zero in row X. Multiplying 0.8 by 0.8 gives 0.64."],[12,"다섯 분자가 있을 때는 같은 수를 다섯 번 곱한다. 하나도 검출하지 못할 확률은 약 32.8%다.","With five molecules, multiply five factors of 0.8. The probability of missing all of them is about 32.8%."],[18,"열 분자가 있으면 열 분자를 모두 놓쳐야 한다. 그 확률은 약 10.7%로 줄어든다.","With ten molecules, all ten must be missed. The probability falls to about 10.7%."],[24,"처음에 열 분자가 있었어도 행렬에 0이 적힐 수 있다. 0만 보고 처음 분자 수를 알아낼 수 있을까?","Even ten initial molecules can yield a zero. Can the zero alone tell us how many molecules were present?"]])
+</script>
+</body></html>
