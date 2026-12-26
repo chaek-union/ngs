@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 물방울에서 따로 증폭한 주형을 같은 자리부터 읽는 원리</title>
+</head>
+<body>
+<noscript><img src="ch03-clonal-copy.png" alt="첫째 구슬에는 TTTCA, 둘째 구슬에는 TTTCG가 주형으로 남는다. 판독용 프라이머 끝이 모두 첫 T 앞에 놓여 새 가닥은 각각 AAAGT와 AAAGC로 자란다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {mix, phase, clamp} = motion
+  const ink = '#26383a', teal = '#2d6a6a', gray = '#53696b'
+  const plum = '#835994', blue = '#5c7eb2', gold = '#ffcd48'
+  const color = {A:'#3a8e80', C:blue, G:'#d69614', T:'#d66a54'}
+  const pair = {A:'T', T:'A', C:'G', G:'C'}
+  const complement = seq => [...seq].map(b => pair[b]).join('')
+  const fragments = ['AAAGT', 'AAAGC'].map(original => {
+    // The bead-bound copy is shown 3′ to 5′ from left to right.
+    const template = complement(original)
+    const read = complement(template)
+    const flow = []
+    for (let n = 1; flow.length < read.length; n++) {
+      const supplied = 'TGCA'[(n - 1) % 4]
+      while (supplied === read[flow.length]) flow.push(n)
+    }
+    return {original, template, read, flow}
+  })
+  const cues = [
+    [0, '기름 속 두 물방울에 서로 다른 DNA 조각과 구슬이 하나씩 들어 있다고 해 보자.',
+      'Consider the emulsion PCR used in early Ultima instruments. Suppose each of two droplets in oil contains a different DNA fragment.'],
+    [3.8, 'DNA 끝의 어댑터가 구슬에 고정된 프라이머와 짝을 이룬다. 이 프라이머의 3′ 끝에서 복제본이 자란다.',
+      'An adapter on the DNA pairs with a bead-bound primer. A copy grows from the 3′ end of the primer.'],
+    [8.2, '두 가닥이 떨어져도 복제본은 구슬에 남는다. 프라이머의 5′ 끝이 구슬에 붙어 있기 때문이다.',
+      'The copy stays on the bead when the strands separate. The 5′ end of the primer anchors it to the bead.'],
+    [12, '각 물방울 안에서 복사가 거듭된다. 한 구슬에는 한 조각에서 나온 복제본만 모인다.',
+      'Repeated copying in each droplet leaves copies of just one fragment on each bead.'],
+    [15.6, '물방울을 터뜨려 두 구슬을 모아도 TTTCA와 TTTCG는 서로 다른 구슬에 남는다.',
+      'After the droplets break and the beads are pooled, TTTCA and TTTCG stay on separate beads.'],
+    [18.8, '이제 복제본이 판독의 주형이 된다. 같은 어댑터에 결합한 판독용 프라이머의 3′ 끝이 모두 첫 T 앞에 놓인다.',
+      'The copies now serve as sequencing templates. Primers bind to matching adapters, placing each 3′ end just before the first T.'],
+    [22.4, '첫 A가 붙는 순간은 조금씩 다르다. 여기서는 A 공급이 끝날 때까지 모든 가닥에 A가 세 개씩 들어간다.',
+      'The first A joins at slightly different times. Here all the strands add three A bases by the end of the A flow.'],
+    [26.2, '두 구슬에서 모두 G가 붙는다. 다음 C는 마지막 자리에 G가 있는 둘째 구슬에서만 붙는다.',
+      'Both beads add G. The next C is added only on the second bead, where the last template base is G.'],
+    [29.2, '첫째 구슬에서는 주형의 마지막 A 맞은편에 T가 붙는다. 구슬을 구분하면 AAAGT와 AAAGC를 따로 읽을 수 있다.',
+      'On the first bead, T pairs with the last A. The two bead positions keep the AAAGT and AAAGC reads distinct.']
+  ]
+
+  function paint(p, t, {L, narrow, font}) {
+    const W = narrow ? 350 : 722, H = narrow ? 564 : 322
+    const k = (from, to) => phase(t, from, to)
+    const released = k(15.55, 18.2)
+    const scope = (a, f) => {
+      if (a <= 0) return
+      p.save(); p.globalAlpha *= clamp(a); f(); p.restore()
+    }
+    function label(s,x,y,size=14,c=ink,weight=600,align='center') {
+      p.fillStyle=c; p.textAlign=align; p.textBaseline='middle'
+      p.font=weight+' '+size+'px '+font
+      p.fillText(s,x,y+.4)
+    }
+    function line(x,y,u,v,c=gray,w=1.5) {
+      p.strokeStyle=c; p.lineWidth=w
+      p.beginPath(); p.moveTo(x,y); p.lineTo(u,v); p.stroke()
+    }
+    function pill(x,y,w,h,c,r=3) {
+      if (w<=0 || h<=0) return
+      p.fillStyle=c; p.beginPath(); p.roundRect(x,y,w,h,r); p.fill()
+    }
+    function oval(x,y,rx,ry,fill,edge,lw=1) {
+      p.beginPath(); p.ellipse(x,y,rx,ry,0,0,Math.PI*2)
+      if(fill) { p.fillStyle=fill; p.fill() }
+      if(edge) { p.strokeStyle=edge; p.lineWidth=lw; p.stroke() }
+    }
+    function base(b,x,y,upper,hot=0) {
+      const z=upper?-1:1
+      scope(hot,()=>pill(x-10,y-10,20,20,gold,5))
+      pill(x-8.6,y-8.7,17.2,17.4,'#fff')
+      pill(x-8.6,y-8.7,17.2,17.4,color[b]+'32')
+      line(x-7,y+z*8,x+7,y+z*8,color[b],2.6)
+      label(b,x,y-z,14.5,ink,700)
+    }
+    // The two adapters are abbreviated. A solid primer is distinct from its striped binding site.
+    function adapter(x,y,w) {
+      pill(x,y-3.5,w,7,gray)
+      for(let d=3;d<w-1;d+=5) line(x+d,y-2.3,x+d,y+2.3,'#bbcecc',1.45)
+    }
+    function bonds(x,y,b) {
+      const n = b==='G'||b==='C' ? 3 : 2
+      for(let i=0;i<n;i++) {
+        const xx=x+(i-(n-1)/2)*3.7
+        line(xx,y+9.3,xx,y+14.7,'#769993',1.3)
+      }
+    }
+    function bead(i) {
+      const x=269, r=63
+      const g=p.createRadialGradient(x-22,-27,2,x,0,r)
+      g.addColorStop(0,'#f8fcff'); g.addColorStop(.57,'#dae8f2'); g.addColorStop(1,'#a6c0d7')
+      scope(1,()=>{
+        p.shadowColor='#45688a32'; p.shadowBlur=8; p.shadowOffsetY=4
+        oval(x,0,r,r,g,blue,1.6)
+      })
+      scope(.7,()=>oval(x-20,-29,13,5,'white'))
+      label(L(i?'둘째 구슬':'첫째 구슬',i?'Bead 2':'Bead 1'),x+5,0,14,ink,700)
+    }
+    function drop() {
+      const x=171, y=0
+      const rx=164, ry=116
+      scope(1-released,()=>{
+        // The droplet boundary opens while both bead-bound populations remain in view.
+        const water=p.createLinearGradient(0,-ry,0,ry)
+        water.addColorStop(0,'#d9efef'); water.addColorStop(.5,'#fcfefe'); water.addColorStop(1,'#d0e7e7')
+        oval(x,y,rx,ry,water)
+        const open = Math.PI * k(15.6,17.68)
+        for (const [inset,c,w] of [[0,'#79a8aa',1.6],[4,'#ffffffbe',2.3]]) {
+          p.lineWidth=w; p.strokeStyle=c; p.beginPath()
+          p.ellipse(x,y,rx-inset,ry-inset,0,open,2*Math.PI-open)
+          p.stroke()
+        }
+        p.lineWidth=4; p.strokeStyle='#ffffffcf'; p.beginPath()
+        if (open < 1.88) { p.ellipse(x,y,rx-10,ry-10,0,3.75,4.37); p.stroke() }
+      })
+    }
+    const X = n => 86 + n * 20
+    const Y = n => (n-1) * mix(52,60,released)
+    const flowStart = {4:22.65, 6:26.25, 7:27.85, 9:29.45}
+    function molecule(i) {
+      const {original,template,read,flow} = fragments[i]
+      const bind = k(1.25,3.88), move1=k(8.25,9.75), move2=k(11.65,12.95), leave=k(14.8,15.65)
+      const target = Y(0)+52*(move1+move2)
+      const firstT = k(19.4,20.35) - k(24.8,25.45)
+      const vanish = 1-k(14.98,15.57)
+      const hook = m=>4*m*(1-m)
+      const swing=hook(move1)+hook(move2)
+      const startX = X(0)-10
+      scope(1,()=>{
+        const drift = Math.sin(1.4*t+.8*i)
+        const dx=(i?1:-1)*mix(4,-7,released)
+        p.translate((narrow?4:10+360*i)+(narrow?0:dx), (narrow?161+i*242:161) + (narrow ? .48*dx : 0))
+        p.translate((1-released)*2.2*drift,(1-released)*1.5*Math.cos(1.7*t+i))
+        drop()
+        const zoom = mix(.925,1,released)
+        p.translate(171 + 4*(1-released),-10)
+        p.scale(zoom,zoom)
+        p.translate(-171,0)
+        bead(i)
+        scope(firstT,()=>{
+          pill(startX-2,-81,4,180,gold,2)
+          label(L('첫 T 앞','Before T'),startX,-94,13,teal)
+        })
+        for(let j=0;j<3;j++) {
+          const y=Y(j), a = [4.6,9.88,13.04][j], len=[3.32,1.49,1.5][j]
+          const amplicon = 6 * clamp((t-a)/len)
+          const anchor = 269-Math.sqrt(63*63-y*y)
+          const bound = [k(3.3,3.91)*(1-k(8.08,8.36)), k(9.52,9.8)*(1-k(11.54,11.81)), k(12.76,13.02)*(1-k(14.73,14.94))][j]
+          const sequencing = k(18.96+j*.52+i*.18,20.35+j*.52+i*.18)
+          const adapterDone=clamp(amplicon-5)
+          const left = 178 - Math.min(amplicon,5)*20 - adapterDone*31
+          // A primer is attached at its 5′ end on the right. The new copy grows to the left.
+          line(178,y-9,197,y-9,teal,6.5)
+          line(197,y-9,anchor,y,teal,3.4)
+          oval(anchor,y,3.5,3.5,teal,'white',1.1)
+          const terminal = j===0 ? 1 : k(a-.1,a+.5)
+          scope(terminal,()=>label('5′',anchor+11,y-9,12.5,teal,700))
+          scope(bound,()=>{
+            for(let x=180;x<=197;x+=5) line(x,y-5,x,y+29,'#9bb6b1',1.1)
+          })
+          if(amplicon>0) line(left,y-9,178,y-9,teal,2.5)
+          scope(adapterDone,()=>adapter(47,y-9,26))
+          for(let n=4;n>=0;n--) {
+            const v=clamp(amplicon-(4-n))
+            scope(v,()=>{
+              base(template[n],X(n),y,true,hook(v))
+              scope(bound,()=>bonds(X(n),y,template[n]))
+            })
+          }
+          const inMotion = amplicon > 0 && amplicon < 6
+          const offset = inMotion ? 17 * Math.min(1,amplicon * 3,(6-amplicon) * 3) : 0
+          scope(terminal,()=>label('3′',left-12,y-5-offset,12.5,teal,700))
+          scope(bound*adapterDone,()=>{
+            for(let x=50;x<=71;x+=5) line(x,y-5,x,y+29,'#9bb6b1',1.1)
+          })
+          if (t<18.7) continue
+          // Read primers anchor at the opposite adapter, with their 3′ ends before the first T.
+          const endY=y+33
+          scope(sequencing,()=>{
+            const lift=7*(1-sequencing)
+            for(let x=50;x<=71;x+=5) line(x,y-5,x,endY-4+lift,'#9bb6b1',1.1)
+            line(47,endY+lift,73,endY+lift,plum,6.5)
+            label('5′',34,endY+lift-3,12,plum,700)
+            let tip=73, arriving=0
+            for (let n=0;n<read.length;n++) {
+              const s=flowStart[flow[n]] + (n<3 ? n*.8 : 0) + [0,.34,.13][j] + .07*i
+              const f=k(s,s+.71)
+              if (!f) continue
+              arriving=hook(f)
+              const x=X(n)
+              line(tip,endY,mix(tip,x+9,f),endY,plum,2.5)
+              scope(f,()=>{
+                base(read[n],x,y+24+(1-f)*4,false,hook(f))
+                scope(f,()=>bonds(x,y,template[n]))
+              })
+              tip=mix(tip,x+9,f)
+            }
+            label('3′',tip+12+12*arriving,endY+lift-3,12,plum,700)
+          })
+        }
+        scope(vanish,()=>{
+          // One unbound strand is followed through successive rounds in this droplet.
+          p.translate(-18*(1-bind) - 26*swing + 20*leave, mix(-13,target+24,bind)+4*leave)
+          p.rotate((1-bind)*(-.11+.04*drift)+.028*swing)
+          line(47,9,197,9,gray,2.8)
+          adapter(47,9,26); adapter(178,9,19)
+          scope(1-5*swing-leave,()=>{
+            label('5′',34,5,12.5,gray,700)
+            label('3′',202,-2,12.5,gray,700)
+          })
+          for(let n=0;n<original.length;n++) base(original[n],X(n),0,false)
+        })
+        scope(k(16.94,17.6)*(1-k(18.9,19.4))+k(25.45,26.2),()=>{
+          label(L('판독 주형','Template')+'   3′–'+template+'–5′',171,-91,15,teal,700)
+        })
+        scope(k(26,26.35),()=>{
+          const written=[...read].filter((_,n)=>t>=flowStart[flow[n]]+(n<3?n*.8:0)+1.05+.07*i).join('')
+          label(L('새 가닥','New strand')+'   5′–'+written+'–3′',171,116,15,plum,700)
+        })
+      })
+    }
+
+    p.save()
+    p.clearRect(0,0,W+1,H+1)
+    p.lineCap=p.lineJoin='round'
+    p.fillStyle='#e9eeee';p.fillRect(0,0,W,H)
+    scope(1,()=>{
+      p.shadowColor='#20404426';p.shadowBlur=7;p.shadowOffsetY=2
+      pill(6,6,W-12,H-12,'#fff',12)
+    })
+    scope(1-released,()=>pill(7,7,W-14,H-14,'#faf8f0',11))
+    fragments.forEach((_,i)=>molecule(i))
+    const headings=[
+      [0,'초기 울티마 장비의 에멀션 PCR','Emulsion PCR in early Ultima instruments'],
+      [3.8,'구슬에 고정된 프라이머와 새 가닥','Copying from a bead-bound primer'],
+      [8.2,'물방울마다 따로 늘어나는 복제본','Repeated copying within each droplet'],
+      [15.6,'물방울이 터져도 구슬에 남는 복제본','The copies stay on their beads'],
+      [18.8,'같은 어댑터에 결합하는 판독용 프라이머','Sequencing primers bind matching adapters'],
+      [22.4,'네 번째 플로에서 붙는 A 세 개','Three A bases in the fourth flow'],
+      [26.15,'여섯 번째 플로에서 두 구슬에 붙는 G','Both beads add G in flow six'],
+      [27.7,'일곱 번째 플로에서 둘째 구슬에만 붙는 C','Only bead 2 adds C in flow seven'],
+      [29.2,'아홉 번째 플로에서 첫째 구슬에만 붙는 T','Only bead 1 adds T in flow nine'],
+      [30.9,'구슬마다 따로 증폭한 주형에서 자란 새 가닥','Separate copies and their new strands']
+    ]
+    const [,ko,en]=headings.filter(([s])=>t>=s).pop()
+    label(L(ko,en),W/2,26,narrow?16:18,teal,700)
+    const y=H-24
+    if(t<18.8) {
+      adapter(W/2-123,y,23)
+      label(L('어댑터','Adapter'),W/2-90,y,13,gray,600,'left')
+      line(W/2-4,y,W/2+19,y,teal,5)
+      label(L('증폭용 프라이머','PCR primer'),W/2+28,y,13,teal,600,'left')
+    } else {
+      line(W/2-135,y,W/2-112,y,teal,4)
+      label(L('판독 주형','Template'),W/2-103,y,13,teal,600,'left')
+      line(W/2-20,y,W/2+3,y,plum,5)
+      label(L(t<22.4?'판독용 프라이머':'프라이머와 새 가닥',t<22.4?'Sequencing primer':'Primer and new strand'),W/2+12,y,13,plum,600,'left')
+    }
+    p.restore()
+  }
+
+  conceptAnimation({
+    seconds:32,
+    size:({narrow})=>narrow?[350,564]:[722,322],
+    setup(){},
+    alt:({L})=>L('서로 다른 물방울에서 증폭한 두 구슬에 TTTCA와 TTTCG 주형이 각각 남는다. 같은 어댑터에 판독용 프라이머가 결합해 첫 T부터 읽는다. 첫째 구슬에서 AAAGT가, 둘째 구슬에서 AAAGC가 합성된다.',
+      'Separate droplets yield two beads carrying TTTCA and TTTCG templates. Sequencing primers bind matching adapters so synthesis starts at the first T, producing AAAGT on bead 1 and AAAGC on bead 2.'),
+    caption(t,{L}) {
+      const [,ko,en]=cues.filter(([s])=>t>=s).pop()
+      return L(ko,en)
+    },
+    paint
+  })
+})()
+</script>
+</body>
+</html>

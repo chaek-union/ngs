@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세척과 촬영 뒤에도 DNA에 남는 것</title>
+</head>
+<body>
+<noscript><img src="ch03-dye-cycle.png" alt="한 가닥의 첫 A에서 형광체를 떼어도 AAA와 3′ 수산기는 남는다. 특허에 나온 유라실 유도체에서는 이황화 결합이 끊어지고 연결기가 더 분해되어 짧은 곁가지가 남는다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  // 서열은 본문의 가정이다. 결합 그림은 US 2024/0132955 A1 그림 14A의
+  // 1401, 1402, 1403에서 염기와 연결기만 펼쳐 그린 별도의 화학 예다.
+  const template = 'TTTCA', complement = {A:'T', T:'A', G:'C', C:'G'}
+  const flowOrder = 'TGCA'
+  const strand = []
+  const counts = Array.from({length: 5}, (_, i) => {
+    const base = flowOrder[i % flowOrder.length]
+    const start = strand.length
+    while (complement[template[strand.length]] === base) strand.push(base)
+    return strand.length - start
+  })
+  const nextBase = complement[template[strand.length]]
+  const ink = '#26383a', teal = '#2d6a6a', gray = '#526b6d', pale = '#d3e3e3'
+  const purple = '#825495', plum = '#9670a8', rust = '#99541c', light = '#ffcd48'
+  const baseFill = {A:'#3a8e80', T:'#d66a54', G:'#d69614', C:'#5c7eb2'}
+  const cues = [
+    [0, 'A*AA처럼 첫 A에만 형광체가 달렸다고 해 보자. 표지를 떼기 전에 이미 A가 2개 더 붙었다.'],
+    [3.8, '용액을 바꾸면 쓰이지 않은 dATP가 씻겨 나간다. DNA에 들어간 A와 그 표지는 남는다.'],
+    [7.6, '빛을 비추면 가닥에 남은 표지가 형광을 낸다. 카메라는 같은 구슬의 여러 가닥에서 나온 빛을 함께 받는다.'],
+    [11.7, '울티마 특허 출원에서 유라실에 표지를 단 예를 보자. 연결기의 황 원자 2개가 이황화 결합을 이룬다.'],
+    [15.4, '이황화 결합이 환원되어 끊어지면 형광체가 달린 쪽이 떨어져 나간다. 염기 쪽에는 연결기의 일부가 남는다.'],
+    [19.4, '이 분자에서는 남은 연결기가 다시 분해된다. 유라실에 직접 연결된 짧은 곁가지는 그대로 남는다.'],
+    [23.6, '다시 AAA를 보자. 형광체를 떼어 씻어 낸 뒤에도 마지막 A의 3′ 수산기는 그대로다.'],
+    [27.3, '다음 플로에 공급한 T는 주형의 C와 짝을 이루지 못한다. 구슬이 어둡게 찍혀도 AAA는 남아 있다.'],
+  ]
+  function draw(p, t, {narrow, font}) {
+    const k = (a,b) => phase(t,a,b)
+    const during = (a,b,d=.4) => k(a,a+d) - k(b-d,b)
+    function render(a,fn,x=0,y=0) {
+      if (a <= 0) return
+      p.save(); p.globalAlpha *= clamp(a); p.translate(x,y); fn(); p.restore()
+    }
+    function text(str,x,y,size=14,color=ink,align='center',weight=600) {
+      p.font = weight+' '+size+'px '+font
+      p.textAlign = align; p.textBaseline = 'middle'
+      p.fillStyle = color; p.fillText(str,x,y+.5)
+    }
+    function box(x,y,w,h,r,fill) {
+      p.fillStyle=fill; p.beginPath(); p.roundRect(x,y,w,h,r); p.fill()
+    }
+    function circle(x,y,r,fill) {
+      p.fillStyle=fill; p.beginPath(); p.arc(x,y,r,0,2*Math.PI); p.fill()
+    }
+    function line(x,y,u,v,c=ink,w=1.55) {
+      p.beginPath(); p.moveTo(x,y); p.lineTo(u,v)
+      p.strokeStyle=c; p.lineWidth=w; p.stroke()
+    }
+    function glow(x,y,r,a,c) {
+      render(a,()=>{
+        const gr=p.createRadialGradient(x,y,0,x,y,r)
+        gr.addColorStop(0,'#fff'); gr.addColorStop(.27,c); gr.addColorStop(1,c+'00')
+        circle(x,y,r,gr)
+      })
+    }
+    function star(x,y,r,a=0) {
+      glow(x,y,3.1*r,a,'#da96ff')
+      p.beginPath()
+      for(let i=0;i<16;i++){
+        const angle=i*Math.PI/8, arm=(i%2?.55:1)*r
+        p[i?'lineTo':'moveTo'](x+arm*Math.cos(angle),y+arm*Math.sin(angle))
+      }
+      p.closePath(); p.fillStyle=plum; p.fill()
+      p.lineWidth=1.2; p.strokeStyle=purple; p.stroke()
+      circle(x,y,.29*r,'#fff')
+    }
+    function strandBase(b,x,y,r=14) {
+      const c=baseFill[b]
+      box(x-r,y-r,r*2,r*2,6,'#fff'); box(x-r,y-r,r*2,r*2,6,c+'28')
+      p.lineWidth=1.7; p.strokeStyle=c; p.stroke()
+      text(b,x,y,r+3,ink,'center',700)
+    }
+    function panel(i,title,sub,fn) {
+      render(1,()=>{
+        p.save(); p.shadowColor='#183d3f25'; p.shadowBlur=9; p.shadowOffsetY=2
+        box(0,0,334,350,9,'#fff'); p.restore()
+        text(title,15,22,16,teal,'left',700)
+        text(sub,318,22,12.5,gray,'right')
+        line(14,42,320,42,pale,1.2)
+        fn()
+      },narrow?8:18+352*i,narrow?8+360*i:12)
+    }
+    const excite = during(7.7,11.5,.65)
+    const cut = k(15.7,16.45), dissolve = k(19.9,21.5)
+    const fifth = t >= 25.6
+    // 새 가닥의 당 인산 골격과 염기쌍을 구별한다.
+    function dna() {
+      const position = i => 84+48*i
+      const edge = position(strand.length-1)
+      const active = k(25.7,26.3)
+      const end = during(23.5,26.3)
+      render(active,()=>box(position(strand.length)-19,64,38,49,8,'#ffcd4840'))
+      for(const [y,label,left,right] of [[61,'주형','3′','5′'],[158,'새 가닥','5′','3′-OH']]){
+        const upper=y===61, last=upper?position(template.length-1):edge
+        const color=upper?gray:teal
+        text(label,14,upper?88:132,12.5,color,'left')
+        text(left,27,y,14,color)
+        text('⋯',50,y-1,16,color)
+        line(62,y,last+14,y,color,3)
+        if(!upper)render(end,()=>box(last+15,y-11,51,22,5,light+'99'))
+        text(right,last+19,y,14,color,'left',700)
+        const bases=upper?[...template]:strand
+        bases.forEach((b,i)=>{
+          const x=position(i), sign=upper?1:-1
+          line(x,y,x,y+sign*14,color,2)
+          strandBase(b,x,y+sign*26,13)
+        })
+      }
+      strand.forEach((b,i)=>{
+        const x=position(i)
+        for(const dx of [-2.3,2.3]) line(x+dx,102,x+dx,117,'#88a8a6',1.4)
+      })
+      render(active,()=>{
+        text(nextBase+'를 기다림',229,132,13.5,teal,'left')
+      })
+      // 표지가 첫 A에서 뻗어 나온다. 골격을 가로지르는 부분은 서로 닿지 않는다.
+      const dy=6*Math.sin(1.7*t)*(1-cut)
+      const leave=k(15.9,18.5)
+      const length=(1-dissolve)
+      p.beginPath(); p.moveTo(71,135); p.bezierCurveTo(53,137,52,158,63,173)
+      p.strokeStyle='white'; p.lineWidth=5.4; p.stroke()
+      p.strokeStyle=purple; p.lineWidth=2.2; p.stroke()
+      render(length,()=>{
+        p.beginPath(); p.moveTo(63,173)
+        p.bezierCurveTo(67,184,90,173,96,190+dy)
+        p.strokeStyle=purple; p.lineWidth=2.2; p.stroke()
+      })
+      render(1-k(17.8,18.2),()=>{
+        const long=k(16.2,17.35)
+        const x=96+236*leave, y=190+dy+25*long
+        line(x,y,x+4,y+9,plum,2.2)
+        star(x+6,y+15,12,excite*(.9+.1*Math.cos(7*t)))
+      })
+      render(1-k(14.9,15.45),()=>text('형광체',72,226,12.5,purple))
+      render(k(20.7,21.6),()=>{
+        line(63,178,56,196,'#9270a2',1.1); text('남은 곁가지',55,209,12.5,purple)
+      })
+    }
+    function solution() {
+      const flowing = (start,end,top,bottom) => {
+        const u=k(start,end)
+        if(u<=0 || u>=1)return
+        const x=mix(-90,505,u)
+        const g=p.createLinearGradient(x-152,0,x,0)
+        g.addColorStop(0,'#c4e6e900');g.addColorStop(.7,'#c4e6e958');g.addColorStop(1,'#c4e6e965')
+        for(let i=0;i<5;i++) {
+          const y=top+(bottom-top)*i/4
+          p.beginPath();p.moveTo(x-170,y-2);p.bezierCurveTo(x-99,y+8,x-32,y-8,x+i*8,y)
+          p.lineWidth=5; p.strokeStyle=g;p.stroke()
+        }
+      }
+      const substrate=(b,x,y,tag=false)=>{
+        line(x-41,y,x-9,y,gray,1.5)
+        for(const u of [23,32,41]){circle(x-u,y,4.2,gray);circle(x-u,y,2.85,'#dce9e9')}
+        strandBase(b,x,y,10.5)
+        if(tag){line(x+10,y-3,x+19,y-9,purple,1.6);star(x+23,y-11,8)}
+      }
+      p.save(); p.beginPath(); p.rect(2,172,330,87); p.clip()
+      flowing(3.8,6.95,190,249)
+      flowing(16.35,18.8,190,249)
+      if(t<7) {
+        const drift=Math.sin(t*1.4)
+        for (const [j,x,y] of [[0,183,202],[1,286,233],[2,183,237]]){
+          const u=k(3.9+j*.18,6.6+j*.15)
+          substrate('A',x+210*u+drift*(j+3),y+4*Math.sin(1.8*t+j),j===0)
+        }
+      }
+      if(fifth){
+        const enter=k(25.6,26.95), out=k(27.9,29.55)
+        const x=478-242*enter+181*out, y=231-34*enter+19*out
+        substrate('T',x,y)
+        substrate('T',x+69,y+37)
+        flowing(28.1,29.8,194,247)
+      }
+      p.restore()
+      render(1-k(3.7,4.35),()=>text('남은 dATP',276,185,13,gray))
+      render(during(5.95,7.8),()=>text('세척 뒤에도 남은 표지',207,202,13,teal))
+      render(during(8.1,11.65),()=>{
+        text('형광 촬영',231,205,15,teal)
+        for(let i=0;i<3;i++){
+          const u=(t*.7+i/3)%1
+          render(Math.sin(Math.PI*u),()=>{
+            const x=112+u*69
+            line(x,204+(i-1)*u*24,x+10,204+(i-1)*(u+.14)*24,plum,2.4)
+          })
+        }
+      })
+      render(during(11.65,15.5),()=>text('첫 A에 붙은 표지',223,209,14,purple))
+      render(during(18.55,23.5),()=>text('형광체를 씻어 낸 뒤',216,211,13,teal))
+      render(during(23.5,25.65),()=>text('AAA와 3′-OH가 남는다',221,211,13,teal))
+      render(k(29.05,29.55),()=>text('새로 붙은 T  '+counts[4]+'개',222,213,14,teal))
+    }
+    function camera() {
+      line(14,260,320,260,pale,1.2)
+      text('같은 구슬의',17,290,13,gray,'left'); text('형광 영상',17,309,14,ink,'left',700)
+      for(const [i,x,at] of [[0,153,8.15],[1,262,29.4]]){
+        const seen = k(at,at+.8)
+        text((i+4)+'번째 플로  '+flowOrder[(i+3)%4],x,276,12.5,teal)
+        box(x-32,287,64,49,5,'#e6efee')
+        if(seen===0)text('촬영 전',x,311,12,gray)
+        render(seen,()=>{
+          box(x-32,287,64,49,5,'#152a32')
+          if(!i){
+            glow(x,311,23,.93,'#bb7be2');glow(x,311,13,.95,'#ecb3ff')
+          }
+          const frame=during(at+.34,at+1.44)
+          render(frame,()=>{p.beginPath();p.roundRect(x-32,287,64,49,5);p.lineWidth=2.4;p.strokeStyle=light;p.stroke()})
+        })
+      }
+    }
+    // 염기 쪽에 공유 결합으로 남는 –C≡C–CH₂–NH₂와
+    // 그보다 형광체 쪽에 있는 이황화 결합의 위치를 분리해 보인다.
+    function uracil(){
+      line(28,-9,44,-18);line(44,-18,60,-9);line(60,-9,60,9)
+      line(56,-6,56,6);line(60,9,44,18);line(44,18,28,9);line(28,9,28,-9)
+      line(42,-17,42,-30);line(46,-17,46,-30)
+      line(28,7,15,14.5);line(30,11,17,18.5)
+      line(42,22,31,28)
+      box(21,-16,14,14,2,'white')
+      text('HN',23,-9,12.5);text('O',44,-37,13);text('O',10,20,13)
+      box(38,11,12,14,2,'white');text('N',44,18,12.5);text('당',24,32,12,gray)
+    }
+    function molecule(row) {
+      const split = row===0?0:cut
+      const decay = row===2?dissolve:0
+      const focus = (row===0?during(11.7,14.5):row===1?during(14.5,16.3):0)
+      const kept = row===2 ? k(20,21.25) : 0
+      render(kept,()=>{
+        p.beginPath(); p.moveTo(62,-9);p.lineTo(106,-34);p.lineTo(126,-23)
+        p.lineJoin='round';p.strokeStyle='#e2f2ed';p.lineWidth=19;p.stroke()
+      })
+      uracil()
+      // C5와 곁가지를 잇는 결합은 두 단계 내내 유지된다.
+      line(60,-9,106,-34,teal,2)
+      line(73,-20.5,91,-30.3,teal,1.55);line(77,-13.4,95,-23.2,teal,1.55)
+      line(106,-34,117,-27,teal,1.85)
+      text('N',123,-24,13,teal)
+      if(decay<.5)text('H',123,-11,12.5,teal)
+      else text('H₂',137,-24,13,teal)
+      render(kept,()=>{
+        line(75,-3,75,4,teal,1.1);line(75,4,146,4,teal,1.1);line(146,-3,146,4,teal,1.1)
+        text('남은 곁가지',110,20,12.5,teal)
+      })
+      render(1-phase(decay,0,.5),()=>{
+        line(129,-27,140,-34);line(138,-33,138,-46);line(142,-33,142,-46)
+        text('O',140,-53,13)
+        line(140,-34,150,-28);text('O',156,-25,13)
+        line(162,-28,173,-34);line(173,-34,189,-25);line(189,-25,189,-14)
+        text('S',189,-7,15,rust,'center',700)
+        if(split>0)render(split,()=>text('⁻',197,-11,15,rust))
+      })
+      if(row<2) {
+        const leave=row===1?k(15.85,18.55):0
+        render(focus,()=>line(187,-8,215,6,light+'93',16))
+        render(1-split,()=>line(196,-4,208,2,rust,2))
+        if(!row || split<.9)text('S',189,-7,15,rust,'center',700)
+        render(1-phase(leave,.84,1),()=>{
+          text('S',215,5,15,rust,'center',700)
+          // 물결선은 생략한 연결기 부분이다.
+          p.beginPath(); p.moveTo(222,5)
+          for(let j=0;j<4;j++)p.bezierCurveTo(227+14*j,-4,231+14*j,14,236+14*j,5)
+          p.lineWidth=1.9;p.strokeStyle=purple;p.stroke()
+          star(290,5,12)
+        },135*leave,-12*Math.sin(leave*Math.PI))
+      }
+      if(row===2){
+        render(during(20.55,22.65,.6),()=>{
+          text('CO₂',201,-18,14,gray)
+          text('+',224,-18,14,gray)
+          text('S',246,-26,13,rust)
+          line(242,-20,237,-10,gray);line(237,-10,255,-10,gray);line(255,-10,250,-20,gray)
+        },18+24*decay,-12*decay)
+      }
+    }
+    function chemistry() {
+      text('유라실(U)에 형광체를 연결한 유도체',15,59,13,gray,'left')
+      const lift=k(9,12)
+      const first=208-76*lift
+      const second=218
+      const third=304
+      const stage=(index,y,a)=>{
+        render(a,()=>{
+          render(1,()=>molecule(index),6)
+          if(index===0){
+            text('이황화 결합',223,-39,13,rust,'left')
+            line(232,-30,211,-9,rust,1.05)
+            text('형광체',290,30,12.5,purple)
+            text('절단 전',108,22,13,gray)
+          }
+          if(index===1)render(k(17.4,18.15),()=>{
+            text('환원 직후',108,22,13,gray)
+            text('황이 남는다',244,-23,13,rust)
+          })
+          if(index===2)render(k(22.65,23.25),()=>{
+            text('추가 분해 뒤',234,-18,14,ink)
+            text('유라실에 연결기의',234,4,12.5,gray)
+            text('일부가 남는다',234,22,12.5,gray)
+          })
+        },0,y)
+      }
+      p.save();p.beginPath();p.rect(0,70,334,279);p.clip()
+      render(1-k(9,9.8),()=>{
+        text('염기와 연결기 사이의 결합',16,100,13.5,teal,'left')
+        line(78,113,78,151,teal,1.1);line(78,151,71,192,teal,1.1)
+        text('물결선은 연결기의 일부를 생략한 표시다.',167,296,12.5,gray)
+      })
+      function reveal(index,y,from,to) {
+        const a=k(from,to)
+        render(phase(a,0,.16),()=>{
+          line(170,y-46,318,y-46,pale,1)
+          p.beginPath(); p.rect(0,y-62,334*a,y+45);p.clip()
+          stage(index,y,1)
+        })
+      }
+      reveal(2,third,18.35,19.9)
+      reveal(1,second,12.1,14.5)
+      stage(0,first,1)
+      p.restore()
+    }
+    p.save()
+    p.globalAlpha=1; p.lineJoin='round';p.lineCap='round'
+    p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?726:374)
+    panel(0,'구슬 위의 DNA 한 가닥',fifth?'5번째 플로  T':'4번째 플로  A',()=>{
+      solution(); dna(); camera()
+    })
+    panel(1,'울티마 특허 출원의 연결기','그림 14A의 예',chemistry)
+    p.restore()
+  }
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,726]:[722,374],
+    setup() {}, paint:draw,
+    caption:t=>cues.findLast(([at])=>at<=t)[1],
+    alt:()=> '미반응 dATP를 씻어 낸 뒤 같은 구슬에서 A 플로와 T 플로의 형광을 비교한다. 첫 A의 형광체를 제거해도 AAA와 3′ 수산기는 남는다. 별도로 그린 울티마 특허의 유라실 유도체에서는 연결기의 이황화 결합이 끊어지고 추가 분해 뒤에도 염기에 곁가지가 남는다.'
+  })
+})()
+</script>
+</body>
+</html>

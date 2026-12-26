@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이웃한 형광체의 거리와 소광</title>
+</head>
+<body>
+<noscript><img src="ch03-quenching.png" alt="두 가닥에 각각 U가 두 개씩 붙고 U마다 표지가 하나씩 있다. 형광체끼리 가까워 빛을 내지 않는 경로로 에너지가 더 많이 빠져나가면 형광이 약해진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[
+ [
+  "주형의 A 두 개에 표지 달린 U가 하나씩 짝을 이룬다고 하자. 두 가닥에 들어간 U의 수는 같다.",
+  "Suppose two labeled U bases pair with two template A bases in each example."
+ ],
+ [
+  "두 가닥에 같은 빛을 비춘다. 형광체가 빛을 흡수하면 에너지가 높은 상태가 된다.",
+  "The same illumination excites the dyes in both strands."
+ ],
+ [
+  "흡수한 에너지의 일부를 빛으로 내보내면 형광을 관찰할 수 있다.",
+  "A dye can release part of the absorbed energy as fluorescence."
+ ],
+ [
+  "두 형광체가 가까우면 서로 영향을 줄 수 있다. 빛을 내지 않고 에너지를 주위에 넘기는 경로도 있다.",
+  "Nearby dyes can interact. Energy can also dissipate without light emission."
+ ],
+ [
+  "주황색 곡선은 빛을 내지 않고 에너지를 넘기는 경우를 나타낸다. 두 가닥에서 U와 표지의 수는 그대로다.",
+  "Orange arcs indicate a nonradiative path. Both strands still carry two labels."
+ ],
+ [
+  "빛을 내지 않는 경로를 더 자주 거치면 형광이 약해진다. 밝기만 보면 U가 적게 들어간 것처럼 보일 수 있다.",
+  "More frequent nonradiative decay weakens the signal and may mimic fewer U incorporations."
+ ]
+]
+const alt=["두 가닥에 각각 U가 두 개씩 붙고 U마다 표지가 하나씩 있다. 형광체끼리 가까워 빛을 내지 않는 경로로 에너지가 더 많이 빠져나가면 형광이 약해진다.","Both strands contain two labeled U bases. Close contact between dyes can reduce the fraction of absorbed energy emitted as fluorescence."]
+const ink='#26383a',sea='#2d6a6a',mint='#3a8e80',blue='#5c7eb2',coral='#d66a54',purple='#9470a7',gold='#ffcd48',white='#fff'
+function paint(p,t,{narrow,L,font}){
+ const k=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),e=(a,b)=>{const f=k(a,b);return f*f*(3-2*f)}
+ const mix=(x,y,q)=>x+(y-x)*q
+ function at(x,y,a,f){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;f();p.restore()}
+ const fade=(a,f)=>at(0,0,a,f)
+ function text(s,x,y,sz=14,c=ink,b=600,align='center'){p.font=b+' '+sz+'px '+font;p.textBaseline='middle';p.textAlign=align;p.fillStyle=c;p.fillText(s,x,y)}
+ function line(x,y,X,Y,c=ink,w=1.6,d=[]){p.beginPath();p.moveTo(x,y);p.lineTo(X,Y);p.setLineDash(d);p.strokeStyle=c;p.lineWidth=w;p.stroke();p.setLineDash([])}
+ function circle(x,y,r,fill,stroke,w=1.5){p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fillStyle=fill;p.fill();if(stroke){p.lineWidth=w;p.strokeStyle=stroke;p.stroke()}}
+ function shape(v,fill,c=ink,w=1.6){p.beginPath();v.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();p.fillStyle=fill;p.fill();p.strokeStyle=c;p.lineWidth=w;p.stroke()}
+ function card(x,y,w,h,fn){at(x,y,1,()=>{p.save();p.shadowColor='#18363820';p.shadowBlur=7;p.shadowOffsetY=2;p.beginPath();p.roundRect(0,0,w,h,13);p.fillStyle=white;p.fill();p.restore();fn()})}
+ p.lineCap=p.lineJoin='round'
+ // The two geometries are examples. The photon paths are alternatives, not counts.
+ function wave(x,y,r,angle,c,period,phase){
+  at(x,y,1,()=>{p.rotate(angle);p.beginPath()
+   for(let j=0;j<=r;j++){const h=Math.sin(Math.PI*j/r)*4.5*Math.sin(j*2*Math.PI/period+phase);if(j===0)p.moveTo(0,0);else p.lineTo(j,h)}
+   p.strokeStyle=c;p.lineWidth=2.2;p.stroke()
+   shape([[r+4,0],[r-2,-3],[r-2,3]],c,c,1)
+  })
+ }
+ const attach=e(1,4),absorb=e(5.5,8),glow=e(8,10)*(1-e(11,14)),quiet=e(16,19)
+ for(const i of [0,1]){
+  const close=i===1
+  card(narrow?9:16+350*i,narrow?10+i*299:11,332,286,()=>{
+   text(close?L('서로 가까운 형광체','Dyes close together'):L('서로 떨어진 형광체','Dyes apart'),166,23,16,sea,700)
+   const bases=['A','A'],spacing=69
+   for(const j of [0,1]){
+    const sign=j===0?-1:1,x=166+sign*spacing/2
+    if(j===0){line(69,52,263,52,mint,3);text('3′',55,52);text('5′',277,52)}
+    line(x,52,x,66,mint,2);text(bases[j],x,76,17,mint,700)
+    fade(attach,()=>{for(const d of [-3,3])line(x+d,88,x+d,98,'#a1b3b4',1.5,[2,2])})
+    const offset=27*(1-attach)
+    at(0,offset,.35+.65*attach,()=>{
+     if(j===0){line(69,132,263,132,purple,3);text('5′',55,132);text('3′',277,132)}
+     text('U',x,111,17,'#805796',700);line(x,121,x,132,purple,2)
+     const dx=close?13:68,xx=166+sign*dx,yy=close?173:186
+     p.beginPath();p.moveTo(x+10*sign,112);p.bezierCurveTo(x+sign*34,127,xx+sign*8,149,xx,yy)
+     p.strokeStyle=ink;p.lineWidth=1.9;p.stroke()
+     const excited=glow+e(20,21)*(1-e(22,24))
+     const r=close?19:32
+     fade((close?.13:.5)*e(9,11)+excited*.4,()=>{
+      const grad=p.createRadialGradient(xx,yy,4,xx,yy,r);grad.addColorStop(0,'#68d4b0');grad.addColorStop(1,'#68d4b000');circle(xx,yy,r,grad)
+     })
+     const wobble=close?quiet*1.5*Math.sin(Math.min(t,27)*9):0
+     const fx=xx+sign*wobble
+     shape(Array.from({length:6},(_,l)=>[fx+10*Math.cos(l*Math.PI/3),yy+10*Math.sin(l*Math.PI/3)]),excited>.48?gold:'#c3eee3',sea,2)
+     if(j===0){
+      fade(e(5,6)*(1-e(9,9.5)),()=>{
+       wave(xx-74+absorb*25,yy,31,0,blue,9,Math.min(t,8)*-6)
+       text(L('흡수','Absorb'),xx-53,yy-19,12,blue)
+      })
+     }
+     if(!close || t<15)fade(e(10,12),()=>wave(xx+sign*15,yy+9,39,sign>0?.6:Math.PI-.6,mint,16,-Math.min(t,26)*4))
+     else {
+      fade(1-e(15,17),()=>wave(xx+sign*15,yy+9,39,sign>0?.6:Math.PI-.6,mint,16,-t*4))
+      fade(quiet,()=>{for(const r of [0,1,2]){
+       p.beginPath();p.arc(xx+sign*3,yy,17+r*7,sign>0?-.65:Math.PI-.65,sign>0?.65:Math.PI+.65)
+       p.strokeStyle=coral;p.lineWidth=1.2+(Math.cos(Math.min(t,27)*5-r)*.6+.7);p.stroke()
+      }})
+     }
+    })
+   }
+   const title=t<5?L('주형의 A와 짝을 이루는 U','U pairs with template A'):t<10?L('형광체의 빛 흡수','Light absorption'):close&&t>=15?L('빛을 내지 않는 경로','Nonradiative pathway'):L('형광 방출','Fluorescence emission')
+   text(title,166,233,15,close&&t>=15?'#a54939':sea,700)
+   fade(e(24,26),()=>text(close?L('표지 2개  ·  소광으로 형광 감소','2 labels  ·  Reduced fluorescence'):L('표지 2개  ·  비교 기준','2 labels  ·  Reference'),166,262,14))
+  })
+ }
+}
+conceptAnimation({seconds:30,size:({narrow})=>narrow?[350,607]:[722,308],setup(){},paint,
+ caption:(t,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(t*cues.length/30))]),
+ alt:({L})=>L(...alt)})
+})()
+</script>
+</body>
+</html>

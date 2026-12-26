@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫 A가 붙을 때 두 수산기의 역할</title>
+</head>
+<body>
+<noscript><img src="ch03-primer-oxygen.png" alt="주형 첫 T와 짝지은 A가 프라이머의 3′ 산소에 인산기를 통해 연결되고 새 A의 3′ 수산기는 다음 결합에 쓰인다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[
+ [
+  "주형의 첫 T 맞은편으로 dATP가 들어온다. 파란색 산소는 프라이머의 끝에 있다.",
+  "dATP moves opposite T. The blue oxygen belongs to the primer."
+ ],
+ [
+  "A와 T 사이에는 수소 결합이 생겼다. 프라이머의 산소와 P1 사이는 아직 비어 있다.",
+  "A and T form hydrogen bonds. The primer oxygen is still separate from P1."
+ ],
+ [
+  "활성 부위에서 마그네슘 이온의 도움으로 3′ 수산기가 양성자를 잃는다.",
+  "Magnesium helps the primer hydroxyl lose a proton."
+ ],
+ [
+  "파란 산소가 P1과 결합하면서 P1과 P2 사이 산소가 P1에서 떨어진다.",
+  "The blue oxygen bonds to P1 as the bridging oxygen leaves P1."
+ ],
+ [
+  "P2와 P3는 함께 빠져나간다. 두 가닥을 벌려 보아도 첫 A는 프라이머와 이어져 있다.",
+  "P2 and P3 leave together. Even if the strands separate, A stays attached to the primer."
+ ],
+ [
+  "첫 A의 당에는 3′ 수산기가 있다. 주형과 다시 짝을 지으면 이 산소가 둘째 A의 인산기와 결합한다.",
+  "The new hydroxyl can link to the second nucleotide when the strands pair again."
+ ]
+]
+const alt=["주형 첫 T와 짝지은 A가 프라이머의 3′ 산소에 인산기를 통해 연결되고 새 A의 3′ 수산기는 다음 결합에 쓰인다.","The primer oxygen bonds to the alpha phosphate. The incoming A supplies the next hydroxyl."]
+const ink='#26383a',sea='#2d6a6a',mint='#3a8e80',blue='#5c7eb2',coral='#d66a54',purple='#9470a7',gold='#ffcd48',white='#fff'
+function paint(p,t,{narrow,L,font}){
+ const k=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),e=(a,b)=>{const f=k(a,b);return f*f*(3-2*f)}
+ const mix=(x,y,q)=>x+(y-x)*q
+ function at(x,y,a,f){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;f();p.restore()}
+ const fade=(a,f)=>at(0,0,a,f)
+ function text(s,x,y,sz=14,c=ink,b=600,align='center'){p.font=b+' '+sz+'px '+font;p.textBaseline='middle';p.textAlign=align;p.fillStyle=c;p.fillText(s,x,y)}
+ function line(x,y,X,Y,c=ink,w=1.6,d=[]){p.beginPath();p.moveTo(x,y);p.lineTo(X,Y);p.setLineDash(d);p.strokeStyle=c;p.lineWidth=w;p.stroke();p.setLineDash([])}
+ function circle(x,y,r,fill,stroke,w=1.5){p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fillStyle=fill;p.fill();if(stroke){p.lineWidth=w;p.strokeStyle=stroke;p.stroke()}}
+ function shape(v,fill,c=ink,w=1.6){p.beginPath();v.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();p.fillStyle=fill;p.fill();p.strokeStyle=c;p.lineWidth=w;p.stroke()}
+ function card(x,y,w,h,fn){at(x,y,1,()=>{p.save();p.shadowColor='#18363820';p.shadowBlur=7;p.shadowOffsetY=2;p.beginPath();p.roundRect(0,0,w,h,13);p.fillStyle=white;p.fill();p.restore();fn()})}
+ p.lineCap=p.lineJoin='round'
+ const close=e(.7,5), proton=e(10,13), bond=e(14,17), away=e(16.8,21), loose=e(22,24)*(1-e(25,26.5)), next=e(25,29)
+ const cardAt=(j,f)=>card(narrow?9:16+j*350,narrow?10+j*299:11,332,286,f)
+ const A='#cceee3', T='#f6d5ca', old='#bbd9ff',back='#ecf1f3'
+ function base(x,y,b){
+   circle(x,y,14,({T,A,C:'#d7e5f8',G:'#ecdef8'})[b],ink,1.35)
+   text(b,x,y+1,15)
+ }
+ function pent(x,y){shape([[x-17,y-4],[x,y-15],[x+17,y-4],[x+10,y+14],[x-10,y+14]],back);text(L('당','S'),x,y+1,12)}
+ cardAt(0,()=>{
+   text(L('주형과 프라이머','Template and primer'),166,23,16)
+   let ty=87-28*loose
+   line(43,ty-21,280,ty-21,sea,3)
+   text('3′',28,ty-21);text('5′',297,ty-21)
+   text('…',58,ty)
+   ;[...'TTTCA'].forEach((b,i)=>{let x=100+i*43;line(x,ty-21,x,ty-14,sea,2);base(x,ty,b)})
+   let ay=195-57*close
+   fade(e(4,6)*(1-loose),()=>{for(let dx of [-4,4])line(100+dx,ty+16,100+dx,ay-16,sea,1.7,[2,3])})
+   line(43,159,68,159,ink,3);text('5′',28,159);text('…',56,139)
+   circle(70,159,5,old,blue);line(100,ay+14,100,ay+21,sea,2)
+   line(96,ay+21,117,ay+21,ink,3)
+   circle(92,ay+21,5,gold,ink,1)
+   fade(bond,()=>line(76,159,86,159,blue,3.5))
+   base(100,ay,'A')
+   circle(119,ay+21,5,white,sea,1.7)
+   fade(1-e(25,25.6),()=>text('3′-OH',151,ay+22,13,sea))
+   fade(1-e(4,5),()=>text('dATP',148,ay,14))
+   fade(next,()=>{let h=mix(190,138,next);base(143,h,'A');line(143,h+14,143,h+21,sea,2);line(138,h+21,161,h+21,ink,3);circle(133,h+21,5,gold,ink,1);circle(163,h+21,5,white,sea,1.7);text('3′-OH',194,h+22,13,sea)})
+   fade(e(28,29),()=>{line(124,159,127,159,blue,3);for(let dx of [-4,4])line(143+dx,103,143+dx,122,sea,1.7,[2,3])})
+   fade(e(5,6)*(1-e(21,22)+e(26,27)),()=>{text(L('수소 결합','H bonds'),240,112,14,sea);line(114+e(26,27)*47,112,198,112,sea,1.1)})
+   fade(e(5,6)*(1-e(16,17)),()=>{line(71,169,71,196,blue);text(L('프라이머의 산소','Primer oxygen'),84,210,14,blue)})
+   fade(e(17,18),()=>{line(81,167,81,195,blue);text(L('공유 결합','Covalent bond'),81,209,14,blue)})
+   fade(loose,()=>text(L('가닥을 벌려 본 모습','Strands shown apart'),208,108,13,sea))
+   fade(e(5,6),()=>text(t<15?L('A는 아직 프라이머와 떨어져 있다','A is still separate'):t<17?L('새 결합이 생긴다','A bond forms'):t<25?L('첫 A가 프라이머에 연결됐다','The first A is attached'):L('첫 A의 산소가 둘째 A와 연결된다','The first A links to the second'),166,255,14))
+ })
+ cardAt(1,()=>{
+   text(L('프라이머 끝의 결합 변화','At the primer end'),166,23,16)
+   const x=mix(20,0,close),y=mix(45,0,close)
+   text(L('프라이머','Primer'),47,68,14)
+   pent(35,107);line(51,105,74,105);text('3′',62,88)
+   circle(85,105,11,old,ink);text('O',85,106,14)
+   fade(1-proton,()=>{line(85,116,85,132-proton*12);text(proton>.1?'H⁺':'H',85-proton*22,143+proton*26,14)})
+   at(x,y,1,()=>{
+     pent(228,107);line(228,92,228,80);base(228,65,'A')
+     line(245,105,262,105);text('3′',255,88)
+     circle(273,105,11,white,ink);text('O',273,106);line(284,105,293,105);text('H',301,106,13)
+     line(144,105,162,105);text('O',171,106);line(180,105,211,105);text('5′',195,88)
+     circle(131,105,13,gold,ink);text('P1',131,106)
+     fade(1-bond,()=>line(131,118,131,140,ink,1.8))
+     at(0,away*52,1,()=>{
+       text('O',131,149);line(141,148,159,148);circle(172,148,13,gold,ink);text('P2',172,149)
+       line(185,148,199,148);text('O',208,149);line(217,148,231,148);circle(244,148,13,gold,ink);text('P3',244,149)
+       fade(away,()=>text(L('피로인산','Pyrophosphate'),190,177,14))
+     })
+   })
+   fade(bond,()=>{line(96,105,118,105,blue,3);line(107,97,107,77,blue);text(L('새 결합','New bond'),127,65,13,blue)})
+   fade(e(5,6)*(1-bond),()=>text('α',131,76,16))
+   fade(e(5,6)*(1-e(15,16)),()=>text(t<10?L('파란 산소에 수소가 붙어 있다','The blue O bears a hydrogen'):L('수소가 양성자로 떨어진다','The hydroxyl loses a proton'),166,246,14))
+   fade(e(20,21),()=>{line(273,120,273,132,sea);text(L('새 3′ 끝','New 3′ end'),271,147,14,sea)})
+   fade(e(24,25),()=>text(L('첫 A가 붙은 직후','After adding the first A'),166,263,13,sea))
+ })
+}
+conceptAnimation({seconds:30,size:({narrow})=>narrow?[350,607]:[722,310],setup(){},paint,
+ caption:(t,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(t*cues.length/30))]),
+ alt:({L})=>L(...alt)})
+})()
+</script>
+</body>
+</html>
