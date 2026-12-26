@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 세 번의 판독과 서로 다른 유전형 확률</title></head>
+<body>
+<noscript><img src="ch13-same-reads.png" alt="같은 세 번의 판독과 서로 다른 유전형 확률" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues = [
+  [
+    0,
+    "한 사람에게서 A, A, G를 차례로 읽었다고 하자. 다른 염기로 잘못 읽을 확률은 매번 1%다."
+  ],
+  [
+    5,
+    "G가 스물한 벌에 한 벌이고 난자와 정자가 무작위로 만난다면 AA인 사람은 AG인 사람의 열 배다."
+  ],
+  [
+    10,
+    "그런데 같은 순서로 A, A, G를 읽을 확률은 AG인 사람에게서 약 열세 배 높다."
+  ],
+  [
+    15,
+    "두 확률을 곱하면 그 유전형인 사람을 골라서 이 순서로 읽을 확률이 된다. 세 줄의 값을 더해 보자."
+  ],
+  [
+    20,
+    "세 값을 더한 뒤 AG의 값을 그 합으로 나눈다. A, A, G를 읽은 사람 중 약 56%가 AG다."
+  ],
+  [
+    25,
+    "이번에는 G가 백 벌에 한 벌인 집단에서 똑같이 읽었다고 하자. 처음부터 AA인 사람이 훨씬 많다."
+  ],
+  [
+    30,
+    "이 집단에서는 A, A, G를 읽은 사람 중 약 20%만 AG다. 어느 집단에서 뽑았는지에 따라 답이 달라진다."
+  ]
+]
+  const {phase, mix, clamp} = motion
+  const ink='#26383a', teal='#2d6a6a', gray='#596e70', grid='#d9e4e3', light='#edf5f4'
+  const gold='#ffcd48', blue='#5c7eb2', purple='#9670a8'
+  const base={A:'#3a8e80',G:'#d69614',T:'#d66a54',C:blue}
+  const size = v => v.narrow ? [350,407] : [722,365]
+
+// 한 사람의 유전형을 먼저 고정한 뒤, 같은 위치를 덮은 독립적인 조각을 순서대로 읽는다.
+  const prior=q=>[(1-q)**2,2*q*(1-q),q*q]
+  const sum=a=>a.reduce((x,y)=>x+y,0)
+  const weighted=(seq,q)=>prior(q).map((freq,i)=>{
+    const g=[.01,.5,.99][i]
+    return freq*[...seq].reduce((p,b)=>p*(b==='G'?g:1-g),1)
+  })
+  const prob=(seq,q)=>sum(weighted(seq,q))
+  const ratio=(reads,q)=>reads.reduce((p,seq)=>p*prob(seq,q)/prob(seq,0),1)
+  const cohort=['AAG','AAG',...Array(8).fill('AAA')]
+
+  function paint(c,t,v){
+    const m=v.narrow, [w,h]=size(v), mid=w/2, left=m?21:35, right=w-left
+    const P=(start,end)=>phase(t,start,end)
+    function fade(a,draw){if(a<=0)return; c.save(); c.globalAlpha*=clamp(a);draw();c.restore()}
+    function rect(x,y,b,d,col,r=4){
+      if(b<=0||d<=0)return
+      c.beginPath();c.roundRect(x,y,b,d,Math.min(r,b/2,d/2));c.fillStyle=col;c.fill()
+    }
+    function line(x,y,xx,yy,color=grid,stroke=1){
+      c.lineWidth=stroke;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke()
+    }
+    function txt(str,x,y,fs=m?13:16,color=ink,weight=600,align='center'){
+      c.fillStyle=color;c.font=weight+' '+fs+'px '+v.font;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)
+    }
+    function bases(str,x,y,fs,dx=fs*.81){
+      ;[...str].forEach((b,i)=>txt(b,x+dx*(i-(str.length-1)/2),y,fs,base[b]||gray,800))
+    }
+    function label(str){
+      txt(str,left,m?33:35,m?15:19,ink,750,'left')
+      txt('모의 자료',right,m?33:35,m?11:13,gray,550,'right')
+      line(left,54,right,54)
+    }
+    c.save()
+    c.fillStyle='#e9eeee';c.fillRect(0,0,w,h)
+    c.save();c.shadowBlur=12;c.shadowColor='#233b3a1a';c.shadowOffsetY=4
+    rect(m?7:12,8,w-(m?14:24),h-16,'white',9);c.restore()
+    label('한 사람의 105번을 세 번 읽으면')
+    const colors=[teal,blue,purple], names=['AA','AG','GG'], change=P(25,28.6)
+    const seq='AAG', denominator=21+Math.round(79*change), q=1/denominator
+    const weights=weighted(seq,q), priorP=prior(q), likelihood=weighted(seq,.5).map((p,i)=>p/prior(.5)[i])
+    const posterior=q=>{const a=weighted(seq,q);return a.map(p=>p/sum(a))}
+    const x=p=>left+(right-left)*p, y=i=>147+(m?45:38)*i
+    const gap=m?27:38
+    for(const [i,b] of [...seq].entries()){
+      const k=P(i*.9,i*.9+.8), cx=x(.17)+(i-1)*gap
+      fade(k,()=>{rect(cx-gap*.44,65-8*(1-k),gap*.88,29,light);bases(b,cx,80-8*(1-k),m?18:21)})
+    }
+    fade(P(3,4),()=>txt('G 빈도  1 / '+denominator,x(.75),80,m?15:18,teal,700))
+    const heads=['유전형','고를 확률','읽을 확률','두 값의 곱'], cols=[.06,.29,.605,.895]
+    heads.forEach((str,i)=>fade([1,P(4,5),P(9,10),P(14,15)][i],()=>txt(str,x(cols[i]),114,m?11:14,gray)))
+    for(let i=0;i<3;i++){
+      const yi=y(i), a=P(4.4+i,5.4+i), b=P(9.5+i,10.5+i), d=P(14+i,15+i)
+      const first=priorP[i].toFixed(4), prob=weights[i]
+      bases(names[i],x(.06),yi,m?16:20)
+      fade(a,()=>{
+        rect(x(.18),yi+12,(right-left)*.22*priorP[i],5,colors[i])
+        txt(first,x(.29),yi,m?12:16,ink)
+      })
+      fade(b,()=>{
+        txt('×',x(.44),yi,m?13:16,gray)
+        txt(likelihood[i].toFixed(6),x(.605),yi,m?12:16,ink)
+      })
+      fade(d,()=>{
+        txt(prob<.00001?'<':'=',x(.753),yi,m?13:16,gray)
+        txt(prob<.00001?'0.00001':prob.toFixed(5),x(.895),yi,m?12:16,colors[i],700)
+        rect(x(.79),yi+12,(right-left)*.205*prob/.012,5,colors[i])
+      })
+    }
+    const h0=h-(m?123:110)
+    line(left,h0,right,h0)
+    const pct=n=>Math.round(n*100)+'%'
+    fade(P(18,19),()=>txt('A, A, G를 읽은 사람 중 AG인 비율',left,h0+21,m?13:15,ink,680,'left'))
+    function result(q,yy,p){
+      const pp=posterior(q), span=(right-left)*.57
+      fade(p,()=>{
+        txt('1 / '+Math.round(1/q),left,yy,m?13:16,gray,650,'left')
+        let sx=x(.21)
+        for(let j=0;j<3;j++){
+          const width=pp[j]*span*p
+          rect(sx,yy-11,width,22,colors[j],0)
+          if(width>31)txt(names[j],sx+width/2,yy+1,m?12:14,'#fff',700)
+          sx+=width
+        }
+        txt(pct(pp[1]),right,yy+1,m?16:19,blue,750,'right')
+      })
+    }
+    result(1/21,h0+49,P(19,21))
+    result(q,h0+(m?84:78),P(25,26.5))
+    c.restore()
+  }
+  conceptAnimation({
+    seconds:35, size, setup(){}, paint,
+    caption(t){return cues.findLast(row=>row[0]<=t)[1]},
+    alt(){return "위쪽 계산에서 각 줄의 첫 수는 임의로 고른 사람이 해당 유전형일 확률이다. 여기에 그 사람에게서 A, A, G를 차례로 읽을 확률을 곱한다. 이렇게 구한 세 값 중 AG의 몫은 G가 스물한 벌에 한 벌일 때 약 56%이고 백 벌에 한 벌일 때 약 20%다."}
+  })
+})()
+</script>
+</body></html>

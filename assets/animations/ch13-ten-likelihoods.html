@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>열 사람의 자료가 G 빈도에 보태는 근거</title></head>
+<body>
+<noscript><img src="ch13-ten-likelihoods.png" alt="열 사람의 자료가 G 빈도에 보태는 근거" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues = [
+  [
+    0,
+    "열 사람을 독립적으로 골라 한 자리에서 세 번씩 읽었다고 하자. G가 10%인 집단과 0%인 집단을 비교한다."
+  ],
+  [
+    5,
+    "첫 사람이 AA, AG, GG일 때를 따로 계산한다. 각 경우에 그 사람을 고르고 A, A, G를 읽을 확률을 더한다."
+  ],
+  [
+    10,
+    "세 값을 더한 확률은 G가 0%일 때의 약 3.11배다. 아직 첫 사람이 AG인지 정하지 않았다."
+  ],
+  [
+    15,
+    "둘째 사람에게서도 A, A, G를 읽었다. 같은 비를 한 번 더 곱하면 약 9.65가 된다."
+  ],
+  [
+    20,
+    "셋째 사람부터는 A만 세 번씩 나왔다. 이 결과는 G가 10%일 때보다 0%일 때 더 자주 나온다."
+  ],
+  [
+    25,
+    "A만 나온 사람 한 명을 더할 때마다 약 0.833을 곱한다. G를 못 본 사람들의 결과도 빈도를 판단할 근거가 된다."
+  ],
+  [
+    30,
+    "열 사람의 결과를 함께 얻을 확률은 G가 10%인 집단에서 0%인 집단의 약 2.24배다."
+  ]
+]
+  const {phase, mix, clamp} = motion
+  const ink='#26383a', teal='#2d6a6a', gray='#596e70', grid='#d9e4e3', light='#edf5f4'
+  const gold='#ffcd48', blue='#5c7eb2', purple='#9670a8'
+  const base={A:'#3a8e80',G:'#d69614',T:'#d66a54',C:blue}
+  const size = v => v.narrow ? [350,405] : [722,357]
+
+// 한 사람의 유전형을 먼저 고정한 뒤, 같은 위치를 덮은 독립적인 조각을 순서대로 읽는다.
+  const prior=q=>[(1-q)**2,2*q*(1-q),q*q]
+  const sum=a=>a.reduce((x,y)=>x+y,0)
+  const weighted=(seq,q)=>prior(q).map((freq,i)=>{
+    const g=[.01,.5,.99][i]
+    return freq*[...seq].reduce((p,b)=>p*(b==='G'?g:1-g),1)
+  })
+  const prob=(seq,q)=>sum(weighted(seq,q))
+  const ratio=(reads,q)=>reads.reduce((p,seq)=>p*prob(seq,q)/prob(seq,0),1)
+  const cohort=['AAG','AAG',...Array(8).fill('AAA')]
+
+  function paint(c,t,v){
+    const m=v.narrow, [w,h]=size(v), mid=w/2, left=m?21:35, right=w-left
+    const P=(start,end)=>phase(t,start,end)
+    function fade(a,draw){if(a<=0)return; c.save(); c.globalAlpha*=clamp(a);draw();c.restore()}
+    function rect(x,y,b,d,col,r=4){
+      if(b<=0||d<=0)return
+      c.beginPath();c.roundRect(x,y,b,d,Math.min(r,b/2,d/2));c.fillStyle=col;c.fill()
+    }
+    function line(x,y,xx,yy,color=grid,stroke=1){
+      c.lineWidth=stroke;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke()
+    }
+    function txt(str,x,y,fs=m?13:16,color=ink,weight=600,align='center'){
+      c.fillStyle=color;c.font=weight+' '+fs+'px '+v.font;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)
+    }
+    function bases(str,x,y,fs,dx=fs*.81){
+      ;[...str].forEach((b,i)=>txt(b,x+dx*(i-(str.length-1)/2),y,fs,base[b]||gray,800))
+    }
+    function label(str){
+      txt(str,left,m?33:35,m?15:19,ink,750,'left')
+      txt('모의 자료',right,m?33:35,m?11:13,gray,550,'right')
+      line(left,54,right,54)
+    }
+    c.save()
+    c.fillStyle='#e9eeee';c.fillRect(0,0,w,h)
+    c.save();c.shadowBlur=12;c.shadowColor='#233b3a1a';c.shadowOffsetY=4
+    rect(m?7:12,8,w-(m?14:24),h-16,'white',9);c.restore()
+    label('G 빈도 10%와 0%의 비교')
+    const r=n=>ratio(cohort.slice(0,n),.10), dx=(right-left-27)/10
+    const x=i=>left+16+i*dx, top=m?182:157, foot=h-77
+    const y=value=>foot-value*(foot-top)/10.6, seq=cohort[0]
+    const colors=[teal,blue,purple], parts=weighted(seq,.1), one=prob(seq,0)
+    const move=P(8.9,10)
+    fade(1-move,()=>{
+      txt('첫 사람',mid,85,m?14:18,teal)
+      bases(seq,mid,121,m?25:30,27)
+      for(let i=0;i<3;i++){
+        const cx=left+(i+.5)*(right-left)/3, p=P(3.2+i*1.2,4.4+i*1.2)
+        fade(p,()=>{
+          bases(['AA','AG','GG'][i],cx,165,m?18:22)
+          txt(parts[i].toFixed(8),cx,201,m?13:18,colors[i],700)
+          rect(cx-(m?40:72),219,(m?80:144)*p*parts[i]/.0225,6,colors[i])
+        })
+      }
+      fade(P(6.7,7.5),()=>{
+        txt('G 빈도 10%일 때의 합',mid,259,m?14:17,gray)
+        txt(sum(parts).toFixed(7),mid,294,m?21:25,teal,750)
+      })
+    })
+    const time=i=>i===1?10:i===2?15:20+(i-3)*1.2
+    const step=i=>P(time(i),time(i)+(i<=2?1.6:1))
+    const n=cohort.filter((s,i)=>step(i+1)>.01).length
+    fade(move,()=>{
+      txt('자료를 얻을 확률의 비',left,80,m?13:16,gray,600,'left')
+      txt(r(n).toFixed(2)+'배',right,80,m?20:24,teal,770,'right')
+      if(n>0){
+        const formula=n===1?sum(parts).toFixed(7)+' ÷ '+one.toFixed(6):r(n-1).toFixed(4)+' × '+(r(n)/r(n-1)).toFixed(4)
+        txt(n+'명     '+formula+'  ≈  '+r(n).toFixed(2),mid,116,m?14:18,ink,700)
+      }
+      for(const k of [1,5,10]){
+        line(x(0),y(k),x(10),y(k),k===1?ink:grid,k===1?1.6:1)
+        txt(k,x(0)-6,y(k),m?11:13,gray,550,'right')
+      }
+      cohort.forEach((str,i)=>{
+        const sx=x(i+1), progress=step(i+1), yy=y(r(i+1))
+        fade(.42+.58*progress,()=>{
+          if(i+1===n&&t<30)rect(sx-dx*.45,foot+2,dx*.9,50,'#ffcd4844')
+          txt(i+1,sx,foot+13,m?11:13,gray)
+          bases(str,sx,foot+36,m?11:17,m?8:14)
+        })
+        fade(progress,()=>{
+          const xx=mix(x(i),sx,progress), my=mix(y(r(i)),yy,progress)
+          line(sx,foot,sx,yy,grid)
+          line(x(i),y(r(i)),xx,my,i<2?teal:blue,3)
+          rect(xx-3.7,my-3.7,7.4,7.4,i<2?teal:blue)
+          if(i<2||i===9) txt(r(i+1).toFixed(2),sx+(i===0?-14:i===9?-7:0),yy-16,m?12:16,i<2?teal:blue,750)
+        })
+      })
+    })
+    c.restore()
+  }
+  conceptAnimation({
+    seconds:35, size, setup(){}, paint,
+    caption(t){return cues.findLast(row=>row[0]<=t)[1]},
+    alt(){return "세로축의 1을 지나는 가로선에서는 G 빈도를 10%로 놓아도 0%로 놓아도 지금까지의 결과를 얻을 확률이 같다. 두 사람에게서 A, A, G를 읽고 나면 두 확률의 비가 9.65까지 오른다. 나머지 여덟 사람에게서 A만 읽은 결과를 차례로 곱하면 이 비가 2.24까지 내려온다."}
+  })
+})()
+</script>
+</body></html>

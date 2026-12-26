@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G를 읽은 두 조각이 누구에게서 왔는가</title></head>
+<body>
+<noscript><img src="ch13-whose-reads.png" alt="G를 읽은 두 조각이 누구에게서 왔는가" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues = [
+  [
+    0,
+    "서로 독립적으로 뽑은 열 사람에게서 DNA 조각을 세 개씩 읽었다고 하자. 두 사람에게서 G가 한 번씩 나왔다."
+  ],
+  [
+    5,
+    "첫 사람의 마지막 G와 둘째 사람의 가운데 A를 맞바꿔 보자. 서른 번 중 두 번 G를 읽은 점은 같다."
+  ],
+  [
+    10,
+    "모두 AA라면 어느 쪽이든 두 번 잘못 읽어야 한다. 판독 오류가 매번 독립적으로 생긴다고 가정한다."
+  ],
+  [
+    15,
+    "이번에는 집단에서 G가 10%라고 하자. 둘째 사람이 AG라면 그 사람의 어느 조각이든 G를 읽을 확률은 절반이다."
+  ],
+  [
+    20,
+    "다른 사람의 조각으로 옮겨 가면 유전형부터 다시 따진다. 새로 고른 사람이 AA일 확률은 81%다."
+  ],
+  [
+    25,
+    "각 줄을 얻을 확률을 G가 없는 경우와 비교한다. G를 두 사람에게서 한 번씩 읽은 윗줄에서는 약 2.24배다."
+  ],
+  [
+    30,
+    "아랫줄처럼 한 사람에게서 G가 두 번 나오면 약 44.3배다. 누구에게서 온 조각인지 지우면 이 차이가 사라진다."
+  ]
+]
+  const {phase, mix, clamp} = motion
+  const ink='#26383a', teal='#2d6a6a', gray='#596e70', grid='#d9e4e3', light='#edf5f4'
+  const gold='#ffcd48', blue='#5c7eb2', purple='#9670a8'
+  const base={A:'#3a8e80',G:'#d69614',T:'#d66a54',C:blue}
+  const size = v => v.narrow ? [350,385] : [722,373]
+
+// 한 사람의 유전형을 먼저 고정한 뒤, 같은 위치를 덮은 독립적인 조각을 순서대로 읽는다.
+  const prior=q=>[(1-q)**2,2*q*(1-q),q*q]
+  const sum=a=>a.reduce((x,y)=>x+y,0)
+  const weighted=(seq,q)=>prior(q).map((freq,i)=>{
+    const g=[.01,.5,.99][i]
+    return freq*[...seq].reduce((p,b)=>p*(b==='G'?g:1-g),1)
+  })
+  const prob=(seq,q)=>sum(weighted(seq,q))
+  const ratio=(reads,q)=>reads.reduce((p,seq)=>p*prob(seq,q)/prob(seq,0),1)
+  const cohort=['AAG','AAG',...Array(8).fill('AAA')]
+
+  function paint(c,t,v){
+    const m=v.narrow, [w,h]=size(v), mid=w/2, left=m?21:35, right=w-left
+    const P=(start,end)=>phase(t,start,end)
+    function fade(a,draw){if(a<=0)return; c.save(); c.globalAlpha*=clamp(a);draw();c.restore()}
+    function rect(x,y,b,d,col,r=4){
+      if(b<=0||d<=0)return
+      c.beginPath();c.roundRect(x,y,b,d,Math.min(r,b/2,d/2));c.fillStyle=col;c.fill()
+    }
+    function line(x,y,xx,yy,color=grid,stroke=1){
+      c.lineWidth=stroke;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke()
+    }
+    function txt(str,x,y,fs=m?13:16,color=ink,weight=600,align='center'){
+      c.fillStyle=color;c.font=weight+' '+fs+'px '+v.font;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)
+    }
+    function bases(str,x,y,fs,dx=fs*.81){
+      ;[...str].forEach((b,i)=>txt(b,x+dx*(i-(str.length-1)/2),y,fs,base[b]||gray,800))
+    }
+    function label(str){
+      txt(str,left,m?33:35,m?15:19,ink,750,'left')
+      txt('모의 자료',right,m?33:35,m?11:13,gray,550,'right')
+      line(left,54,right,54)
+    }
+    c.save()
+    c.fillStyle='#e9eeee';c.fillRect(0,0,w,h)
+    c.save();c.shadowBlur=12;c.shadowColor='#233b3a1a';c.shadowOffsetY=4
+    rect(m?7:12,8,w-(m?14:24),h-16,'white',9);c.restore()
+    label('서른 조각에서 읽은 G 두 개')
+    const swapped=cohort.slice()
+    swapped[0]='AAA';swapped[1]='AGG'
+    const dx=(right-left)/10, sp=m?8:14
+    const x=(i,j=1)=>left+dx*(i+.5)+(j-1)*sp
+    const sw=P(5.5,8.7), row1=100,row2=173
+    const names=['두 사람에게 한 번씩','한 사람에게 두 번']
+    const colors=[teal,blue]
+    function lane(k,yy){
+      const p=k?P(3.6,4.8):1
+      fade(p,()=>{
+        txt(k&&sw<1?'두 조각을 맞바꾸면':names[k],k&&sw<1?mid:left,yy-26,m?13:16,colors[k],700,k&&sw<1?'center':'left')
+        const set=k?swapped:cohort
+        txt('G   '+[...set.join('')].filter(a=>a==='G').length+' / '+set.join('').length,right,yy-26,m?13:16,gray,600,'right')
+        cohort.forEach((s,i)=>rect(x(i)-dx*.455,yy-13,dx*.91,27,i<2?light:'#f4f6f7'))
+        cohort.forEach((s,i)=>{
+          ;[...s].forEach((b,j)=>{
+            const moving=k&&((i===0&&j===2)||(i===1&&j===1))
+            const xx=moving?mix(x(i,j),i?x(0,2):x(1,1),sw):x(i,j)
+            const y=yy+(moving?(i?1:-1)*20*Math.sin(Math.PI*sw):0)
+            if(b==='G'&&t>9.5&&t<14)rect(xx-sp*.5,y+8,sp,3,gold)
+            if(moving&&sw>0&&sw<1)rect(xx-sp*.6,y-10,sp*1.2,20,'#fff2bf')
+            bases(b,xx,y+1,m?11:17)
+          })
+        })
+      })
+    }
+    lane(0,row1);lane(1,row2)
+    fade(P(8.5,9.2),()=>line(left,201,right,201))
+    const lower=mid+(m?24:46), change=P(23.5,24.5)
+    fade((1-change)*P(9.8,10.4),()=>{
+      const tr=P(14.1,15)
+      fade(1-tr,()=>{
+        txt('G 빈도 0% · 모두 AA',mid,233,m?15:18,ink,680)
+        txt('A를 맞게 읽은 횟수',left,275,m?13:16,teal,600,'left')
+        txt('28번',right,275,m?17:20,teal,700,'right')
+        txt('G로 잘못 읽은 횟수',left,313,m?13:16,gray,600,'left')
+        txt('2번',right,313,m?17:20,gray,700,'right')
+      })
+      fade(tr,()=>{
+        txt('둘째 사람이 AG라면',mid,224,m?14:17,ink,650)
+        for(let i=0;i<2;i++){
+          const yy=257+i*36
+          rect(left,yy-6,mid-left-17,12,light)
+          rect((left+mid)/2-17,yy-12,19,24,'white')
+          bases('AG'[i],(left+mid)/2-8,yy,m?17:21)
+        }
+        const hits=[0,1,1]
+        hits.forEach((j,i)=>{
+          const k=P(15+i*1.4,16.4+i*1.4), tx=lower+(right-lower)*(i+.5)/3
+          const xx=mix((left+mid)/2-8,tx,k), yy=mix(257+j*36,274,k)+(j?1:-1)*Math.sin(Math.PI*k)*21
+          fade(k,()=>{
+            rect(xx-(m?16:29),yy-3,m?32:58,6,grid)
+            rect(xx-9,yy-12,18,24,'white')
+            bases('AG'[j],xx,yy,m?17:21)
+          })
+        })
+        fade(P(19.6,20.3),()=>txt('새로 고른 사람이 AA일 확률   '+Math.round(100*prior(.1)[0])+'%',mid,335,m?14:17,teal,700))
+      })
+    })
+    fade(change,()=>{
+      txt('자료를 얻을 확률의 비',left,228,m?13:17,ink,650,'left')
+      txt('G 빈도 10%와 0%',right,228,m?11:15,gray,600,'right')
+      const scores=[cohort,swapped].map(set=>ratio(set,.1))
+      scores.forEach((r,i)=>{
+        const yy=261+i*(m?63:51), p=P(24.3+i*4.3,26.1+i*4.3)
+        txt(names[i],left,yy,m?13:15,colors[i],650,'left')
+        rect(left,yy+12,right-left,8,light)
+        rect(left,yy+12,(right-left)*p*r/scores[1],8,colors[i])
+        fade(p,()=>txt(r.toFixed(i?1:2)+'배',right,yy,m?17:20,colors[i],750,'right'))
+      })
+    })
+    c.restore()
+  }
+  conceptAnimation({
+    seconds:35, size, setup(){}, paint,
+    caption(t){return cues.findLast(row=>row[0]<=t)[1]},
+    alt(){return "윗줄과 아랫줄 모두 서른 번 중 두 번 G를 읽었다. 한 사람이 AG라면 그 사람에게서 독립적으로 얻은 조각마다 절반의 확률로 G를 읽는다. 이 모형에서 두 G가 한 사람에게서 나오면 두 사람에게서 하나씩 나왔을 때보다 집단에 G가 있다는 근거가 더 강해진다."}
+  })
+})()
+</script>
+</body></html>
