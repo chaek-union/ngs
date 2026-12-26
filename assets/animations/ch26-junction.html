@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hi-C 인서트에서 연결부를 읽는 경우</title>
+</head>
+<body>
+<noscript><img src="ch26-junction.png" alt="400 bp 인서트의 양 끝에서 150 bp씩 읽는다. 첫째 분자의 연결부는 가운데 100 bp에 있고 둘째 분자의 연결부는 R1 안에 있다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[["서로 다른 분자 2개의 인서트가 각각 400 bp라고 하자. 두 인서트 모두 구간 E와 유전자 X의 프로모터 쪽 DNA가 이어져 있다.","Suppose two different molecules each have a 400 bp insert. Both join DNA from E to DNA from the promoter of gene X."],
+["첫째 분자에서는 E 쪽과 X 쪽이 각각 200 bp다. 왼쪽 끝에서 150 bp를 읽으면 R1에는 E 쪽 서열만 들어간다.","In the first molecule, each side is 200 bp long. R1 covers 150 bp from the left end, all from E."],
+["오른쪽 끝에서 150 bp를 읽으면 R2에는 X 쪽 서열만 들어간다.","R2 covers 150 bp from the right end, all from the promoter side."],
+["첫째 분자의 연결부는 가운데 100 bp 안에 있다. 어느 쪽에서도 이 부분을 읽지 못한다.","The junction of the first molecule lies in the middle 100 bp. Neither read covers it."],
+["둘째 분자에서는 E 쪽이 90 bp다. R1은 E 쪽을 다 읽고 연결부를 지나 X 쪽을 60 bp 더 읽는다.","In the second molecule, R1 covers all 90 bp from E, crosses the junction and continues for 60 bp on the promoter side."],
+["둘째 분자에서도 R2는 X 쪽만 150 bp 읽는다. 가운데 100 bp는 여전히 읽지 못하지만 R1에는 연결부가 보인다.","R2 again covers 150 bp on the promoter side. Both inserts have a 100 bp gap between reads, but only the second R1 spans a junction."]]
+const {phase,clamp}=motion
+const len=400,read=150,gap=len-2*read,junctions=[200,90]
+const ink='#26383a',teal='#2d6a6a',plum='#9670a8',purple='#714f83',gray='#526769'
+const gold='#ffcd48',pale='#dce9e8'
+const size=({narrow})=>narrow?[350,561]:[722,290]
+function paint(p,t,view){
+  const {narrow,L,font}=view
+  const step=(a,b)=>phase(t,a,b)
+  function fade(alpha,draw){
+    if(alpha<=0)return
+    p.save();p.globalAlpha*=clamp(alpha);draw();p.restore()
+  }
+  function text(s,x,y,n=14,c=ink,align='center',weight=600){
+    p.font=weight+' '+n+'px '+font;p.textAlign=align;p.textBaseline='middle'
+    p.fillStyle=c;p.fillText(s,x,y)
+  }
+  function line(x,y,u,v,c,w=1.4){
+    p.beginPath();p.moveTo(x,y);p.lineTo(u,v);p.strokeStyle=c;p.lineWidth=w;p.stroke()
+  }
+  function fill(x,y,w,h,c,r=0){
+    p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()
+  }
+  const x=a=>18+296*a/len
+  p.save()
+  p.fillStyle='#e9eeee';p.fillRect(0,0,...size(view))
+  junctions.forEach((cut,i)=>{
+    p.save();p.translate(narrow?9:20+i*350,narrow?9+i*276:13)
+    p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+    fill(0,0,332,264,'#fff',9);p.restore()
+    text(L('분자 '+(i+1),'Molecule '+(i+1))+'   '+len+' bp',17,23,16,teal,'left',700)
+    text(L('모의 자료','Simulated data'),315,23,12,gray,'right',500)
+    line(16,42,316,42,pale)
+    const left= i ? step(20,24.5) : step(5,9.5)
+    const right= i ? step(25,28) : step(10,13.5)
+    const uncovered= i ? step(28,29) : step(14,15)
+    const a=x(read),b=x(len-read),j=x(cut)
+    // The two inserts keep their original junctions throughout the comparison.
+    fade(uncovered,()=>{
+      fill(a,93,b-a,72,'#edf1f1')
+      for(const z of [a,b])line(z,93,z,165,'#a6baba',1)
+    })
+    const sides=[[0,cut,teal],[cut,len,plum]]
+    for(const [start,end,color] of sides){
+      const source=start?L('X의 프로모터 쪽','Promoter of X'):L('E 쪽','E')
+      text(source+'  '+(end-start)+' bp',x((start+end)/2),82,13,start?purple:teal)
+      for(let k=start+2.5;k<end;k+=5)line(x(k),102,x(k),115,color+'95',1.15)
+      for(const y of [102,115])line(x(start),y,x(end),y,color,2.8)
+    }
+    line(j,96,j,121,ink,2.2)
+    text(L('연결부','Junction'),j,59,13,ink)
+    p.setLineDash([3,4])
+    line(j,70,j,96,gray,1.2)
+    line(j,122,j,159,gray,1.2)
+    p.setLineDash([])
+    // Each read extends from its own end. Clip its shape to the two DNA segments.
+    function drawRead(f,d,name){
+      if(!f)return
+      const begin=d>0?0:len
+      const count=Math.round(f*read)
+      const tip=x(begin+d*count),base=x(begin)
+      const tail=tip-d*Math.min(9,Math.abs(tip-base))
+      const y=150
+      if(f<1)fill(tip-3,97,6,64,gold+'b0',2)
+      p.save()
+      p.beginPath();p.moveTo(base,y-4);p.lineTo(tail,y-4);p.lineTo(tail,y-9)
+      p.lineTo(tip,y);p.lineTo(tail,y+9);p.lineTo(tail,y+4);p.lineTo(base,y+4)
+      p.closePath();p.clip()
+      for(const [u,v,c] of sides)fill(x(u),y-10,x(v)-x(u),20,c)
+      p.restore()
+      const cx=x(begin+d*read/2)
+      text(name+'   '+count+' bp',cx,180,14)
+      const e=d>0?Math.min(cut,count):Math.max(0,cut-(len-count))
+      const promoter=count-e
+      const values=[e?'E '+e:'',promoter?'X '+promoter:''].filter(Boolean)
+      if(count)text(values.join(' + '),cx,201,13,gray)
+    }
+    drawRead(left,1,'R1');drawRead(right,-1,'R2')
+    fade(uncovered,()=>{
+      text(gap+' bp',166,180,13,gray)
+      text(L('읽지 않음','Unread'),166,201,12,gray)
+    })
+    line(16,219,316,219,pale)
+    fade(step(i?24.3:15,i?25.2:16),()=>{
+      text(cut<read ? L('R1이 연결부를 지난다','R1 crosses the junction')
+                    : L('연결부가 두 read 사이에 있다','The junction lies between the reads'),166,239,15,teal)
+    })
+    p.restore()
+  })
+  p.restore()
+}
+conceptAnimation({
+ seconds:31, size, setup(){}, paint,
+ caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/5))]),
+ alt:({L})=>L("400 bp 인서트 2개를 양쪽에서 150 bp씩 읽는다고 하자. 첫째 분자는 E 쪽과 X의 프로모터 쪽이 각각 200 bp여서 연결부가 읽히지 않는다. 둘째 분자의 R1에는 E 쪽 90개와 X 쪽 60개가 들어간다. R2는 두 분자 모두 X 쪽에서 150개를 읽는다.","Consider two 400 bp inserts with 150 bp reads from each end. The first junction lies halfway along the insert, in the unread 100 bp. In the second insert, R1 spans 90 bases from E and 60 from the promoter of X. Both R2 reads cover 150 bases on the promoter side.")
+})
+})()
+</script>
+</body>
+</html>

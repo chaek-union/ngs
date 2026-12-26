@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hi-C에서 한 점과 한 줄을 구별하는 방법</title>
+</head>
+<body>
+<noscript><img src="ch26-background.png" alt="E행 X열의 30쌍은 첫 지도에서 가로와 세로 이웃 평균의 6배다. 둘째 지도에서는 가로 이웃도 모두 30쌍이다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix} = motion
+  const ink='#26383a', teal='#2d6a6a', pale='#dce9e8', gray='#526769'
+  const blue='#40669e', violet='#805694', coral='#d66a54', gold='#ffcd48'
+  const size=({narrow}) => narrow ? [350,524] : [722,274]
+  const E=4, X=12, target=30, base=5, offsets=[-2,-1,1,2]
+  const indices=Array.from({length:17},(_,i)=>i)
+
+  // Outside the selected window the full map includes the reflected counts.
+  function count(stripe,i,j) {
+    const a=Math.min(i,j), b=Math.max(i,j)
+    if (a===E && (stripe ? Math.abs(b-X)<=2 : b===X)) return target
+    return [36,22,12,8][b-a] ?? base
+  }
+
+  function paint(c,time,view) {
+    const {narrow,L,font}=view
+    const t=(a,b)=>phase(time,a,b)
+    function fade(f,draw) {
+      if(f<=0) return
+      c.save()
+      c.globalAlpha*=f
+      draw()
+      c.restore()
+    }
+    function label(s,x,y,px=14,color=ink,align='center',weight=600) {
+      c.textAlign=align
+      c.textBaseline='middle'
+      c.font=weight+' '+px+'px '+font
+      c.fillStyle=color
+      c.fillText(s,x,y)
+    }
+    function rect(x,y,w,h,r,color,width=0) {
+      c.beginPath()
+      c.roundRect(x,y,w,h,r)
+      if(width) {c.strokeStyle=color; c.lineWidth=width; c.stroke()}
+      else {c.fillStyle=color; c.fill()}
+    }
+    function rule(x,y,x2,y2,color,width=1) {
+      c.beginPath()
+      c.moveTo(x,y)
+      c.lineTo(x2,y2)
+      c.lineWidth=width
+      c.strokeStyle=color
+      c.stroke()
+    }
+    c.fillStyle='#e9eeee'
+    c.fillRect(0,0,...size(view))
+    const zoom=t(2.2,5.1), numbers=t(4.5,5.3)
+    const span=155, tile=mix(span/indices.length,span/5,zoom)
+    const left=32, top=69
+    const x=j=>left+mix((j+.5)*span/indices.length,(j+.5-(X-2))*span/5,zoom)
+    const y=i=>top+mix((i+.5)*span/indices.length,(i+.5-(E-2))*span/5,zoom)
+    const right=258
+
+    for(const stripe of [false,true]) {
+      c.save()
+      c.translate(narrow?9:20+350*Number(stripe),narrow?9+258*Number(stripe):13)
+      c.save()
+      c.shadowColor='#2040442b'
+      c.shadowBlur=8
+      c.shadowOffsetY=2
+      rect(0,0,332,248,9,'#fff')
+      c.restore()
+      label(stripe?L('한 줄이 진한 지도','A dark row'):L('한 점이 진한 지도','A dark spot'),16,22,16,teal,'left')
+      label(L('모의 자료 (리드 쌍)','Simulated read pairs'),316,22,12,gray,'right',500)
+      rule(16,41,316,41,pale,1.3)
+      label('X',x(X),56,14,violet)
+      label('E',17,y(E),14,blue)
+
+      c.save()
+      c.beginPath()
+      c.rect(left,top,span,span)
+      c.clip()
+      for(const i of indices) for(const j of indices) {
+        if(Math.abs(x(j)-left-span/2)>=(span+tile)/2 || Math.abs(y(i)-top-span/2)>=(span+tile)/2) continue
+        const value=count(stripe,i,j), gap=mix(.45,1.35,zoom)
+        const side=tile-2*gap
+        const cell=(color)=>rect(x(j)-side/2,y(i)-side/2,side,side,2*zoom,color)
+        cell(pale)
+        fade(Math.min(1,(value-base)/(target-base)),()=>cell(teal))
+        fade(numbers,()=>label(value,x(j),y(i)+.5,14,value>=target?'#fff':ink,'center',value>=target?700:500))
+      }
+      fade(t(.3,1.3)*(1-t(4.6,5.1)),()=>{
+        rect(x(X)-tile*2.5,y(E)-tile*2.5,tile*5,tile*5,1,coral,2.3)
+      })
+      c.restore()
+      const present=t(4.9,5.7)
+      fade(present,()=>rect(x(X)-tile/2+2,y(E)-tile/2+2,tile-4,tile-4,3,coral,2.3))
+
+      fade(1-t(5.1,5.9),()=>{
+        label(L('E행 X열','Row E, column X'),right,116,14,teal)
+        label(L(target+'쌍',target+' pairs'),right,146,22)
+        label(L('5 × 5칸 확대','5 × 5 pixels'),right,178,12,gray)
+      })
+
+      for(const column of [false,true]) {
+        const start=column?18:6
+        const color=column?violet:blue, yy=column?162:71
+        const others=offsets.map(k=>column?[E+k,X]:[E,X+k])
+        const done=t(start+3.9,start+4.6)
+        const strength=column?1:1-.65*t(17.6,18.2)+.65*t(23.3,24)
+        const values=[]
+        for(const [index,[i,j]] of others.entries()) {
+          const at=start+.85*index, selected=t(at,at+.45)
+          const value=count(stripe,i,j)
+          if(time>=at+.2) values.push(value)
+          fade(strength*selected,()=>{
+            rect(x(j)-tile/2,y(i)-tile/2,tile,tile,3,color,1.8)
+          })
+          if(time>=at+.2 && time<at+.95) {
+            rect(x(j)-13,y(i)-13,26,26,3,gold)
+            label(value,x(j),y(i)+.5,15,ink)
+          }
+        }
+        fade(t(start,start+.5),()=>{
+          label(column?L('X열 이웃 평균','Column neighbors'):L('E행 이웃 평균','Row neighbors'),right,yy,13,color)
+          if(values.length<others.length || time<start+3.6) {
+            label(values.join(' + '),right,yy+24,14)
+          } else {
+            const total=values.reduce((a,b)=>a+b,0), mean=total/values.length
+            label(total+' ÷ '+values.length+' = '+mean,right,yy+24,15)
+            fade(done,()=>label(target+' ÷ '+mean+' = '+L((target/mean)+'배',(target/mean)+'×'),right,yy+49,16,color))
+          }
+        })
+      }
+      fade(t(17.8,18.4),()=>rule(201,141,315,141,pale,1.4))
+      c.restore()
+    }
+  }
+
+  const cues=[["두 접촉 지도에서 대각선과 멀리 떨어진 E행 X열에 각각 리드가 30쌍씩 있다고 해 보자.","Suppose both maps show 30 read pairs in row E, column X, far from the diagonal."],
+    ["E행에서 가운데 칸은 빼고 왼쪽 2칸과 오른쪽 2칸의 접촉 수를 더해 4로 나눈다.","In row E, skip the center. Add the counts in the two pixels on each side and divide by four."],
+    ["첫 지도에서 30쌍은 가로 이웃 평균의 6배다. 둘째 지도에서는 같은 행의 이웃도 모두 30쌍이다.","In the first map, 30 pairs is six times the mean of the horizontal neighbors. In the second, all four neighbors have 30 pairs."],
+    ["X열에서 가운데 칸의 위아래로 2칸씩 고르면 두 지도 모두 4칸의 평균이 5쌍이다.","In column X, the two pixels above and the two below the center average five pairs in both maps."],
+    ["첫 지도에서만 가운데 칸의 접촉 수가 두 방향 모두 이웃 평균의 6배다. 이 비교만으로 피크를 판정할 수는 없다.","Only the spot has six times the mean of its neighbors in both directions. This comparison alone cannot establish a peak."]]
+  conceptAnimation({
+    seconds:30, size, setup(){}, paint,
+    caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/6))]),
+    alt:({L})=>L("E행 X열의 30쌍은 첫 지도에서 가로와 세로 이웃 평균의 6배다. 둘째 지도에서는 가로 이웃도 모두 30쌍이다.",
+      "Both centers have 30 contacts. The first is sixfold above both neighbor means. The second matches its row neighbors and is sixfold above its column neighbors.")
+  })
+})()
+</script>
+</body>
+</html>
