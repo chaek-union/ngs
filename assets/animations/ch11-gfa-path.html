@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GFA에서 선택한 경로와 FASTA</title>
+</head>
+<body>
+<noscript><img src="ch11-gfa-path.png" alt="GFA에서 선택한 경로와 FASTA" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function show(title,cues,seconds,draw) {
+  const {clamp,phase,mix}=motion
+  const ink='#26383a',teal='#2d6a6a',gray='#50696a',mist='#e9eeee',white='#fff'
+  const green='#3a8e80',blue='#5c7eb2',ochre='#d69614',coral='#d66a54',purple='#9670a8',gold='#ffcd48'
+  const dye={A:green,C:blue,G:ochre,T:coral}
+  const comp=s=>[...s].map(c=>({A:'T',T:'A',G:'C',C:'G'})[c]).join('')
+  const rc=s=>[...comp(s)].reverse().join('')
+  const height=369
+  conceptAnimation({
+    seconds,
+    size:({narrow})=>[narrow?350:722,height],
+    setup(){},
+    alt:({L})=>[L(...title),...cues.map(([,a,b])=>L(a,b))].join(' '),
+    caption(t,{L}){const [,a,b]=cues.filter(([s])=>s<=t).at(-1); return L(a,b)},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722,C=W/2,M=N?22:38,R=W-M
+      const p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){
+        if(v<=0)return
+        g.save();g.globalAlpha*=clamp(v);fn();g.restore()
+      }
+      function line(x,y,X,Y,color=gray,w=1,dash=[]){
+        g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.setLineDash(dash)
+        g.lineWidth=w;g.strokeStyle=color;g.stroke();g.setLineDash([])
+      }
+      function rect(x,y,w,h,fill,r=4,edge='',lw=1.4){
+        if(w<=0||h<=0)return
+        g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+        if(fill){g.fillStyle=fill;g.fill()}
+        if(edge){g.lineWidth=lw;g.strokeStyle=edge;g.stroke()}
+      }
+      function txt(s,x,y,size=14,col=ink,align='center',weight=600,max=W-2*M,face=font){
+        g.textAlign=align;g.textBaseline='middle'
+        g.fillStyle=col;g.font=weight+' '+(size+(N?0:2))+'px '+face
+        g.fillText(s,x,y+.5,max)
+      }
+      function base(b,x,y,d,lit=false){
+        const w=Math.min(d-4,41),h=Math.min(d-3,30)
+        if(lit)rect(x-w/2-3,y-h/2-3,w+6,h+6,gold,7)
+        rect(x-w/2,y-h/2,w,h,white,4)
+        rect(x-w/2,y-h/2,w,h,dye[b]+'30',4,dye[b])
+        txt(b,x,y,Math.max(12,Math.min(16,h*.64)),ink,'center',720)
+      }
+      function seq(s,x,y,d,lit=()=>false){
+        for(let i=0;i<s.length;i++)base(s[i],x+d*i,y,d,lit(i))
+      }
+      function bracket(a,b,y,word,col=teal,up=1){
+        line(a,y,b,y,col,1.4)
+        for(const x of [a,b])line(x,y,x,y-5*up,col,1.4)
+        txt(word,(a+b)/2,y+14*up,13,col)
+      }
+      function result(word){
+        rect(16,height-54,W-32,38,'#ecf5f3',7)
+        txt(word,C,height-35,14,teal,'center',720,W-47)
+      }
+      g.save()
+      g.lineCap=g.lineJoin='round'
+      g.fillStyle=mist;g.fillRect(0,0,W,height)
+      g.save();g.shadowColor='#26383a24';g.shadowBlur=6;g.shadowOffsetY=2
+      rect(7,6,W-14,height-13,white,11)
+      g.restore()
+      txt(L(...title),M,28,15,ink,'left',720,W-2*M-94)
+      txt(L('모의 데이터','Simulated data'),R,28,11,gray,'right',500)
+      line(M,48,R,48,mist,2);line(M,48,mix(M,R,t/seconds),48,teal,2)
+      draw({t,N,L,W,C,M,R,p,fade,mix,line,rect,txt,base,seq,bracket,result,comp,rc,
+            ink,teal,gray,mist,white,green,blue,coral,purple,gold})
+      g.restore()
+    }
+  })
+})(["GFA에서 선택한 경로와 FASTA","A GFA path written as FASTA"],[
+  [
+    0,
+    "GFA 파일에 세 서열을 적었다고 하자. left 뒤에 붙일 수 있는 서열이 두 개다.",
+    "Suppose a GFA file contains three segments. Two can follow the segment named left."
+  ],
+  [
+    5,
+    "첫 L 행에서 upper 뒤에 마이너스 기호가 있다. TCAGG의 마지막 G부터 짝이 되는 염기를 적는다.",
+    "The first L line has a minus sign after upper. Work backwards from the last G of TCAGG and write the complementary bases."
+  ],
+  [
+    11,
+    "3M은 세 자리씩 나란히 맞추라는 표시다. 실제로 비교해 보니 세 자리 모두 CCT로 일치한다.",
+    "The 3M field aligns three positions. Here all three bases match when we compare them."
+  ],
+  [
+    16,
+    "둘째 L 행에서 lower는 기록한 그대로 읽는다. 이쪽도 CCT가 겹치지만 그 뒤에는 TC가 온다.",
+    "The second L line uses lower as written. It also overlaps at CCT, but the next two bases are TC."
+  ],
+  [
+    21,
+    "P 행의 path1은 첫 연결을 따른다. 겹친 CCT를 한 번만 쓰고 오른쪽에 GA를 붙인다.",
+    "The P line selects the first link for path1. Copy CCT once and append GA."
+  ],
+  [
+    26,
+    "FASTA의 path1을 읽으면 일곱 염기를 알 수 있다. 다른 경로는 GFA의 둘째 L 행에서 찾을 수 있다.",
+    "The FASTA record contains seven bases. The second L line in the GFA preserves the other connection."
+  ]
+],31,({t,N,L,W,C,M,R,p,mix,fade,line,rect,txt,base,seq,result,rc,teal,gray,ink,blue,gold,mist})=>{
+    const left='AACCT',upper='TCAGG',lower='CCTTC',overlap=3
+    const oriented=rc(upper),start=left.length-overlap,path=left+oriented.slice(overlap)
+    const d=N?31:47,x=i=>C+(N?33:65)+(i-3)*d
+    const records=['S   left   '+left,'S   upper  '+upper,'S   lower  '+lower,
+                   'L   left   +  upper  -  3M','L   left   +  lower  +  3M','P   path1  left+,upper- 3M']
+    const active=t<5?Math.floor(t/1.67):t<16?3:t<21?4:5
+    const w=N?9.4:12,x0=C-13*w
+    records.forEach((s,i)=>{
+      const y=65+17.5*i
+      if(i===active)rect(x0-7,y-8.5,26*w+14,17,'#ffcd486b',3)
+      for(let j=0;j<s.length;j++){
+        const col=i===active?ink:i>=3?teal:gray
+        txt(s[j],x0+(j+.5)*w,y,13,col,'center',i===active?730:540,w,'Menlo,monospace')
+      }
+    })
+    line(M,165,R,165,mist,1.4)
+    const label=(s,y,col=gray)=>txt(s,M,y,13,col,'left',650,66,'Menlo,monospace')
+    label('left+',191)
+    seq(left,x(0),191,d)
+    label('upper-',234,teal)
+    const move=p(10.8,13.3)
+    for(let i=0;i<upper.length;i++){
+      const q=p(5+i,6+i)
+      fade(3*q,()=>base(oriented[i],mix(x0+(11+upper.length-i-.5)*w,x(i+start*move),q),mix(82.5,234,q),d))
+    }
+    fade(p(13,14),()=>rect(x(start)-d/2-1,173,d*overlap+2,79,'',5,teal,2))
+    fade(p(16,18.5),()=>{
+      label('lower+',284)
+      const a=p(16,18.5)
+      seq(lower,x(start*a),284,d)
+      fade(p(18.4,19.1),()=>rect(x(start)-d/2-1,266,d*overlap+2,36,'',5,gray,1.6))
+    })
+    fade(p(21,22),()=>rect(x(5)-d*.5,216,2*d,36,'',5,teal,2.3))
+    if(t<21)result(t<5?L('S    서열 세 개','S    Three segments'):
+                    t<11?upper+'    →    '+oriented:t<16?L('세 자리 정렬    CCT','Three aligned bases    CCT'):L('CCT 다음 두 염기    GA 또는 TC','After CCT    GA or TC'))
+    else{
+      rect(16,315,W-32,38,'#ecf5f3',7)
+      label('>path1',334,teal)
+      for(let i=0;i<path.length;i++){
+        const q=p(21+i*.57,21.75+i*.57)
+        fade(q*2,()=>base(path[i],x(i),mix(i<left.length?191:234,334,q),d))
+      }
+    }
+  })
+</script>
+</body>
+</html>
