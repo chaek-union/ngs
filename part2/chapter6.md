@@ -311,6 +311,8 @@ r3가 X에 놓인 경우와 Y에 놓인 경우를 위아래로 비교해 보자.
 
 <iframe src="../assets/animations/ch06-umi-conflict.html" title="두 유전자에서 읽은 UMI P" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![두 유전자에서 읽은 UMI P](../assets/animations/ch06-umi-conflict.png)
 
 </iframe>
