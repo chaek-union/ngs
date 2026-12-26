@@ -12,11 +12,11 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0, "같은 종류의 압타머가 P와 Q에 각각 64개씩 붙어 있다고 하자. 떨어진 압타머는 다시 붙지 않는다고 가정한다.", "Suppose 64 aptamers of the same kind bind to P and 64 bind to Q. Assume that they cannot bind again once released."],
-    [5, "Q에 붙은 압타머는 1분이 지날 때마다 절반으로 줄어든다.", "The number of aptamers bound to Q halves every minute."],
-    [10, "2분 뒤 Q에는 처음의 4분의 1이 남지만 P에는 아직 절반 넘게 남아 있다.", "After two minutes a quarter remain bound to Q. More than half remain bound to P."],
-    [16, "4분이 지나면 P에 붙어 있던 압타머는 절반이 남는다. Q에는 16분의 1이 남는다.", "At four minutes, half the aptamers remain on P and one in sixteen remains on Q."],
-    [22, "처음에는 P와 Q에 같은 수가 붙어 있었다. 이제 P에 붙은 압타머가 Q에 붙은 것보다 8배 많다.", "The counts started equal. Now eight times as many aptamers are bound to P as to Q."]
+    [0, "처음에 압타머가 P와 Q에 각각 64개씩 붙어 있다. 여기서는 한 번 떨어진 압타머가 다시 붙지 않는다.", "Suppose 64 aptamers of the same kind bind to P and 64 bind to Q. Assume that they cannot bind again once released."],
+    [5, "1분이 지나면 Q에는 32개가 남는다. P에는 아직 54개가량 붙어 있다.", "The number of aptamers bound to Q halves every minute."],
+    [10, "2분 뒤 Q에는 16개가 남는다. P에서는 절반으로 줄어드는 데 4분이 걸려 아직 절반 넘게 붙어 있다.", "After two minutes a quarter remain bound to Q. More than half remain bound to P."],
+    [16, "4분이 지나야 P에 붙었던 압타머가 절반으로 줄어든다. 그동안 Q에서는 4번에 걸쳐 절반씩 줄어든다.", "At four minutes, half the aptamers remain on P and one in sixteen remains on Q."],
+    [22, "4분 뒤에 남은 압타머 36개 중 32개가 P에 붙어 있다. Q에 붙어 있는 4개의 8배다.", "The counts started equal. Now eight times as many aptamers are bound to P as to Q."]
   ]
   conceptAnimation({
     seconds: 28,
@@ -73,7 +73,7 @@
       const mins=[4,8,12,16].reduce((m,start)=>m+p(start,start+2.7),0)
       const sec=Math.round(60*mins)
       for(const [k,protein,half,color] of [[0,'P',4,blue],[1,'Q',1,purple]]){
-        panel(k,L('단백질 '+protein+' · 반감기 '+half+'분','Protein '+protein+' · half-life '+half+' min'),()=>{
+        panel(k,L('단백질 '+protein+'   반감기 '+half+'분','Protein '+protein+' · half-life '+half+' min'),()=>{
           const expected=64*Math.pow(2,-mins/half),count=Math.round(expected)
           // Assign a distinct release threshold to each of the 64 complexes.
           const order=Array.from({length:64},(_,i)=>i),rand=motion.seeded(2818+k)
@@ -100,7 +100,7 @@
           label(L('붙어 있는 압타머','Bound aptamers'),260,112,13,teal)
           label(count+' / 64',260,147,24,color)
           label(L('모의 데이터','Simulated data'),260,191,12,gray)
-          label(L('진한 색은 압타머가 붙은 단백질','Dark proteins still have an aptamer bound'),175,223,12,gray)
+          label(L('압타머가 붙어 있는 단백질만 진하게 표시했다.','Dark proteins still have an aptamer bound'),175,223,12,gray)
         })
       }
       c.restore()

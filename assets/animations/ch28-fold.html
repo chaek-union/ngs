@@ -12,11 +12,11 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0, "DNA 한 가닥에 염기 12개가 있다고 하자. 양 끝의 염기 4개씩을 서로 대조한다.", "Suppose a DNA strand has 12 bases. Compare the four bases at each end."],
-    [5, "가운데 TTAC 부분에서 가닥을 구부리면 오른쪽 끝의 T가 왼쪽 끝의 A로 다가간다.", "As the strand bends around TTAC, the T at the right end approaches the A at the left end."],
-    [11, "양 끝의 A와 T가 짝을 이룰 수 있다. 그 옆의 C와 G도 짝이 맞는다.", "The A and T at the ends can pair. The neighboring C and G can pair too."],
-    [16, "안쪽으로 두 쌍을 더 찾을 수 있다. 이 염기쌍 4개가 줄기를 이룬다.", "Two more pairs fit together. The four base pairs form the stem."],
-    [22, "줄기 끝에는 TTAC가 고리로 남는다. 하나의 서열이 이렇게 접힐 수 있다.", "TTAC forms a loop at the end of the stem. This is one possible fold for the strand."]
+    [0, "DNA 한 가닥에 염기가 12개 있다. 왼쪽 끝에는 A가 있고 오른쪽 끝에는 T가 있다.", "Suppose a DNA strand has 12 bases. Compare the four bases at each end."],
+    [5, "가운데 TTAC에서 가닥을 접으면 양 끝의 A와 T가 가까워진다.", "As the strand bends around TTAC, the T at the right end approaches the A at the left end."],
+    [11, "양 끝의 A와 T가 짝을 이룬다. 안쪽으로 한 자리씩 옮기면 C와 G가 마주 본다.", "The A and T at the ends can pair. The neighboring C and G can pair too."],
+    [16, "그 안쪽에서도 G와 C, C와 G가 차례로 짝을 이룬다. 염기쌍 4개가 나란히 놓인 곳이 줄기다.", "Two more pairs fit together. The four base pairs form the stem."],
+    [22, "끝에서부터 4쌍을 짓고 나면 가운데 TTAC가 남는다. 이 염기 4개가 줄기 끝의 고리를 이룬다.", "TTAC forms a loop at the end of the stem. This is one possible fold for the strand."]
   ]
   conceptAnimation({
     seconds: 28,
@@ -94,7 +94,7 @@
         }
         label(L('5′에서 3′ 방향으로 읽은 서열','Sequence read from 5′ to 3′'),175,215,13,gray)
       })
-      panel(1,L('한 가닥의 머리핀 구조','A hairpin in the same strand'),()=>{
+      panel(1,L('같은 가닥이 접힌 머리핀 구조','A hairpin in the same strand'),()=>{
         // Bend five consecutive links into a semicircle while preserving the order of bases.
         const pts=[[0,0]]
         for(let i=0;i<11;i++){
@@ -125,8 +125,8 @@
         })
         label('5′',pt[0][0]-23,pt[0][1],13)
         label('3′',pt[11][0]+23*Math.cos(Math.PI*bend),pt[11][1]+22*Math.sin(Math.PI*bend),13)
-        part(p(11,12),()=>label(L('줄기 · '+n+'쌍','Stem · '+n+' bp'),118,218,14,teal))
-        part(p(20,22),()=>label(L('고리 · TTAC','Loop · TTAC'),257,218,14,purple))
+        part(p(11,12),()=>label(L('줄기  '+n+'쌍','Stem · '+n+' bp'),118,218,14,teal))
+        part(p(20,22),()=>label(L('고리  TTAC','Loop · TTAC'),257,218,14,purple))
       })
       c.restore()
     }

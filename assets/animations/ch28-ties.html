@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 시료의 형광값이 바뀔 때의 순위와 동점</title>
+</head>
+<body>
+<noscript><img src="ch28-ties.png" alt="한 시료의 형광값이 바뀔 때의 순위와 동점" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0, "가, 나, 다, 라의 형광이 각각 100, 200, 300, 400 RFU라고 하자. 값이 작은 순서대로 1위부터 매긴다.", "Suppose the signals are 100, 200, 300 and 400 RFU. Rank from lowest to highest."],
+    [5, "시료 나의 형광값만 350 RFU로 보정하면 다의 300 RFU보다 커진다. 나와 다의 순위가 바뀐다.", "Changing the second signal to 350 RFU reverses the middle two ranks."],
+    [11, "형광 순위는 시료 나가 3위, 시료 다가 2위다. 네 시료 모두 형광 순위와 read 수 순위가 같다.", "The middle samples now rank third and second. Both rankings agree for every sample."],
+    [16, "이번에는 나의 보정값이 400 RFU라고 하자. 라와 동점이므로 3위와 4위를 가를 수 없다.", "Now set the second value to 400 RFU. Two samples tie for third and fourth."],
+    [23, "나와 라의 형광 순위는 3위와 4위의 평균인 3.5위다. read 수로는 나가 3위, 라가 4위다.", "Give both tied samples the average rank of 3.5 and pair ranks by sample."]
+  ]
+  conceptAnimation({
+    seconds: 30,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("시료 나의 형광값만 200 RFU에서 350 RFU로 달라지면 나와 다의 순위가 바뀐다. 나와 라의 형광값이 400 RFU로 같아지면 두 시료 모두 3위와 4위의 평균인 3.5위가 된다.", cues.map(cue => cue[2]).join(" ")),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const vals=[100,Math.round(200+150*p(5,10)+50*p(16,20)),300,400], reads=[40,60,50,90]
+      function ranks(a){return a.map(v=>a.filter(u=>u<v).length+(1+a.filter(u=>u===v).length)/2)}
+      const f=ranks(vals), r=ranks(reads), names=L(['가','나','다','라'],['A','B','C','D'])
+      const cols=[blue,red,green,purple],tie=f[1]===f[3]
+      const marker=(i,x,y)=>{
+        c.save();c.translate(x,y)
+        if(i===0)dot(0,0,6,cols[i])
+        if(i===1)rect(-6,-6,12,12,1,cols[i])
+        if(i===2){c.beginPath();c.moveTo(0,-8);c.lineTo(-7,6);c.lineTo(7,6);c.closePath();path(cols[i])}
+        if(i===3){c.rotate(Math.PI/4);rect(-5,-5,10,10,0,cols[i])}
+        c.restore()
+      }
+      panel(0,L('시료별 형광 세기 (RFU)','Fluorescence (RFU)'),()=>{
+        for(const k of [100,200,300,400]){
+          const x=65+k*.55;line(x,41,x,195,pale);label(k,x,207,12,gray)
+        }
+        vals.forEach((v,i)=>{
+          const y=60+i*39,x=65+v*.55
+          marker(i,26,y);label(names[i],46,y,15)
+          rect(65,y-6,x-65,12,5,cols[i])
+          label(v,x+9,y,13,ink,'left')
+        })
+        label(L('모의 데이터','Simulated data'),175,229,12,gray)
+      })
+      panel(1,L('같은 시료에 매긴 두 순위','Ranks paired by sample'),()=>{
+        const a=f.map(v=>v-2.5),b=r.map(v=>v-2.5)
+        const prod=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+        const rho=prod(a,b)/Math.sqrt(prod(a,a)*prod(b,b))
+        ;[L('시료','Sample'),L('형광','RFU'),L('read 수','Reads')].forEach((s,i)=>label(s,[57,161,263][i],51,13,gray))
+        names.forEach((s,i)=>{
+          const y=79+i*31
+          line(27,y-15,320,y-15,pale)
+          marker(i,46,y); label(s,69,y,15)
+          if(tie&&[1,3].includes(i))rect(136,y-12,50,24,5,gold)
+          label(f[i],161,y,16)
+          label(r[i],263,y,16)
+        })
+        line(27,187,320,187,pale)
+        label(tie?L('동점  (3 + 4) / 2 = 3.5','Tie  (3 + 4) / 2 = 3.5'):L('스피어만 순위 상관계수','Spearman correlation'),126,214,14,teal)
+        label('r = '+rho.toFixed(2),272,214,16,ink)
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

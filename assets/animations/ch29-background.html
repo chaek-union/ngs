@@ -103,11 +103,11 @@ function stage(p,time,{narrow,L,font}){
    fade(k(25,27),()=>box(264,192,26,25,gold,5));text(String(observed),277,205,17,ink)
   })
   const same=counts.filter(n=>n===observed).length
-  fade(k(26,28),()=>text(L('빈 액적 '+same+'개도 라와 같은 값',same+' empty droplets match cell D'),166,260,14,teal))
+  fade(k(26,28),()=>text(L('라와 UMI 수가 같은 빈 액적 '+same+'개',same+' empty droplets match cell D'),166,260,14,teal))
  },sim)
 
 }
-const cues=[["세포를 씻은 뒤에도 용액에 CD3 항체가 남아 있다고 하자.", "Suppose some CD3 antibodies remain in solution after washing."], ["세포가 들어가지 않은 액적에 비드와 항체가 함께 들어갈 수 있다.", "A bead and an antibody can enter the same droplet without a cell."], ["그러면 이 비드에서도 항체 표지를 붙잡아 읽을 수 있다.", "The bead can capture the tag of the unbound antibody."], ["빈 액적 다섯 개에서 CD3 항체 표지의 UMI 수를 세어 보자.", "Count the CD3 tag UMIs in five empty droplets."], ["빈 액적 두 개에서도 세포 라와 같은 값인 1이 나왔다.", "Two empty droplets have the same count as cell D, one UMI each."]]
+const cues=[["세포를 씻고 난 용액에 CD3 항체가 조금 남았다고 하자.", "Suppose some CD3 antibodies remain in solution after washing."], ["세포가 없어도 용액에 남은 항체는 비드와 한 액적에 들어갈 수 있다.", "A bead and an antibody can enter the same droplet without a cell."], ["항체에서 떨어져 나온 DNA 표지를 비드가 붙잡는다.", "The bead can capture the tag of the unbound antibody."], ["세포가 없는 액적 다섯 개에서 CD3 항체 표지의 UMI를 세어 보자.", "Count the CD3 tag UMIs in five empty droplets."], ["두 번째와 다섯 번째 빈 액적에서도 세포 라에서처럼 UMI를 한 개씩 읽었다.", "Two empty droplets have the same count as cell D, one UMI each."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),

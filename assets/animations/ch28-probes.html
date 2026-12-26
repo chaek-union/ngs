@@ -12,11 +12,11 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0, "단백질에서 떼어 낸 압타머 한 가닥에 두 탐침을 붙인다고 하자.", "Suppose two probes bind to an aptamer recovered from a protein."],
-    [5, "두 탐침이 서로 다른 구간에 붙는다. 한 탐침에는 이 압타머를 구별하는 바코드가 있다.", "The probes bind to separate regions. One probe carries a barcode specific to this aptamer."],
-    [10, "다른 탐침이 자성 구슬에 붙으면 압타머와 바코드가 함께 남는다.", "The other probe attaches to a magnetic bead, holding the aptamer and barcode together."],
-    [15, "바코드를 단 탐침만 붙었다면 압타머가 구슬에 매이지 않아 함께 씻겨 나간다.", "If only the barcoded probe binds, the aptamer and probe wash away together."],
-    [21, "두 탐침을 이어 주는 압타머가 있어야 바코드를 회수해 읽을 수 있다.", "The aptamer must link both probes for the barcode to survive the wash and be read."]
+    [0, "단백질에서 떼어 낸 압타머에 탐침이 2개 다 붙을 때와 1개만 붙을 때를 비교해 보자.", "Suppose two probes bind to an aptamer recovered from a protein."],
+    [5, "보라색 탐침에는 압타머를 구별하는 바코드가 달려 있다. 파란색 탐침은 같은 압타머의 다른 구간에 붙는다.", "The probes bind to separate regions. One probe carries a barcode specific to this aptamer."],
+    [10, "구슬에는 파란색 탐침이 붙는다. 같은 압타머에 붙은 보라색 탐침도 구슬과 함께 남는다.", "The other probe attaches to a magnetic bead, holding the aptamer and barcode together."],
+    [15, "파란색 탐침이 없으면 압타머가 구슬에 붙지 못한다. 구슬을 씻을 때 보라색 탐침도 압타머와 함께 씻겨 나간다.", "If only the barcoded probe binds, the aptamer and probe wash away together."],
+    [21, "압타머 한 가닥이 두 탐침을 잇는다. 그 덕분에 파란색 탐침이 붙잡은 압타머를 보라색 탐침의 바코드로 구별할 수 있다.", "The aptamer must link both probes for the barcode to survive the wash and be read."]
   ]
   conceptAnimation({
     seconds: 28,
@@ -79,7 +79,7 @@
           const g=c.createRadialGradient(cx-5,131,1,cx,135,18)
           g.addColorStop(0,'#cadaed');g.addColorStop(1,'#5474a5')
           dot(cx,135,17,g)
-          label(L('구슬','Bead'),cx,167,12,gray)
+          label(L('자성 구슬','Bead'),cx+1,169,12,gray)
         })
         part(1-dropped*wash,()=>{
           c.save();c.translate(dropped*wash*14,dropped*wash*46)
@@ -88,7 +88,7 @@
           const y=135+dy
           if(!dropped){
             line(54,y,x(3)+9,y,blue,3)
-            label(L('구슬에 붙는 탐침','Capture probe'),107,y+30,12,blue)
+            label(L('구슬에 붙는 탐침','Capture probe'),111,y+30,12,blue)
           }
           line(x(4)-8,y,277,y,purple,3)
           label(L('바코드를 단 탐침','Barcoded probe'),232,y+30,12,purple)
@@ -110,14 +110,14 @@
       }
       panel(0,L('두 탐침이 모두 결합한 경우','Both probes bound'),()=>{
         draw(0)
-        part(p(13,15),()=>label(L('세척 후에도 남는 바코드','Barcode retained after washing'),175,218,14,teal))
+        part(p(13,15),()=>label(L('구슬에 남은 바코드','Barcode retained after washing'),175,218,14,teal))
       })
       panel(1,L('바코드를 단 탐침만 결합한 경우','Only the barcoded probe bound'),()=>{
         draw(1)
         part(p(20,21),()=>{
           label(L('압타머와 바코드가','The aptamer and barcode'),198,106,15,gray)
-          label(L('함께 씻겨 나감','wash away together'),198,132,15,gray)
-          label(L('세척 후 바코드 없음','No barcode after washing'),175,218,14,purple)
+          label(L('함께 씻겨 나간다.','wash away together'),198,132,15,gray)
+          label(L('구슬에 남은 바코드가 없다.','No barcode after washing'),175,218,14,purple)
         })
       })
       c.restore()

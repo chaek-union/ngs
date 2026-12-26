@@ -92,7 +92,7 @@ function stage(p,time,{narrow,L,font}){
    bead(x+30+19*(1-u),140,.82)
    fade(k(11,14),()=>record(x-15+15*k(11,14),212,j,String(1+j)))
   })
-  fade(k(12,15),()=>text(L('세포 바코드 1과 2','Cell barcodes 1 and 2'),166,256,15,teal))
+  fade(k(12,15),()=>text(L('CD3는 바코드 1, CD19는 바코드 2','Cell barcodes 1 and 2'),166,256,15,teal))
  },sim)
  paper(1,L('같은 액적에 들어간 두 세포','Two cells in one droplet'),()=>{
   const u=k(18,22)
@@ -105,11 +105,11 @@ function stage(p,time,{narrow,L,font}){
    fade(k(23,25),()=>record(x-15+15*k(23,25),212,j,'3'))
    fade(k(25,27),()=>{p.strokeStyle=gold;p.lineWidth=3;p.strokeRect(x-47,198,35,28)})
   })
-  fade(k(25,27),()=>text(L('공통 세포 바코드 3','Shared cell barcode 3'),166,256,15,teal))
+  fade(k(25,27),()=>text(L('두 표지 모두 바코드 3','Shared cell barcode 3'),166,256,15,teal))
  },sim)
 
 }
-const cues=[["T 세포의 CD3와 B 세포의 CD19에 항체가 각각 붙었다고 하자.", "Suppose antibodies bind CD3 on a T cell and CD19 on a B cell."], ["두 세포가 서로 다른 액적에 들어가면 각 액적의 비드가 따로 표지를 붙잡는다.", "When the cells enter separate droplets, a different bead captures the tags in each droplet."], ["CD3 표지와 CD19 표지에서 서로 다른 세포 바코드를 읽는다.", "The CD3 and CD19 tags carry different cell barcodes."], ["이번에는 두 세포가 같은 액적에 비드 하나와 함께 들어갔다고 하자.", "Now suppose the two cells enter a single droplet with one bead."], ["같은 바코드에서 두 표지가 검출되지만 두 항체가 붙었던 세포는 다르다.", "Both tags now share a barcode, even though the antibodies bound different cells."]]
+const cues=[["T 세포의 CD3와 B 세포의 CD19에 각각 항체가 붙었다고 하자.", "Suppose antibodies bind CD3 on a T cell and CD19 on a B cell."], ["두 세포가 서로 다른 액적에 들어가면 비드도 각기 다른 세포의 표지를 붙잡는다.", "When the cells enter separate droplets, a different bead captures the tags in each droplet."], ["CD3 항체 표지에서는 바코드 1을, CD19 항체 표지에서는 바코드 2를 읽는다.", "The CD3 and CD19 tags carry different cell barcodes."], ["이번에는 T 세포와 B 세포가 비드 하나와 같은 액적에 들어갔다고 하자.", "Now suppose the two cells enter a single droplet with one bead."], ["두 항체가 붙은 세포는 서로 달라도 두 표지에서 읽은 바코드는 모두 3이다.", "Both tags now share a barcode, even though the antibodies bound different cells."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),

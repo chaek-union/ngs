@@ -6,7 +6,7 @@
 <title>같은 비드에 붙은 두 종류의 분자</title>
 </head>
 <body>
-<noscript><img src="ch29-capture.png" alt="비드의 두 가닥에 각각 mRNA와 항체 표지가 결합한다. 길이가 다른 두 합성물에 세포 바코드 M이 공통으로 남는다." style="width:100%"></noscript>
+<noscript><img src="ch29-capture.png" alt="같은 비드의 프라이머에 mRNA와 항체 표지가 한 가닥씩 붙는다. 두 프라이머에서 합성한 DNA에는 모두 세포 바코드 M이 남는다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -84,15 +84,15 @@ function stage(p,time,{narrow,L,font}){
     fade(k(25,28),()=>{p.strokeStyle=gold;p.lineWidth=3;p.strokeRect(39,-13,47,26)})
    }))
   })
-  fade(k(26,28),()=>text(L('두 라이브러리에 공통인 M','M is shared by both libraries'),166,261,15,teal))
+  fade(k(26,28),()=>text(L('양쪽에 남은 세포 바코드 M','M is shared by both libraries'),166,261,15,teal))
  })
 
 }
-const cues=[["비드 하나에 달린 DNA 두 가닥의 세포 바코드를 ‘M’으로 줄여 썼다고 하자.", "Suppose we abbreviate the cell barcode on both strands of a bead as M."], ["mRNA 꼬리에 있는 A가 비드 가닥의 T와 짝을 이룬다.", "The A bases in the mRNA tail pair with T bases on one bead strand."], ["항체에 붙였던 DNA도 끝에 A가 이어져 있어 같은 비드의 다른 가닥에 붙는다.", "The DNA tag from an antibody also ends in A bases and binds another strand on the same bead."], ["비드의 가닥이 두 주형을 따라 뻗어 나가면서 길이가 다른 두 DNA가 생긴다.", "The bead strands extend along their templates, producing DNA molecules of different lengths."], ["길이에 따라 두 DNA를 나누어도 세포 바코드 ‘M’을 양쪽에서 읽을 수 있다.", "After separation by length, both DNA products still carry cell barcode M."]]
+const cues=[["한 비드에 달린 프라이머 두 가닥의 세포 바코드를 M이라고 하자.", "Suppose two primers on a bead share cell barcode M."], ["한 가닥의 T가 mRNA 꼬리의 A와 짝을 이룬다.", "The T bases in one primer pair with A bases in the mRNA tail."], ["항체에서 떨어져 나온 DNA 표지에도 A가 이어져 있다. 이 꼬리는 다른 프라이머에 붙는다.", "The DNA tag released from the antibody has a tail of A bases that binds another primer."], ["각 프라이머의 3′ 끝에서 복사가 시작된다. 항체 표지에서 만든 DNA가 더 짧다.", "Copying starts at each primer’s 3′ end. The DNA copied from the antibody tag is shorter."], ["두 DNA를 길이에 따라 나눈 뒤에도 양쪽에서 세포 바코드 M을 읽을 수 있다.", "After separation by length, both DNA products still carry cell barcode M."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["비드의 두 가닥에 각각 mRNA와 항체 표지가 결합한다. 길이가 다른 두 합성물에 세포 바코드 M이 공통으로 남는다.", "One bead captures both mRNA and an antibody tag. Both products retain cell barcode M despite their different lengths."])
+ alt:({L})=>L(...["같은 비드의 프라이머에 mRNA와 항체 표지가 한 가닥씩 붙는다. 두 프라이머에서 합성한 DNA에는 모두 세포 바코드 M이 남는다.", "Both products from this bead retain cell barcode M."])
 })
 })()
 </script>

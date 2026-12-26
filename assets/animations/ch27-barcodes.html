@@ -107,23 +107,23 @@ function stage(p,time,{narrow,L,font}){
 }
 const cues=[
   [
-    "두 표본에서 나온 DNA를 섞어 읽었다고 하자. 한 줄에 표본 인덱스와 항체 쌍의 바코드를 함께 적었다.",
+    "한 줄은 DNA 한 조각을 읽은 기록이다. 인덱스가 AC이면 표본 가에서, GT이면 표본 나에서 온 조각이다.",
     "Suppose DNA from two samples was sequenced together. Each line shows a sample index and an assay barcode."
   ],
   [
-    "바코드 TAG가 있는 줄만 고른다. 단백질 P를 측정하는 항체 쌍에서 나온 기록 3개다.",
+    "TAG가 보이는 세 줄을 고른다. 세 줄 모두 P를 알아보는 항체 쌍에서 나왔다.",
     "Select the rows with TAG. Three records identify the antibody pair for P."
   ],
   [
-    "이 중 인덱스가 AC인 2개는 가에서 나왔다. 나머지 1개는 GT가 붙어 있으므로 나에서 나왔다.",
+    "TAG와 함께 AC가 두 번, GT가 한 번 나왔다. P의 행에서 표본 가에 2, 표본 나에 1을 적는다.",
     "Two of these records contain AC and came from A. The other contains GT and came from B."
   ],
   [
-    "바코드가 CGA인 줄은 Q의 행에 넣는다. 이때도 인덱스로 표본을 구별한다.",
+    "CGA는 Q를 알아보는 항체 쌍의 바코드다. CGA 옆에 AC와 GT가 각각 몇 번 나오는지 센다.",
     "CGA identifies Q. Allocate these records to the Q row using each sample index."
   ],
   [
-    "두 표지를 함께 확인하면 어느 칸에 더할지 정할 수 있다. 각 칸에서 센 것은 DNA를 읽은 횟수다.",
+    "표본 가에서 P의 바코드를 두 번 읽었다. 연장 산물 하나를 증폭한 뒤 복사본 두 개를 읽어도 2가 나온다.",
     "The two tags determine which cell to increment. Each entry counts DNA reads."
   ]
 ]
