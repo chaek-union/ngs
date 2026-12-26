@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0이 나온 세포를 빼면</title></head>
+<body>
+<noscript><img src="ch06-zero-counts.png" alt="0이 나온 세포를 빼면" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const outcomes=[[0,0],[1,0],[0,1],[1,1]],n=25,fadeZero=ph(24,27)
+   const counts=outcomes.map(([a,b])=>a+b),total=counts.reduce((s,v)=>s+n*v,0),pop=n*counts.length,keep=n*counts.filter(Boolean).length
+   const dx=N?40:78,a=M+D*.064,b=M+D*.39,s=M+D*.65,end=R-3
+   txt(L('Y 분자','Y molecules'),a+dx/2,70,12,gray)
+   txt(L('검출 수','Count'),b,70,12,gray)
+   txt(L('원 하나가 세포 하나','One circle per cell'),(s+end)/2,70,12,gray)
+   const gap=(end-s)/12
+   function rna(x,y,col,f){
+    g.save();g.translate(x,y);g.rotate(-.76)
+    g.beginPath();g.moveTo(-16,0);g.bezierCurveTo(-10,-16,-2,15,2,0);g.bezierCurveTo(5,-15,13,8,16,-2)
+    g.lineWidth=2.6;g.strokeStyle=col;g.globalAlpha*=1-.86*f;g.stroke();g.restore()
+   }
+   outcomes.forEach((pair,i)=>{
+    const y=104+i*47,c=counts[i],col=[gray,teal,violet][c],drop=i===0?fadeZero:0
+    const q=ph(1+i*2.5,3+i*2.5)
+    fade(1-drop*.75,()=>{
+     shape(17,y-20,W-34,40,i%2?'#f7f9f9':'#eff4f4',5)
+     pair.forEach((v,j)=>rna(a+j*dx,y,[blue,coral][j],(1-v)*q))
+     fade(q,()=>txt(c,b,y,18,col))
+     for(let j=0;j<n;j++){
+      const p=ph(12+i*.55+j*.11,12.75+i*.55+j*.11)
+      const x=s+gap*((j%13)+(j>=13?.5:0))
+      fade(p,()=>dot(x,y+(j>=13?6:-6),Math.min(4.6,gap*.39)*p,c?col:white,col,.95))
+     }
+    })
+    if(!i)fade(drop,()=>stroke(s-5,y,end+5,y,coral,2))
+   })
+   fade(ph(18,19.5),()=>{
+    const sum=counts.map(x=>x*n).join(' + ')+' = '+total
+    txt(sum,C,273,15,ink)
+   })
+   foot(t<6?L('각 분자의 검출 확률은 1/2이다','Detection probability per molecule  ·  1/2'):t<12?L('네 가지 결과가 나올 확률은 각각 1/4이다','Each outcome has probability 1/4'):t<18?L('네 경우에 세포가 25개씩 있다고 하자','Suppose 25 cells have each outcome'):total+' ÷ '+(fadeZero>.5?keep+' ≈ '+(total/keep).toFixed(2):pop+' = '+total/pop)+L('분자 / 세포',' molecules per cell'))
+   g.restore()
+  }
+ })
+})(["0이 나온 세포를 빼면","Leaving out cells with zero counts"], [[0,"세포마다 Y의 RNA가 두 분자씩 있다고 하자. 두 분자를 각각 독립적으로 검출할 확률은 1/2이다.","Suppose each cell contains two Y molecules. Each has an independent one-half chance of detection."],[6,"두 분자를 모두 놓칠 확률은 1/4이다. 첫 분자나 둘째 분자 중 하나만 검출하는 경우가 두 가지다.","The chance of missing both is one quarter. There are two ways to detect just one molecule."],[12,"네 가지 결과가 각각 25개 세포에서 나왔다고 하자. 색이 옅은 가닥은 검출하지 못한 RNA다.","Suppose each outcome occurs in 25 cells. Faint strands mark RNA that went undetected."],[18,"검출한 분자 수를 더하면 100이다. 세포 100개로 나누면 세포당 평균은 1분자다.","The counts add up to 100 molecules. Dividing by 100 cells gives one molecule per cell on average."],[24,"0이 나온 25개 세포를 빼도 분자 수는 그대로다. 분모만 75로 줄어 평균이 약 1.33으로 올라간다.","Leaving out 25 cells with zero counts keeps the total unchanged. Dividing by 75 raises the mean to about 1.33."]])
+</script>
+</body></html>

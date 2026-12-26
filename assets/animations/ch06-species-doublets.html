@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 종으로 구별할 수 있는 쌍</title></head>
+<body>
+<noscript><img src="ch06-species-doublets.png" alt="두 종으로 구별할 수 있는 쌍" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const pairs=[0,1].flatMap(i=>[0,1].map(j=>[i,j]))
+   const n=pairs.filter(([i,j])=>i!==j).length, total=pairs.length
+   const step=D/total, rad=N?15:20, col=[coral,blue], names=[L('사람','Human'),L('생쥐','Mouse')]
+   const breakOpen=ph(12,16), intermix=ph(14,19)
+   for(let i=0;i<2;i++){
+    const x=C+(2*i-1)*(N?61:100)
+    cell(x-28,68,10,col[i]);txt(names[i],x-10,68,12,ink,'left')
+   }
+   for(const [k,pair] of pairs.entries()){
+    const cx=M+(k+.5)*step,cy=158
+    const q=ph(5.7+k*.4,9.8+k*.4), mixed=pair[0]!==pair[1]
+    const halo=mixed?ph(17.4,20.8):0
+    const radius=N?31:48
+    if(halo>0)fade(halo,()=>shape(cx-radius-4,90,2*radius+8,134,gold,radius+4))
+    shape(cx-radius,94,2*radius,126,'#edf5f8',radius,'#86acbf',1.5)
+    for(const [j,s] of pair.entries()){
+     const rise=j?q:ph(.05+k*.6,3.6+k*.6)
+     const x=cx+(j?-1:1)*(1-rise)*radius*.33
+     const y0=cy+(j?1:-1)*(23+20*(1-rise))
+     fade((1-breakOpen)*(j?rise:.2+.8*rise),()=>cell(x,y0,rad*(.64+.36*rise),col[s],(.3+rise)*(k+j)))
+     fade(breakOpen,()=>{
+      for(let m=0;m<4;m++){
+       const idx=2*m+j, ww=N?8:14, p=intermix
+       const xx=mix(cx+Math.cos(m*1.57)*rad*.56,cx+(m%2?1:-1)*(j?1:-1)*(N?12:19),p)
+       const yy=mix(y0+Math.sin(m*1.57)*rad*.58,cy+(m-1.5)*23+(j?3:-3),p)
+       const dx=1.6*Math.cos(t*1.4+idx)
+       g.beginPath();g.moveTo(xx-ww+dx,yy+1)
+       g.bezierCurveTo(xx-ww*.4+dx,yy-10,xx+ww*.4+dx,yy+9,xx+ww+dx,yy-2)
+       g.lineWidth=3;g.strokeStyle=col[s];g.stroke()
+      }
+     })
+    }
+    const ln=ph(19.7+k*.4,21+k*.4)
+    fade(ln,()=>{
+     const label=mixed?L('두 종','Both'):names[pair[0]]
+     txt(label,cx,235,12,mixed?teal:gray)
+    })
+    fade(ph(9+k*.45,10.2+k*.45)*(1-ph(18,20)),()=>txt('1 / '+total,cx,237,13,gray))
+   }
+   const left=C-step+3, right=C+step-3, span=ph(22,26)
+   fade(span,()=>bracket(left,mix(left,right,span),251,L('혼합 쌍','Mixed pairs')+'   '+n+' / '+total,1,teal))
+   foot(t<6?L('첫 세포   ·   두 종의 확률은 각각 1/2','First cell   ·   equal odds for each species'):t<12?L('같은 확률로 생기는 네 가지 쌍','Four equally likely ordered pairs'):t<18?L('한 액적 안의 RNA는 한 바코드로 묶인다','One cell barcode per droplet'):t<24?L('두 종이 검출된 액적만 고르면?','Which droplets show both species?'):L('같은 종끼리 짝을 이룬 비율   ','Same-species pairs   ')+(total-n)+' / '+total+' = '+((total-n)/total*100)+'%')
+   g.restore()
+  }
+ })
+})(["두 종으로 구별할 수 있는 쌍","Pairs revealed by species"], [[0,"두 종의 세포를 같은 수만큼 섞었다고 하자. 첫 세포가 사람 세포일 때와 생쥐 세포일 때를 나란히 놓았다.","Suppose the two species are equally common. The first cell in each pair can be human or mouse."],[6,"둘째 세포도 두 종 가운데 하나다. 두 세포가 서로 독립적으로 들어가면 네 가지 순서가 같은 확률로 생긴다.","Either species can enter second. Independent sampling makes all four ordered pairs equally likely."],[12,"세포막이 터지면 같은 액적 안의 RNA가 섞인다. 색은 RNA가 나온 종을 나타낸다.","As the cells break open, their RNA mixes within each droplet. Colour identifies the species of origin."],[18,"가운데 두 액적에는 사람과 생쥐의 RNA가 함께 있다. 양 끝에서는 한 종의 RNA만 보인다.","Both species contribute RNA to the middle two droplets. Each outer droplet contains RNA from just one species."],[24,"두 종이 함께 검출되는 경우만 찾으면 같은 종의 세포끼리 짝을 이룬 나머지 절반을 놓친다.","A test for both species misses the other half of the doublets, which contain two cells of one species."]])
+</script>
+</body></html>

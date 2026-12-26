@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>액적이 떨어지는 순간</title></head>
+<body>
+<noscript><img src="ch06-droplet-formation.png" alt="액적이 떨어지는 순간" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const r=N?25:35, y=136, x=M+D*.245, gap=D*.223, a=N?14:20
+   const tan='#f8f2e4', edge='#b1c6c4', liquid='#daefed', wall=N?24:42
+   const times=[6,12,18], counts=[1,0,2]
+   // Oil approaches symmetrically from both sides. Leave the inlet ends open.
+   shape(x-wall,62,wall*2,148,tan,1)
+   shape(M,y-a,D,2*a,tan,1)
+   shape(x,y-r-6,R-x,2*r+12,tan,2)
+   for(const sign of [-1,1]){
+    g.save();g.translate(x,y);g.scale(1,sign)
+    g.beginPath();g.moveTo(M-x,a);g.lineTo(-wall-6,a);g.quadraticCurveTo(-wall,a,-wall,a+6);g.lineTo(-wall,74)
+    g.moveTo(wall,74);g.lineTo(wall,r+12);g.quadraticCurveTo(wall,r+6,wall+6,r+6);g.lineTo(R-x,r+6)
+    g.lineWidth=1.6;g.strokeStyle=edge;g.stroke()
+    for(let j=0;j<3;j++){
+     const u=(j+1)/4
+     g.beginPath();g.moveTo(-wall+u*wall*2,74);g.quadraticCurveTo(-wall+u*wall*2,r+2,wall+6,r+2+u*3)
+     g.lineDashOffset=-8*Math.min(t,20);g.setLineDash([5,9]);g.strokeStyle='#bd9e5e';g.lineWidth=1.3;g.stroke()
+    }
+    g.restore()
+   }
+   shape(x-14,64,28,16,tan,3)
+   txt(L('기름','Oil'),x,72,11,ink)
+   txt(L('수용액','Aqueous'),M,97,11,teal,'left')
+   const i=Math.min(3,Math.floor(t/6)), start=i*6
+   const grow=i<3?ph(start,start+5.55):.20*ph(start,start+1.2), pinch=i<3?ph(start+4.4,start+6):0
+   const neck=a*(1-pinch)*ph(start,start+1.2), radius=r*grow, cx=x+radius
+   // A bulge and the inlet share a narrowing neck until breakup.
+   g.beginPath();g.moveTo(M,y-a);g.bezierCurveTo(x-a,y-a,x-a,y-neck,x,y-neck)
+   const height=Math.max(radius,neck), front=x+2*radius
+   g.bezierCurveTo(x+radius*.21,y-neck,x+radius*.31,y-height,cx,y-height)
+   g.bezierCurveTo(cx+.55*radius,y-height,front,y-.55*height,front,y)
+   g.bezierCurveTo(front,y+.55*height,cx+.55*radius,y+height,cx,y+height)
+   g.bezierCurveTo(x+radius*.31,y+height,x+radius*.21,y+neck,x,y+neck)
+   g.bezierCurveTo(x-a,y+neck,x-a,y+a,M,y+a)
+   g.fillStyle=liquid;g.fill();g.strokeStyle=green;g.lineWidth=1.6;g.stroke()
+   function inside(n,center,angle){
+    for(let j=0;j<n;j++){
+     const q=n===1?0:(1-2*j)*r*.405
+     cell(center+q*Math.cos(angle),y+q*Math.sin(angle),r*.347,violet,angle+j)
+    }
+   }
+   for(const [k,at] of times.entries()){
+    const n=counts[k]
+    if(t<at){
+     for(let j=0;j<n;j++){
+      const travel=clamp((t-at+6-j*.96)/4.42)
+      const shift= n===1?0:(1-2*j)*r*.405
+      const px=mix(M-r*.45,x+r+shift,travel)
+      if(t>=at-6)fade(ph(at-6+j*.96,at-5.1+j*.96),()=>cell(px,y,r*.347,violet,travel+j))
+     }
+     continue
+    }
+    const xx=x+r+gap*Math.min((t-at)/6,2-k+.36)
+    const p=ph(at,at+1)
+    const v=g.createRadialGradient(xx-r*.25,y-r*.25,2,xx,y,r)
+    v.addColorStop(0,'#f8ffff');v.addColorStop(1,'#cae8e5')
+    dot(xx,y,r,v,green,1.6)
+    g.beginPath();g.arc(xx,y,r*.83,Math.PI*1.14,Math.PI*1.52);g.lineWidth=2.5;g.strokeStyle=white;g.stroke()
+    inside(n,xx,(t-at)*.19)
+    fade(p,()=>{shape(xx-24,y+r+10,48,15,white,2);txt(n?L('세포 '+n+'개',n+' cell'+(n>1?'s':'')):L('빈 액적','Empty'),xx,y+r+17,12,n?violet:gray)})
+   }
+   const population=1000, prob=b=>Math.pow(1-1/b,population-1), pct=p=>(100*p).toFixed(1)+'%'
+   fade(1-ph(17.5,19),()=>{
+    txt(L('액적 수','Droplets'),C-D*.23,232,13,gray)
+    txt(L('액적에 든 세포 수','Cells in droplets'),C+D*.23,232,13,gray)
+    txt(i,C-D*.23,263,18,teal)
+    txt(counts.slice(0,i).reduce((s,n)=>s+n,0),C+D*.23,263,18,violet)
+   })
+   fade(ph(18,19.6),()=>{
+    txt(L('액적 수','Droplets'),M,218,11,gray,'left')
+    txt(L('한 세포가 혼자 들어갈 확률','Chance that a cell is alone'),R,218,11,gray,'right')
+    for(const [k,b] of [population,10*population].entries()){
+     const v=ph(19+5*k,23+5*k), yy=242+28*k, left=M+(N?60:100), width=R-left-(N?52:80)
+     fade(clamp(v*5),()=>{
+      txt(b.toLocaleString('en-US'),M,yy,13,ink,'left')
+      shape(left,yy-6,width,12,fog,5)
+      shape(left,yy-6,width*prob(b)*v,12,teal,5)
+      fade(clamp(v*4-3),()=>txt(pct(prob(b)),R,yy,13,teal,'right'))
+     })
+    }
+   })
+   foot(t<18?L('액적마다 세포 수가 다르다','Cell counts vary among droplets'):L('세포 1,000개  ·  무작위 배정','1,000 cells  ·  random allocation'))
+   g.restore()
+  }
+ })
+})(["액적이 떨어지는 순간","When a droplet breaks free"], [[0,"세포 3개가 흐르는 동안 액적이 3개 생긴다고 하자. 첫 세포가 수용액을 따라 기름 속으로 들어간다.","Suppose three cells pass through as three droplets form. The first cell rides the aqueous stream into the oil."],[6,"가늘어진 부분이 끊어져 세포 1개를 담은 액적이 떨어져 나간다. 다음 액적에는 세포가 들어가지 않는다.","The neck pinches off, releasing a droplet with one cell. No cell enters the next droplet."],[12,"세 번째 액적이 떨어지기 전에 세포 2개가 잇따라 들어간다.","Two cells arrive in quick succession before the third droplet breaks free."],[18,"세포 1,000개가 액적 1,000개에 무작위로 들어간다고 하자. 한 세포가 혼자 들어갈 확률은 약 36.8%다.","Suppose 1,000 cells enter 1,000 droplets independently at random. A given cell has a 36.8% chance of being alone."],[24,"세포 수를 그대로 두고 액적 수를 1만 개로 늘리면 한 세포가 혼자 들어갈 확률이 약 90.5%로 높아진다.","With the same number of cells but 10,000 droplets, the chance that a given cell is alone rises to 90.5%."]])
+</script>
+</body></html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 라이브러리에서 나온 같은 바코드</title></head>
+<body>
+<noscript><img src="ch06-sample-indices.png" alt="두 라이브러리에서 나온 같은 바코드" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const barcodes=[L('가','A'),L('나','B')]
+   const firstDay=L('첫날','Day 1'), secondDay=L('둘째 날','Day 2')
+   const tint=[blue,coral], suffix=['₁','₂']
+   const pool=ph(5.6,10), identify=ph(17.8,22.4), focus=ph(23.4,27)
+   const left=M+D*.224, right=R-6, indexW=N?34:68
+   const mid=left+(right-left)*.36, labelWidth=N?36:65
+   const records=[{d:0,b:0},{d:0,b:1},{d:1,b:0},{d:1,b:1}]
+   const row=n=>[103,144,205,246][n]
+   const slide=ph(5.6,7.3)-ph(8.6,10.2)+ph(17.8,19.4)-ph(20.9,22.5)
+   const swap=ph(7.3,8.6)-ph(19.4,20.9)
+   const pos=j=>mix(row(j),[101,200,150,249][j],swap)
+   const pile=pool-identify
+   txt('i5',left+indexW*.5,68,12,gray)
+   txt(L('세포 바코드','Cell barcode'),mid,68,12,teal,'center',N?68:126)
+   txt('cDNA',left+(right-left)*.648,68,12,gray)
+   txt('i7',right-indexW*.5,68,12,gray)
+   for(let d=0;d<2;d++){
+    const c=tint[d]
+    fade(1-clamp(2*pile),()=>{
+     const y=row(2*d)-19
+     shape(M-4,y,D+8,80,c+'0f',9,c+'67')
+     txt(d?secondDay:firstDay,M+5,y+40,12,ink,'left',D*.19)
+    })
+   }
+   fade(clamp(2*pile-1),()=>{
+    // A single lane. Illuminated clusters mark the origins of the four records.
+    const width=D*.164
+    shape(M,83,width,184,'#163239',6,gray,2)
+    for(let j=0;j<4;j++){
+     const x=M+width*[.25,.72,.36,.65][j], y=[101,200,150,249][j]
+     const pop=ph(8+j*.5,9.8+j*.5)
+     const gradient=g.createRadialGradient(x,y,0,x,y,12)
+     gradient.addColorStop(0,'#ffffe8');gradient.addColorStop(.23,'#b1f3de');gradient.addColorStop(1,'#5bb39d00')
+     fade(pop,()=>dot(x,y,10+1.8*Math.sin(6*t+j),gradient))
+     fade(ph(9.9,11)-ph(17.8,18.2),()=>stroke(x+9,y,left-5,pos(j),gray,1,[2,4]))
+    }
+    txt(L('플로셀','Flow cell'),M+width/2,279,11,gray)
+   })
+   for(const [j,{d,b}] of records.entries()){
+    const y=pos(j),c=tint[d], observed=ph(1.1+j*.47,4.1+j*.47)
+    const release=ph(10.2,11.7)
+    // Index read order is i7 then i5. Keep the physical i5 end on the left.
+    const input=1-release, chosen=b===0?focus:0
+    const alpha=1-(b===1?focus*.30:0)
+    const compact=j===1||j===2?slide:0
+    const short=2*indexW+labelWidth+6
+    const l=j===2?mix(left,right-short,compact):left
+    const r=j===1?mix(right,left+short,compact):right
+    const center=mix(mid,(l+r)/2,compact)
+    {
+     const bend=3.7*(1-release+identify)
+     stroke(l-5,y-bend,r+5,y-bend,gray,1.6)
+     stroke(l-5,y+bend,r+5,y+bend,gray,1.6)
+     for(let x=l;x<r;x+=N?5:8)stroke(x,y-bend,x,y+bend,gray,1)
+     const end=center+labelWidth*.5, a=end+(N?19:37)*(1-compact)
+     shape(a,y-5,r-indexW-a-8,10,'#b4dcd2',2,green)
+     fade(chosen,()=>shape(center-labelWidth/2-4,y-16,labelWidth+8,32,gold,6))
+     shape(center-labelWidth/2,y-11,labelWidth,22,white,5,teal,1.6)
+     txt(barcodes[b],center,y,13,teal)
+     for(let side=0;side<2;side++){
+      const anchor=side?l:r-indexW, name=side?'i5':'i7'
+      const k=ph(12+3*side,14.7+3*side)
+      const amount=input*observed+k
+      const xpos=mix(anchor,anchor+indexW*.5,1-observed)
+      shape(xpos,y-11,indexW*observed,22,white,4,amount>.01?c:gray,1.2)
+      shape(k>0?anchor:xpos,y-11,indexW*amount,22,c+'33',4)
+      fade(clamp((amount-.64)/.36),()=>txt(name+suffix[d],anchor+indexW/2,y,12,ink))
+      if(k>0&&k<1)stroke(anchor+indexW*k,y-12,anchor+indexW*k,y+12,gold,3)
+     }
+     fade(1-alpha,()=>shape(l-6,y-13,r-l+12,26,white,2))
+    }
+   }
+   fade(identify*focus,()=>{
+    const x=mid-labelWidth*.5-8
+    stroke(x,row(0),x,row(2),teal,1.3,[3,3])
+   })
+   const count=new Set(records.filter(o=>o.b===0).map(o=>o.d)).size
+   foot(t<6?L('한 라이브러리 안에서는 같은 인덱스 쌍','One index pair per library'):
+    t<12?L('같은 플로셀에서 읽은 DNA 조각 4개','Four fragments on one flow cell'):
+    t<18?L('인덱스 판독 순서    i7 → i5','Index read order    i7 → i5'):
+    t<24?L('인덱스 쌍으로 구별한 두 라이브러리','Two libraries sorted by index pair'):
+    L('세포 바코드 ‘가’가 나온 라이브러리   '+count+'개','Barcode A occurs in '+count+' libraries'))
+   g.restore()
+  }
+ })
+})(["두 라이브러리에서 나온 같은 바코드","One barcode on two days"], [[0,"이틀 동안 매일 혈액을 채취해 라이브러리를 하나씩 만들었다고 하자. 각각에서 DNA 조각을 2개씩 골랐다.","Suppose we make a blood library on each of two days. Follow two fragments from each library."],[6,"두 라이브러리의 DNA를 섞어 한 플로셀에서 읽는다. 각 조각에는 양쪽 끝 가까이에 인덱스가 하나씩 있다.","Both libraries share one flow cell. Each DNA fragment has an index near each end."],[12,"i7과 i5를 차례로 읽는다. 아래 첨자 1과 2는 각 인덱스에서 구별한 두 서열을 가리킨다.","The instrument reads i7, then i5. The subscripts 1 and 2 denote two different sequences for each index."],[18,"인덱스 쌍이 같은 기록끼리 모으면 어느 날 채취한 혈액인지 알 수 있다. 같은 날에도 세포 바코드는 서로 다를 수 있다.","The index pair identifies the day of collection. Different cells within a day can have different cell barcodes."],[24,"두 라이브러리에서 같은 세포 바코드 ‘가’가 나왔다. 서로 다른 날에 같은 서열을 가진 비드가 하나씩 쓰일 수 있다.","Both libraries contain barcode A. Separate beads used on different days can carry the same sequence."]])
+</script>
+</body></html>

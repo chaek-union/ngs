@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 액적의 RNA 200분자</title></head>
+<body>
+<noscript><img src="ch06-ambient-profile.png" alt="두 액적의 RNA 200분자" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H+1)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const n=200,p=.3,expect=n*p, rows=[expect,61,3], cols=40
+   const names=[L('용액에서 예상한 수','Ambient expectation'),L('첫째 액적','Droplet 1'),L('둘째 액적','Droplet 2')]
+   const x=M+2, dx=(D-4)/cols, dy=5.5
+   for(const [i,count] of rows.entries()){
+    const u=94+i*68, start=[6,12,18][i], z=ph(start,start+5.5)
+    const tally=Math.round(n*ph(.1+i*.55,4.4+i*.7))
+    const seen=Math.min(Math.round(z*count),tally)
+    txt(names[i],M,u-18,13,ink,'left',D*.54)
+    txt(t<start?String(tally):'X   '+seen+'  /  '+tally,R,u-18,14,t<start?gray:teal,'right')
+    for(let k=0;k<n;k++){
+     const a=k%cols, b=Math.floor(k/cols)
+     const f=x+a*dx, v=u+b*dy
+     const hit=k<seen
+     const flag=(t>=24 && k>=Math.min(count,expect) && k<Math.max(count,expect))
+     if(flag)fade(ph(24,28.5),()=>shape(f-1,v-1,dx,dy,gold,1))
+     shape(f,v,dx-2,dy-1.5,hit?teal:k<tally?'#afc1c2':fog,1)
+     if(t>=start && t<start+5.5 && k===seen)shape(f-1,v-2,dx,dy+2,gold,1)
+    }
+    if(i){
+     const f=x+(expect%cols)*dx-1, v=u+Math.floor(expect/cols)*dy
+     fade(ph(10,12),()=>stroke(f,v-2,f,v+dy+1,ink,1.7))
+    }
+   }
+   const diff=rows.map(k=>k-expect)
+   if(t>=24){
+    const s=ph(24,28.5)
+    for(const [i,delta] of diff.entries()){
+     if(!delta)continue
+     const u=94+i*68, d=Math.abs(delta)
+     fade(s,()=>txt((delta>0?'+':'−')+d,C+D*.06,u-18,13,ink))
+    }
+   }
+   foot(t<6?L('눈금 하나는 한 분자다','One mark per molecule'):t<12?n+' × '+p.toFixed(2)+' = '+expect:t<24?L('청록색은 X, 회색은 다른 유전자다','Teal marks X. Grey marks other genes.'):L('X의 수만으로 세포 유무를 단정할 수 없다','X alone cannot establish cell presence'))
+   g.restore()
+  }
+ })
+})(["두 액적의 RNA 200분자","200 molecules in each droplet"], [[0,"두 액적에서 200분자씩 검출했다고 하자. 작은 눈금 하나가 분자 하나다.","Suppose each droplet yields 200 molecules. Each small mark represents one molecule."],[6,"용액에 떠 있는 RNA 중 30%가 X라면 용액에서만 온 200분자 중 평균 60분자가 X다.","If X accounts for 30% of ambient RNA, a sample of 200 ambient molecules would contain 60 X molecules on average."],[12,"첫째 액적에서 X를 세어 보니 검은 선을 한 칸 넘어간다. 예상한 수보다 한 분자 많다.","The first droplet has one more X molecule than expected from the ambient profile."],[18,"둘째 액적에는 X가 세 분자뿐이다. 전체 분자 수가 같아도 X가 차지하는 비율은 다르다.","Only three molecules in the second droplet come from X. Equal totals can hide different proportions."],[24,"용액의 조성과 더 큰 차이를 보이는 쪽은 둘째다. 실제 세포 판정에는 다른 유전자의 수도 함께 쓴다.","The second droplet differs more from the ambient profile. Cell calling also considers counts for other genes."]])
+</script>
+</body></html>
