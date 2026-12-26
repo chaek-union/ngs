@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 DNA 조각에 같은 9 bp가 생기는 과정</title>
+</head>
+<body>
+<noscript><img src="ch21-nine-bases.png" alt="100∼108번의 위 가닥은 오른쪽 조각에, 아래 가닥은 왼쪽 조각에 남는다. 각 조각에서 중합효소가 짧은 가닥을 연장하면 두 조각에 같은 9 bp가 생긴다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, mix, clamp} = motion
+  const ink='#26383a', gray='#516869', pale='#d4e2e0', teal='#2d6a6a', white='#fff'
+  const violet='#71478c', gold='#ffcd48'
+  const color={A:'#3a8e80', C:'#5c7eb2', G:'#d69614', T:'#d66a54'}
+  const complement={A:'T',T:'A',C:'G',G:'C'}
+  // Both strands are indexed left to right, in the coordinate system of the upper strand.
+  const origin=99, first=100, limit=109, length=limit-first, middle=(first+limit-1)/2
+  const upper='CAGTCCATGGT'
+  const lower=Array.from(upper,b=>complement[b]).join('')
+  const coords=Array.from(upper,(_,i)=>origin+i)
+  const shared=coords.filter(n=>first<=n && n<limit)
+  const products=[
+    {right:true,  direction:-1, template:upper, short:lower, start:limit,   bases:[...shared].reverse()},
+    {right:false, direction: 1, template:lower, short:upper, start:first-1, bases:shared}
+  ]
+  const steps=products.map(d=>d.bases.map(n=>({n,letter:complement[d.template[n-origin]]})))
+  const start=11.5, cycle=1.42, end=start+length*cycle
+  const cues=[
+    [0,'가상 서열에서 Tn5가 위 가닥의 100번 A와 아래 가닥의 108번 C에 어댑터를 하나씩 붙였다고 하자.',
+       'Suppose Tn5 has joined one adapter to A at position 100 on the upper strand and another to C at 108 on the lower strand.'],
+    [4.5,'두 조각을 떼어 보면 100∼108번의 위 가닥은 오른쪽 조각에 남고 아래 가닥은 왼쪽 조각에 남는다.',
+       'As the fragments separate, the upper strand at positions 100–108 stays with the right fragment. The lower strand stays with the left fragment.'],
+    [8.5,'짧은 가닥의 3′ 끝을 찾아보자. 오른쪽 조각에서는 109번 A, 왼쪽 조각에서는 99번 C다.',
+       'Find the 3′ ends of the shorter strands. They end at A at 109 on the right fragment and C at 99 on the left.'],
+    [11.5,'오른쪽 조각에서 DNA 중합효소는 108번 G와 짝을 이룰 C를 붙인다. 왼쪽 조각에서는 100번 T에 맞춰 A를 붙인다.',
+       'On the right fragment, DNA polymerase adds C opposite G at 108. On the left fragment, it adds A opposite T at 100.'],
+    [16,'새로 붙은 염기가 다음 염기를 받을 3′ 끝이 된다. 두 가닥 모두 5′에서 3′ 방향으로 자란다.',
+       'Each added nucleotide provides the next 3′ end. Both strands grow in the 5′ to 3′ direction.'],
+    [21,'오른쪽 조각에서는 100번을 향해 왼쪽으로, 왼쪽 조각에서는 108번을 향해 오른쪽으로 합성이 진행된다.',
+       'Synthesis proceeds leftward toward 100 on the right fragment and rightward toward 108 on the left fragment.'],
+    [25,'100번의 A를 비교해 보자. 오른쪽 조각에는 처음부터 있던 A가 남았고 왼쪽 조각에는 새로 붙인 A가 있다.',
+       'Compare the two As at 100. The right fragment kept the original A. The left fragment carries a newly synthesized A.'],
+    [29,'두 조각에서 각각 한 가닥씩 새로 합성한 결과, 100번부터 108번까지 같은 9 bp가 두 조각에 모두 들어 있다.',
+       'Each fragment now has one newly synthesized strand across positions 100–108. Both carry the same nine base pairs.']
+  ]
+  function paint(c,t,{narrow:N,L,font}) {
+    const W=N?350:722, H=430, cx=W/2, cy=214, pitch=N?22:41
+    const tile=N?18:31, h=N?23:26, half=N?17:19, rail=half+h/2+4
+    const x=n=>cx+(n-middle)*pitch
+    const p=(a,b)=>phase(t,a,b)
+    const split=p(4.6,8.4), apart=p(7.5,8.55), joined=1-p(4.1,5.1)
+    const move=(N?4:31)*Math.sin(Math.PI*split), spread=85*split
+    const elapsed=clamp((t-start)/(end-start))*length
+    const completed=Math.min(length,Math.floor(elapsed+.29))
+    const compare=p(25.2,25.8)*(1-p(28.6,29.2))
+    const showPol=p(10.5,11.6)*(1-p(end-.2,end+.7))
+    function withAlpha(a,fn){
+      if(a<=0)return
+      c.save(); c.globalAlpha*=clamp(a); fn(); c.restore()
+    }
+    function text(s,u,v,size=14,col=ink,align='center',weight=600){
+      c.fillStyle=col; c.textAlign=align; c.textBaseline='middle'
+      c.font=weight+' '+size+'px '+font
+      c.fillText(s,u,v)
+    }
+    function stroke(col,w){ c.strokeStyle=col; c.lineWidth=w; c.stroke() }
+    function line(a,b,u,v,col=ink,w=1.5){
+      c.beginPath(); c.moveTo(a,b); c.lineTo(u,v); stroke(col,w)
+    }
+    function rect(u,v,w,h,r,col,edge=0){
+      c.beginPath(); c.roundRect(u,v,w,h,r)
+      if(edge)stroke(col,edge)
+      else { c.fillStyle=col; c.fill() }
+    }
+    function base(b,u,v,fresh=false,legend=false){
+      const w=legend?17:tile, ht=legend?18:h, fill=color[b]
+      rect(u-w/2,v-ht/2,w,ht,4,white)
+      if(fresh){
+        rect(u-w/2,v-ht/2,w,ht,4,fill,2)
+      }else{
+        rect(u-w/2,v-ht/2,w,ht,4,fill)
+        withAlpha(.20,()=>rect(u-w/2,v-ht/2,w,ht,4,white))
+      }
+      text(b,u,v+.9,legend?12:N?14:18,ink,'center',750)
+    }
+    function pair(n,u,mid){
+      const k='GC'.includes(upper[n-origin])?3:2
+      for(let i=0;i<k;i++){
+        const q=u+(i-(k-1)/2)*(N?3.2:4.4)
+        line(q,mid-half+h/2+1.6,q,mid+half-h/2-1.6,'#879c9a',1.15)
+      }
+    }
+    // Adapters bend away from the staggered cuts before the fragments separate.
+    // The darker rail is covalently continuous with the genomic template.
+    function adapter(u,v,side,tilt){
+      const len=(N?41:76)*(1-.12*tilt)
+      c.save(); c.translate(u,v); c.scale(side,side)
+      function point(q){
+        const ang=tilt*1.12*Math.min(1,q*3)
+        const a=Math.max(0,q-.19)
+        return [len*(.19*Math.min(1,q/.19)+a*Math.cos(ang)),len*a*Math.sin(ang)]
+      }
+      const [ex,ey]=point(1)
+      c.beginPath(); c.moveTo(0,0)
+      c.bezierCurveTo(len*.12,ey*.34,ex*.59,ey*.63,ex,ey)
+      stroke(teal,N?4.3:5.5)
+      c.save()
+      c.translate(ex,ey); c.rotate(tilt*1.12)
+      const paired=len*(.55+.14*(1-tilt))
+      for(let b=0;b<paired;b+=N?5:7)line(-b,0,-b,-8,'#84bdb8',1.9)
+      line(0,-8,-paired,-8,'#548e88',3.3)
+      c.restore(); c.restore()
+    }
+    function arrow(u,v,finish){
+      const d=Math.sign(finish-u)
+      line(u,v,finish,v,violet,2.1)
+      line(finish,v,finish-d*6,v-4,violet,2.1)
+      line(finish,v,finish-d*6,v+4,violet,2.1)
+    }
+    // A schematic polymerase surrounds the growing end. Its two lobes
+    // close over each incoming nucleotide, then translocate by one base.
+    function polymerase(u,v,s,close){
+      c.save(); c.translate(u,v); c.scale(s*(N?.69:1),s*.86)
+      c.beginPath()
+      c.moveTo(-17,4)
+      c.bezierCurveTo(-36,6,-32,27,-21,32)
+      c.bezierCurveTo(-24,50,2,56,9,43)
+      c.bezierCurveTo(24,45,36,29,26,17)
+      c.bezierCurveTo(32,5,23,-4,14,-2)
+      c.bezierCurveTo(8,0,8,9,11,15)
+      c.bezierCurveTo(5,22,-8,20,-13,16)
+      c.bezierCurveTo(-10,11,-11,6,-17,4)
+      c.closePath(); c.fillStyle='#ece2f3'; c.fill(); stroke(violet,1.6)
+      c.save(); c.translate(-17,14); c.rotate(.23*close)
+      c.beginPath(); c.moveTo(-2,8); c.bezierCurveTo(-21,1,-12,-33,1,-32)
+      c.bezierCurveTo(11,-29,7,-19,2,-14); c.bezierCurveTo(1,-9,8,-6,6,2)
+      c.fillStyle='#d8c1e6'; c.fill(); stroke(violet,1.6)
+      c.restore(); c.restore()
+    }
+    c.lineCap='round'; c.lineJoin='round'
+    c.fillStyle='#e9eeee'; c.fillRect(0,0,W,H)
+    c.save(); c.shadowColor='#1c3d3e29'; c.shadowBlur=8; c.shadowOffsetY=2
+    rect(9,9,W-18,H-18,10,white); c.restore()
+    const edge=N?22:31
+    const heading=t<4.6?L('엇갈린 두 절단점','Staggered cuts')
+      : t<10.5?L('서로 다른 조각에 남은 두 가닥','Separated strands')
+      : t<25?L('3′ 끝에서 자라는 두 가닥','Growth at the 3′ ends')
+      : L('두 조각에 한 벌씩 생긴 9 bp','The same 9 bp in both fragments')
+    text(heading,edge,34,N?15:19,ink,'left',700)
+    text(L('가상 서열','Example'),W-edge,34,N?11.5:13,gray,'right',500)
+    line(edge,54,W-edge,54,pale,1.2)
+    line(edge,375,W-edge,375,pale,1.2)
+    const legendY=397
+    const keys=N?[35,143,245]:[107,314,507]
+    base('A',keys[0],legendY,false,true)
+    base('A',keys[1],legendY,true,true)
+    text(L('원래 염기','Original'),keys[0]+15,legendY+1,N?12:14,ink,'left')
+    text(L('새 염기','New'),keys[1]+15,legendY+1,N?12:14,ink,'left')
+    adapter(keys[2]-8,legendY+4,1,0)
+    text(L('어댑터','Adapter'),keys[2]+(N?39:78),legendY+1,N?12:14,ink,'left')
+
+    withAlpha(joined,()=>{
+      const left=x(first-.5), right=x(limit-.5)
+      const run=mix(left,right,p(.25,3.8))
+      line(left,99,right,99,pale,2)
+      for(const u of [left,right])line(u,94,u,104,teal,1.6)
+      line(left,99,run,99,teal,2.3)
+      text(length+' bp',cx,80,18,teal)
+      for(const n of coords){
+        const inside=n>=first&&n<limit
+        const lit=inside?clamp((run-x(n)+pitch/2)/pitch):0
+        withAlpha(.18*lit,()=>rect(x(n)-pitch/2,111,pitch,147,0,gold))
+        text(n,x(n),123,N?11:13,lit>.5?ink:gray,'center',lit>.5?700:500)
+      }
+      for(const n of shared)pair(n,x(n),cy)
+      const desc=L('두 절단점 사이의 염기쌍','Base pairs between the cuts')
+      text(desc,cx,302,N?13:15,gray)
+      const count=Math.round(length*p(.25,3.8))
+      text(count+' / '+length,cx,333,22,teal)
+    })
+    withAlpha(apart,()=>{
+      for(const n of coords){
+        const inside=n>=first&&n<limit, u=x(n)
+        const emph=inside && n===first && compare>.3
+        text(n,u,cy+1,N?11:13,inside?ink:gray,'center',emph?760:inside?600:400)
+        if(inside){
+          line(u,cy-14,u,cy-10,'#95aaa7',1.2)
+          line(u,cy+10,u,cy+14,'#95aaa7',1.2)
+        }
+      }
+      for(const n of [first-.5,limit-.5]){
+        line(x(n),cy-15,x(n),cy+15,teal,1.5)
+      }
+      text(L('위치','Base'),edge,cy+1,N?11.5:13,gray,'left',500)
+      text(length+' bp',W-edge,cy+1,N?11.5:13,teal,'right')
+    })
+    products.forEach(({direction:s,right,template,short,start:anchor},index)=>{
+      const mid=cy+s*spread, row=mid+s*half, gap=mid-s*half
+      const backbone=mid+s*rail, extending=mid-s*rail
+      const attached=right?first:limit-1
+      const cut=x(attached)+s*pitch*.35
+      const endX=x(anchor)-s*(pitch*.5+(N?8:25))
+      const seq=steps[index]
+      const i=Math.min(length-1,Math.floor(elapsed)), f=elapsed-i
+      const n=seq[i].n
+      const last=anchor+s*completed
+      const arrived=phase(f,.1,.71), advance=phase(f,.69,1)
+      c.save(); c.translate(-s*move,0)
+      // A staggered cut leaves the full template and only one partner base
+      // in the illustrated window on each fragment.
+      line(cut,backbone,endX,backbone,ink,2.8)
+      line(x(anchor)+s*tile*.43,extending,endX,extending,ink,2.8)
+      for(const u of [endX-s*5,endX-s*10]){
+        line(u,backbone,u-s*1,backbone,ink,2)
+        line(u,extending,u-s*1,extending,ink,2)
+      }
+      const flank=endX-s*(N?20:28)
+      text(right?'3′':'5′',flank,mid-half+1,N?12:14,gray)
+      text(right?'5′':'3′',flank,mid+half+1,N?12:14,gray)
+      adapter(cut,backbone,s,1-split)
+      withAlpha(joined,()=>{
+        const boundary=x(attached+s*.5)
+        line(boundary,row-13,boundary,row+13,'#9a4030',2.4)
+        const pin=boundary-s*1
+        line(pin,backbone,pin,backbone+s*11,'#9a4030',2.2)
+      })
+      withAlpha(p(7.5,8.4),()=>{
+        c.translate(s*move,0)
+        const v=mid+s*54
+        text(right?L('오른쪽 조각','Right fragment'):L('왼쪽 조각','Left fragment'),edge,v,N?13:16,teal,'left',700)
+        const tag=right?L('원래 위 가닥','Original upper strand'):L('원래 아래 가닥','Original lower strand')
+        text(tag,cx,v,N?12:14,gray)
+        const amount=completed===length?length+' bp':L('합성 ','New ')+completed+' / '+length
+        text(amount,W-edge,v,N?13:15,violet,'right',700)
+      })
+      const polyX=x(n)+s*pitch*(i===length-1?0:advance)
+      withAlpha(showPol,()=>polymerase(polyX,mid,-s,Math.sin(Math.PI*f)))
+      withAlpha(showPol*(1-advance),()=>{
+        rect(x(n)-tile/2-2.5,mid-half-h/2-3,tile+5,2*half+h+6,5,gold,3)
+      })
+      pair(anchor,x(anchor),mid)
+      for(const k of [anchor,...shared]){
+        const u=x(k)
+        line(u,backbone,u,row,ink,1.5)
+        base(template[k-origin],u,row)
+      }
+      line(x(anchor),extending,x(anchor),gap,ink)
+      base(short[anchor-origin],x(anchor),gap)
+      if(elapsed>0){
+        const tip=x(anchor+s*(i+phase(f,.59,.71)))
+        line(x(anchor)+s*tile*.25,extending,tip+s*tile*.25,extending,violet,3.2)
+        withAlpha(showPol,()=>{
+          c.beginPath(); c.arc(tip+s*tile*.25,extending,3,0,Math.PI*2)
+          c.fillStyle=violet; c.fill()
+        })
+      }
+      for(let j=0;j<completed;j++){
+        const {n:k,letter}=seq[j]
+        pair(k,x(k),mid)
+        line(x(k),extending,x(k),gap,violet,1.6)
+        base(letter,x(k),gap,true)
+      }
+      if(t>=start && f<.71){
+        const u=x(n)+s*pitch*.45*(1-arrived)
+        const v=gap-s*(N?29:33)*(1-arrived)
+        withAlpha(phase(f,0,.22),()=>base(seq[i].letter,u,v,true))
+      }
+      withAlpha(apart*(1-p(10.5,11.3)),()=>{
+        const u=x(anchor)+s*(N?31:45)
+        text('3′-OH',u,gap+1,N?12:15,violet,'center',700)
+        line(x(anchor)+s*tile*.4,extending,u,extending,violet,1.8)
+        line(u,extending,u,extending+s*6,violet,1.8)
+      })
+      withAlpha(showPol,()=>{
+        const across=phase(elapsed,3.65,3.95)
+        const label=(side,a)=>{
+          const v=mid-s*55
+          const u=polyX+side*(N?51:68)
+          withAlpha(a,()=>{
+            line(polyX+side*8,mid-s*39,polyX+side*19,v,violet,1.1)
+            line(polyX+side*19,v,u-side*(N?23:28),v,violet,1.1)
+            text(L('중합효소','Polymerase'),u,v,N?11:13,violet,'center',600)
+          })
+        }
+        const origin=x(anchor)
+        const tip=x(last)
+        if(completed>0 && Math.abs(tip-origin)>14){
+          const v=mid-s*55
+          const reveal=phase(elapsed,.71,1.25)
+          const short=polyX-s*(N?88:114)
+          withAlpha(reveal*(1-across),()=>arrow(origin,v,tip-s*8))
+          if((short-origin)*s>12)withAlpha(across,()=>arrow(origin,v,short))
+        }
+        label(s,1-across); label(-s,across)
+      })
+      withAlpha(p(end+.37,end+1.02),()=>{
+        const a=x(anchor)+s*pitch*.52, b=x(last)
+        const v=mid-s*54
+        arrow(a,v,b)
+        const fresh=right?L('새 아래 가닥','New lower strand'):L('새 위 가닥','New upper strand')
+        const pad=L(N?37:48,N?51:62)
+        rect(cx-pad,v-9,2*pad,18,3,white)
+        text(fresh,cx,v+.4,N?12:14,violet)
+        text('5′',a-s*14,v+1,13,violet)
+        text('3′',b+s*15,v+1,13,violet)
+      })
+      withAlpha(compare,()=>{
+        const u=x(first)
+        const y=right?row:gap
+        rect(u-tile/2-2.5,y-h/2-2.5,tile+5,h+5,6,gold,3.5)
+      })
+      c.restore()
+    })
+  }
+  conceptAnimation({
+    seconds:33,
+    size:({narrow})=>[narrow?350:722,430],
+    setup(){},
+    paint,
+    caption(t,{L}){const [,ko,en]=cues.filter(([a])=>a<=t).pop(); return L(ko,en)},
+    alt:({L})=>L('Tn5가 위 가닥의 100번 A와 아래 가닥의 108번 C에 어댑터를 붙였다. 100∼108번의 원래 위 가닥은 오른쪽 조각에, 아래 가닥은 왼쪽 조각에 남는다. 중합효소가 두 조각에서 짧은 가닥의 3′ 끝을 각각 아홉 염기씩 연장하면 같은 9 bp가 두 조각에 생긴다.',
+      'Tn5 joins adapters at A100 on the upper strand and C108 on the lower strand. The upper strand of the nine-base region remains on the right fragment and the lower strand on the left. Polymerase extends each recessed 3′ end by nine nucleotides, duplicating the region.')
+  })
+})()
+</script>
+</body>
+</html>
