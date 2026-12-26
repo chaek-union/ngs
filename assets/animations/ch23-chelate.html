@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDTA 한 분자가 칼슘 이온을 감싸는 여섯 자리</title>
+</head>
+<body>
+<noscript><img src="ch23-chelate.png" alt="EDTA의 질소 두 개와 카복실레이트 네 곳에서 온 산소 네 개가 칼슘 이온 하나에 배위한다. 자유 칼슘 이온이 줄면 칼슘 이온과 결합한 MNase의 비율도 낮아진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues=[["EDTA 한 분자의 가운데에는 탄소 두 개를 사이에 두고 질소 두 개가 있다.","In EDTA two carbon atoms link the two nitrogens at the center of the molecule."],
+    ["각 질소에서 두 갈래로 뻗은 끝에 카복실레이트가 있다. 네 카복실레이트에서 산소 하나씩이 칼슘 이온과 결합한다.","Each nitrogen carries two arms ending in carboxylate groups. One oxygen from each of the four groups binds calcium."],
+    ["질소 두 개도 같은 칼슘 이온에 결합한다. 점선은 산소 네 개와 질소 두 개가 이온에 배위하는 여섯 자리다.","Both nitrogens bind the same calcium ion. Dashed lines show coordination by four oxygens and two nitrogens."],
+    ["질소에서 탄소 두 개와 산소를 거쳐 칼슘 이온을 지나면 처음 질소로 돌아온다. 한 분자가 이렇게 고리를 만드는 현상이 킬레이트화다.","A path from nitrogen through two carbons, oxygen and calcium returns to the same nitrogen. Such ring formation is called chelation."],
+    ["EDTA 한 분자가 칼슘 이온 한 개를 감싼다. 그러면 용액에 자유롭게 남아 있는 칼슘 이온이 줄어든다.","Calcium bound to EDTA no longer counts as free calcium. The concentration of free calcium falls."],
+    ["MNase에서 떨어져 나온 칼슘 이온도 EDTA에 붙을 수 있다. 그러면 활성을 띠는 MNase의 비율이 낮아진다.","EDTA can also bind calcium that dissociates from MNase. The fraction of MNase bound to calcium decreases."]]
+  const {phase,mix}=motion
+  const ink='#26383a', gray='#526769', teal='#2d6a6a', pale='#dce9e8', gold='#ffcd48'
+  const red='#ad4534', blue='#365b8e', purple='#82569a', water='#147363'
+  const bases={A:'#3a8e80',C:'#5c7eb2',G:'#d69614',T:'#d66a54'}
+  const size=({narrow})=>narrow ? [350,637] : [722,328]
+  function paint(p,t,view) {
+    const {L,font,narrow}=view
+    const step=(a,b)=>phase(t,a,b)
+    const lit=(a,b)=>step(a,a+.6)*(1-step(b-.6,b))
+    function fade(a,f) {
+      if(a<=0) return
+      p.save(); p.globalAlpha*=a; f(); p.restore()
+    }
+    function text(s,x,y,n=14,c=ink,align='center',weight=600) {
+      p.fillStyle=c; p.textBaseline='middle'; p.textAlign=align
+      p.font=weight+' '+n+'px '+font; p.fillText(s,x,y)
+    }
+    function line(x,y,u,v,c=ink,w=2) {
+      p.beginPath(); p.moveTo(x,y); p.lineTo(u,v)
+      p.strokeStyle=c; p.lineWidth=w; p.stroke()
+    }
+    function box(x,y,w,h,r,c) {
+      p.fillStyle=c; p.beginPath(); p.roundRect(x,y,w,h,r); p.fill()
+    }
+    function dot(x,y,r,c) {
+      p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,Math.PI*2); p.fill()
+    }
+    function panel(i,title,note='') {
+      p.save(); p.translate(narrow?9:20+350*i,narrow?10+312*i:14)
+      p.save(); p.shadowColor='#2040442b'; p.shadowBlur=8; p.shadowOffsetY=2
+      box(0,0,332,300,9,'#fff'); p.restore()
+      text(title,16,22,16,teal,'left')
+      text(note,316,22,12,gray,'right',500)
+      line(16,41,316,41,pale,1.5)
+    }
+    p.save(); p.lineJoin=p.lineCap='round'
+    p.fillStyle='#e9eeee'; p.fillRect(0,0,...size(view))
+    function ion(x,y,r=19) {
+      dot(x,y,r+1,'#6f478a')
+      dot(x,y,r,'#f5eafa')
+      text('Ca²⁺',x,y,Math.max(11,r*.83),purple)
+    }
+    function coord(x,y,u,v,amount=1){
+      if(!amount)return
+      p.save(); p.setLineDash([3,4])
+      line(x,y,mix(x,u,amount),mix(y,v,amount),purple,2)
+      p.restore()
+    }
+    function double(a,b,c=ink){
+      const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
+      const dx=2*Math.sin(angle),dy=2*Math.cos(angle)
+      for(const sign of [-1,1])
+        line(a[0]+sign*dx,a[1]-sign*dy,b[0]+sign*dx,b[1]-sign*dy,c,1.6)
+    }
+    panel(0,L('EDTA와 칼슘 이온','EDTA and calcium'),L('배위 모형','Coordination model'))
+    const ca=[166,166], arrive=step(3.5,6.1), ring=lit(14.8,19.9)
+    function group(s,[x,y],c=ink,a=0,n=15){
+      const w=s==='CH₂'?32:19
+      box(x-w/2,y-10,w,20,5,'white')
+      fade(a,()=>box(x-w/2,y-10,w,20,5,gold))
+      text(s,x,y,n,c)
+    }
+    const bridge=[[101,129],[139,71],[193,71],[231,129]]
+    const loop=[ca,bridge[0],[99,202],[96,243],[134,221],ca]
+    fade(ring,()=>{for(let i=1;i<loop.length;i++)line(...loop[i-1],...loop[i],gold,8)})
+    for(let i=1;i<bridge.length;i++)line(...bridge[i-1],...bridge[i])
+    for(const side of [-1,1]){
+      const pt=(x,y)=>[166+side*x,y]
+      const nitrogen=pt(65,129)
+      const methylene=pt(27,71)
+      const branches=[
+        [pt(111,92),pt(116,145),pt(145,165),pt(78,166)],
+        [pt(67,202),pt(70,243),pt(111,249),pt(32,221)]
+      ]
+      branches.forEach(([ch,c,o,donor],k)=>{
+        const j=side<0?k:k+2, start=5.1+j*1.1
+        line(...nitrogen,...ch); line(...ch,...c)
+        double(c,o); line(...c,...donor)
+        const focus=side<0&&k?ring:0
+        group('CH₂',ch,ink,focus,13)
+        group('C',c,ink,focus);group('O',o)
+        const a=step(start,start+1.1)
+        // Break the projected line at the crossing rather than joining the two bonds.
+        if(!k) fade(a,()=>line(...donor,...ca,'white',6))
+        coord(...donor,...ca,a)
+        group('O',donor,red,Math.max(lit(start,start+2.5),focus),16)
+        text('−',donor[0]+side*(k?10:5),donor[1]-(k?8:12),13,red)
+      })
+      coord(...nitrogen,...ca,step(side<0?10:11.6,side<0?11.5:13.1))
+      group('CH₂',methylene,ink,lit(1,3),13)
+      group('N',nitrogen,blue,Math.max(lit(2,5),lit(10,14.2),side<0?ring:0),17)
+    }
+    fade(arrive,()=>ion(...ca,20))
+    text('EDTA⁴⁻ + Ca²⁺',103,280,14,ink)
+    fade(step(12.5,14),()=>text('⇌  [Ca(EDTA)]²⁻',228,280,14,purple))
+    p.restore()
+    panel(1,L('칼슘 이온과 결합한 MNase','Calcium-bound MNase'),L('모의 자료','Simulated data'))
+    function enzyme(x,y,a){
+      p.save();p.translate(x,y);p.scale(1,-1)
+      p.beginPath()
+      p.moveTo(-15,-12);p.bezierCurveTo(-25,-22,-40,-3,-29,11)
+      p.bezierCurveTo(-39,28,-16,40,0,34)
+      p.bezierCurveTo(17,43,39,27,30,12)
+      p.bezierCurveTo(42,-4,24,-26,15,-12)
+      p.bezierCurveTo(16,9,-16,9,-15,-12)
+      p.closePath()
+      p.fillStyle='#edf1f1';p.fill()
+      fade(a,()=>{p.fillStyle='#c3e5dd';p.fill()})
+      p.strokeStyle=gray;p.lineWidth=1.5;p.stroke()
+      p.scale(1,-1);text('MNase',0,-19,12,teal)
+      p.restore()
+    }
+    function complex(x,y,a){
+      const r=23
+      fade(a,()=>{
+        for(let i=0;i<6;i++){
+          const angle=Math.PI*i/3
+          const u=x+r*Math.cos(angle),v=y+r*Math.sin(angle)
+          line(x,y,u,v,purple,1.3)
+          dot(u,v,3,i>2&&i<5?blue:red)
+        }
+        p.beginPath();p.arc(x,y,r,.45,Math.PI*2+.11);p.lineWidth=2.5;p.strokeStyle=teal;p.stroke()
+      })
+      ion(x,y,15)
+    }
+    const rows=[107,208]
+    for(let i=0;i<2;i++){
+      const y=rows[i]
+      text(i?L('EDTA가 있을 때','With EDTA'):L('EDTA가 없을 때','Without EDTA'),17,y-49,13,teal,'left')
+      if(!i)text(L('자유 이온','Free ion'),289,y-49,12,purple)
+      for(let j=0;j<3;j++){
+        const x=51+j*81, a=i&&j?step(23+j*1.5,25+j*1.5):0
+        enzyme(x,y,1-a)
+        complex(x+6*Math.sin(a*Math.PI),y+11+49*a,i&&j?step(25+j*1.5,26.4+j*1.5):0)
+      }
+      const fly=i?step(19.6,22.4):0
+      complex(291,y+11+49*fly,i?step(22.1,23.7):0)
+    }
+    line(16,144,316,144,pale,1.5)
+    fade(step(22.4,24),()=>text(L('EDTA와 결합','EDTA-bound'),57,265,12,purple))
+    p.restore()
+    p.restore()
+  }
+  conceptAnimation({
+    seconds:30,size,setup(){},paint,
+    caption:(t,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(t/5))]),
+    alt:({L})=>L(...["EDTA의 질소 두 개와 카복실레이트 네 곳에서 온 산소 네 개가 칼슘 이온 하나에 배위한다. 자유 칼슘 이온이 줄면 칼슘 이온과 결합한 MNase의 비율도 낮아진다.","Two EDTA nitrogens and four carboxylate oxygens coordinate a single calcium ion. Less free calcium leaves a smaller fraction of MNase bound to calcium."])
+  })
+})()
+</script>
+</body>
+</html>

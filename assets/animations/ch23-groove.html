@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>큰홈에서 A·T와 T·A를 구별하는 아스파라긴 곁사슬</title>
+</head>
+<body>
+<noscript><img src="ch23-groove.png" alt="두 염기 사이에는 수소결합이 두 개 있다. 큰홈 쪽에서 아스파라긴 곁사슬은 아데닌의 N7과 N6에 각각 수소결합을 만든다. T·A에서는 아데닌이 반대쪽에 있다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues=[["두 DNA 가닥 사이에서 A와 T는 수소결합 두 개로 짝을 이룬다. 초록 점선이 그 두 결합이다.","A and T form a pair across the two DNA strands. Green dashed lines mark the two hydrogen bonds."],
+    ["큰홈 쪽에서 왼쪽부터 보면 A의 질소 N7과 N6, T의 산소 O4와 메틸기 CH₃가 보인다.","From left to right, the major groove exposes N7 and N6 of A, then O4 and the methyl group of T."],
+    ["같은 방향에서 T·A를 보면 메틸기가 왼쪽에 온다. A의 두 질소는 오른쪽으로 옮겨 간다.","With T·A viewed in the same orientation, the methyl group is on the left and both adenine nitrogens are on the right."],
+    ["초파리 전사인자 Engrailed의 아스파라긴 곁사슬이 큰홈에 들어온다. 그림은 곁사슬 끝을 보여 준다.","In the fruit fly protein Engrailed, an asparagine side chain reaches into the major groove. Only its tip is shown."],
+    ["곁사슬 질소에 붙은 수소가 A의 N7과 수소결합을 한다. A의 N6에 붙은 수소는 곁사슬 산소와 수소결합을 한다.","The side chain donates a hydrogen bond to N7 of A and accepts one from N6."],
+    ["T·A에서는 같은 자리에 있는 곁사슬이 두 결합을 함께 만들 수 없다. 염기쌍을 벌리지 않고도 차이가 드러난다.","At the same position, the side chain cannot make both contacts with T·A. The base pairs stay intact."]]
+  // In-plane projection of the A13·T31 pair and Asn51 (chain C)
+  // in PDB 1HDD, https://doi.org/10.2210/pdb1HDD/pdb.
+  // T·A is a mirrored comparison, not a second measured complex.
+  const atoms={"AC1'":[47,233],"AN9":[67,210],"AC8":[58,182],"AN7":[79,162],"AC5":[104,179],"AC6":[133,170],"AN6":[143,142],"AN1":[153,192],"AC2":[144,219],"AN3":[117,230],"AC4":[97,208],"BC1'":[271,233],"BN1":[256,211],"BC2":[227,211],"BO2":[217,231],"BN3":[212,188],"BC4":[224,166],"BO4":[207,147],"BC5":[255,167],"BC7":[271,144],"BC6":[270,190],"CCB":[83,45],"CCG":[92,76],"COD1":[117,80],"CND2":[71,97]}
+  const edges=[
+    ["AC1'","AN9","AC8","AN7","AC5","AC4","AN9"],
+    ["AC5","AC6","AN1","AC2","AN3","AC4"],["AC6","AN6"],
+    ["BC1'","BN1","BC2","BN3","BC4","BC5","BC6","BN1"],["BC5","BC7"]
+  ]
+  const {phase,mix,clamp}=motion
+  const ink='#26383a',teal='#2d6a6a',gray='#51696b',rule='#dce9e8'
+  const red='#d66a54',blue='#5c7eb2',mint='#3a8e80',plum='#9670a8',gold='#ffcd48'
+  function paint(p,t,{L,narrow,font}) {
+    const at=(a,b)=>phase(t,a,b)
+    function local(x,y,draw,opacity=1){
+      if(opacity<=0) return
+      p.save()
+      p.translate(x,y)
+      p.globalAlpha*=opacity
+      draw()
+      p.restore()
+    }
+    function label(s,x,y,size=14,color=ink,align='center',weight=600){
+      p.fillStyle=color
+      p.textBaseline='middle'
+      p.font=weight+' '+size+'px '+font
+      p.textAlign=align
+      p.fillText(s,x,y)
+    }
+    function line(x,y,u,v,color=gray,width=1.5){
+      p.beginPath()
+      p.moveTo(x,y)
+      p.lineTo(u,v)
+      p.strokeStyle=color
+      p.lineWidth=width
+      p.stroke()
+    }
+    function box(x,y,w,h,color,r=3){
+      p.beginPath()
+      p.roundRect(x,y,w,h,r)
+      p.fillStyle=color
+      p.fill()
+    }
+    function circle(x,y,r,color){
+      p.beginPath()
+      p.arc(x,y,r,0,Math.PI*2)
+      p.fillStyle=color
+      p.fill()
+    }
+    function page(i,title,tag,draw){
+      local(narrow?9:20+350*i,narrow?9+332*i:14,()=>{
+        local(0,0,()=>{
+          p.shadowColor='#20404428'
+          p.shadowBlur=8
+          p.shadowOffsetY=2
+          box(0,0,332,320,'white',10)
+        })
+        label(title,16,22,16,teal,'left',700)
+        label(tag,316,22,12,gray,'right',500)
+        line(16,41,316,41,rule,1.2)
+        draw()
+      })
+    }
+    p.save()
+    p.lineCap=p.lineJoin='round'
+    box(0,0,narrow?350:722,narrow?670:348,'#e9eeee',0)
+    const sequence=["AN7","AN6","BO4","BC7"]
+    const protein=at(15.1,18.4)
+    const contact='#75418b',green='#237260'
+    function molecule(i){
+      const mirror=i===1
+      function position(key){
+        const [x,y]=atoms[key]
+        const side=key.startsWith('C')
+        return [mirror&&!side?327-x:x+5,y+21-(side?33*(1-protein):0)]
+      }
+      function bond(a,b,color=gray,kind='single',progress=1){
+        const [x,y]=position(a),[u,v]=position(b)
+        const dx=u-x,dy=v-y,len=Math.hypot(dx,dy)
+        const angle=Math.atan2(dy,dx)
+        local(x,y,()=>{
+          p.rotate(angle)
+          if(kind==='hydrogen'){
+            p.setLineDash([3,4])
+            line(0,0,len*progress,0,color,2.6)
+          }else if(kind==='double'){
+            line(0,-2,len,-2,color)
+            line(0,2,len,2,color)
+          }else line(0,0,len,0,color,1.8)
+        })
+      }
+      function symbol(key,s,color,highlight=0){
+        const [x,y]=position(key)
+        const w=s==='CH₃'?32:s.length>1?23:17
+        box(x-w/2,y-9,w,18,'white',4)
+        local(0,0,()=>box(x-w/2-2,y-11,w+4,22,gold,5),highlight)
+        label(s,x,y,13,color,'center',700)
+      }
+      // Donor hydrogens are schematic. The measured coordinates give
+      // the positions of the heavy atoms only.
+      function hydrogen(donor,offsetX,offsetY){
+        const [x,y]=position(donor)
+        const u=x+offsetX,v=y+offsetY
+        line(x,y,u,v,'white',4)
+        line(x,y,u,v,gray,1.2)
+        circle(u,v,6.3,'white')
+        label('H',u,v,11.5,ink)
+      }
+      function fillRing(keys,c){
+        p.beginPath()
+        keys.forEach(key=>p.lineTo(...position(key)))
+        p.closePath()
+        p.fillStyle=c
+        p.fill()
+      }
+      fillRing(edges[0].slice(1),mint+'21')
+      fillRing(edges[1],mint+'21')
+      fillRing(edges[3].slice(1),red+'21')
+      edges.forEach(chain=>chain.slice(1).forEach((b,j)=>bond(chain[j],b)))
+      for(const [a,b,c] of [['AC8','AN7','AC4'],['AC5','AC4','AN1'],['AC6','AN1','AC4'],['AC2','AN3','AC6'],['BC5','BC6','BN3']]){
+        const [x,y]=position(a),[u,v]=position(b),[m,n]=position(c)
+        line(mix(x,m,0.12),mix(y,n,0.12),mix(u,m,0.12),mix(v,n,0.12),gray,1.2)
+      }
+      bond('BC4','BO4',gray,'double')
+      bond('BC2','BO2',gray,'double')
+      bond('AN6','BO4',green,'hydrogen',at(0.4,2))
+      bond('AN1','BN3',green,'hydrogen',at(1.6,3.6))
+      hydrogen('BN3',mirror?22:-22,1)
+      hydrogen('AN6',mirror?-23:23,2)
+      hydrogen('AN6',mirror?9:-9,-21)
+      local(0,0,()=>{
+        const opacity=mirror?0.58:1
+        local(0,0,()=>{
+          bond('CCB','CCG',contact)
+          bond('CCG','COD1',contact,'double')
+          bond('CCG','CND2',contact)
+          if(!mirror){
+            bond('CND2','AN7',contact,'hydrogen',at(20,21.7))
+            bond('COD1','AN6',contact,'hydrogen',at(22,23.7))
+          }
+          hydrogen('CND2',-19,-10)
+          hydrogen('CND2',3,22)
+          symbol('CND2','N',blue)
+          if(!mirror) hydrogen('AN6',-9,-21)
+          symbol('COD1','O',red)
+          symbol('CCG','C',ink)
+        },opacity)
+        label(mirror?L('같은 위치의 곁사슬','Same side-chain position'):'Asn51',104,66,13,contact,'left')
+      },protein)
+      sequence.forEach((key,index)=>{
+        const start=(mirror?10:5)+(mirror?3-index:index)
+        const text=['N7','N6','O4','CH₃'][index]
+        const hue=[blue,blue,red,ink][index]
+        symbol(key,text,hue,at(start,start+0.3)-at(start+0.8,start+1.2))
+      })
+      for(const [key,s] of [['AN1','N1'],['BN3','N3'],['AN3','N'],['AN9','N'],['BN1','N'],['BO2','O']]) symbol(key,s,s==='O'?red:blue)
+      const [l,r]=mirror?['T','A']:['A','T']
+      for(const [text,x] of [[l,44],[r,288]]){
+        label(L('당','Sugar'),x,265,12,gray)
+        const a=x<166?29:303
+        circle(a,204,12,text==='A'?mint:red)
+        label(text,a,204,15,'white','center',700)
+      }
+      label(L('큰홈','Major groove'),249,118,13,teal)
+      line(194,132,299,132,teal,1)
+      line(16,284,316,284,rule)
+      local(0,0,()=>{
+        p.setLineDash([3,4])
+        line(17,302,41,302,green,2.5)
+        line(168,302,192,302,contact,2.5)
+      })
+      label(L('염기 사이 수소결합','Base pairing'),49,302,12,green,'left')
+      label(L('곁사슬과의 수소결합','Side-chain contact'),200,302,12,contact,'left')
+    }
+    page(0,L('A·T 염기쌍','A·T pair'),'PDB 1HDD',()=>molecule(0))
+    page(1,L('T·A 염기쌍','T·A pair'),L('비교 모형','Comparison model'),()=>molecule(1))
+    p.restore()
+  }
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?[350,670]:[722,348],
+    setup(){},paint,
+    caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/5))]),
+    alt:({L})=>L("두 염기 사이에는 수소결합이 두 개 있다. 큰홈 쪽에서 아스파라긴 곁사슬은 아데닌의 N7과 N6에 각각 수소결합을 만든다. T·A에서는 아데닌이 반대쪽에 있다.","Two hydrogen bonds join each base pair. In the major groove, asparagine can form two more with adenine N7 and N6. In T·A, adenine lies on the opposite side.")
+  })
+})()
+</script>
+</body>
+</html>

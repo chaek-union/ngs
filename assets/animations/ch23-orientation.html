@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>motif의 방향에 따라 겹쳐 본 조각의 양 끝</title>
+</head>
+<body>
+<noscript><img src="ch23-orientation.png" alt="motif의 방향에 따라 겹쳐 본 조각의 양 끝" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {phase, mix} = motion
+  const ink='#26383a', teal='#2d6a6a', muted='#51696b', pale='#dce9e8'
+  const gold='#ffcd48', blue='#5c7eb2', red='#d66a54'
+  const sites = [
+    {center:1001, direction:1, ends:[989,1021], color:blue},
+    {center:3001, direction:-1, ends:[2981,3013], color:red}
+  ]
+  function endpoints(site, oriented) {
+    return site.ends.map(base => (base-site.center) * (oriented ? site.direction : 1))
+  }
+  function groupEnds(oriented) {
+    const groups = new Map()
+    sites.forEach((site,row) => endpoints(site,oriented).forEach(position => {
+      if (!groups.has(position)) groups.set(position,[])
+      groups.get(position).push(row)
+    }))
+    return groups
+  }
+  const signed = v => v===0 ? '0' : (v>0 ? '+' : '−') + Math.abs(v)
+  const num = n => n.toLocaleString('en-US')
+  const cues=[["서로 다른 DNA 조각에서 같은 motif가 반대 방향을 향한다고 하자. 화살표는 motif의 방향을 가리킨다.","Suppose two DNA fragments have the same motif in opposite orientations."],
+    ["파란 조각의 양 끝 좌표에서 motif 중앙 염기의 좌표 1,001을 빼면 −12와 +20이 된다.","Subtract 1,001 from both end coordinates of the blue fragment. This gives −12 and +20."],
+    ["붉은 조각에서는 3,001을 뺀다. 중앙 염기만 맞추면 말단이 4곳에 1개씩 보인다.","For the red fragment, subtract 3,001. Centering alone gives one end at each of four positions."],
+    ["두 화살표가 같은 쪽을 향하도록 붉은 조각의 좌표축을 뒤집는다.","Reverse the coordinate axis of the red fragment so that both arrows point in the same direction."],
+    ["붉은 조각에서 −20은 +20으로, +12는 −12로 바뀐다. 파란 조각과 양 끝이 일치한다.","On the red fragment, −20 becomes +20 and +12 becomes −12. Both ends now line up with the blue fragment."],
+    ["같은 말단 4개를 다시 세면 −12와 +20에 2개씩 모인다.","Counting the same four ends again gives two at −12 and two at +20."]]
+  function paint(p,t,{narrow,L,font}) {
+    const at=(a,b)=>phase(t,a,b)
+    function layer(alpha,draw){
+      if (alpha<=0) return
+      p.save()
+      p.globalAlpha*=alpha
+      draw()
+      p.restore()
+    }
+    function label(value,x,y,sz=14,color=ink,align='center',weight=600){
+      p.fillStyle=color
+      p.font=weight+' '+sz+'px '+font
+      p.textAlign=align
+      p.textBaseline='middle'
+      p.fillText(value,x,y)
+    }
+    function box(x,y,w,h,color,r=3){
+      p.beginPath()
+      p.roundRect(x,y,w,h,r)
+      p.fillStyle=color
+      p.fill()
+    }
+    function line(x,y,u,v,color,w=1.5){
+      p.beginPath()
+      p.moveTo(x,y)
+      p.lineTo(u,v)
+      p.strokeStyle=color
+      p.lineWidth=w
+      p.stroke()
+    }
+    function paper(i,title){
+      p.translate(narrow?9:20+350*i,narrow?9+i*320:14)
+      layer(1,()=>{
+        p.shadowColor='#20404428'
+        p.shadowBlur=8
+        p.shadowOffsetY=2
+        box(0,0,332,308,'#fff',10)
+      })
+      label(title,16,22,16,teal,'left',700)
+      label(L('모의 자료','Simulated data'),316,22,12,muted,'right',500)
+      line(16,41,316,41,pale,1.3)
+    }
+    // The center of each mark corresponds to one base, including both ends.
+    const unit=6, x=v=>166+unit*v, rowY=i=>83+72*i
+    function dna(site,row,flip,offsets,turning=false){
+      const {center,ends,direction,color} = site
+      const [lo,hi] = endpoints(site,false)
+      const y=rowY(row), angle=Math.PI*flip
+      const visible=1-at(16.3,17.0)+at(19.6,20.3)
+      const textAlpha=turning ? visible : 1
+      layer(1,()=>{
+        p.translate(x(0),y)
+        // Turn the axis in perspective about the motif center, keeping the labels upright.
+        p.transform(Math.cos(angle),Math.sin(angle)*0.23,0,1,0,0)
+        for(const side of [-1,1]) {
+          line(lo*unit,side*5,hi*unit,side*5,color,2.4)
+        }
+        for(let v=lo;v<=hi;v++) line(v*unit,-4,v*unit,4,color,1.6)
+        for(const end of [lo,hi]) box(end*unit-3,-10,6,20,color,2)
+        layer(1,()=>{
+          p.scale(direction,1)
+          p.beginPath()
+          p.moveTo(-39,-8);p.lineTo(25,-8);p.lineTo(25,-14)
+          p.lineTo(42,0);p.lineTo(25,14);p.lineTo(25,8);p.lineTo(-39,8)
+          p.closePath()
+          p.fillStyle=teal
+          p.fill()
+        })
+        line(0,-8,0,8,'white',2)
+      })
+      layer(textAlpha,()=>{
+        const sign=flip===1 ? -1 : 1
+        const vals=endpoints(site,false).map(v=>v*sign)
+        ;[...ends,center].forEach((base,j)=>{
+          const v=j===2?0:vals[j]
+          layer(1-phase(offsets,0,0.45),()=>label(num(base),x(v),y-23,13,j===2?teal:ink))
+          layer(phase(offsets,0.45,1),()=>label(signed(v),x(v),y-23,14,j===2?teal:ink))
+        })
+      })
+    }
+    const axisY=257, step=20
+    function histogram(oriented,appear){
+      const groups=groupEnds(oriented)
+      layer(appear,()=>{
+        line(x(-24),axisY,x(24),axisY,muted,1.3)
+        label(L('말단 수','End count'),166,205,12,muted)
+        label(L('motif 중앙에서의 상대 위치 (bp)','Position from motif center (bp)'),166,293,12.5,muted)
+        for(const v of [-20,-12,0,12,20]){
+          line(x(v),axisY,x(v),axisY+4,muted,1)
+          label(signed(v),x(v),axisY+15,12.5,groups.has(v)?ink:muted)
+        }
+        for(const [v,rows] of groups){
+          const endTime=(oriented?24.6:12.3)+(rows.length-1)*0.9
+          const done=at(endTime,endTime+0.6)
+          rows.forEach((row,j)=>{
+            const start=(oriented?22.7:10.4)+j*0.9
+            const drop=at(start,start+1.9)
+            const target=axisY-step*(j+1)
+            const color=sites[row].color
+            const source=rowY(row)+10
+            const top=mix(target+step,target,phase(drop,0.4,1))
+            layer(0.65*Math.sin(Math.PI*drop),()=>{
+              p.setLineDash([3,3])
+              const tip=mix(source,target,phase(drop,0,0.5))
+              if(oriented && row===0){
+                line(x(v),source,x(v),Math.min(tip,rowY(1)-35),color,1.8)
+                if(tip>rowY(1)+10) line(x(v),rowY(1)+10,x(v),tip,color,1.8)
+              } else line(x(v),source,x(v),tip,color,1.8)
+              p.setLineDash([])
+            })
+            if(top<target+step-1) box(x(v)-8,top,16,target+step-top-1,color,2)
+          })
+          layer(done,()=>label(rows.length,x(v),axisY-rows.length*step-11,14,ink))
+        }
+      })
+    }
+    function subtraction(row) {
+      const site=sites[row], y=67+row*128
+      const show=at(4.8+5*row,5.4+5*row)
+      const active=show-at(9+4*row,9.5+4*row)
+      label(L('motif의 중앙 염기','Motif center')+'   '+num(site.center),22,y,14,teal,'left')
+      for(const [j,end] of site.ends.entries()){
+        const base=y+34+j*33
+        const ready=at(5.2+5*row+j,6.2+5*row+j)
+        layer(0.6*active,()=>box(112,base-12,55,24,gold))
+        box(22,base-9,6,18,site.color,2)
+        label(num(end),85,base,16,ink,'right')
+        label('−',100,base,16,muted)
+        label(num(site.center),139,base,16,ink)
+        label('=',195,base,16,muted)
+        layer(ready,()=>label(signed(end-site.center),252,base,17,teal,'right',700))
+      }
+    }
+    p.save()
+    p.lineJoin=p.lineCap='round'
+    p.fillStyle='#e9eeee'
+    p.fillRect(0,0,narrow?350:722,narrow?646:336)
+    layer(1,()=>{
+      paper(0,t<5 ? L('두 조각의 유전체 좌표','Genomic coordinates') :
+        t<11 ? L('중앙 염기를 0으로','Setting the center to zero') : L('중앙 염기만 맞춘 경우','Centers only'))
+      sites.forEach((site,i)=>dna(site,i,0,at(5.1+5*i,6+5*i)))
+      const chart=at(10,11)
+      layer(1-chart,()=>{
+        line(16,201,316,201,pale,1)
+        label(L('화살표는 motif의 방향을 가리킨다.','Arrows show motif orientation.'),166,232,14,teal)
+        label(L('흰 선은 motif의 중앙 염기다.','White lines mark motif centers.'),166,263,14,muted)
+      })
+      histogram(false,chart)
+    })
+    const switchPanel=at(14.4,15.3)
+    layer(1-phase(switchPanel,0,0.5),()=>{
+      paper(1,L('양 끝의 상대 위치 (bp)','Offsets of the ends (bp)'))
+      subtraction(0)
+      line(16,169,316,169,pale,1)
+      subtraction(1)
+    })
+    layer(phase(switchPanel,0.5,1),()=>{
+      paper(1,L('방향까지 맞춘 경우','Orientation aligned'))
+      const turn=at(17,19.6)
+      sites.forEach((site,i)=>dna(site,i,site.direction<0?turn:0,1,site.direction<0))
+      const chart=at(22,22.7)
+      layer(1-chart,()=>{
+        line(16,201,316,201,pale,1)
+        label(L('붉은 조각의 좌표 부호를 바꾼다.','Reverse the signs for the red fragment.'),166,225,14,teal)
+        const original=endpoints(sites[1],false)
+        original.forEach((v,j)=>{
+          const left=82+166*j
+          label(signed(v),left-35,263,16,ink)
+          label('→',left,263,18,muted)
+          layer(turn,()=>{
+            box(left+12,250,46,26,gold)
+            label(signed(-v),left+35,263,16,ink)
+          })
+        })
+      })
+      histogram(true,chart)
+    })
+    p.restore()
+  }
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?[350,646]:[722,336],
+    setup(){},paint,
+    caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/5))]),
+    alt:({L})=>L("모의 자료에서 motif 중앙 염기만 맞추면 말단이 −20, −12, +12, +20에 1개씩 있다. motif 방향도 맞추면 −12와 +20에 2개씩 모인다.","In simulated data, centering on the motif gives one fragment end at each of −20, −12, +12 and +20. Aligning motif orientation gives two ends each at −12 and +20.")
+  })
+})()
+</script>
+</body>
+</html>

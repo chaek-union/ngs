@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CUT&RUN의 read 깊이와 조각 깊이, 절단점</title>
+<title>CUT&RUN의 read 깊이와 조각 깊이, 말단 염기의 위치</title>
 </head>
 <body>
-<noscript><img src="ch23-depth.png" alt="40 bp 조각의 양 끝에서 각각 30개 염기를 읽으면 가운데 20개 염기가 겹친다. 가운데의 read 깊이는 2지만 조각 단위로 계산한 깊이는 전 구간에서 1이다. 절단점은 101번과 140번에 표시된다." style="width:100%"></noscript>
+<noscript><img src="ch23-depth-v2.png" alt="40 bp 조각의 양 끝에서 각각 30개 염기를 읽으면 가운데 20개 염기가 겹친다. 가운데의 read 깊이는 2지만 조각 단위로 계산한 깊이는 전 구간에서 1이다. 조각의 첫 염기는 101번이고 마지막 염기는 140번이다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -81,11 +81,11 @@ const cues=[["101번부터 140번까지의 CUT&RUN 조각을 양쪽에서 30개 
 ["두 번째 read는 140번에서 출발해 111번까지 온다. 서로 겹친 부분은 20개 염기다.","The second read goes from 140 back to 111, overlapping the first by 20 bases."],
 ["read를 따로 세면 가운데에서만 높이가 2가 된다.","Counting each read gives depth two in the middle."],
 ["이름이 같은 두 read를 한 쌍으로 묶으면 조각 깊이는 전 구간에서 1이다.","Pairing the two records by name yields one fragment across the whole region."],
-["두 끝만 표시한 지도에서는 101번과 140번이 보인다.","The endpoint map keeps only positions 101 and 140."]]
+["말단 염기만 세면 101번과 140번에 하나씩 남는다.","The endpoint map keeps only positions 101 and 140."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["40 bp 조각의 양 끝에서 각각 30개 염기를 읽으면 가운데 20개 염기가 겹친다. 가운데의 read 깊이는 2지만 조각 단위로 계산한 깊이는 전 구간에서 1이다. 절단점은 101번과 140번에 표시된다.","A 40 bp fragment yields two 30-base reads. Only their middle 20 bases have read depth two. Fragment depth stays one, and endpoints mark 101 and 140."])
+ alt:({L})=>L(...["40 bp 조각의 양 끝에서 각각 30개 염기를 읽으면 가운데 20개 염기가 겹친다. 가운데의 read 깊이는 2지만 조각 단위로 계산한 깊이는 전 구간에서 1이다. 조각의 첫 염기는 101번이고 마지막 염기는 140번이다.","A 40 bp fragment yields two 30-base reads. Only their middle 20 bases have read depth two. Fragment depth stays one, and endpoints mark 101 and 140."])
 })
 })()
 </script>

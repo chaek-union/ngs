@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3</title>
+</head>
+<body>
+<noscript><img src="ch23-readers.png" alt="실제 두 복합체의 결합 부위를 회전하며 본다. 메틸화된 라이신을 둘러싼 방향족 고리와 H3 꼬리에서 아르기닌의 위치가 다르다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[
+  [
+    "각 단백질에 결합한 H3에서 메틸기 세 개가 붙은 라이신을 찾아보자. 위의 숫자는 H3의 아미노산 번호다.",
+    "Locate trimethyllysine in each bound H3 peptide. The numbers designate positions in mature H3."
+  ],
+  [
+    "파란색은 질소이고 붉은색은 메틸기다. 같은 곁사슬을 서로 다른 단백질에서 돌려 본다.",
+    "The blue nitrogen carries three red methyl groups. Compare the same side chain from different views."
+  ],
+  [
+    "BPTF에서는 방향족 곁사슬 네 개가 라이신 끝을 에워싼다.",
+    "Four aromatic side chains surround the tip of lysine in BPTF."
+  ],
+  [
+    "CBX7에서는 방향족 곁사슬 세 개가 H3K27me3 주위에 모여 있다.",
+    "Three aromatic side chains surround H3K27me3 in CBX7."
+  ],
+  [
+    "아르기닌 R과 라이신 K 사이를 보자. H3의 2번과 4번 사이에는 트레오닌 T가 있다.",
+    "Check the spacing between arginine and lysine. Threonine 3 separates arginine 2 from lysine 4."
+  ],
+  [
+    "26번 아르기닌은 27번 라이신 바로 옆에 있다. 같은 변형이라도 단백질과 만나는 이웃 아미노산은 다르다.",
+    "Arginine 26 is adjacent to lysine 27. The same modification occurs in different peptide environments."
+  ]
+]
+// RCSB PDB 2FUU (model 1, A/B) and 4X3K (A/C). Coordinates in Å,
+// centered on lysine NZ with the CA–NZ axis vertical. Only the side chain
+// and the ring atoms of nearby aromatic residues are shown.
+const sites=[{"lys":[[0.0,5.739,-0.0],[-0.265,4.354,0.607],[1.044,3.603,0.842],[0.739,2.125,1.136],[0.663,1.343,-0.184],[0.0,0.0,0.0],[-1.482,0.148,0.0],[0.466,-0.663,1.246],[0.356,-0.861,-1.135]],"rings":[[[-2.615,-3.62,1.188],[-1.719,-3.655,2.269],[-2.213,-4.111,-0.054],[-0.435,-4.173,2.104],[-0.926,-4.633,-0.209],[-0.038,-4.665,0.865]],[[0.428,-2.413,-3.539],[-0.499,-1.459,-4.004],[1.737,-2.007,-3.252],[-0.107,-0.122,-4.176],[2.116,-0.67,-3.428],[1.199,0.27,-3.889]],[[-3.402,1.725,-1.38],[-2.793,1.56,-2.617],[-4.176,0.713,-0.841],[-2.966,0.381,-3.312],[-4.34,-0.469,-1.533],[-3.742,-0.645,-2.776]],[[-1.954,0.464,3.134],[-1.767,-0.848,3.249],[-1.017,1.1,3.941],[-0.698,-1.06,4.095],[-0.204,0.142,4.553],[-0.802,2.431,4.176],[0.805,0.523,5.4],[0.191,2.821,5.009],[1.003,1.882,5.633]]]},{"lys":[[0.0,6.303,0.0],[0.609,4.901,0.088],[-0.402,3.826,0.485],[0.255,2.46,0.084],[-0.717,1.336,0.21],[0.0,0.0,0.0],[-1.072,-0.989,0.0],[0.869,-0.327,1.099],[0.73,-0.106,-1.299]],"rings":[[[3.791,2.206,-2.219],[4.302,0.979,-1.891],[3.583,3.109,-1.176],[4.661,0.707,-0.571],[4.014,2.885,0.12],[4.523,1.66,0.422]],[[-1.66,0.877,-3.798],[-2.724,0.922,-2.986],[-1.183,2.219,-3.868],[-2.952,2.199,-2.523],[-1.996,3.008,-3.046],[-0.13,2.832,-4.555],[-1.762,4.365,-2.855],[0.082,4.229,-4.393],[-0.718,4.938,-3.51]],[[0.287,-3.774,-2.474],[1.451,-3.302,-3.093],[0.574,-3.943,-1.127],[2.414,-3.202,-2.162],[1.926,-3.584,-0.944],[-0.157,-4.4,-0.014],[2.546,-3.649,0.303],[0.468,-4.426,1.228],[1.802,-4.091,1.374]]]}]
+
+function stage(p,t,{narrow,L,font}){
+ const ink='#26383a',teal='#2d6a6a',grey='#526769',blue='#426ba5',red='#bc503c',plum='#805691',gold='#ffcd48'
+ const k=(a,b)=>motion.phase(t,a,b)
+ function line(x,y,u,v,c,w=1.5){p.beginPath();p.moveTo(x,y);p.lineTo(u,v);p.lineWidth=w;p.strokeStyle=c;p.stroke()}
+ function label(s,x,y,c=ink,r=14,align='center',weight=600){p.font=weight+' '+r+'px '+font;p.textBaseline='middle';p.textAlign=align;p.fillStyle=c;p.fillText(s,x,y)}
+ function part(x,y,w,h,c,r=7){p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function group(x,y,a,fn){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ function dot(x,y,r,c){p.beginPath();p.arc(x,y,r,0,2*Math.PI);p.fillStyle=c;p.fill()}
+ function head(s,b){label(s,16,24,teal,16,'left');label(b,316,24,grey,12,'right',500);line(16,44,316,44,'#dae7e5',1.4)}
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?634:326);p.lineCap='round';p.lineJoin='round'
+ for(let j=0;j<2;j++)group(narrow?9:20+350*j,narrow?10+314*j:13,1,()=>{
+  p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+  part(0,0,332,300,'white',10);p.restore()
+
+  const {rings,lys}=sites[j],seq=j?'KAARKSA':'ARTKQTA',start=j?23:1
+  const reader=j?'CBX7':'BPTF'
+  head(j?'CBX7  ·  H3K27me3':'BPTF  ·  H3K4me3',j?'PDB  4X3K':'PDB  2FUU')
+  for(let i=0;i<7;i++){
+   const x=52+i*38,sel=i===(j?4:3),arg=seq[i]==='R'
+   if(sel||arg)group(x,73,sel?k(.4,2.6):k(20,22),()=>part(-15,-20,30,40,sel?'#ffe394':'#dceceb'))
+   label(''+(start+i),x,65,grey,12)
+   label(seq[i],x,82,sel?red:arg?teal:ink,16)
+  }
+  const a=(j?-.65:-.87)+k(.5,27)*Math.PI*2
+  const angle=.26*Math.sin(a*1.5),scale=13
+  function project([x,y,z]){
+   const u=x*Math.cos(a)+z*Math.sin(a),v=z*Math.cos(a)-x*Math.sin(a)
+   return [166+u*scale,192-scale*(y*Math.cos(angle)-v*Math.sin(angle)),v*Math.cos(angle)+y*Math.sin(angle)]
+  }
+  const graph=[]
+  function cluster(points,side,alpha){
+   const ps=points.map(project)
+   for(let i=0;i<ps.length;i++){
+    const [x,y,z]=ps[i]
+    for(let h=0;h<i;h++){
+     const [u,v,d]=ps[h]
+     if(Math.hypot(...points[i].map((c,r)=>c-points[h][r]))>1.69)continue
+     graph.push([Math.min(z,d)-.1,()=>group(0,0,alpha,()=>{
+       line(x,y,u,v,'white',side?6:5);line(x,y,u,v,side?ink:teal,side?4:3)
+     })])
+    }
+    graph.push([z+.19,()=>group(x,y,alpha,()=>{
+     const r=!side?3.25:i===5?8.7:i>5?7.2:4.1
+     dot(0,0,r+.55,'white');dot(0,0,r,!side?teal:i===5?blue:i>5?red:grey)
+     dot(-r*.27,-r*.32,r*.42,'#ffffff38')
+    })])
+   }
+  }
+  rings.forEach((ring,i)=>{const t0=(j?15:10)+i*.72;cluster(ring,false,.12+.84*k(t0,t0+1.6))})
+  cluster(lys,true,1)
+  graph.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]())
+  for(const [x,c,s] of [[24,blue,'N⁺'],[87,red,'CH₃'],[166,teal,L('방향족 고리','Aromatic rings')]]){
+   dot(x,280,5,c);label(s,x+11,280,ink,13,'left')
+  }
+
+ })
+}
+conceptAnimation({seconds:30,size:({narrow})=>narrow?[350,634]:[722,326],setup(){},paint:stage,
+ caption:(t,{L})=>L(...cues[Math.min(5,Math.floor(t/5))]),
+ alt:({L})=>L("실제 두 복합체의 결합 부위를 회전하며 본다. 메틸화된 라이신을 둘러싼 방향족 고리와 H3 꼬리에서 아르기닌의 위치가 다르다.","Two rotating binding sites show the aromatic rings around trimethyllysine. The nearby arginine occupies a different position in each H3 sequence.")})
+})()
+</script>
+</body>
+</html>

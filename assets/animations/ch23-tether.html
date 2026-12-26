@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>항체에 따라 달라지는 MNase의 위치</title>
+</head>
+<body>
+<noscript><img src="ch23-tether.png" alt="두 단백질 P와 Q가 결합한 DNA에서 항체가 어느 단백질을 인식하느냐에 따라 MNase가 머무는 곳이 달라진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[
+ ["두 시료 모두 같은 자리에 전사인자 P와 Q가 붙어 있다고 하자.","Suppose P and Q bind at the same positions on DNA in both samples."],
+ ["보라색 항체는 P의 표면을 알아본다. 항체의 한쪽 팔 끝이 P와 맞물린다.","The purple antibody recognizes P. The tip of one arm binds to its surface."],
+ ["단백질 A가 항체의 줄기에 붙는다. 단백질 A와 이어진 MNase도 P 가까이 온다.","Protein A binds to the stem of the antibody, bringing its attached MNase near P."],
+ ["다른 시료에서는 Q를 알아보는 항체를 쓴다. 이 항체는 Q에 붙는다.","An antibody in the second sample recognizes and binds Q."],
+ ["같은 융합 단백질이 이번에는 Q에 붙은 항체와 결합한다.","The same fusion protein now binds to the antibody on Q."],
+ ["항체가 달라지면 같은 효소가 P 곁에도 Q 곁에도 머물 수 있다.","The choice of antibody determines whether the same enzyme stays near P or near Q."]
+]
+function stage(p,time,{narrow,L,font}){
+ const {phase}=motion,ink='#26383a',teal='#2d6a6a',grey='#526769',blue='#5c7eb2',red='#c95943',plum='#815999',gold='#ffcd48'
+ const k=(a,b)=>phase(time,a,b)
+ function line(x,y,u,v,c,w=1.5){p.beginPath();p.moveTo(x,y);p.lineTo(u,v);p.lineWidth=w;p.strokeStyle=c;p.stroke()}
+ function text(t,x,y,c=ink,s=14,align='center',weight=600){p.font=weight+' '+s+'px '+font;p.textBaseline='middle';p.textAlign=align;p.fillStyle=c;p.fillText(t,x,y)}
+ function part(x,y,w,h,c,r){p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function group(x,y,a,fn){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const W=narrow?350:722,H=narrow?601:310
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,H);p.lineCap='round';p.lineJoin='round'
+ for(let j=0;j<2;j++)group(narrow?9:20+j*350,narrow?10+295*j:14,1,()=>{
+   const dir=j?-1:1,x=j?223:109,letter=j?'Q':'P',start=j?15:5
+   const arrive=k(start+0.3,start+3.6),enzyme=k(start+5,start+8.7)
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   part(0,0,332,281,'white',10);p.restore()
+   text(L(letter+'에 대한 항체','Anti-'+letter+' antibody'),16,24,teal,16,'left')
+   text(L('모식도','Schematic'),316,24,grey,12,'right',500)
+   line(16,44,316,44,'#dae7e5',1.4)
+   for(let a=21;a<=311;a+=5)line(a,211,a,223,'#98b9c6',1.6)
+   for(const y of [211,223])line(19,y,313,y,blue,3)
+   text('DNA',166,248,grey,13)
+   const m=k(1,3)
+   for(const i of [0,1])group(i?223:109,207-19*(1-m),k(0.1,1.1),()=>{
+     const c=i?blue:teal
+     if(i){part(-26,-21,52,37,c,13);part(-7,-31,14,16,c,4)}
+     else {p.fillStyle=c;p.beginPath();p.ellipse(0,-3,29,19,0,0,2*Math.PI);p.fill();p.beginPath();p.moveTo(-11,-18);p.lineTo(0,-32);p.lineTo(11,-18);p.closePath();p.fill()}
+     text(i?'Q':'P',0,-1,'white',15)
+   })
+   const ac=j?'#53719a':plum
+   group(x+dir*(1-arrive)*57,179-35*(1-arrive),k(start,start+1),()=>{
+     const stem=dir*22
+     line(stem,-72,stem,-37,ac,10)
+     for(const u of [0,44*dir]){
+       line(stem,-37,u,-10,ac,9)
+       group(u,0,1,()=>{
+         if(j){line(-10,-10,-10,2,ac,4);line(10,-10,10,2,ac,4);line(-9,-11,9,-11,ac,4)}
+         else{line(0,-5,-11,4,ac,5);line(0,-5,11,4,ac,5)}
+       })
+     }
+     group(0,0,k(start+2.4,start+3.3)*(1-k(start+4.1,start+4.9)),()=>{
+       p.strokeStyle=gold;p.lineWidth=3;p.beginPath();p.arc(0,0,18,0,2*Math.PI);p.stroke()
+     })
+     group(stem+dir*(12*(1-enzyme)), -61-29*(1-enzyme),k(start+5,start+6),()=>{
+       const swing=k(start+8.6,start+10.8)
+       const u=-dir*(74+14*swing),v=14+62*swing
+       p.strokeStyle='#97a9a8';p.lineWidth=3.4;p.beginPath();p.moveTo(-dir*26,0);p.bezierCurveTo(-dir*66,0,u+dir*4,v-28,u,v);p.stroke()
+       part(-dir*17-17,-12,34,24,teal,8);text('pA',-dir*17,0,'white',13)
+       group(u,v,1,()=>{
+        part(-32,-15,64,30,red,14);text('MNase',0,0,'white',13)
+       })
+     })
+   })
+   group(0,0,k(start+3.4,start+4.6),()=>{
+    const a=x+dir*61
+    text(L('항체','Antibody'),a,118,ac,13,dir===1?'left':'right')
+    line(a-dir*5,118,x+dir*32,118,ac,1.2)
+   })
+   group(0,0,k(26.6,27.8),()=>text(L('pA는 단백질 A를 가리킨다.','pA denotes protein A.'),166,69,grey,12,'center',500))
+ })
+}
+conceptAnimation({seconds:30,size:({narrow})=>narrow?[350,601]:[722,310],setup(){},paint:stage,
+ caption:(t,{L})=>L(...cues[Math.min(5,Math.floor(t/5))]),
+ alt:({L})=>L("P와 Q에 대한 항체가 각각 표적을 알아본다. 단백질 A와 연결된 MNase가 항체를 따라 서로 다른 곳에 놓인다.","Antibodies recognize P or Q. The same protein A–MNase fusion binds to the antibody at either site.")})
+})()
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <title>DNA의 양쪽 절단과 조각 회수</title>
 </head>
 <body>
-<noscript><img src="ch23-release.png" alt="표적 단백질 왼쪽에서만 DNA가 잘리면 오른쪽은 여전히 이어져 있다. 양쪽이 모두 잘려도 주변 염색질에 붙어 있는 조각은 풀려 나온 조각을 모을 때 회수되지 않는다." style="width:100%"></noscript>
+<noscript><img src="ch23-release-v2.png" alt="표적 단백질 왼쪽에서만 DNA가 잘리면 오른쪽은 여전히 이어져 있다. 양쪽이 모두 잘려도 주변 염색질에 붙어 핵에 남은 조각은 상층액에서 회수할 수 없다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -78,7 +78,7 @@ function stage(p,time,{narrow,L,font}){
  paper(1,L('풀려 나오는 조각','Fragment release'),()=>{
   ;[0,1].forEach(j=>{
    const y=84+113*j,dy=(1-j)*43*shift
-   text(j?L('주변에 붙잡힌 경우','Retained'):L('풀려나는 경우','Released'),18,y-24,13,gray,'left')
+   text(j?L('핵에 남는 경우','Retained'):L('풀려나는 경우','Released'),18,y-24,13,gray,'left')
    if(j){
     ;[119,214].forEach((x,i)=>{
      line(x-21,y-13,x+21,y+29,pale,7)
@@ -99,12 +99,12 @@ function stage(p,time,{narrow,L,font}){
 const cues=[["항체가 알아본 표적 단백질 곁에서 DNA의 왼쪽만 잘렸다고 하자.","Suppose a cut occurs on the left of the target bound by an antibody."],
 ["단백질이 결합한 부위 오른쪽에서는 DNA가 끊어지지 않았다.","Following the DNA past the target reveals continuity on the right."],
 ["오른쪽도 잘리면 가운데 조각에 두 끝이 생긴다.","A cut on the right gives the central fragment two ends."],
-["양쪽이 잘린 조각 하나는 풀려 나오고, 다른 하나는 주변 염색질에 붙잡혀 있다고 하자.","Suppose one fragment escapes while a second is held by neighboring chromatin."],
-["풀려 나온 조각을 읽으면 같은 수의 표적이 있어도 관측된 조각 수는 다를 수 있다.","Counting released fragments can give different results for equally abundant targets."]]
+["양쪽이 잘린 두 조각 중 하나는 풀려 나오고 다른 하나는 주변 염색질에 붙어 핵에 남는다고 하자.","Suppose one fragment escapes while a second is held by neighboring chromatin."],
+["표적 단백질의 수가 같아도 상층액에서 회수한 DNA 조각 수는 다를 수 있다.","Counting released fragments can give different results for equally abundant targets."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["표적 단백질 왼쪽에서만 DNA가 잘리면 오른쪽은 여전히 이어져 있다. 양쪽이 모두 잘려도 주변 염색질에 붙어 있는 조각은 풀려 나온 조각을 모을 때 회수되지 않는다.","After the first cut DNA remains continuous on one side. Two cuts define a fragment. The example contrasts a fragment that escapes with one retained by surrounding chromatin."])
+ alt:({L})=>L(...["표적 단백질 왼쪽에서만 DNA가 잘리면 오른쪽은 여전히 이어져 있다. 양쪽이 모두 잘려도 주변 염색질에 붙어 핵에 남은 조각은 상층액에서 회수할 수 없다.","After the first cut DNA remains continuous on one side. Two cuts define a fragment. The example contrasts a fragment that escapes with one retained by surrounding chromatin."])
 })
 })()
 </script>
