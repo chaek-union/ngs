@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역전사에서 G로 읽히는 이노신과 A로 읽히는 m⁶A</title>
+</head>
+<body>
+<noscript><img src="ch19-inosine-rt.png" alt="역전사에서 G로 읽히는 이노신과 A로 읽히는 m⁶A" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"글리옥살을 떼어 낸 RNA에는 이노신(I) 2개와 m⁶A 1개가 있다. 역전사효소는 RNA의 3′ 쪽에서 5′ 쪽으로 나아간다.","After glyoxal is removed, the RNA holds two inosines (I) and one m⁶A. Reverse transcriptase moves from the 3′ end of the RNA to the 5′ end."],
+    [4,"이노신은 C와 짝을 이룬다. 효소가 이노신 맞은편에 C를 넣는다.","Inosine pairs with C, so the enzyme places C opposite inosine."],
+    [9,"m⁶A는 보통의 아데노신처럼 T와 짝을 이룬다. 효소가 m⁶A 맞은편에 T를 넣고 지나간다.","m⁶A pairs with T, as unmodified A does. The enzyme places T opposite m⁶A and moves on."],
+    [15,"cDNA를 주형으로 반대 가닥을 만든다. 이노신이 있던 자리에는 G, m⁶A가 있던 자리에는 A가 들어간다.","The cDNA serves as the template for a second strand. G appears where inosine was, and A appears where m⁶A was."],
+    [22,"참조 서열과 견주면 3번째와 10번째의 A가 G로 바뀌어 있다. 6번째는 A 그대로다.","Compared with the reference, the A bases at positions 3 and 10 now read as G. Position 6 is still A."]
+  ]
+  // 1에서 12번까지의 RNA 조각. 6번째 아데노신에 메틸기가 있다.
+  const rna = [...'UCAGGACUGAUC'], methyl = 5
+  const treated = rna.map((b,i) => b==='A' && i!==methyl ? 'I' : b)
+  const dna = (b) => b==='U' ? 'T' : b
+  const pair = {A:'T', C:'G', G:'C', U:'A', T:'A', I:'C'}
+  const cdna = treated.map((b) => pair[b]), second = cdna.map((b) => pair[b]), reference = rna.map(dna)
+  conceptAnimation({
+    seconds: 29,
+    size: ({narrow}) => narrow ? [350,330] : [722,306],
+    setup() {},
+    alt: ({L}) => L("역전사효소가 이노신 맞은편에 C를, m⁶A 맞은편에 T를 넣는다. 반대 가닥을 만들면 이노신이 있던 3번째와 10번째는 G, m⁶A가 있던 6번째는 A다.", "Reverse transcriptase places C opposite inosine and T opposite m⁶A. In the second strand, positions 3 and 10 read as G and position 6 reads as A."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#526769', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80', amber='#d69614'
+      const color={A:green, C:blue, G:amber, T:red, U:red, I:purple}
+      const p=(a,b)=>phase(t,a,b)
+      const part=(opacity,draw)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); draw(); c.restore()
+      }
+      const rect=(x,y,w,h,r,fill,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r)
+        if(line){c.strokeStyle=fill; c.lineWidth=line; c.stroke()} else {c.fillStyle=fill; c.fill()}
+      }
+      const line=(x,y,u,v,stroke=ink,w=1.5,dash=[])=>{
+        c.beginPath(); c.setLineDash(dash); c.moveTo(x,y); c.lineTo(u,v)
+        c.strokeStyle=stroke; c.lineWidth=w; c.stroke(); c.setLineDash([])
+      }
+      const dot=(x,y,r,fill,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,2*Math.PI)
+        if(w){c.strokeStyle=fill; c.lineWidth=w; c.stroke()} else {c.fillStyle=fill; c.fill()}
+      }
+      const label=(text,x,y,s=13,fill=ink,align='center',weight=600)=>{
+        c.fillStyle=fill; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const tile=(b,x,y,s=23,mod='')=>{
+        rect(x-s/2,y-s/2,s,s,s*.22,'#fff')
+        rect(x-s/2,y-s/2,s,s,s*.22,color[b]+'25')
+        rect(x-s/2,y-s/2,s,s,s*.22,color[b],1.6)
+        label(b,x,y,Math.max(11,Math.round(s*.6)))
+        if(mod){
+          rect(x-10,y-s/2-13,20,15,6,ink)
+          label(mod,x,y-s/2-5.5,11,'#fff')
+        }
+      }
+      const card=(x,y,w,h)=>{
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(x,y,w,h,12,'#fff'); c.restore()
+      }
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,1200)
+      const sp=narrow?27:43, x0=narrow?26.5:186, s=narrow?23:29, x=i=>x0+sp*i
+      const ys=narrow?[62,114,186,258]:[58,114,178,256]
+      card(5,5,narrow?340:712,narrow?320:296)
+      const name=(k,text,dir,a=1)=>part(a,()=>{
+        if(narrow)label(text+'  '+dir,15,ys[k]+[-38,24,-24,46][k],12,teal,'left')
+        else {label(text,20,ys[k]-8,13,teal,'left'); label(dir,20,ys[k]+10,12,gray,'left')}
+      })
+      name(0,L('처리한 RNA','Treated RNA'),'5′ → 3′')
+      name(1,'cDNA','3′ ← 5′',p(2,3))
+      name(2,L('반대 가닥','Second strand'),'5′ → 3′',p(14.5,15.5))
+      name(3,L('참조 서열','Reference'),'5′ → 3′',p(21,22))
+      line(x(0),ys[0],x(11),ys[0],'#a9bfbe',3)
+      treated.forEach((b,i)=>tile(b,x(i),ys[0],s,i===methyl?'m⁶':''))
+      const at=11.6-12.4*clamp((t-2.5)/11.5)
+      const seen=i=>clamp((i+.35-at)*2)
+      cdna.forEach((b,i)=>part(t<2.5?0:seen(i),()=>{
+        line(x(i),ys[0]+s/2+2,x(i),ys[1]-s/2-2,'#8dacaa',1.8)
+        tile(b,x(i),ys[1],s)
+      }))
+      part(p(1.5,2.5)*(1-p(13.6,14.4)),()=>{
+        const ex=x(at), h=ys[1]-ys[0]+s+16
+        rect(ex-sp*.85,ys[0]-s/2-8,sp*1.7,h,sp*.7,'#2d6a6a26'); rect(ex-sp*.85,ys[0]-s/2-8,sp*1.7,h,sp*.7,teal,2)
+      })
+      const go=clamp((t-15.5)/5)*12.4-.4
+      second.forEach((b,i)=>part(t<15.5?0:clamp((go-i)*2),()=>tile(b,x(i),ys[2],s)))
+      part(p(21,22),()=>reference.forEach((b,i)=>tile(b,x(i),ys[3],s)))
+      part(p(22.5,23.5),()=>reference.forEach((b,i)=>{
+        if(b!=='A')return
+        const changed=second[i]!==b
+        rect(x(i)-s/2-3,ys[2]-s/2-3,s+6,s+6,8,changed?gold:teal,3)
+        line(x(i),ys[2]+s/2+6,x(i),ys[3]-s/2-6,changed?amber:teal,2,changed?[]:[3,4])
+        label(String(i+1),x(i),ys[3]+(narrow?25:29),12,gray)
+      }))
+    }
+  })
+})()
+</script>
+</body>
+</html>

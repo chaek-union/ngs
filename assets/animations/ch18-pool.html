@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>표본 3개의 read를 합쳐 만든 목록과 표본별 횟수</title></head>
+<body>
+<noscript><img src="ch18-pool.png" alt="표본 3개의 read를 합쳐 만든 목록과 표본별 횟수" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {mix,phase,clamp} = motion
+  const name = ["표본 3개의 read를 합쳐 만든 목록과 표본별 횟수","One list from three pooled samples"]
+  const cues = [
+    [0, "같은 전사산물이 세 표본에 있고 read가 3개, 1개, 2개 나왔다고 하자.", "Suppose one transcript is present in three samples and gives 3, 1 and 2 reads."],
+    [6, "표본마다 기준 3개를 적용하면 첫 표본의 목록에만 이 전사산물이 오른다.", "With a threshold of three reads in each sample, only the first list includes it."],
+    [13, "세 표본의 read를 합치면 6개다. 기준을 넘어 하나의 목록에 오른다.", "Pooled, there are six reads. The transcript passes and enters one shared list."],
+    [21, "그 목록으로 표본별 read를 다시 세면 3개, 1개, 2개가 한 줄에 적힌다.", "Counting each sample again with that list puts 3, 1 and 2 in one row."]
+  ]
+  const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
+    blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
+    white='#fff', grey='#537070', dna={A:green,C:blue,G:ochre,T:coral,U:coral}
+  const at = t => cues.filter(c=>c[0]<=t).length-1
+  conceptAnimation({
+    seconds:30, size:({narrow})=>[narrow?350:722,380],setup(){},
+    caption(t,{L}){return L(cues[at(t)][1],cues[at(t)][2])},
+    alt({L}){return L(...name)+'. '+cues.map(c=>L(c[1],c[2])).join(' ')},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722, C=W/2, M=N?24:42, R=W-M, span=R-M, p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){if(v<=0)return;g.save();g.globalAlpha*=clamp(v);fn();g.restore()}
+      function draw(shape,col,weight=1,fill=''){
+        g.beginPath(); shape(); if(fill){g.fillStyle=fill;g.fill()}
+        if(col&&weight){g.strokeStyle=col;g.lineWidth=weight;g.stroke()}
+      }
+      function rect(x,y,w,h,fill,r=5,col='',weight=1){
+        if(w<=0||h<=0)return
+        draw(()=>g.roundRect(x,y,w,h,Math.min(w/2,h/2,r)),col,weight,fill)
+      }
+      function dot(x,y,r,fill,col='',weight=1){draw(()=>g.arc(x,y,r,0,Math.PI*2),col,weight,fill)}
+      function path(points,col=ink,w=1,dash=[]){
+        if(points.length<2)return
+        g.setLineDash(dash);draw(()=>{points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))},col,w);g.setLineDash([])
+      }
+      function text(s,x,y,sz=13,color=ink,align='center',weight=600,max=W-24){
+        g.fillStyle=color;g.font=weight+' '+(N?sz:sz+1.5)+'px '+font;g.textAlign=align;g.textBaseline='middle'
+        g.fillText(s,x,y+.5,max)
+      }
+      function base(b,x,y,w=16,h=18,high=false){
+        if(high)rect(x-w/2-2,y-h/2-2,w+4,h+4,gold,5)
+        rect(x-w/2+.6,y-h/2,w-1.2,h,dna[b],3)
+        g.fillStyle=b==='G'?'#32250c':white;g.font='700 '+Math.max(11,Math.min(15,h*.66))+'px '+font
+        g.textAlign='center';g.textBaseline='middle';g.fillText(b,x,y+.8)
+      }
+      const fmt=n=>Math.round(n).toLocaleString('en-US')
+      g.save();g.lineCap=g.lineJoin='round'
+      g.fillStyle=pale;g.fillRect(0,0,W,380)
+      g.save();g.shadowColor='rgba(20,52,55,.14)';g.shadowBlur=7;g.shadowOffsetY=3
+      rect(9,8,W-18,363,white,10);g.restore()
+      text(L(...name),M,32,N?14:15,ink,'left',600,span)
+      path([[M,51],[R,51]],pale,1.5)
+      const cols=[teal,ochre,violet], nn=[3,1,2], cw=span/3, sx=i=>M+cw*(i+.5), w=N?74:120, h=N?13:14, gap=N?17:18
+      const read=(x,y,c,wd=w)=>{const e=wd*.25;path([[x-wd/2,y],[x+wd/2,y]],c,1.8);[0,.375,.75].forEach(q=>rect(x-wd/2+wd*q,y-h/2,e,h,c,2.5))}
+      const by=146, mv=k=>p(13.6+k*.35,15.4+k*.35), py=N?258:256
+      nn.forEach((n,i)=>{
+        text(L('표본 '+(i+1),'Sample '+(i+1)),sx(i),68,12.5,cols[i])
+        path([[sx(i)-w/2-4,by],[sx(i)+w/2+4,by]],line,1.4)
+      })
+      // 표본별 판정
+      fade(p(6,7.2),()=>{
+        const ty=by-3*gap+1
+        nn.forEach((n,i)=>path([[sx(i)-w/2-4,ty],[sx(i)+w/2+4,ty]],ink,1.4,[4,4]))
+        text(L('기준 3개','3 reads'),R+(N?4:0),ty-8,11,ink,'right')
+      })
+      nn.forEach((n,i)=>fade(p(7.5+i*.8,8.7+i*.8),()=>{
+        const ok=n>=3, s=ok?L('목록에 있음','Listed'):L('목록에 없음','Not listed')
+        rect(sx(i)-(N?42:52),by+8,N?84:104,20,ok?'#dcebe8':'#f1e9e6',4)
+        text(s,sx(i),by+18,N?11:12,ok?teal:'#a8412c')
+      }))
+      path([[M,190],[R,190]],pale,1.5)
+      // 합치기
+      const cx=N?M+56:M+cw*.62, pw=N?74:120; let k=0
+      fade(p(13,14.2),()=>{
+        text(L('합친 read','Pooled reads'),cx,205,12,ink)
+        path([[cx-pw/2-4,py+68],[cx+pw/2+4,py+68]],line,1.4)
+      })
+      nn.forEach((n,i)=>{for(let j=0;j<n;j++){
+        const y=by-(j+.5)*gap, q=mv(k), ty=py+68-(k+.5)*(N?16:16)
+        fade(p(.6+k*.5,1.4+k*.5),()=>read(sx(i),y,cols[i]))
+        if(q>0)fade(q<1?.9:1,()=>read(mix(sx(i),cx,q),mix(y,ty,q),cols[i],mix(w,pw,q)))
+        k++
+      }})
+      fade(p(17.8,19),()=>{
+        const ty=py+68-48+1; path([[cx-pw/2-8,ty],[cx+pw/2+8,ty]],ink,1.4,[4,4])
+        text(L('6개','6 reads'),cx,py+82,12.5,ink,'center',700)
+      })
+      // 하나의 목록과 표본별 횟수
+      const lx=N?M+116:M+cw*1.25, lr=R, lw=lr-lx
+      fade(p(18.8,20.2),()=>{
+        text(L('하나의 목록','One shared list'),(lx+lr)/2,205,12,ink)
+        rect(lx,218,lw,38,'#f6f9f9',5,line); read((lx+lr)/2,237,ink,Math.min(150,lw*.62))
+      })
+      fade(p(21,22.4),()=>{
+        const c=lw/3
+        nn.forEach((n,i)=>{
+          const x=lx+c*(i+.5); rect(lx+c*i+2,264,c-4,64,'#f6f9f9',4,'#dbe5e4')
+          text(L((N?'표본 ':'표본 ')+(i+1),(N?'S':'Sample ')+(i+1)),x,278,N?11:12,cols[i])
+          fade(p(22.4+i*.8,23.4+i*.8),()=>text(L(n+'개',''+n),x,306,18,cols[i],'center',700))
+        })
+      })
+      g.restore()
+    }
+  })
+})()
+</script>
+</body></html>

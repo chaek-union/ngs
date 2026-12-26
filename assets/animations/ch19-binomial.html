@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전환 실패만으로 나오는 A의 횟수</title>
+</head>
+<body>
+<noscript><img src="ch19-binomial.png" alt="전환 실패만으로 나오는 A의 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"메틸화된 분자가 하나도 없는 위치를 50번 읽는다고 하자. read마다 1%의 확률로 전환에 실패해 A가 된다.","Suppose a site with no methylation is read 50 times. Each read fails to convert, and stays A, with a probability of 1%."],
+    [6,"같은 일을 되풀이하며 50번 가운데 A가 몇 번 나왔는지 막대에 쌓는다.","Repeat this and add the number of A bases among the 50 reads to the bars."],
+    [14,"대부분 0번이나 1번이다. 3번 이상 나오는 일은 드물다.","Most trials give zero or one. Three or more is rare."],
+    [20,"계산한 확률은 0번이 약 60.5%, 1번이 약 30.6%다.","The calculated probability is about 60.5% for zero and 30.6% for one."],
+    [25,"실제로 읽은 위치에서 A가 5번 나왔다면 전환 실패만으로 설명하기 어렵다. 5번 이상 나올 확률은 약 0.015%다.","If a site gives five A bases, failed conversion alone is a poor explanation. The probability of five or more is about 0.015%."]
+  ]
+  const n = 50, fail = 0.01, trials = 1000
+  const random = motion.seeded(19)
+  const runs = Array.from({length:trials}, () => Array.from({length:n}, () => random() < fail))
+  const counts = runs.map((r) => r.filter(Boolean).length)
+  const choose = (k) => { let v = 1; for (let i=0;i<k;i++) v = v*(n-i)/(i+1); return v }
+  const chance = (k) => choose(k) * fail**k * (1-fail)**(n-k)
+  const tail = 1 - [0,1,2,3,4].reduce((sum,k) => sum + chance(k), 0)
+  const observed = [7,18,24,33,41]
+  conceptAnimation({
+    seconds: 30,
+    size: ({narrow}) => narrow ? [350,511] : [722,266],
+    setup() {},
+    alt: ({L}) => L("메틸화된 분자가 없고 전환 실패 확률이 1%일 때 read 50개에서 A가 0번 나올 확률은 약 60.5%, 1번은 30.6%, 2번은 7.6%다. 5번 이상 나올 확률은 약 0.015%다.", "With no methylation and a 1% failure rate, 50 reads contain zero A with a probability of about 60.5%, one with 30.6% and two with 7.6%. The probability of five or more is about 0.015%."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#526769', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80', amber='#d69614'
+      const color={A:green, C:blue, G:amber, T:red, U:red, I:purple}
+      const p=(a,b)=>phase(t,a,b)
+      const part=(opacity,draw)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); draw(); c.restore()
+      }
+      const rect=(x,y,w,h,r,fill,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r)
+        if(line){c.strokeStyle=fill; c.lineWidth=line; c.stroke()} else {c.fillStyle=fill; c.fill()}
+      }
+      const line=(x,y,u,v,stroke=ink,w=1.5,dash=[])=>{
+        c.beginPath(); c.setLineDash(dash); c.moveTo(x,y); c.lineTo(u,v)
+        c.strokeStyle=stroke; c.lineWidth=w; c.stroke(); c.setLineDash([])
+      }
+      const dot=(x,y,r,fill,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,2*Math.PI)
+        if(w){c.strokeStyle=fill; c.lineWidth=w; c.stroke()} else {c.fillStyle=fill; c.fill()}
+      }
+      const label=(text,x,y,s=13,fill=ink,align='center',weight=600)=>{
+        c.fillStyle=fill; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const tile=(b,x,y,s=23,mod='')=>{
+        rect(x-s/2,y-s/2,s,s,s*.22,'#fff')
+        rect(x-s/2,y-s/2,s,s,s*.22,color[b]+'25')
+        rect(x-s/2,y-s/2,s,s,s*.22,color[b],1.6)
+        label(b,x,y,Math.max(11,Math.round(s*.6)))
+        if(mod){
+          rect(x-10,y-s/2-13,20,15,6,ink)
+          label(mod,x,y-s/2-5.5,11,'#fff')
+        }
+      }
+      const card=(x,y,w,h)=>{
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(x,y,w,h,12,'#fff'); c.restore()
+      }
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,1200)
+      const panel=(i,title,draw)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        card(5,0,340,244); label(title,175,24,15,teal); draw(); c.restore()
+      }
+      const last=t>=25
+      const done=t<2?1:t<8?1+Math.floor((t-2)/.75):Math.min(trials,Math.round(9*Math.pow(trials/9,clamp((t-8)/10))))
+      const run=last?null:runs[Math.min(trials,done)-1]
+      panel(0,last?L('A가 5번 나온 위치의 read 50개','Site with five A, 50 reads'):L('메틸기가 없는 위치의 read 50개','Unmethylated site, 50 reads'),()=>{
+        for(let i=0;i<n;i++){
+          const a=last?observed.includes(i):run[i]
+          const x=40+30*(i%10), y=66+30*Math.floor(i/10)
+          if(a)rect(x-14,y-14,28,28,7,gold)
+          tile(a?'A':'G',x,y,22)
+        }
+        const k=last?observed.length:run.filter(Boolean).length
+        label(L('A '+k+'번','A: '+k),40-11,224,15,ink,'left')
+        label(last?L('모의 자료','Simulated data'):L(done.toLocaleString('en-US')+'번째 시행','Trial '+done.toLocaleString('en-US')),321,224,12,gray,'right')
+      })
+      panel(1,L('50번 가운데 A가 나온 횟수','Number of A bases in 50 reads'),()=>{
+        const base=194, high=120, w=34, x=k=>47+43*k
+        const exact=p(20,22)
+        line(24,base,326,base,gray,1.5)
+        for(let k=0;k<7;k++){
+          const sim=counts.slice(0,done).filter(v=>v===k).length/done
+          const v=mix(sim,chance(k),exact), bh=v*high/.65
+          if(bh>.3)rect(x(k)-w/2,base-bh,w,bh,Math.min(4,bh/2),k===5?red:green)
+          label(k===6?'6':String(k),x(k),base+13,13,ink)
+          if(k<4)part(exact,()=>label((100*chance(k)).toFixed(1)+'%',x(k),base-bh-11,12,ink))
+        }
+        label(L('A의 횟수','Count of A'),175,227,12,gray)
+        part(p(25.5,27),()=>{
+          line(x(5),base-6,x(5),base-44,red,2)
+          line(x(5)-17,base-44,x(6)+17,base-44,red,2)
+          label(L('5번 이상','5 or more'),x(5.5),base-76,13,ink)
+          label(L('약 ','')+(100*tail).toFixed(3)+'%',x(5.5),base-58,13,'#b34a36')
+        })
+      })
+    }
+  })
+})()
+</script>
+</body>
+</html>

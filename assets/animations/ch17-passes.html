@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 100 kb를 합성할 때 cDNA 1개와 8개를 읽는 횟수</title>
+</head>
+<body>
+<noscript><img src="ch17-passes.png" alt="같은 100 kb를 합성할 때 cDNA 1개와 8개를 읽는 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"cDNA 1개를 담은 SMRTbell과 8개를 이은 SMRTbell이 있다고 하자. cDNA는 하나에 1,670 bp다.","Suppose one SMRTbell holds one cDNA and another holds eight joined together. Each cDNA is 1,670 bp."],
+    [5,"중합효소가 두 분자를 같은 빠르기로 돌며 읽는다. 한 번 지나갈 때마다 아래에 한 줄이 쌓인다.","The polymerase circles both molecules at the same speed. Each pass adds one line below."],
+    [21,"100 kb를 합성하면 cDNA 1개는 약 60패스, 8개를 이은 쪽은 약 7.5패스가 된다.","After 100 kb, the single cDNA has been read about 60 times and the joined molecule about 7.5 times."],
+    [24.5,"두 더미의 넓이는 같다. 한쪽은 같은 cDNA를 거듭 읽었고 다른 쪽은 cDNA 8개를 읽었다.","The two stacks have equal area. One repeats a single cDNA; the other covers eight."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 326] : [722, 340],
+    setup() {},
+    alt: ({L}) => L("중합효소가 100 kb를 합성하는 동안 1,670 bp인 cDNA 하나는 약 60패스, 8개를 이은 13,360 bp는 약 7.5패스가 된다.", "While the polymerase synthesizes 100 kb, a single 1,670 bp cDNA is read about 60 times and eight joined cDNAs, 13,360 bp, about 7.5 times."),
+    caption(t, {L}) {
+      const [, ko, en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko, en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', mint='#3a8e80', gray='#55706e', pale='#dce9e7', gold='#ffcd48'
+      const red='#d66a54', blue='#5c7eb2', purple='#9670a8', soft='#b9c9c8'
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        if(w<=0||h<=0)return
+        c.beginPath(); c.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+        if(line){c.strokeStyle=color; c.lineWidth=line; c.stroke()} else {c.fillStyle=color; c.fill()}
+      }
+      const line=(x,y,u,v,color=ink,w=1.5,dash=[])=>{
+        c.beginPath(); c.setLineDash(dash); c.moveTo(x,y); c.lineTo(u,v); c.strokeStyle=color; c.lineWidth=w; c.stroke(); c.setLineDash([])
+      }
+      const label=(text,x,y,s=13,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'; c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const card=(w,h,title)=>{
+        c.lineCap=c.lineJoin='round'
+        c.fillStyle='#e9eeee'; c.fillRect(0,0,w,h)
+        c.save(); c.shadowColor='#243a3920'; c.shadowBlur=6; c.shadowOffsetY=2; rect(6,6,w-12,h-14,10,'#fff'); c.restore()
+        label(title,22,27,narrow?14:16,ink,'left',700)
+        line(20,46,w-20,46,pale,1.5)
+      }
+      const W=narrow?350:722, H=narrow?326:340
+      card(W,H,L('ZMW 하나에서 합성한 100 kb','100 kb synthesized in one ZMW'))
+      const kb=100*clamp((t-5)/16)
+      const one=narrow?25:54, x1=narrow?46:92, x8=narrow?118:234, yb=88, yr=narrow?126:130, pitch=narrow?2.6:2.55
+      const colors=[teal,blue,purple,red,mint,'#d69614',gray,'#7a8fb8']
+      ;[[1,x1],[8,x8]].forEach(([n,x])=>{
+        const w=one*n, h=narrow?15:19, len=1.67*n, passes=kb/len
+        // SMRTbell: 두 가닥과 양 끝의 고리
+        c.strokeStyle=soft; c.lineWidth=narrow?3.5:4.5
+        c.beginPath(); c.roundRect(x-h*0.55,yb-h/2,w+h*1.1,h,h/2); c.stroke()
+        for(let i=0;i<n;i++)[yb-h/2,yb+h/2].forEach(y=>line(x+i*one+2.4,y,x+(i+1)*one-2.4,y,colors[i],narrow?3.5:4.5))
+        const turn=Math.floor(passes), f=passes-turn, forward=turn%2===0
+        if(kb>0&&kb<100){
+          const px=x+w*(forward?f:1-f), py=forward?yb-h/2:yb+h/2
+          c.beginPath(); c.arc(px,py,narrow?6:8,0,2*Math.PI); c.fillStyle=gold; c.fill(); c.strokeStyle='#8a6200'; c.lineWidth=1.3; c.stroke()
+        }
+        // 지나간 자리마다 한 줄
+        for(let k=0;k<Math.ceil(passes-1e-6);k++){
+          const done=Math.min(1,passes-k), back=k%2===1
+          for(let i=0;i<n;i++){
+            const a=back?n-1-i:i, part1=clamp(done*n-i)
+            if(part1>0)rect(x+a*one+(back?one*(1-part1):0)+0.8,yr+k*pitch,one*part1-1.6,pitch-0.6,0.5,colors[a])
+          }
+        }
+        label(L('cDNA '+n+'개',n+(n>1?' cDNAs':' cDNA')),x+w/2,61,13,ink)
+        if(kb>2)label(L((kb<100?'':'약 ')+(n===1?Math.floor(passes+0.2):(Math.floor(passes*2+0.05)/2).toFixed(1))+'패스',(n===1?Math.floor(passes+0.2):(Math.floor(passes*2+0.05)/2).toFixed(1))+(narrow?'×':' passes')),n===1?x+w/2:x+w/2,n===1?H-27:yr+36,narrow?14:16,teal,'center',700)
+      })
+      label(L('합성한 길이 ','Synthesized ')+Math.round(kb)+' kb',W-(narrow?24:34),H-27,narrow?13:15,gray,'right')
+    }
+  })
+})()
+</script>
+</body>
+</html>

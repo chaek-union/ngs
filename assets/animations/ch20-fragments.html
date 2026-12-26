@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 m⁶A를 포함한 조각들이 겹쳐 만든 피크</title>
+</head>
+<body>
+<noscript><img src="ch20-fragments.png" alt="m⁶A 하나를 포함한 조각들이 겹치면 그 자리가 가장 높고 양옆으로 갈수록 낮아진다. 조각이 100 nt이면 폭은 199 nt다. 200 nt이면 399 nt로 넓어진다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+const cues=[
+ [0, "여러 RNA 분자를 조각냈다. 이 가운데 m⁶A를 포함한 조각만 항체로 회수한다.", "Many RNA molecules are cut. The antibody recovers only fragments that contain the m⁶A."],
+ [4, "조각마다 시작 위치는 다르지만 모두 같은 m⁶A를 덮는다.", "The fragments start at different positions, yet all of them cover the same m⁶A."],
+ [10, "조각이 겹친 수를 자리마다 세면 m⁶A에서 가장 높고 양옆으로 갈수록 낮아진다.", "Counting overlaps at each position gives a profile that is highest at the m⁶A."],
+ [15, "이번에는 조각의 길이가 200 nt다.", "Now the fragments are 200 nt long."],
+ [25, "m⁶A의 자리는 같지만 피크의 폭은 199 nt에서 399 nt로 넓어진다.", "The m⁶A has not moved, but the peak widens from 199 to 399 nt."],
+]
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b), W=narrow?350:722
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',light='#b9c9c8',pale='#dce9e8',white='#fff'
+ const blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48'
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ const fade=(a,fn)=>{if(a<=0)return;p.save();p.globalAlpha*=clamp(a);fn();p.restore()}
+ const text=(s,x,y,size=13,color=ink,align='center',weight=600)=>{
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)}
+ const line=(x,y,z,w,c=teal,l=2,dash)=>{p.save();if(dash)p.setLineDash(dash);p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke();p.restore()}
+ const box=(x,y,w,h,c,r=2)=>{if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ const frame=(x,y,w,h,c,l=1.5,r=3)=>{p.beginPath();p.roundRect(x,y,w,h,r);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ const dot=(x,y,r,c,s)=>{p.beginPath();p.arc(x,y,r,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.4;p.stroke()}}
+ const area=(pts,base,c,edge)=>{if(pts.length<2)return;p.beginPath();p.moveTo(pts[0][0],base);pts.forEach(q=>p.lineTo(q[0],q[1]));p.lineTo(pts[pts.length-1][0],base);p.closePath();p.fillStyle=c;p.fill()
+  if(edge){p.beginPath();pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.strokeStyle=edge;p.lineWidth=1.8;p.stroke()}}
+ const span=(x,z,y,s,c=teal,below=true)=>{line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+(below?13:-11),12,c)}
+ const card=(x,y,w,h,title,tag)=>{p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2;box(x,y,w,h,white,9);p.restore()
+  if(title)text(title,x+16,y+20,15,teal,'left');if(tag)text(tag,x+w-14,y+20,11.5,gray,'right',500)}
+ const methyl=(x,y,s='CH₃')=>{line(x,y,x,y-9,red,2);dot(x,y-13,5,red);if(s)text(s,x,y-26,11.5,'#a8452f')}
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,1200)
+ const sim=L('모의 자료','Simulated data')
+
+ // 같은 m⁶A(1,000번)를 포함하는 조각. 시작 위치는 100곳 또는 200곳
+ const site=1000,lo=780,hi=1220,order=n=>range(n).map(i=>(i*37)%n)
+ ;[100,200].forEach((len,j)=>{
+  const cw=narrow?332:341,cx=narrow?9:12+j*357,cy=narrow?10+j*272:12,s=j?15:1
+  card(cx,cy,cw,260,L('조각 '+len+' nt',len+'-nt fragments'),L('가로줄 하나가 조각 '+len/20+'개','One bar = '+len/20+' fragments'))
+  const X=v=>cx+18+(cw-36)*(v-lo)/(hi-lo),ry=cy+66
+  line(X(lo),ry,X(hi),ry,teal,3);methyl(X(site),ry,'m⁶A')
+  const starts=range(20).map(i=>site-len+1+Math.round((i*7%20)*(len-1)/19))
+  const others=[785,1010,1040,1075,1115].filter(v=>v+Math.min(len,100)<=hi)
+  others.forEach((v,i)=>{const w=Math.min(len,100),y=ry+18+(i%3)*8
+   fade((k(s,s+1.2)-k(s+2.5,s+4))*(j?0:1),()=>line(X(v),y,X(v+w),y,light,4))})
+  starts.forEach((v,i)=>{const a=k(s+.6+i*.42,s+1.4+i*.42)
+   fade(a,()=>{const y=ry+18+i*4.1-8*(1-a);line(X(v),y,X(v+len-1),y,mint,2.4);if(true)dot(X(site),y,1.7,red)})})
+  const n=Math.floor(len*k(s+1,s+10)),done=order(len).slice(0,n).map(i=>site-len+1+i),base=cy+224
+  const cov=v=>done.reduce((q,a)=>q+(a<=v&&v<a+len),0)
+  line(X(lo),base,X(hi),base,gray,1)
+  if(n>1)area(range(89).map(i=>lo+5*i).map(v=>[X(v),base-44*cov(v)/len]),base,gold+'90','#b98a10')
+  fade(k(s+10.5,s+12),()=>{const h=len-1;span(X(site-h),X(site+h),base+8,(2*len-1)+' nt',teal)})
+  text(L('깊이','Depth'),X(lo),base-38,11.5,gray,'left',500)
+ })
+}
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,552]:[722,284], setup(){}, paint:stage,
+ caption:(time,{L})=>{const [,ko,en]=cues.filter(([s])=>s<=time).pop();return L(ko,en)},
+ alt:({L})=>L("m⁶A 하나를 포함한 조각들이 겹치면 그 자리가 가장 높고 양옆으로 갈수록 낮아진다. 조각이 100 nt이면 폭은 199 nt다. 200 nt이면 399 nt로 넓어진다.","Overlapping fragments that share one m⁶A form a profile that is highest at that site. The base is 199 nt wide with 100-nt fragments and 399 nt wide with 200-nt fragments.")
+})
+})()
+</script>
+</body>
+</html>

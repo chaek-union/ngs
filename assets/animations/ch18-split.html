@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전류 기록 하나에 이어진 두 분자를 나누는 자리</title></head>
+<body>
+<noscript><img src="ch18-split.png" alt="전류 기록 하나에 이어진 두 분자를 나누는 자리" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {mix,phase,clamp} = motion
+  const name = ["전류 기록 하나에 이어진 두 분자를 나누는 자리","Splitting one recording into two molecules"]
+  const cues = [
+    [0, "통로에 어댑터, 꼬리, RNA 몸통이 차례로 들어오며 전류가 달라진다.", "The current changes as the adapter, tail and RNA body pass in turn."],
+    [7, "첫 분자가 끝나자마자 다음 분자가 들어와 기록 하나에 두 분자의 전류가 이어졌다.", "A second molecule entered at once, so one recording holds the current of two molecules."],
+    [14, "어댑터 신호가 기록 한가운데에 다시 나타난다. 여기서 기록을 나눈다.", "The adapter signal reappears in the middle. The recording is split there."],
+    [21, "나눈 두 기록에서 어댑터 구간을 잘라 낸다. 남은 꼬리와 몸통이 저마다 read 하나가 된다.", "The adapter part is trimmed from each piece. The tail and body left over become one read each."]
+  ]
+  const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
+    blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
+    white='#fff', grey='#537070', dna={A:green,C:blue,G:ochre,T:coral,U:coral}
+  const at = t => cues.filter(c=>c[0]<=t).length-1
+  conceptAnimation({
+    seconds:29, size:({narrow})=>[narrow?350:722,380],setup(){},
+    caption(t,{L}){return L(cues[at(t)][1],cues[at(t)][2])},
+    alt({L}){return L(...name)+'. '+cues.map(c=>L(c[1],c[2])).join(' ')},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722, C=W/2, M=N?24:42, R=W-M, span=R-M, p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){if(v<=0)return;g.save();g.globalAlpha*=clamp(v);fn();g.restore()}
+      function draw(shape,col,weight=1,fill=''){
+        g.beginPath(); shape(); if(fill){g.fillStyle=fill;g.fill()}
+        if(col&&weight){g.strokeStyle=col;g.lineWidth=weight;g.stroke()}
+      }
+      function rect(x,y,w,h,fill,r=5,col='',weight=1){
+        if(w<=0||h<=0)return
+        draw(()=>g.roundRect(x,y,w,h,Math.min(w/2,h/2,r)),col,weight,fill)
+      }
+      function dot(x,y,r,fill,col='',weight=1){draw(()=>g.arc(x,y,r,0,Math.PI*2),col,weight,fill)}
+      function path(points,col=ink,w=1,dash=[]){
+        if(points.length<2)return
+        g.setLineDash(dash);draw(()=>{points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))},col,w);g.setLineDash([])
+      }
+      function text(s,x,y,sz=13,color=ink,align='center',weight=600,max=W-24){
+        g.fillStyle=color;g.font=weight+' '+(N?sz:sz+1.5)+'px '+font;g.textAlign=align;g.textBaseline='middle'
+        g.fillText(s,x,y+.5,max)
+      }
+      function base(b,x,y,w=16,h=18,high=false){
+        if(high)rect(x-w/2-2,y-h/2-2,w+4,h+4,gold,5)
+        rect(x-w/2+.6,y-h/2,w-1.2,h,dna[b],3)
+        g.fillStyle=b==='G'?'#32250c':white;g.font='700 '+Math.max(11,Math.min(15,h*.66))+'px '+font
+        g.textAlign='center';g.textBaseline='middle';g.fillText(b,x,y+.8)
+      }
+      const fmt=n=>Math.round(n).toLocaleString('en-US')
+      g.save();g.lineCap=g.lineJoin='round'
+      g.fillStyle=pale;g.fillRect(0,0,W,380)
+      g.save();g.shadowColor='rgba(20,52,55,.14)';g.shadowBlur=7;g.shadowOffsetY=3
+      rect(9,8,W-18,363,white,10);g.restore()
+      text(L(...name),M,32,N?14:15,ink,'left',600,span)
+      path([[M,51],[R,51]],pale,1.5)
+      const a=M,b=R,u=(b-a)/2, rnd=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)}
+      const parts=[['ad',.17,ochre],['tail',.17,green],['body',.66,blue]]
+      const level=(m,q)=>{ // 분자 m의 상대 위치 q(0~1)에서의 전류 높이
+        const j=Math.floor(q*400), noise=(rnd(j+m*999)-.5)
+        if(q<.17)return 16+((Math.floor(q*70)%3)-1)*8+noise*7
+        if(q<.34)return -17+noise*4
+        return ((rnd(Math.floor(q*(N?52:78))+m*77)-.5)*46)+noise*6
+      }
+      const trace=(m,x,y,w,from,to,alphaAd)=>{
+        let q0=0; parts.forEach(([k,f,c],pi)=>{
+          const s=Math.max(q0,from), e=Math.min(q0+f,to), col=pi===2&&m?violet:c; q0+=f
+          if(e<=s)return
+          const pts=[];for(let i=Math.ceil(s*400);i<=e*400;i++)pts.push([x+w*i/400,y+level(m,i/400)])
+          fade(k==='ad'?alphaAd:1,()=>path(pts,col,1.5))
+        })
+      }
+      const names=(m,x,y,w,v,adv)=>fade(v,()=>{
+        fade(adv,()=>text(L('어댑터','Adapter'),x+w*(N?.1:.085),y,N?11:12,ochre,'center',600,w*(N?.26:.3)))
+        text(L('꼬리','Tail'),x+w*(N?.335:.255),y,N?11:12,green)
+        text(L('RNA '+(m+1),'RNA '+(m+1)),x+w*.67,y,12,m?violet:blue)
+      })
+      const y=N?134:130, prog=p(.5,13)*2, sp=p(16,19.5)
+      // 원래 기록
+      text(L('기록 하나','One recording'),a,72,12,grey,'left')
+      rect(a-6,y-42,b-a+12,84,'#f6f9f9',6,'#dbe5e4')
+      if(prog>0)trace(0,a,y,u,0,Math.min(1,prog),1)
+      if(prog>1)trace(1,a+u,y,u,0,prog-1,1)
+      names(0,a,y+56,u,p(5.5,6.8),1); names(1,a+u,y+56,u,p(11.5,13),1)
+      fade(p(14,15.5),()=>{path([[a+u,y-50],[a+u,y+46]],coral,2.2,[5,4]);rect(a+u+1,y-38,u*.17,76,'#ffcd4855',3)})
+      // 나눈 뒤
+      fade(p(16,17),()=>{
+        const yy=N?282:280, g1=(N?7:14), w=u-g1, trim=p(21.5,24)
+        ;[0,1].forEach(m=>{
+          const x=m?b-w:a
+          g.save();g.translate((m?-1:1)*(1-sp)*g1,0)
+          rect(x-4+w*.17*trim,yy-40,w+8-w*.17*trim,80,'#f6f9f9',6,m?violet:blue,1.3)
+          trace(m,x,yy,w,0,1,1-trim)
+          names(m,x,yy+53,w,sp,1-trim)
+          text('read '+(m+1),m?b:a,yy-52,12,m?violet:blue,m?'right':'left',700)
+          g.restore()
+        })
+      })
+      g.restore()
+    }
+  })
+})()
+</script>
+</body></html>

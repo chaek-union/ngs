@@ -51,7 +51,7 @@ function stage(p,time,{narrow,L,font}){
   const f=k(4,9),g=k(11,17)
   for(let j=0;j<2;j++){
    const y=92+j*86
-   text(L('염색체 ','Chromosome ')+(j+1)+'   ·   50',18,y-29,14,ink,'left')
+   text(j?L('G를 지닌 염색체, RNA 50개','Chromosome with G, 50 RNAs'):L('A를 지닌 염색체, RNA 50개','Chromosome with A, 50 RNAs'),18,y-29,14,ink,'left')
    for(let i=0;i<5;i++){
     let x=41+62*i
     const mod=!j&&10*i<m

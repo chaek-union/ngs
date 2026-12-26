@@ -50,7 +50,7 @@ function stage(p,time,{narrow,L,font}){
  for(let j=0;j<2;j++)paper(j,j?L('뒤의 A에 붙은 메틸기','Second A modified'):L('앞의 A에 붙은 메틸기','First A modified'),()=>{
   const atx=i=>35+29*i,site=sites[j],m=site+1,s=j?16:4
   const q=k(s,s+3),f=k(s+5,s+9),x=atx(site)
-  text(L('원래 서열','Reference'),20,66,13,gray,'left')
+  text(L('원래 서열(DNA 문자)','Reference (DNA letters)'),20,66,13,gray,'left')
   ref.split('').forEach((b,i)=>base(b,atx(i),113,19))
   fade(q,()=>{
    text('CH₃',x,83,12,teal)

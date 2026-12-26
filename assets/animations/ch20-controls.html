@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>METTL3 녹아웃과 IVT RNA 대조에서 남는 피크</title>
+</head>
+<body>
+<noscript><img src="ch20-controls.png" alt="원래 세포에서는 피크 세 개의 높이가 비슷하다. 전사산물 맨 앞의 m⁶Am 피크는 METTL3를 없애도 남고 IVT RNA에서는 사라진다. 변형 없는 서열에 항체가 붙은 피크는 두 대조에 모두 남는다. 두 대조에서 함께 사라진 가운데 피크가 METTL3가 붙인 m⁶A의 신호다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+const cues=[
+ [0, "원래 세포의 RNA에서 피크 세 개가 비슷한 높이로 나왔다. 붉은 점은 메틸기다.", "Three peaks of similar height appear in RNA from the original cells. Red dots are methyl groups."],
+ [8, "METTL3를 없애면 가운데 m⁶A가 사라진다. 맨 앞의 m⁶Am은 다른 효소가 붙이므로 남는다.", "Without METTL3 the middle m⁶A is lost. The m⁶Am at the start remains because another enzyme adds it."],
+ [15, "시험관에서 전사한 RNA에는 메틸기가 없다. 그래도 오른쪽 피크는 나온다.", "RNA transcribed in vitro has no methyl groups. The right-hand peak still appears."],
+ [22, "두 대조에서 함께 사라진 가운데 피크가 METTL3가 붙인 m⁶A의 신호다.", "The middle peak, lost in both controls, reflects m⁶A added by METTL3."],
+]
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b), W=narrow?350:722
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',light='#b9c9c8',pale='#dce9e8',white='#fff'
+ const blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48'
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ const fade=(a,fn)=>{if(a<=0)return;p.save();p.globalAlpha*=clamp(a);fn();p.restore()}
+ const text=(s,x,y,size=13,color=ink,align='center',weight=600)=>{
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)}
+ const line=(x,y,z,w,c=teal,l=2,dash)=>{p.save();if(dash)p.setLineDash(dash);p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke();p.restore()}
+ const box=(x,y,w,h,c,r=2)=>{if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ const frame=(x,y,w,h,c,l=1.5,r=3)=>{p.beginPath();p.roundRect(x,y,w,h,r);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ const dot=(x,y,r,c,s)=>{p.beginPath();p.arc(x,y,r,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.4;p.stroke()}}
+ const area=(pts,base,c,edge)=>{if(pts.length<2)return;p.beginPath();p.moveTo(pts[0][0],base);pts.forEach(q=>p.lineTo(q[0],q[1]));p.lineTo(pts[pts.length-1][0],base);p.closePath();p.fillStyle=c;p.fill()
+  if(edge){p.beginPath();pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.strokeStyle=edge;p.lineWidth=1.8;p.stroke()}}
+ const span=(x,z,y,s,c=teal,below=true)=>{line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+(below?13:-11),12,c)}
+ const card=(x,y,w,h,title,tag)=>{p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2;box(x,y,w,h,white,9);p.restore()
+  if(title)text(title,x+16,y+20,15,teal,'left');if(tag)text(tag,x+w-14,y+20,11.5,gray,'right',500)}
+ const methyl=(x,y,s='CH₃')=>{line(x,y,x,y-9,red,2);dot(x,y-13,5,red);if(s)text(s,x,y-26,11.5,'#a8452f')}
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,1200)
+ const sim=L('모의 자료','Simulated data')
+
+ const cw=W-(narrow?18:24),cx=narrow?9:12,H=narrow?400:340;card(cx,10,cw,H-20,L('같은 전사산물의 IP 깊이','IP depth on the same transcript'),sim)
+ const x0=cx+(narrow?22:176),x1=cx+cw-(narrow?22:36),X=v=>mix(x0,x1,v),pos=[.07,.5,.86],rows=[[L('원래 세포','Original cells'),[1,1,1],[1,1]],[L('METTL3 녹아웃','METTL3 knockout'),[1,0,1],[1,0]],['IVT RNA',[0,0,1],[0,0]]]
+ const col=[plum,mint,'#8a9a99'],st=[1,8,15],gap=narrow?112:86,y0=narrow?112:112
+ fade(k(22,24),()=>{const w=(x1-x0)*.24;box(X(.5)-w/2,48,w,H-(narrow?112:98),gold+'45',6)})
+ rows.forEach(([n,pk,mt],j)=>{const y=y0+j*gap,a=j?k(st[j],st[j]+1.4):1,g=k(st[j]+1.5,st[j]+4.5)
+  fade(a,()=>{text(n,narrow?x0-6:cx+16,narrow?y-52:y,13.5,ink,'left')
+   line(x0,y,x1,y,teal,3);if(j<2)dot(x0,y,6,ink);
+   pk.forEach((v,i)=>{const lo=.13;area(range(41).map(q=>-1+q/20).map(u=>[(i?X(pos[i]):x0+8)+u*(narrow?(i?26:40):(i?44:66)),y-3-38*g*Math.max(v,.06)*Math.pow(Math.max(0,1-Math.abs(u)),1.15)]).filter(q=>q[0]>=(i?x0:x0+8)-1),y-3,col[i]+(v?'88':'44'),v?col[i]:null)
+    if(!v)fade(k(st[j]+3,st[j]+4.5),()=>text(L('사라짐','Lost'),X(pos[i])+(i?0:10),y-20,11.5,gray,'center',500))})
+   if(mt[0])methyl(x0+11,y,'');if(mt[1])methyl(X(.5),y,'')})})
+ const yb=y0+2*gap+(narrow?22:24);[['m⁶Am',plum],['m⁶A',mint],[L('변형 없음','Unmodified'),'#6b7c7b']].forEach(([s,c],i)=>text(s,X(pos[i])+(i?0:6),yb,13,c))
+ if(narrow){}
+}
+conceptAnimation({
+ seconds:27, size:({narrow})=>narrow?[350,400]:[722,340], setup(){}, paint:stage,
+ caption:(time,{L})=>{const [,ko,en]=cues.filter(([s])=>s<=time).pop();return L(ko,en)},
+ alt:({L})=>L("원래 세포에서는 피크 세 개의 높이가 비슷하다. 전사산물 맨 앞의 m⁶Am 피크는 METTL3를 없애도 남고 IVT RNA에서는 사라진다. 변형 없는 서열에 항체가 붙은 피크는 두 대조에 모두 남는다. 두 대조에서 함께 사라진 가운데 피크가 METTL3가 붙인 m⁶A의 신호다.","The m⁶Am peak at the transcript start survives loss of METTL3 but disappears in IVT RNA. The peak at an unmodified sequence remains in both controls. The middle peak, lost in both, reflects m⁶A added by METTL3.")
+})
+})()
+</script>
+</body>
+</html>

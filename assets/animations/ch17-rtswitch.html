@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직접 반복에서 자리를 옮긴 역전사</title>
+</head>
+<body>
+<noscript><img src="ch17-rtswitch.png" alt="직접 반복에서 자리를 옮긴 역전사" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"RNA의 두 곳에 똑같은 서열 GACCUUGA가 있다고 하자.","Suppose the same sequence, GACCUUGA, occurs at two places in an RNA."],
+    [4,"역전사효소는 3′ 쪽의 반복 서열을 먼저 복사한다.","Reverse transcriptase copies the repeat nearer the 3′ end first."],
+    [11,"방금 만든 cDNA 끝이 떨어져 앞쪽의 같은 서열로 옮겨 붙는다.","The new cDNA end comes loose and pairs with the identical upstream sequence."],
+    [18,"효소는 앞쪽에서 합성을 계속한다. 두 반복 사이의 서열은 복사되지 않는다.","Synthesis resumes there, and the sequence between the repeats is never copied."],
+    [24,"이 cDNA를 유전체에 정렬하면 600개 염기가 인트론처럼 빠져 보인다.","Aligned to the genome, this cDNA appears to skip 600 bases as if an intron had been removed."]
+  ]
+  conceptAnimation({
+    seconds: 32,
+    size: ({narrow}) => narrow ? [350, 300] : [722, 324],
+    setup() {},
+    alt: ({L}) => L("cDNA의 끝이 뒤쪽 반복 서열에서 앞쪽 반복 서열로 옮겨 붙으면 그 사이의 RNA는 복사되지 않는다. 유전체에 정렬하면 빠진 구간이 인트론처럼 보인다.", "When the cDNA end moves from the downstream repeat to the upstream one, the RNA between them is not copied. The missing stretch looks like an intron after alignment."),
+    caption(t, {L}) {
+      const [, ko, en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko, en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', mint='#3a8e80', gray='#55706e', pale='#dce9e7', gold='#ffcd48'
+      const red='#d66a54', blue='#5c7eb2', purple='#9670a8', soft='#b9c9c8'
+      const bases={A:mint, C:blue, G:'#d69614', T:red, U:red}
+      const p=(a,b)=>phase(t,a,b)
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        if(w<=0||h<=0)return
+        c.beginPath(); c.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+        if(line){c.strokeStyle=color; c.lineWidth=line; c.stroke()} else {c.fillStyle=color; c.fill()}
+      }
+      const line=(x,y,u,v,color=ink,w=1.5,dash=[])=>{
+        c.beginPath(); c.setLineDash(dash); c.moveTo(x,y); c.lineTo(u,v); c.strokeStyle=color; c.lineWidth=w; c.stroke(); c.setLineDash([])
+      }
+      const label=(text,x,y,s=13,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'; c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const span=(x,u,y,text,color=teal,below=true)=>{
+        line(x,y,u,y,color,1.5); line(x,y-4,x,y+4,color,1.5); line(u,y-4,u,y+4,color,1.5)
+        label(text,(x+u)/2,y+(below?14:-13),13,color)
+      }
+      const card=(w,h,title)=>{
+        c.lineCap=c.lineJoin='round'
+        c.fillStyle='#e9eeee'; c.fillRect(0,0,w,h)
+        c.save(); c.shadowColor='#243a3920'; c.shadowBlur=6; c.shadowOffsetY=2; rect(6,6,w-12,h-14,10,'#fff'); c.restore()
+        label(title,22,27,narrow?14:16,ink,'left',700)
+        line(20,46,w-20,46,pale,1.5)
+      }
+      const W=narrow?350:722, H=narrow?300:324
+      card(W,H,L('앞쪽 반복으로 옮겨 붙은 cDNA 끝','A cDNA end moving to the upstream repeat'))
+      const R='GACCUUGA', pair={G:'C',C:'G',A:'T',U:'A'}
+      const b=narrow?13:22, side=narrow?32:88, gapW=W-36-2*side-16*b
+      const x0=18, r1=x0+side, m0=r1+8*b, r2=m0+gapW, e0=r2+8*b, end=e0+side
+      const yT=narrow?100:104, yC=yT+(narrow?25:36)
+      const base=(ch,x,y,o=1)=>part(o,()=>{
+        rect(x+0.5,y-b*0.6,b-1,b*1.2,2,bases[ch]+'28'); label(ch,x+b/2,y,narrow?11.5:15,ink)
+      })
+      label('RNA',x0,yT-(narrow?28:34),13,blue,'left')
+      const bar=(a,z,y,color)=>rect(a,y-b*0.42,z-a,b*0.84,2,color)
+      bar(x0,r1,yT,'#cfdcec'); bar(m0,r2,yT,'#e3e9ef'); bar(e0,end,yT,'#cfdcec')
+      ;[...R].forEach((ch,i)=>{base(ch,r1+i*b,yT); base(ch,r2+i*b,yT)})
+      label('5′',x0+8,yT,12,gray); label('3′',end-8,yT,12,gray)
+      const hot=p(1,2)-p(3.4,4.2)
+      part(hot,()=>[r1,r2].forEach(x=>rect(x-2,yT-b*0.6-2,8*b+4,b*1.2+4,4,gold,2.5)))
+      span(m0,e0,yT-(narrow?20:26),'600 nt',gray,false)
+      // cDNA
+      const move=p(12,17), lift=Math.sin(Math.PI*move)*(narrow?16:20)
+      const g=p(4.4,6.5)
+      bar(e0+side*(1-g),end,yC,'#bfe0d8')
+      const dx=(r1-r2)*move
+      if(move>0)part(1,()=>{
+        c.beginPath(); c.setLineDash([3,3]); c.moveTo(e0,yC)
+        const tx=r2+8*b+dx
+        c.bezierCurveTo(e0-(e0-tx)*0.25,yC+lift+(narrow?16:22)*move,tx+(e0-tx)*0.25,yC+lift+(narrow?16:22)*move,tx,yC+lift)
+        c.strokeStyle=mint; c.lineWidth=2; c.stroke(); c.setLineDash([])
+      })
+      ;[...R].forEach((ch,i)=>{const s=6.4+(7-i)*0.45; base(pair[ch],r2+i*b+dx,yC+lift,p(s,s+0.4))})
+      const paired=(1-p(11.4,12.2))+p(16.8,17.6)
+      part(paired,()=>[...R].forEach((_,i)=>{const s=6.6+(7-i)*0.45; part(p(s,s+0.4),()=>line((move<0.5?r2:r1)+(i+0.5)*b,yT+b*0.62,(move<0.5?r2:r1)+(i+0.5)*b,yC-b*0.62,'#7fa8a4',1.8))}))
+      const q=p(18.4,21.5)
+      bar(r1-side*q,r1,yC,'#bfe0d8')
+      part(p(4.4,5.4),()=>label('5′',end-8,yC,12,gray)); part(p(21,22),()=>label('3′',x0+8,yC,12,gray))
+      label('cDNA',end,yC+(narrow?24:30),13,teal,'right')
+      // 유전체에 정렬한 모습
+      part(p(23.5,25),()=>{
+        const y=H-(narrow?62:66)
+        line(20,y-(narrow?34:38),W-20,y-(narrow?34:38),pale,1.5)
+        label(L('유전체에 정렬한 cDNA','cDNA aligned to the genome'),x0,y-(narrow?19:20),13,ink,'left')
+        rect(x0,y-1+(narrow?6:8),W-36,2,1,soft)
+        rect(x0,y-4+(narrow?6:8),m0-x0,10,2,teal); rect(e0,y-4+(narrow?6:8),end-e0,10,2,teal)
+        c.beginPath(); c.moveTo(m0,y+(narrow?7:9)); c.quadraticCurveTo((m0+e0)/2,y+(narrow?44:50),e0,y+(narrow?7:9)); c.strokeStyle=red; c.lineWidth=2.5; c.stroke()
+        label(L('600 nt 건너뜀','600 nt skipped'),(m0+e0)/2,y+(narrow?39:42),13,red)
+      })
+    }
+  })
+})()
+</script>
+</body>
+</html>

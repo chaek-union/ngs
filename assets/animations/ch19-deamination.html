@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글리옥살의 구아닌 보호와 아데노신의 탈아미노화</title>
+</head>
+<body>
+<noscript><img src="ch19-deamination.png" alt="글리옥살의 구아닌 보호와 아데노신의 탈아미노화" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"RNA 조각에서 아데노신, 구아노신, 시티딘의 염기에는 아미노기(NH₂)가 있다. 6번째 아데노신에는 메틸기도 붙어 있다.","In this RNA fragment, the bases of A, G and C carry amino groups (NH₂). The sixth base, an A, also carries a methyl group."],
+    [5,"글리옥살이 구아닌의 아미노기를 붙잡아 고리를 만든다. 붕산은 이 고리가 풀리지 않게 한다.","Glyoxal forms a ring with the amino group of each guanine. Boric acid keeps the ring closed."],
+    [12,"아질산을 넣으면 메틸기가 없는 아데노신에서 아미노기가 떨어지고 산소가 들어간다. 아데노신은 이노신(I)이 된다.","With nitrous acid, unmethylated adenosines lose the amino group and gain an oxygen. They become inosine (I)."],
+    [20,"글리옥살에 덮인 구아닌은 구아닌으로, 메틸기가 붙은 아데노신은 A로 남는다.","Guanines covered by glyoxal stay as guanine, and the methylated adenosine stays as A."],
+    [25,"3번째와 10번째 아데노신만 이노신으로 바뀌었다. 시티딘은 대부분 그대로다.","Only the adenosines at positions 3 and 10 became inosine. Most cytidines stay as they are."]
+  ]
+  // 1에서 12번까지의 RNA 조각. 6번째 아데노신에 메틸기가 있다.
+  const rna = [...'UCAGGACUGAUC'], methyl = 5
+  const treated = rna.map((b,i) => b==='A' && i!==methyl ? 'I' : b)
+  const dna = (b) => b==='U' ? 'T' : b
+  conceptAnimation({
+    seconds: 29,
+    size: ({narrow}) => narrow ? [350,340] : [722,326],
+    setup() {},
+    alt: ({L}) => L("글리옥살이 구아닌 3개의 아미노기를 가린다. 아질산과 반응한 아데노신 2개는 아미노기를 잃고 이노신이 된다. 메틸기가 붙은 아데노신은 바뀌지 않는다.", "Glyoxal shields the amino groups of three guanines. Two adenosines lose their amino groups to nitrous acid and become inosine. The methylated adenosine does not change."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#526769', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80', amber='#d69614'
+      const color={A:green, C:blue, G:amber, T:red, U:red, I:purple}
+      const p=(a,b)=>phase(t,a,b)
+      const part=(opacity,draw)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); draw(); c.restore()
+      }
+      const rect=(x,y,w,h,r,fill,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r)
+        if(line){c.strokeStyle=fill; c.lineWidth=line; c.stroke()} else {c.fillStyle=fill; c.fill()}
+      }
+      const line=(x,y,u,v,stroke=ink,w=1.5,dash=[])=>{
+        c.beginPath(); c.setLineDash(dash); c.moveTo(x,y); c.lineTo(u,v)
+        c.strokeStyle=stroke; c.lineWidth=w; c.stroke(); c.setLineDash([])
+      }
+      const dot=(x,y,r,fill,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,2*Math.PI)
+        if(w){c.strokeStyle=fill; c.lineWidth=w; c.stroke()} else {c.fillStyle=fill; c.fill()}
+      }
+      const label=(text,x,y,s=13,fill=ink,align='center',weight=600)=>{
+        c.fillStyle=fill; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const tile=(b,x,y,s=23,mod='')=>{
+        rect(x-s/2,y-s/2,s,s,s*.22,'#fff')
+        rect(x-s/2,y-s/2,s,s,s*.22,color[b]+'25')
+        rect(x-s/2,y-s/2,s,s,s*.22,color[b],1.6)
+        label(b,x,y,Math.max(11,Math.round(s*.6)))
+        if(mod){
+          rect(x-10,y-s/2-13,20,15,6,ink)
+          label(mod,x,y-s/2-5.5,11,'#fff')
+        }
+      }
+      const card=(x,y,w,h)=>{
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(x,y,w,h,12,'#fff'); c.restore()
+      }
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,1200)
+      const sp=narrow?27:50, x0=narrow?26.5:86, s=narrow?23:30, x=i=>x0+sp*i
+      const top=62, y=narrow?230:226
+      card(5,5,narrow?340:712,narrow?330:316)
+      label(L('처리하기 전','Before treatment'),narrow?15:62,24,13,teal,'left')
+      line(x(0),top,x(11),top,'#a9bfbe',3)
+      rna.forEach((b,i)=>tile(b,x(i),top,s,i===methyl?'m⁶':''))
+      label('5′',x(0),top+26,12,gray); label('3′',x(11),top+26,12,gray)
+      const steps=[[L('글리옥살과 붕산','Glyoxal, boric acid'),5,12],[L('아질산','Nitrous acid'),12,24]]
+      steps.forEach(([name,a,b],k)=>{
+        const w=narrow?152:190, xx=narrow?15+k*162:161+k*210, on=p(a-.4,a+.3)*(1-p(b,b+.6))
+        rect(xx,104,w,24,12,pale)
+        part(on,()=>rect(xx,104,w,24,12,gold))
+        label(name,xx+w/2,116,13)
+      })
+      line(x(0),y,x(11),y,'#a9bfbe',3)
+      const hits={2:13,9:15.5}, amino=(xx,yy,text,fill)=>{
+        const r=narrow?11:12
+        dot(xx,yy,r,'#fff'); dot(xx,yy,r,fill,1.5); label(text,xx,yy,11)
+      }
+      rna.forEach((b,i)=>{
+        const h=hits[i], done=h?p(h+2,h+2.8):0, ay=y-s/2-15
+        if(b!=='U'){
+          line(x(i),y-s/2,x(i),ay+11,gray,1.5)
+          if(i===methyl){
+            line(x(i),ay-10,x(i),ay-16,gray,1.5)
+            amino(x(i),ay,'NH',gray); amino(x(i),ay-26,'CH₃',ink)
+          } else {
+            part(1-done,()=>amino(x(i),ay-(h?34*p(h+2,h+3.6):0),'NH₂',gray))
+            if(h)part(done,()=>amino(x(i),ay,'O',red))
+          }
+        }
+        part(1-done,()=>tile(b,x(i),y,s))
+        if(h)part(done,()=>tile('I',x(i),y,s))
+        if(b==='G'){
+          const f=p(6+i*.25,8.5+i*.25), gy=ay-62*(1-f), w=s/2+(narrow?1.6:5)
+          part(f,()=>{
+            c.beginPath(); c.moveTo(x(i)-w,gy+20); c.lineTo(x(i)-w,gy-6)
+            c.arc(x(i),gy-6,w,Math.PI,0); c.lineTo(x(i)+w,gy+20)
+            c.fillStyle='#9670a83d'; c.fill(); c.strokeStyle=purple; c.lineWidth=narrow?2:3; c.stroke()
+          })
+        }
+        // 아질산: 아데노신에서는 사라지고, 막힌 곳에서는 되돌아간다
+        const start=h||(b==='G'?17+i*.15:i===methyl?18.5:0)
+        if(start){
+          const go=p(start,start+2), back=h?0:p(start+2,start+4)
+          const stop=b==='G'?ay-(narrow?26:32):i===methyl?ay-46:ay-18
+          const ny=mix(136,stop,go)-(back*12)
+          part(clamp((t-start)*3)*(h?1-p(h+1.9,h+2.5):1-back),()=>dot(x(i)+(back*10),ny,5,red))
+        }
+      })
+      label('5′',x(0),y+(narrow?24:28),12,gray); label('3′',x(11),y+(narrow?24:28),12,gray)
+      part(p(24.5,26),()=>[2,9].forEach(i=>rect(x(i)-s/2-3,y-s/2-3,s+6,s+6,8,gold,3)))
+      const ly=narrow?284:292
+      const cap=(xx,yy)=>{
+        c.beginPath(); c.moveTo(xx-7,yy+6); c.lineTo(xx-7,yy); c.arc(xx,yy,7,Math.PI,0); c.lineTo(xx+7,yy+6)
+        c.fillStyle='#9670a83d'; c.fill(); c.strokeStyle=purple; c.lineWidth=2; c.stroke()
+      }
+      if(narrow){
+        cap(28,ly); label(L('글리옥살','Glyoxal'),41,ly,12,ink,'left')
+        dot(128,ly,5,red); label(L('아질산','Nitrous acid'),139,ly,12,ink,'left')
+        tile('I',240,ly,17); label(L('이노신','Inosine'),254,ly,12,ink,'left')
+        label(L('m⁶: 6번째 아데노신의 메틸기','m⁶: methyl group on the sixth base'),15,313,12,gray,'left')
+      } else {
+        cap(166,ly); label(L('글리옥살','Glyoxal'),180,ly,13,ink,'left')
+        dot(284,ly,5,red); label(L('아질산','Nitrous acid'),296,ly,13,ink,'left')
+        tile('I',416,ly,19); label(L('이노신','Inosine'),432,ly,13,ink,'left')
+        label(L('m⁶: 메틸기','m⁶: methyl group'),516,ly,13,gray,'left')
+      }
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전사산물을 따라 옮겨 가는 창과 창별 점수</title>
+</head>
+<body>
+<noscript><img src="ch20-winscore.png" alt="창 안의 깊이를 유전자의 중앙값으로 나누고 IP의 값을 input의 값으로 다시 나눈다. input에서도 조금 높은 창은 IP가 높아도 점수가 낮아진다. 점수가 2를 넘는 이웃한 창을 이어 붙이면 피크가 된다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+const cues=[
+ [0, "한 전사산물의 IP와 input 깊이다. 점선은 각 자료에서 구한 유전자의 중앙값이다.", "IP and input depth along one transcript. Dashed lines mark the gene medians."],
+ [3, "100 nt 창을 50 nt씩 옮기며 창의 평균 깊이를 중앙값으로 나눈다.", "A 100-nt window moves in 50-nt steps. Its mean depth is divided by the median."],
+ [8, "왼쪽 봉우리는 IP가 4배 높지만 input도 1.5배 높아 점수가 2에 미치지 못한다.", "The left bump is fourfold higher in IP but also 1.5-fold higher in input, so its score stays below 2."],
+ [16, "오른쪽 봉우리에서는 IP가 9배, input이 1.5배다. 나누면 6이고 점수는 2.6이다.", "The right bump is ninefold in IP and 1.5-fold in input. The ratio is 6 and the score 2.6."],
+ [24.5, "점수가 2를 넘는 이웃한 창을 이어 붙이면 피크가 된다.", "Adjacent windows scoring above 2 are merged into a peak."],
+]
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b), W=narrow?350:722
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',light='#b9c9c8',pale='#dce9e8',white='#fff'
+ const blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48'
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ const fade=(a,fn)=>{if(a<=0)return;p.save();p.globalAlpha*=clamp(a);fn();p.restore()}
+ const text=(s,x,y,size=13,color=ink,align='center',weight=600)=>{
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)}
+ const line=(x,y,z,w,c=teal,l=2,dash)=>{p.save();if(dash)p.setLineDash(dash);p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke();p.restore()}
+ const box=(x,y,w,h,c,r=2)=>{if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ const frame=(x,y,w,h,c,l=1.5,r=3)=>{p.beginPath();p.roundRect(x,y,w,h,r);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ const dot=(x,y,r,c,s)=>{p.beginPath();p.arc(x,y,r,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.4;p.stroke()}}
+ const area=(pts,base,c,edge)=>{if(pts.length<2)return;p.beginPath();p.moveTo(pts[0][0],base);pts.forEach(q=>p.lineTo(q[0],q[1]));p.lineTo(pts[pts.length-1][0],base);p.closePath();p.fillStyle=c;p.fill()
+  if(edge){p.beginPath();pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.strokeStyle=edge;p.lineWidth=1.8;p.stroke()}}
+ const span=(x,z,y,s,c=teal,below=true)=>{line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+(below?13:-11),12,c)}
+ const card=(x,y,w,h,title,tag)=>{p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2;box(x,y,w,h,white,9);p.restore()
+  if(title)text(title,x+16,y+20,15,teal,'left');if(tag)text(tag,x+w-14,y+20,11.5,gray,'right',500)}
+ const methyl=(x,y,s='CH₃')=>{line(x,y,x,y-9,red,2);dot(x,y-13,5,red);if(s)text(s,x,y-26,11.5,'#a8452f')}
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,1200)
+ const sim=L('모의 자료','Simulated data')
+
+ const N=2400,bump=(v,c,b,top)=>{const d=Math.abs(v-c);return d<=100?top:d<=200?top+(b-top)*(d-100)/100:b}
+ const ip=v=>Math.max(bump(v,1700,10,90),bump(v,700,10,40)),inp=v=>Math.max(bump(v,1700,20,30),bump(v,700,20,30))
+ const med=f=>{const q=range(N).map(f).sort((a,b)=>a-b);return (q[N/2-1]+q[N/2])/2},mean=(f,s)=>range(100).reduce((a,i)=>a+f(s+i),0)/100
+ const mi=med(ip),mn=med(inp),wins=range(47).map(i=>{const s=i*50,a=mean(ip,s),b=mean(inp,s);return{s,a,b,v:Math.log2((a/mi)/(b/mn))}})
+ const cw=W-(narrow?18:24),cx=narrow?9:12,H=narrow?430:330;card(cx,10,cw,H-20,L('한 전사산물의 창별 점수',narrow?'Window scores':'Window scores along one transcript'),sim)
+ const X=v=>cx+(narrow?46:58)+(cw-(narrow?62:78))*v/N
+ const rows=narrow?[[138,70],[220,48],[330,56]]:[[112,52],[178,42],[282,60]]
+ const cur=Math.floor(13*k(3,8)+20*k(12,16.5)+13*k(21,24.4)+1e-6),W0=wins[cur]
+ ;[[ip,L('IP','IP'),teal,mint+'70',90],[inp,'input',gray,light+'a0',90]].forEach(([f,n,c,fl,mx],j)=>{const [b,hh]=rows[j]
+  area(range(121).map(i=>i*20).map(v=>[X(v),b-hh*f(Math.min(v,N-1))/mx]),b,fl,c);text(n,cx+14,b-8,12.5,c,'left')
+  const m=j?mn:mi;line(X(0),b-hh*m/mx,X(N),b-hh*m/mx,plum,1.2,[4,4])})
+ text(L('점선은 유전자의 중앙값','Dashed line: gene median'),cx+cw-14,narrow?52:46,11.5,plum,'right',500)
+ const [b,hh]=rows[2],Y=v=>b-hh*v/2.8
+ line(X(0),b,X(N),b,gray,1);line(X(0),Y(2),X(N),Y(2),red,1.4,[5,4]);text('2',X(0)-8,Y(2),12,'#a8452f','right');text(L('점수','Score'),cx+14,b-8,12.5,ink,'left')
+ wins.forEach((q,i)=>{if(i>cur||(time<3))return;const hit=q.v>2&&q.a>20;box(X(q.s+30),Math.min(Y(q.v),b-1),Math.max(2,X(40)-X(0)),Math.max(1.5,b-Y(q.v)),hit?'#d99a10':'#9fb4b3',1)})
+ const live=k(2,3)-k(24.5,25.5)
+ fade(live,()=>{const y0=narrow?64:56;box(X(W0.s),y0,X(100)-X(0),rows[1][0]-y0,gold+'70',2);frame(X(W0.s),y0,X(100)-X(0),rows[1][0]-y0,'#b98a10',1.2,2)})
+ const pick=time>=24.5?wins[33]:W0
+ fade(k(2.5,3.5),()=>{const y=narrow?H-62:206,f=v=>v.toFixed(v%1?1:0)
+  if(narrow){text('('+f(pick.a)+' ÷ '+mi+') ÷ ('+f(pick.b)+' ÷ '+mn+') = '+((pick.a/mi)/(pick.b/mn)).toFixed(1),W/2,y,13);text('log₂ '+((pick.a/mi)/(pick.b/mn)).toFixed(1)+' = '+Math.abs(pick.v).toFixed(1).replace(/^/,pick.v<-.05?'−':''),W/2,y+22,13,teal)}
+  else text('log₂ [('+f(pick.a)+' ÷ '+mi+') ÷ ('+f(pick.b)+' ÷ '+mn+')] = '+(pick.v<-.05?'−':'')+Math.abs(pick.v).toFixed(1),W/2,y,13.5)})
+ fade(k(25,26.5),()=>{const hits=wins.filter(q=>q.v>2&&q.a>20),l=X(hits[0].s),r=X(hits[hits.length-1].s+100);span(l,r,b+8,L('피크','Peak'),'#8a6208')})
+}
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,430]:[722,330], setup(){}, paint:stage,
+ caption:(time,{L})=>{const [,ko,en]=cues.filter(([s])=>s<=time).pop();return L(ko,en)},
+ alt:({L})=>L("창 안의 깊이를 유전자의 중앙값으로 나누고 IP의 값을 input의 값으로 다시 나눈다. input에서도 조금 높은 창은 IP가 높아도 점수가 낮아진다. 점수가 2를 넘는 이웃한 창을 이어 붙이면 피크가 된다.","Window depth is divided by the gene median, and the IP value is divided by the input value. Windows that are also elevated in input score lower. Adjacent windows scoring above 2 form a peak.")
+})
+})()
+</script>
+</body>
+</html>

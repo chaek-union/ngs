@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주석의 접합부와 맞추어 본 전사산물 4개</title>
+</head>
+<body>
+<noscript><img src="ch17-classify.png" alt="주석의 접합부와 맞추어 본 전사산물 4개" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"주석에는 전사산물 두 개가 있다. A, B, C, D를 모두 이은 것과 A, C, D를 이은 것이다.","The annotation has two transcripts, one joining A, B, C, and D and one joining A, C, and D."],
+    [5,"접합부 3개가 모두 주석의 한 전사산물과 같다.","All three junctions match one annotated transcript."],
+    [11,"뒤쪽 접합부 2개는 같지만 A와 B를 잇는 접합부가 없다.","The last two junctions match, but the one joining A and B is missing."],
+    [17,"B의 끝과 D의 처음은 모두 주석에 있다. 둘을 이은 전사산물은 주석에 없다.","The end of B and the start of D are both annotated, but no annotated transcript joins them."],
+    [24,"B가 시작되는 좌표 3,011이 주석에 없다.","The coordinate where B starts, 3,011, is not in the annotation."],
+    [29,"NIC와 NNC는 스플라이싱 부위 가운데 주석에 없는 것이 있는지에서 갈린다.","NIC and NNC differ in whether any splice site is missing from the annotation."]
+  ]
+  conceptAnimation({
+    seconds: 32,
+    size: ({narrow}) => narrow ? [350, 342] : [722, 356],
+    setup() {},
+    alt: ({L}) => L("주석과 접합부가 모두 맞으면 FSM, 바깥쪽 접합부가 빠지면 ISM, 알려진 두 부위를 새로 이으면 NIC, 부위 자체가 새로우면 NNC다.", "All junctions matching gives FSM, missing outer junctions ISM, a new pairing of known sites NIC, and a new site NNC."),
+    caption(t, {L}) {
+      const [, ko, en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko, en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', mint='#3a8e80', gray='#55706e', pale='#dce9e7', gold='#ffcd48'
+      const red='#d66a54', blue='#5c7eb2', purple='#9670a8', soft='#b9c9c8'
+      const p=(a,b)=>phase(t,a,b)
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        if(w<=0||h<=0)return
+        c.beginPath(); c.roundRect(x,y,w,h,Math.min(r,w/2,h/2))
+        if(line){c.strokeStyle=color; c.lineWidth=line; c.stroke()} else {c.fillStyle=color; c.fill()}
+      }
+      const line=(x,y,u,v,color=ink,w=1.5,dash=[])=>{
+        c.beginPath(); c.setLineDash(dash); c.moveTo(x,y); c.lineTo(u,v); c.strokeStyle=color; c.lineWidth=w; c.stroke(); c.setLineDash([])
+      }
+      const label=(text,x,y,s=13,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'; c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const card=(w,h,title)=>{
+        c.lineCap=c.lineJoin='round'
+        c.fillStyle='#e9eeee'; c.fillRect(0,0,w,h)
+        c.save(); c.shadowColor='#243a3920'; c.shadowBlur=6; c.shadowOffsetY=2; rect(6,6,w-12,h-14,10,'#fff'); c.restore()
+        label(title,22,27,narrow?14:16,ink,'left',700)
+        line(20,46,w-20,46,pale,1.5)
+      }
+      const W=narrow?350:722, H=narrow?342:356
+      card(W,H,L('주석과 견준 접합부','Junctions compared with the annotation'))
+      const m=narrow?0.5:1, x0=narrow?56:118
+      const ex={A:[0,70],B:[150,195],C:[270,310],D:[385,470]}, col={A:teal,B:blue,C:purple,D:gray}
+      const X=v=>x0+v*m
+      const model=(y,parts,arcs,o,dim)=>part(o,()=>{
+        arcs.forEach(([a,b,color,q])=>{
+          part(q,()=>{
+            c.beginPath(); c.moveTo(X(a),y); c.quadraticCurveTo(X((a+b)/2),y+(narrow?17:20),X(b),y)
+            c.strokeStyle=color; c.lineWidth=color===soft?2:3; c.stroke()
+          })
+        })
+        parts.forEach(([n,a,b])=>{rect(X(a),y-9,(b-a)*m,18,3,dim?col[n]+'88':col[n]); label(n,X((a+b)/2),y,narrow?12:13,'#fff')})
+      })
+      const full=n=>[n,...ex[n]]
+      const y1=72, y2=108
+      label(L('주석','Ref.'),narrow?18:30,(y1+y2)/2,13,gray,'left')
+      model(y1,['A','B','C','D'].map(full),[[70,150,soft,1],[195,270,soft,1],[310,385,soft,1]],1,true)
+      model(y2,['A','C','D'].map(full),[[70,270,soft,1],[310,385,soft,1]],1,true)
+      line(20,y2+24,W-20,y2+24,pale,1.5)
+      const rows=[
+        [5,'1',['A','B','C','D'].map(full),[[70,150,1],[195,270,1],[310,385,1]],'FSM',teal],
+        [11,'3',[['B',158,195],full('C'),full('D')],[[195,270,1],[310,385,1]],'ISM','#8a6200'],
+        [17,'4',['A','B','D'].map(full),[[70,150,1],[195,385,0]],'NIC',red],
+        [24,'5',['A',].map(full).concat([['B',157,195],full('C'),full('D')]),[[70,157,0],[195,270,1],[310,385,1]],'NNC',red]
+      ]
+      rows.forEach(([s,no,parts,arcs,name,color],k)=>{
+        const y=y2+50+k*(narrow?46:48)
+        const o=p(s,s+0.8)
+        model(y,parts,arcs.map(([a,b,ok],j)=>[a,b,ok?mint:red,p(s+1+j,s+1.6+j)]),o,false)
+        part(o,()=>label(L(no+'번','No. '+no),narrow?16:30,y,narrow?11.5:13,ink,'left'))
+        part(p(s+4,s+4.8),()=>label(name,W-(narrow?18:34),y,narrow?14:18,color,'right',700))
+        // 비교하는 접합부를 짧게 비춘다
+        arcs.forEach(([a,b],j)=>part(0.5*(p(s+0.7+j,s+1+j)-p(s+1.5+j,s+1.9+j)),()=>rect(X(a)-3,y-13,(b-a)*m+6,28,4,gold,2)))
+        if(no==='3')part(p(s+3,s+3.6),()=>label(L('A 없음','No A'),X(80),y,12,'#8a6200'))
+        if(no==='5')part(p(s+3.4,s+4),()=>label('3,011',X(157),y-17,12,red))
+      })
+    }
+  })
+})()
+</script>
+</body>
+</html>

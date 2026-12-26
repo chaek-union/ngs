@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항체의 농도에 따라 결합하는 두 종류의 조각</title>
+</head>
+<body>
+<noscript><img src="ch20-binding.png" alt="항체가 90 nM일 때 m⁶A 조각은 100개 중 90개, 메틸기가 없는 조각은 평균 1개가 붙는다. 990 nM이 되면 앞의 것은 99개로 1.1배, 뒤의 것은 9개로 약 10배가 된다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+const cues=[
+ [0, "m⁶A가 있는 조각과 없는 조각이 100개씩 있다고 하자. 해리상수는 10 nM과 10,000 nM이다.", "Suppose there are 100 fragments of each kind. The dissociation constants are 10 nM and 10,000 nM."],
+ [5, "항체가 90 nM이면 m⁶A 조각은 90개, 메틸기 없는 조각은 평균 1개가 붙는다.", "At 90 nM antibody, 90 fragments with m⁶A and about 1 without are bound."],
+ [14, "항체를 990 nM으로 늘린다.", "The antibody is raised to 990 nM."],
+ [20, "m⁶A 조각은 99개로 1.1배, 메틸기 없는 조각은 9개로 약 10배가 된다.", "Bound m⁶A fragments rise 1.1-fold to 99. Those without the methyl group rise about 10-fold to 9."],
+]
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b), W=narrow?350:722
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',light='#b9c9c8',pale='#dce9e8',white='#fff'
+ const blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48'
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ const fade=(a,fn)=>{if(a<=0)return;p.save();p.globalAlpha*=clamp(a);fn();p.restore()}
+ const text=(s,x,y,size=13,color=ink,align='center',weight=600)=>{
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)}
+ const line=(x,y,z,w,c=teal,l=2,dash)=>{p.save();if(dash)p.setLineDash(dash);p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke();p.restore()}
+ const box=(x,y,w,h,c,r=2)=>{if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ const frame=(x,y,w,h,c,l=1.5,r=3)=>{p.beginPath();p.roundRect(x,y,w,h,r);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ const dot=(x,y,r,c,s)=>{p.beginPath();p.arc(x,y,r,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.4;p.stroke()}}
+ const area=(pts,base,c,edge)=>{if(pts.length<2)return;p.beginPath();p.moveTo(pts[0][0],base);pts.forEach(q=>p.lineTo(q[0],q[1]));p.lineTo(pts[pts.length-1][0],base);p.closePath();p.fillStyle=c;p.fill()
+  if(edge){p.beginPath();pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.strokeStyle=edge;p.lineWidth=1.8;p.stroke()}}
+ const span=(x,z,y,s,c=teal,below=true)=>{line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+(below?13:-11),12,c)}
+ const card=(x,y,w,h,title,tag)=>{p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2;box(x,y,w,h,white,9);p.restore()
+  if(title)text(title,x+16,y+20,15,teal,'left');if(tag)text(tag,x+w-14,y+20,11.5,gray,'right',500)}
+ const methyl=(x,y,s='CH₃')=>{line(x,y,x,y-9,red,2);dot(x,y-13,5,red);if(s)text(s,x,y-26,11.5,'#a8452f')}
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,1200)
+ const sim=L('모의 자료','Simulated data')
+
+ const cw=narrow?332:340,ch=narrow?262:282,conc=time<14?90:Math.round(mix(90,990,k(14,20)))
+ const f=(c,K)=>c/(c+K),names=[[L('m⁶A가 있는 조각','Fragments with m⁶A'),10,true],[L('메틸기 없는 조각','Fragments without methyl'),10000,false]]
+ text(L('항체 농도 ','Antibody ')+conc+' nM',narrow?12:20,24,15,blue,'left');text(sim,W-(narrow?12:20),24,11.5,gray,'right',500)
+ const bx=narrow?150:190,bw=W-bx-(narrow?92:120);box(bx,19,bw,10,pale,5);box(bx,19,bw*conc/1000*k(4,6),10,blue,5)
+ names.forEach(([n,K,m],j)=>{const x0=narrow?9:14+j*354,y0=44+(narrow?j*(ch+10):0);card(x0,y0,cw,ch,n)
+  const hit=Math.round(100*f(conc,K)*k(5,11)),gx=(cw-32)/10,gy=(ch-84)/10
+  range(100).forEach(i=>{const x=x0+16+gx*(i%10+.5),y=y0+46+gy*(Math.floor(i/10)+.5),r=(i*37+11)%100,on=r<hit
+   if(on)box(x-gx*.46,y-gy*.45,gx*.92,gy*.9,blue+'40',4)
+   p.beginPath();range(13).forEach(q=>{const u=x-9+q*1.5,v=y+2*Math.sin(q*1.05);q?p.lineTo(u,v):p.moveTo(u,v)});p.strokeStyle=on?(m?mint:'#5f7170'):(m?mint+'66':'#a9b8b7');p.lineWidth=2.2;p.stroke()
+   if(m){p.save();p.globalAlpha*=on?1:.45;dot(x,y,3,red);p.restore()}
+   if(on){line(x+9,y+5,x+12,y+1,blue,1.8);line(x+12,y+1,x+9.5,y-4,blue,1.8);line(x+12,y+1,x+16,y+1,blue,1.8)}})
+  fade(k(5,6),()=>text(L('100개 중 '+hit+'개 결합',hit+' of 100 bound'),x0+cw/2,y0+ch-18,14,on2(j)))})
+ function on2(j){return j?ink:teal}
+}
+conceptAnimation({
+ seconds:27, size:({narrow})=>narrow?[350,590]:[722,340], setup(){}, paint:stage,
+ caption:(time,{L})=>{const [,ko,en]=cues.filter(([s])=>s<=time).pop();return L(ko,en)},
+ alt:({L})=>L("항체가 90 nM일 때 m⁶A 조각은 100개 중 90개, 메틸기가 없는 조각은 평균 1개가 붙는다. 990 nM이 되면 앞의 것은 99개로 1.1배, 뒤의 것은 9개로 약 10배가 된다.","At 90 nM antibody, 90 of 100 fragments with m⁶A and about 1 of 100 without it are bound. At 990 nM the numbers become 99 and 9.")
+})
+})()
+</script>
+</body>
+</html>
