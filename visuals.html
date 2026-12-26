@@ -116,7 +116,6 @@ footer a:last-child{margin-left:auto;text-align:right}
  #panel .body:is([data-chapter="30"],[data-chapter="31"],[data-chapter="32"]) table :is(th,td){min-width:0;word-break:keep-all;font-size:13px;padding:.55em .4em}
  #panel .body[data-chapter="32"] table :is(th,td){padding:.55em .31em}
  #panel .body[data-chapter="32"] table td:first-child{white-space:nowrap}
- #tabs:has(> a:nth-child(2):last-child){gap:26px;justify-content:flex-start}
 }
 </style>
 <header><a href="#1/fig"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="7" fill="#075c59"/><path d="M7 11h14M15 18h14M7 25h14" fill="none" stroke="#b3ead6" stroke-width="3"/><path d="M24 11h5M7 18h5M24 25h5" stroke="#ffca76" stroke-width="3"/></svg>차세대 시퀀싱의 원리와 응용</a><small></small></header>
@@ -162,12 +161,7 @@ function references(refs){
 function render(){
  const [key,view,which]=location.hash.slice(1).split('/')
  const d=book[Number(key)-1]||book[0],n=d.n
- const tabs=[]
- if(d.figures.length)tabs.push(['fig','그림'+(d.figures.length>1?'<small>'+d.figures.length+'</small>':'')])
- if(d.scenes.length)tabs.push(['play','애니메이션<small>'+d.scenes.length+'</small>'])
- if(!tabs.length)tabs.push(['text','본문'],['study','연구 사례'])
- else tabs.push(['study','연구 사례'],['text','본문'],['plan','설계도'])
- mode=tabs.some(([id])=>id===view)?view:tabs[0][0]
+ mode=['fig','play','study','text','plan'].includes(view)?view:'fig'
  const s=d.scenes[Number(which)-1]||d.scenes[0]
  $('#choose').value=n
  $('aside').innerHTML=book.map((item,i)=>(!i||book[i-1].part!==item.part?'<h3>'+item.part.slice(0,2)+'　'+toc[+item.part[0]-1]+'</h3>':'')+link(item.n+'/'+mode,'<span>'+two(item.n)+'</span>'+esc(item.short),item===d)).join('')
@@ -175,7 +169,8 @@ function render(){
  $('#part').innerHTML='<span>'+n+'장</span>'+esc(d.part)
  $('h1').textContent=d.name
  document.title=d.n+'장. '+d.short+'  ·  차세대 시퀀싱의 원리와 응용'
- $('#tabs').innerHTML=tabs.map(([k,t])=>link(n+'/'+k,t,k===mode)).join('')
+ const figureTab='그림'+(d.figures.length>1?'<small>'+d.figures.length+'</small>':'')
+ $('#tabs').innerHTML=[['fig',figureTab],['play','애니메이션<small>'+d.scenes.length+'</small>'],['study','연구 사례'],['text','본문'],['plan','설계도']].map(([k,t])=>link(n+'/'+k,t,k===mode)).join('')
  let body=''
  if(mode==='fig'){
  if(d.figures.length>1)body='<nav class="switch" aria-label="그림 바로가기">'+d.figures.map(f=>link(n+'/fig/'+f.num,'그림 '+n+'-'+f.num)).join('')+'</nav>'
