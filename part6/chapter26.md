@@ -422,6 +422,8 @@ I(k) = log₂[M(k) / 중앙값]
 
 <iframe src="../assets/animations/ch26-insulation-score.html" title="접촉 수의 합에서 insulation score의 극솟값까지" loading="lazy" style="display:block;width:100%;height:412px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![접촉 수의 합에서 insulation score의 극솟값까지](../assets/animations/ch26-insulation-score.png)
 
 </iframe>
