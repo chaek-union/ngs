@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비드째 고를 때와 가닥마다 고를 때 세 가닥을 모두 놓칠 확률</title>
+</head>
+<body>
+<noscript><img src="ch07-bead-sampling.png" style="width:100%" alt="세 가닥을 모두 놓칠 확률은 비드째 고르면 1/2이고 한 가닥씩 독립적으로 고르면 1/8이다."></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const cues = [
+    [0, "한 비드에 유전자 X에서 온 cDNA 두 가닥과 Y에서 온 한 가닥이 붙어 있다고 하자. X의 두 가닥을 X₁과 X₂로 구별했다.", "Suppose one bead carries two cDNA strands from gene X and one from Y. X₁ and X₂ label the two copies from X."],
+    [5, "비드를 잘 섞어 절반만 덜면 이 비드가 뽑힐 확률은 1/2이다. 이 비드가 뽑히면 세 가닥이 모두 따라간다.", "If we take half the beads at random, this bead has a 1/2 chance of moving. All three strands move with it."],
+    [10, "이번에는 비드에서 세 가닥을 떼어 낸 뒤 가닥마다 독립적으로 고를 수 있다고 가정해 보자.", "Now imagine releasing the three strands and choosing each one independently."],
+    [13, "각 가닥을 고를 확률은 1/2이다. X의 두 가닥만 옮기고 Y는 원래 튜브에 남겨 둘 수도 있다.", "Each strand has a 1/2 chance of moving. Both copies of X can move while Y stays behind."],
+    [17, "새 튜브에 어떤 가닥이 들어갈 수 있을까? 비드째 고르면 세 가닥이 함께 옮겨 가거나 모두 남는다.", "Which strands can reach the new tube? With the bead, the strands either all move or all stay behind."],
+    [20, "가닥마다 옮겨 가거나 남을 수 있다면 세 가닥의 조합은 2 × 2 × 2로 여덟 가지다.", "If each strand can move or stay independently, the three decisions give 2 × 2 × 2 possible outcomes."],
+    [23, "비드째 고르면 두 조합 중 하나에 X₁이 들어 있다. 한 가닥씩 고르면 여덟 조합 중 네 개에 X₁이 들어 있다.", "Look for X₁. It appears in one of two outcomes for the bead and four of eight for independent strands."],
+    [27, "세 가닥을 모두 놓치는 경우는 양쪽에 하나씩이다. 그 확률은 비드째 고르면 1/2이고 가닥마다 독립적으로 고르면 1/8이다.", "Only one outcome in each set misses all three strands. Its probability is 1/2 for the bead and 1/8 for independent strands."]
+  ]
+  const size = ({narrow}) => narrow ? [350,480] : [722,376]
+  const ink = '#26383a', teal = '#2d6a6a', blue = '#40679e', paper = '#fff'
+  const genes = ['X₁','X₂','Y'], colors = ['#277967','#277967','#865590']
+  const all = (1 << genes.length)-1
+  const joint = [0,all]
+  const count = mask => genes.filter((_,i)=>mask & (1<<i)).length
+  const separate = Array.from({length:all+1},(_,i)=>i).sort((a,b)=>count(a)-count(b))
+
+  function paint(g,t,view) {
+    const {narrow:N, L, font} = view, [w,h] = size(view)
+    const p = (a,b) => phase(t,a,b)
+    function at(x,y,alpha,draw) {
+      if (alpha<=0) return
+      g.save(); g.translate(x,y); g.globalAlpha*=alpha
+      draw()
+      g.restore()
+    }
+    function text(s,x,y,px,color=ink,weight=600) {
+      g.font = weight+' '+px+'px '+font
+      g.fillStyle = color; g.fillText(s,x,y)
+    }
+    function stroke(color,width) {
+      g.strokeStyle=color; g.lineWidth=width; g.stroke()
+    }
+    function line(x,y,u,v,c,b=1) {
+      g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); stroke(c,b)
+    }
+    function rect(x,y,width,height,r,c) {
+      g.beginPath(); g.roundRect(x,y,width,height,r); g.fillStyle=c; g.fill()
+    }
+    function dot(x,y,r,c) {
+      g.beginPath(); g.arc(x,y,r,0,2*Math.PI); g.fillStyle=c; g.fill()
+    }
+    // The tubes show only the three strands we are following.
+    function tube(r,depth,highlight) {
+      const edge = '#789598'
+      g.beginPath(); g.moveTo(-r,-depth); g.lineTo(-r*.95,depth*.57)
+      g.quadraticCurveTo(-r*.95,depth*.64,-r*.85,depth*.68)
+      g.lineTo(-r*.12,depth*.98); g.quadraticCurveTo(0,depth*1.03,r*.12,depth*.98)
+      g.lineTo(r*.85,depth*.68); g.quadraticCurveTo(r*.95,depth*.64,r*.95,depth*.57)
+      g.lineTo(r,-depth)
+      g.fillStyle='#f6fbfb';g.fill();stroke(edge,r>50?2:1.2)
+      g.save();g.clip()
+      const liquid=g.createLinearGradient(-r,0,r,0)
+      liquid.addColorStop(0,'#c6e4e5'); liquid.addColorStop(.45,'#edf8f8'); liquid.addColorStop(1,'#c8e5e7')
+      g.beginPath();g.moveTo(-r,-depth*.73);g.quadraticCurveTo(0,-depth*.61,r,-depth*.73)
+      g.lineTo(r,depth+4);g.lineTo(-r,depth+4);g.fillStyle=liquid;g.fill();stroke('#85b7b6',1.2)
+      line(-r*.89,-depth*.85,-r*.84,depth*.56,paper,r>50?3:1.4)
+      if (r>50) for(let k=0;k<6;k++) line(r*.92,-56+19*k,r*.92-(k%2?7:11),-56+19*k,'#789598',1.2)
+      g.restore()
+      const lip=r>50?9:5
+      rect(-r-3,-depth-lip/2,2*r+6,lip,lip/2,paper);stroke(edge,r>50?2:1.2)
+      if (highlight) at(0,0,highlight,()=>{
+        rect(-r-3,-depth-lip/2,2*r+6,lip,lip/2,'#ffcd48');stroke('#99720e',1.25)
+      })
+    }
+    function bead(x,y,r) {
+      const wash=g.createRadialGradient(x-r*.32,y-r*.4,0,x,y,r)
+      wash.addColorStop(0,paper);wash.addColorStop(1,blue)
+      dot(x,y,r,wash); stroke(blue,1.3)
+      dot(x-r*.3,y-r*.38,r*.16,paper)
+      g.beginPath();g.arc(x,y,r*.87,.24,1.3);stroke(blue,1.2)
+      for(let k=3;k<=9;k++) {
+        const a=k*Math.PI/6,u=Math.cos(a),v=Math.sin(a)
+        line(x+r*u,y+r*v,x+1.31*r*u,y+1.31*r*v,blue,1.55)
+        line(x+1.31*r*u,y+1.31*r*v,x+1.4*r*u+v,y+1.4*r*v-u,'#536574',1.2)
+      }
+    }
+    function strand(i,fromX,fromY,toX,toY,thickness) {
+      const x0=fromX+(toX-fromX)*.22, y0=fromY+(toY-fromY)*.22
+      line(fromX,fromY,x0,y0,blue,thickness)
+      g.beginPath();g.moveTo(x0,y0)
+      const amp=thickness*1.4
+      for(let n=1;n<=24;n++) {
+        const f=n/24
+        g.lineTo(mix(x0,toX,f),mix(y0,toY,f)+Math.sin(f*4*Math.PI)*amp)
+      }
+      stroke(colors[i],thickness)
+    }
+    function transfer() {
+      const loose=t>=10, release=p(10.5,12.3)
+      const y=N?263:217, dx=N?82:153
+      const x=w/2
+      const a=p(5.15,8.35)
+      const heading=loose ? L('한 가닥씩 독립적으로 고른다는 가정','Choosing each strand independently') : L('비드에 붙어 있는 cDNA 세 가닥','Three cDNA strands on one bead')
+      text(heading,x,N?37:29,N?17:20,ink,700)
+      for(const sign of [-1,1]) {
+        at(x+sign*dx,y,1,()=>tube(67,76,0))
+        text(sign<0?L('원래 튜브','Original tube'):L('새 튜브','New tube'),x+sign*dx,y+96,N?15:16,teal)
+      }
+      function carry(f,draw) {
+        // Lift out of the source before crossing the rim of the second tube.
+        const u=phase(f,.29,.71)
+        const lift=phase(f,0,.33)-phase(f,.67,1)
+        const cx=x+mix(-dx,dx,u), cy=mix(y,N?117:84,lift)
+        at(cx,cy,1-p(9.55,10)+p(10,10.45),draw)
+      }
+      carry(loose?0:a,()=>at(-26-12*release,-37*release,1-p(10.7,11.65),()=>bead(0,0,19)))
+      for(let i=0;i<genes.length;i++) {
+        const f=loose ? (i===2?0:p(13+i*.55,15.8+i*.55)) : a
+        carry(f,()=>{
+          const d=i-1
+          const start=mix(-26+19*Math.cos(d*.85),-38,p(11.5,12.4))
+          const sy=mix(19*Math.sin(d*.85),d*31,release)
+          const endY=d*31
+          strand(i,start,sy,27,endY,2.8)
+          text(genes[i],41,endY,15,colors[i],700)
+        })
+      }
+      const status=loose
+        ? (t<13 ? L('각 가닥을 고를 확률   1/2','Chance for each strand   1/2') : L('X₁과 X₂만 뽑힌 예','Example with only X₁ and X₂'))
+        : (t<5 ? L('비드 한 개에 붙은 X₁, X₂, Y','X₁, X₂ and Y on one bead') : L('비드가 뽑힌 경우   1/2','Chance of taking the bead   1/2'))
+      line(25,h-53,w-25,h-53,'#d2e2e2')
+      text(status,x,h-29,N?15:17,teal,650)
+    }
+    const focusX=p(23,23.6)*(1-p(26.5,27)), focusZero=p(27,27.7)
+    function outcome(mask,grouped) {
+      const r=grouped?42:N?15.7:21
+      tube(r,grouped?52:46,mask===0?focusZero:0)
+      if(grouped && mask) bead(-18,0,11)
+      for(let j=0;j<genes.length;j++) {
+        if(!(mask & (1<<j))) continue
+        const y=(j-1)*(grouped?20:18)
+        if(!j) at(0,y,focusX,()=>rect(grouped?13:-11,-8,22,16,4,'#ffcd48'))
+        if(grouped) strand(j,-18+11*Math.cos((j-1)*.95),11*Math.sin((j-1)*.95),10,y,1.65)
+        text(genes[j],grouped?24:0,y,grouped?14:13,colors[j],750)
+      }
+      if(!mask) text(L('없음','None'),0,0,N?11.5:13,ink)
+    }
+    function outcomes(grouped,cx,cy) {
+      const masks=grouped?joint:separate
+      const gap=grouped?(N?120:105):(N?40:54)
+      const title=grouped?L('비드째 고른 경우','One bead'):L('가닥마다 독립적으로 고른 경우','Three independent choices')
+      text(title,cx,cy-(N?81:97),N?16:18,ink,700)
+      masks.forEach((mask,k)=>{
+        const since=(grouped?17.75:20)+k*(grouped?.55:.28)
+        const fade=p(since,since+.52)
+        const dx=(k-(masks.length-1)/2)*gap
+        at(cx+dx,cy+(1-fade)*9,fade,()=>outcome(mask,grouped))
+      })
+      const first=masks.filter(m=>m&1).length, missed=masks.filter(m=>m===0).length
+      const chance=focusZero>0?missed:first
+      const lineY=cy+(N?77:91)
+      at(cx,lineY,1-p(22.6,23.1),()=>text(L('가능한 조합 '+masks.length+'가지',masks.length+' outcomes'),0,0,N?15:17,teal))
+      at(cx,lineY,Math.max(focusX,focusZero),()=>{
+        const label=focusZero>0?L('세 가닥 모두 놓칠 확률','Chance of missing all three'):L('X₁을 고를 확률','Chance of taking X₁')
+        const fraction=chance+'/'+masks.length+(focusZero===0 && !grouped?' = 1/2':'')
+        const px=N?15:(grouped?16:18)
+        g.font='650 '+px+'px '+font
+        const left=g.measureText(label).width
+        g.font='780 '+(px+5)+'px '+font
+        const right=g.measureText(fraction).width
+        text(label,-(right+12)/2,0,px,teal,650)
+        text(fraction,(left+12)/2,0,px+5,teal,780)
+      })
+    }
+    function compare() {
+      text(L('새 튜브에 담긴 cDNA의 조합','Possible contents of the new tube'),w/2,N?26:32,N?18:21,ink,700)
+      const sub=L('각 가닥을 고를 확률은 모두 1/2이다.','Each strand has a 1/2 chance of being taken.')
+      text(sub,w/2,N?50:61,N?13:15,teal,500)
+      if(N) line(20,269,w-20,269,'#ccdede')
+      else line(245,89,245,h-27,'#ccdede')
+      outcomes(true,N?175:126,N?164:216)
+      at(0,0,p(19.5,20),()=>outcomes(false,N?175:478,N?371:216))
+    }
+    g.save(); g.textBaseline='middle';g.textAlign='center';g.lineCap='round';g.lineJoin='round'
+    g.fillStyle='#e9eeee';g.fillRect(0,0,w,h)
+    g.save();g.shadowColor='rgba(27,59,64,.14)';g.shadowBlur=5;g.shadowOffsetY=2
+    rect(5,5,w-10,h-10,8,paper);g.restore()
+    if (t<17) transfer()
+    else compare()
+    g.restore()
+  }
+  conceptAnimation({
+    seconds:32, size, setup(){}, paint,
+    caption(t,{L}) { return L(...cues.filter(([start])=>t>=start).at(-1).slice(1)) },
+    alt:({L})=>L('비드 하나에 X₁, X₂, Y가 붙어 있다. 무작위로 비드의 절반을 덜면 세 가닥을 모두 놓칠 확률은 1/2이다. 세 가닥을 독립적으로 각각 1/2의 확률로 고른다면 모두 놓칠 확률은 1/8이다.', 'Three strands on one bead are all missed with probability 1/2 when half the beads are sampled at random. With independent 1/2 sampling of each strand, the probability of missing all three is 1/8.')
+  })
+})()
+</script>
+</body>
+</html>

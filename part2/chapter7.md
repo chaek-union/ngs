@@ -97,6 +97,14 @@
 
 비드가 남은 자리에 세포가 혼자 있었다면 나머지 웰에는 세포가 21개 있었다. 그 자리에 세포가 둘이었다면 나머지 웰의 세포는 20개뿐이다. 비드를 꺼낸 뒤 찍은 사진에는 처음에 몇 개의 세포가 있었는지 보이지 않는다. 두 경우를 구별하려면 비드가 남아 있는 자리를 찾아 세포가 보이던 시점의 사진과 겹쳐 보아야 한다.
 
+<iframe src="../assets/animations/ch07-well-retrieval.html" title="비드 19개를 회수한 웰에 처음 들어 있던 세포 수" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+
+![비드 19개를 회수한 웰에 처음 들어 있던 세포 수](../assets/animations/ch07-well-retrieval.png)
+
+</iframe>
+
+그림 7-1에서 세포가 든 웰 20곳만 골라 다섯 개씩 네 줄로 놓았다. 두 영상에서 노란 테두리는 비드가 남은 웰을 가리킨다. 이 웰을 가리고 나머지 웰에 처음 있던 세포를 세어 보자. 두 영상에서 서로 다른 숫자가 나오는 까닭을 어느 웰에서 찾을 수 있을까?
+
 [표 7-1의 원래 기록](https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD-Rhapsody-Single-Cell-Analysis-System-Instrument-User-Guide.pdf#page=107)에는 비드 회수 효율이 95.90%라고 적혀 있다. 그 바로 아래에는 비드 세척 직후를 기준으로 한 회수 효율이 95.70%라고 적혀 있다. [첫 항목의 설명](https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/BD-Rhapsody-Single-Cell-Analysis-System-Instrument-User-Guide.pdf#page=104)을 보면 비드가 빠져나간 웰의 비율을 구한다. 처음에 세포가 없던 웰에서도 비드를 꺼낼 수 있다.
 
 표 7-1에서 우리가 고른 3,665곳에는 세척 직후 살아 있는 세포와 비드가 함께 있었다. 이 조건에서 얻은 3,507을 3,665로 나누면 약 95.69%다. 소수점 첫째 자리까지 쓰면 95.7%로 둘째 항목과 맞는다. 그렇다고 3,665에서 3,507을 뺀 158만큼 세포를 잃었다고 할 수 있을까?
@@ -112,6 +120,14 @@
 [BD Rhapsody 전사체 분석 설명서](https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/resources-pdf-folder/protocol-rhapsody-wta-sample-tag.pdf#page=13)를 보면 비드의 일부만 덜어 다음 반응에 쓸 수 있다. 이때는 cDNA가 아직 비드에 붙어 있다. 비드를 잘 섞어 절반만 무작위로 고르면 이 비드가 뽑힐 확률은 1/2이다. 뽑히면 세 가닥이 모두 따라오고, 뽑히지 않으면 세 가닥 모두 원래 튜브에 남는다. X가 한 가닥이라도 옮겨 갔다면 Y도 반드시 함께 옮겨 갔다.
 
 세 가닥을 비드에서 떼어 한 가닥씩 독립적으로 고를 수 있다고 가정해 보자. 각 가닥을 고를 확률은 여전히 1/2이다. 이번에는 세 가닥을 모두 놓칠 확률이 1/2 × 1/2 × 1/2로 1/8이다. 비드를 고를 때와 가닥을 고를 때 모두 미리 짚어 둔 한 가닥이 뽑힐 확률은 같다. 비드째 고르면 세 가닥이 한꺼번에 빠질 확률이 1/8에서 1/2로 네 배가 된다.
+
+<iframe src="../assets/animations/ch07-bead-sampling.html" title="비드째 고를 때와 한 가닥씩 고를 때 세 가닥을 모두 놓칠 확률" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+
+![비드째 고를 때와 한 가닥씩 고를 때 세 가닥을 모두 놓칠 확률](../assets/animations/ch07-bead-sampling.png)
+
+</iframe>
+
+X에서 온 두 가닥에 X₁과 X₂라는 이름을 붙였다. 마지막 화면에서 튜브 하나는 새 튜브에 담길 수 있는 한 가지 조합을 나타낸다. X₁이 들어 있는 튜브는 비드째 고를 때 두 개 중 하나, 한 가닥씩 고를 때 여덟 개 중 네 개다. 그런데 세 가닥이 모두 빠진 튜브는 양쪽에 하나씩만 있다.
 
 이 비드에 드문 세포에서 온 cDNA가 모두 붙어 있었다면 어떻게 될까? 비드를 덜어 낼 때 그 비드가 원래 튜브에 남았다면, 덜어 낸 쪽에서 만든 라이브러리를 아무리 깊게 읽어도 그 세포의 분자는 나오지 않는다. 반대로 세포 둘이 한 비드를 공유했다면 두 세포에서 온 cDNA가 함께 옮겨 간다. 비드를 반으로 나누어도 그 두 세포를 갈라놓을 수는 없다.
 
@@ -157,6 +173,14 @@
 첫 반응에서 우연히 다른 유전자의 조각도 함께 늘어났다고 하자. 두 번째 반응에는 처음 증폭한 X 구간 안쪽에 붙는 프라이머를 쓴다. 잘못 따라온 조각에 첫 프라이머가 붙을 자리가 있었어도 안쪽의 두 번째 자리까지 있어야 다시 증폭된다. 이처럼 첫 산물의 안쪽에서 표적을 한 번 더 고르는 방법을 중첩 PCR(nested PCR)이라고 한다.
 
 [전사체 전체 분석](https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/resources-pdf-folder/protocol-rhapsody-wta-sample-tag.pdf#page=13)(whole transcriptome analysis, WTA)에서는 무작위 서열을 가진 여러 종류의 프라이머를 비드에 붙은 cDNA에 결합시킨다. Y에 맞는 프라이머를 따로 설계하지 않아도 그중 하나가 Y에 붙어 복사를 시작할 수 있다. 반면 표적 분석에서 X만 고르도록 프라이머를 준비했다면 Y의 cDNA가 비드에 아무리 많아도 Y의 양을 측정할 수 없다.
+
+<iframe src="../assets/animations/ch07-primer-choice.html" title="표적 분석과 전사체 전체 분석에서 프라이머가 붙는 자리" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+
+![표적 분석과 전사체 전체 분석에서 프라이머가 붙는 자리](../assets/animations/ch07-primer-choice.png)
+
+</iframe>
+
+붉은색 프라이머의 3′ 끝을 따라가 보자. 첫 번째 X용 프라이머에서 시작한 가닥은 세포 바코드까지 이어진다. 두 번째 X용 프라이머는 첫 PCR 산물의 어느 자리에 붙었을까? 두 프라이머가 붙은 자리를 비교하면 두 번째 복사본에 첫 프라이머의 서열이 빠지는 이유를 알 수 있다.
 
 표적 분석에서는 복사를 시작할 자리를 미리 정해 두었다. 엉뚱한 자리에서 합성이 시작되었다면 예상한 서열의 일부가 정확히 맞더라도 그 산물을 그대로 세기 어렵다. 그래서 [BD 분석 프로그램 4.0](https://bd-rhapsody-bioinfo-docs.genomics.bd.com/steps/steps_align.html)은 표적 mRNA에서 읽은 두 번째 서열(Read 2)의 정렬이 처음 5염기 안에서 시작하는지 살핀다. 정렬 길이에도 조건이 있다. 두 서열이 모두 예상한 첫 자리부터 정확히 맞고 다른 조건도 만족한다고 하자. 하나는 36염기, 다른 하나는 37염기만큼 정렬됐다. 표적 mRNA의 최소 정렬 길이는 37염기이므로 뒤의 것만 남는다. 무작위 프라이머를 쓰는 WTA에서는 이 두 서열이 모두 최소 정렬 길이인 25염기를 넘는다.
 

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비드 19개를 회수한 웰에 처음 들어 있던 세포 수</title>
+</head>
+<body>
+<noscript><img src="ch07-well-retrieval.png" width="100%" alt="회수하지 못한 비드의 자리에 세포가 하나였으면 다른 웰에는 21개, 둘이었으면 20개가 있었다."></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {mix,phase} = motion
+  const ink='#26383a', teal='#2d6a6a', blue='#40679e', green='#277967', yellow='#ffcd48'
+  const cues = [
+    [0,"세포가 든 웰 20곳에 비드가 하나씩 들어갔다고 해 보자. 그중 두 곳에는 세포가 두 개씩 있어 세포는 모두 22개다."],
+    [5,"세포가 터지면서 나온 RNA가 비드에 붙는다. 이제 웰을 다시 찍어도 처음에 세포가 몇 개였는지 보이지 않는다."],
+    [9,"두 경우 모두 비드 한 개만 웰에 남고 나머지는 튜브에 들어간다고 해 보자."],
+    [14,"비드를 19개씩 회수했다. 비드가 남은 웰을 찾아보자."],
+    [18,"비드가 남은 자리에 처음 찍은 사진을 겹친다. 노란 테두리 안에 있던 세포를 세어 보자."],
+    [23,"(가)에서는 세포가 한 개, (나)에서는 두 개였다. 이 세포들을 처음의 22개에서 뺀다."],
+    [27,"비드는 19개씩 회수했다. 비드를 꺼낸 웰에 처음 있던 세포는 (가)에서 21개, (나)에서 20개다."]
+  ]
+  // Two images of the same twenty occupied wells, with different residual beads.
+  const wells = Array.from({length:20},(_,i)=>i<18?1:2)
+  const total = wells.reduce((sum,n)=>sum+n,0)
+  const size = ({narrow}) => narrow ? [350,526] : [722,376]
+  function paint(g,t,v) {
+    const [w,h] = size(v), small=v.narrow
+    const ph=(a,b)=>phase(t,a,b)
+    const circ=(x,y,r,fill,stroke,l=1)=>{
+      g.beginPath(); g.arc(x,y,r,0,Math.PI*2)
+      if(fill){g.fillStyle=fill;g.fill()}
+      if(stroke){g.lineWidth=l;g.strokeStyle=stroke;g.stroke()}
+    }
+    function line(x,y,a,b,c,l=1){
+      g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()
+    }
+    function label(text,x,y,s,c=ink,weight=600,align='center'){
+      g.font=weight+' '+s+'px '+v.font;g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';g.fillText(text,x,y)
+    }
+    function group(x,y,alpha,fn,scale=1){
+      if(alpha<=0)return
+      g.save();g.globalAlpha*=alpha;g.translate(x,y);g.scale(scale,scale);fn();g.restore()
+    }
+    function wash(x,y,r,a,b){
+      const grad=g.createRadialGradient(x-.34*r,y-.4*r,.12*r,x,y,r)
+      grad.addColorStop(0,a);grad.addColorStop(1,b);return grad
+    }
+    function cell(x,y,r) {
+      circ(x,y,r,wash(x,y,r,'#e6fff1','#79beaa'),green,Math.max(.85,.075*r))
+      circ(x-.16*r,y+.07*r,.49*r,'#438d7f')
+      circ(x-.31*r,y-.04*r,.14*r,'#246f64')
+      if (r>8) for (const a of [-1.5,-.7,.1,.8]) circ(x+.73*r*Math.cos(a),y+.73*r*Math.sin(a),r*.068,green)
+    }
+    function bead(x,y,r,rna=0){
+      for(let j=0;j<10;j++){
+        const a=j*Math.PI/5
+        group(x,y,1,()=>{
+          g.rotate(a)
+          line(r*.88,0,r*1.26,0,blue,Math.max(.7,r*.1))
+          if (r>5) line(r*1.26,0,r*1.39,-r*.14,'#536574',Math.max(.72,r*.07))
+          if (rna && j%2===0) group(0,0,rna,()=>{
+            g.beginPath();g.moveTo(r*1.16,0);g.bezierCurveTo(1.55*r,-r*.7,r*1.55,r*.53,r*1.88,-.08*r)
+            g.strokeStyle='#865590';g.lineWidth=Math.max(1,r*.096);g.stroke()
+          })
+        })
+      }
+      circ(x,y,r,wash(x,y,r,'#dbe9ff','#4269a1'),blue,Math.max(.8,r*.065))
+      circ(x-r*.32,y-r*.37,r*.19,'#fff')
+    }
+    function well(x,y,r) {
+      circ(x,y,r,'#dee9ea','#809da1',1.15)
+      circ(x,y,r*.87,'#f6fafa','#fff',1)
+      g.strokeStyle='#bfd2d4';g.lineWidth=.065*r;g.beginPath();g.arc(x,y,.855*r,3.5,5.9);g.stroke()
+    }
+    function tube(x,y){
+      group(x,y,1,()=>{
+        g.beginPath();g.moveTo(-35,-54);g.lineTo(35,-54);g.lineTo(32,28)
+        g.quadraticCurveTo(32,34,28,38);g.lineTo(5,57);g.quadraticCurveTo(0,61,-5,57)
+        g.lineTo(-28,38);g.quadraticCurveTo(-32,34,-32,28);g.closePath()
+        g.fillStyle='#f2fafa';g.fill();g.strokeStyle='#779599';g.lineWidth=2;g.stroke()
+        g.save();g.clip();g.fillStyle='#cfe9ed';g.fillRect(-40,-25,80,90)
+        line(-27,-48,-25,34,'#fff',2.1);line(-36,-25,36,-25,'#6eabad',1.4);g.restore()
+        for(let k=0;k<6;k++)line(31,-40+12*k,k%2?24:20,-40+12*k,'#85a8a9',1.2)
+        g.beginPath();g.roundRect(-38,-58,76,7,3);g.fillStyle='#e2f0f0';g.fill()
+        g.strokeStyle='#7b969a';g.lineWidth=1.6;g.stroke()
+      })
+    }
+    g.fillStyle='#e9eeee';g.fillRect(0,0,w,h)
+    g.save();g.shadowColor='#1c44432a';g.shadowBlur=6;g.shadowOffsetY=2
+    g.beginPath();g.roundRect(5,5,w-10,h-10,8);g.fillStyle='#fff';g.fill();g.restore()
+    const stage=t<5?'세포와 비드를 찍은 첫 영상':t<9?'RNA 포획':t<14?'비드 회수':t<18?'회수 후 영상':'회수 전후의 영상을 겹친 결과'
+    label(stage,small?16:23,small?23:28,small?14:18,ink,730,'left')
+    cell(w-134,small?22:27,7); label('세포',w-120,small?23:28,13,green,600,'left')
+    bead(w-69,small?22:27,6); label('비드',w-55,small?23:28,13,blue,600,'left')
+    line(16,small?40:51,w-16,small?40:51,'#d0dedf')
+    if(small) line(17,282,333,282,'#d0dedf')
+    else line(w/2,61,w/2,h-21,'#d0dedf')
+    function comparison(b){
+      const missed=b?19:14, n=wells[missed], pitch=small?36:39
+      const startX=30, startY=small?53:72, cx=small?266:270, cy=small?105:132
+      const pos=i=>[startX+(i%5)*pitch,startY+Math.floor(i/5)*pitch]
+      const [rx,ry]=pos(missed)
+      const zoom=ph(17.45,19), focus=ph(14.2,15.3), lost=ph(5,7.6)
+      const before=ph(18,22.4)
+      let count=0
+      label(b?'(나)':'(가)',startX-13,small?18:24,small?16:18,teal,750,'left')
+      const head=t<8.9?'웰 20곳에 비드 20개':t<14?'비드를 튜브로 옮기는 중':t<22.4?'비드 한 개가 남은 자리':'비드가 남은 웰에 세포 '+n+'개'
+      label(head,small?53:57,small?18:24,small?14:16,ink,650,'left')
+      // A scan reveals the earlier cell mask. The cells do not return to the wells.
+      function contents(k,r,cells,hasBead,active){
+        const single=k===1
+        if(cells>0)group(0,0,cells,()=>{
+          cell(single?-.36*r:-.35*r,single?0:-.32*r,.293*r)
+          if(!single)cell(-.35*r,.32*r,.293*r)
+        })
+        if(hasBead)bead(.34*r,0,r*.294,active)
+      }
+      const rad=pitch*.419, fly=[]
+      group(cx,cy,1-zoom,()=>tube(0,0))
+      for(let i=0;i<wells.length;i++){
+        const [x,y]=pos(i), selected=i===missed
+        const order=i-(i>missed?1:0)
+        const away=selected?0:ph(8.9+.182*order,10.37+.182*order)
+        const reveal=phase(before*5.5,i%5,i%5+1)
+        const early=1-lost
+        const rna=ph(5.4,7.8)*(1-reveal)
+        well(x,y,rad)
+        if(selected && focus>0) group(x,y,focus,()=>{
+          circ(0,0,rad+1,null,yellow,3.5)
+          circ(0,0,rad+2.5,null,'#ab7928',.65)
+        })
+        contentsAt(x,y,rad,wells[i],Math.max(early,reveal),!away,rna)
+        if(away===1)count++
+        if(away){
+          const slot=order, tx=cx+((slot%5)-2)*10+(slot>14?5:0), ty=cy+24-12*Math.floor(slot/5)
+          const sx=x+.34*rad, top=cy-49
+          const a=phase(away,0,.58), drop=phase(away,.58,1)
+          const px=mix(sx,cx,a)+(tx-cx)*drop, py=mix(y,top,a)-29*Math.sin(a*Math.PI)+(ty-top)*drop
+          fly.push([px,py,mix(.294*rad,3.62,drop)])
+        }
+      }
+      function contentsAt(x,y,r,k,c,hasBead,rna){
+        group(x,y,1,()=>contents(k,r,c,hasBead,rna))
+      }
+      group(0,0,1-zoom,()=>{for(const [x,y,r] of fly)bead(x,y,r,1)})
+      if(t<5 || (t>14&&t<17.8) || (t>=18&&t<22.4)){
+        const scan=t<5?ph(.3,4.5):t<18?ph(14.1,17.5):before
+        if(scan>0 && scan<1){
+          const x=startX-.5*pitch+5*pitch*scan
+          const grad=g.createLinearGradient(x-24,0,x,0)
+          grad.addColorStop(0,'#4ba49200');grad.addColorStop(1,'#4ba49240')
+          g.fillStyle=grad;g.fillRect(x-24,startY-rad-2,24,pitch*3+2*rad+4)
+          line(x,startY-rad-2,x,startY+pitch*3+rad+2,green,1.4)
+        }
+      }
+      group(cx,cy,zoom,()=>{
+        const r=small?42:48, shown=phase(before,.70,.92)
+        line(rx-cx+rad,ry-cy,-r*.72,r*.64,'#bc8a2c',1.45)
+        circ(0,0,r+1,'white','#dfac37',3); well(0,0,r-1)
+        contents(n,r-1,shown,true,1-shown)
+        label(shown>.6?'이 웰의 첫 영상':'회수 후 확대',0,-r-15,small?12:13,teal)
+        label(shown>.6?'세포 '+n+'개':'남은 비드',0,r+17,small?14:16,shown>.6?green:blue,700)
+      })
+      group(cx,cy,1-zoom,()=>label('회수용 튜브',0,small?74:82,small?13:15,blue))
+      const base=small?198:248, mid=small?170:175
+      line(17,base-6,2*mid-17,base-6,'#dce7e7')
+      const first=t<8.9
+      if(t<22.4) label(first?'처음 세포 수    '+total+'개':'회수한 비드    '+count+'개',mid,base+(small?13:27),small?16:19,first?green:blue,700)
+      else {
+        label('비드 '+count+'개를 꺼낸 웰에 있던 세포 수',mid,base+(small?5:13),small?12:14,teal)
+        const result=t>=25.1?total-n:'?'
+        group(mid,base+(small?26:42),1,()=>{
+          if(t>25.1)group(0,0,ph(25.1,25.5),()=>{g.fillStyle='#fff0bc';g.fillRect(small?17:21,0,small?36:47,small?9:11)})
+          label(total+' − '+n+' = '+result+'개',0,0,small?18:23,ink,730)
+        })
+      }
+    }
+    for(let i=0;i<2;i++)group(small?5:10+352*i,small?43+i*240:55,1,()=>comparison(i))
+  }
+  conceptAnimation({
+    seconds:32, size, setup(){}, paint,
+    caption(t){return cues.filter(row=>row[0]<=t).at(-1)[1]},
+    alt(){return '스캐너의 두 영상을 겹치면 비드가 남은 웰에 처음 있던 세포 수가 보인다. 비드 19개를 꺼낸 웰의 세포 수는 각각 21개와 20개다.'}
+  })
+})()
+</script>
+</body>
+</html>
