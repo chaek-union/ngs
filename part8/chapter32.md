@@ -60,6 +60,8 @@
 
 <iframe src="../assets/animations/ch32-composition.html" title="세포 100개에서 같은 평균이 나오는 두 가지 경우" loading="lazy" style="display:block;width:100%;height:436px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![세포 100개에서 같은 평균이 나오는 두 가지 경우](../assets/animations/ch32-composition.png)
 
 </iframe>

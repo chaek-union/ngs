@@ -91,6 +91,8 @@ M에 있는 2와 1을 나눠서 가이드 1분자당 X가 몇 분자 생겼는�
 
 <iframe src="../assets/animations/ch31-umi.html" title="같은 세포에서 읽은 P를 따로 세는 이유" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
+\clearpage
+
 ![같은 세포에서 읽은 P를 따로 세는 이유](../assets/animations/ch31-umi.png)
 
 </iframe>
