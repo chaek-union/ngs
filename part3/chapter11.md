@@ -108,9 +108,9 @@ CCT가 2곳에 있고 그 밖의 구간은 서로 구별할 수 있을 만큼 �
 
 길이를 6,000 bp로 늘려 보자. 1번에서 읽기 시작해도 좋고 그보다 1,000 bp 앞에서 읽기 시작해도 마지막 염기가 5,000번에 닿는다. 두 극단을 포함해 시작할 수 있는 위치가 1,001개다. 반복 구간과 양옆에서 구별에 필요한 서열을 합친 길이를 S, read 길이를 L이라고 하면 L이 S 이상일 때 가능한 시작 위치는 L − S + 1개다. 이보다 짧으면 한 곳도 없다.
 
-<iframe src="../assets/animations/ch11-spanning-starts.html" title="반복 양쪽에 닿는 시작점" loading="lazy" style="display:block;width:100%;height:443px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-spanning-starts-v2.html" title="반복 양쪽에 닿는 시작점" loading="lazy" style="display:block;width:100%;height:443px;margin:1.5em 0 1em;border:0">
 
-![반복 양쪽에 닿는 시작점](../assets/animations/ch11-spanning-starts.png)
+![반복 양쪽에 닿는 시작점](../assets/animations/ch11-spanning-starts-v2.png)
 
 </iframe>
 
@@ -455,7 +455,7 @@ X가 한 번만 있어도 양 끝이 바뀔 수 있다. X의 첫 다섯 염기�
 
 그림 11-3에서 L 다음과 R 바로 앞의 서열을 짚어 보자. 두 곳이 모두 기준과 같은데도 X가 두 개 있는 줄이 있다.
 
-![L과 R 사이의 X가 없거나 두 번 이어지거나 방향이 뒤집힐 때 양 끝에서 읽히는 염기](../assets/figures/ch11_fig03_boundaries.png)
+![L과 R 사이의 X가 없거나 두 번 이어지거나 방향이 뒤집힐 때 양 끝에서 읽히는 염기](../assets/figures/ch11_fig03_boundaries_v2.png)
 
 **그림 11-3. X의 개수와 방향에 따라 달라지는 염기 서열.** X의 두 끝에서 다섯 염기씩만 표시했다. 주황색 구간 하나가 500 bp다. 결실에서는 L과 R이 맞닿는다. 직렬 중복에서는 첫 X의 끝과 다음 X의 처음이 맞닿는다. X가 뒤집히면 X의 양 끝이 바뀌고 각 서열도 역상보로 바뀐다. 각 줄은 왼쪽에서 오른쪽으로 읽는다.
 
@@ -513,7 +513,7 @@ X의 안쪽을 평균 45배 깊이로 읽었다고 해 보자. 양옆은 30배�
 
 그림 11-4에서 주황색 구간을 세어 보자. 두 경우 모두 세 개다. 둘째 상동염색체에서 얻은 롱리드는 X의 양옆에서 어떤 서열을 지나갈까?
 
-![세 번째 X가 다른 X 바로 뒤에 있을 때와 멀리 떨어진 P와 Q 사이에 있을 때의 롱리드](../assets/figures/ch11_fig04_copy_locations.png)
+![세 번째 X가 다른 X 바로 뒤에 있을 때와 멀리 떨어진 P와 Q 사이에 있을 때의 롱리드](../assets/figures/ch11_fig04_copy_locations_v2.png)
 
 **그림 11-4. 세 번째 X의 위치를 구별하는 롱리드.** 굵은 띠 한 줄은 상동염색체 하나다. 빗금 두 개로 중간의 긴 서열을 생략했다. 주황색 X의 길이는 500 bp다. (a) 둘째 상동염색체에서 L과 R 사이에 X가 두 번 이어지고 P와 Q는 바로 맞닿는다. (b) 양쪽 모두 L과 R 사이에 X가 한 번씩 있고 한쪽에서 P와 Q 사이에 한 번 더 있다. 가는 색 띠는 둘째 상동염색체에서 예상하는 롱리드다.
 
