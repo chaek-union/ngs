@@ -71,11 +71,11 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["5 kb씩 나눈 지도에서 E와 X에 해당하는 칸에 30쌍이 들어 있다고 하자.","Suppose 30 contacts fall in the pixel for E and X on a 5 kb map."],
-["비슷한 거리의 주변 칸에서 평균 5쌍이 보이면 이 칸은 여섯 배 진하다.","A local average of five contacts gives a sixfold enrichment."],
-["구간 너비를 두 배로 늘리면 가로로 두 칸, 세로로 두 칸이 합쳐진다.","Doubling bin width combines two columns and two rows into one pixel."],
-["E와 X가 든 큰 칸에는 45쌍이 들어간다. 비교할 주변 칸에도 네 칸씩 들어가므로 평균은 20쌍이 된다.","The merged pixel holds 45 contacts. A matched background pixel now contains 20 on average."],
-["모든 접촉을 그대로 두고도 주변과 비교한 비는 6에서 2.25로 내려간다.","The ratio falls from 6 to 2.25 with every contact still represented."]]
+const cues=[["유전체를 5 kb씩 나눈 지도에서 E와 X를 잇는 쌍이 30개라고 하자.","Suppose 30 contacts fall in the pixel for E and X on a 5 kb map."],
+["서열상의 거리가 비슷한 주변 칸에서는 평균 5쌍이 나왔다. E와 X를 잇는 30쌍은 그 여섯 배다.","A local average of five contacts gives a sixfold enrichment."],
+["구간 너비를 두 배로 늘리면 두 행과 두 열이 만나는 네 칸이 한 칸으로 합쳐진다.","Doubling bin width combines two columns and two rows into one pixel."],
+["E와 X가 있는 칸에는 이제 45쌍이 들어 있다. 주변도 네 칸씩 합치므로 평균은 20쌍이 된다.","The merged pixel holds 45 contacts. A matched background pixel now contains 20 on average."],
+["두 지도 모두 주변 평균보다 25쌍 많다. 평균으로 나눈 값은 6에서 2.25로 줄었다.","The ratio falls from 6 to 2.25 with every contact still represented."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),

@@ -6,7 +6,7 @@
 <title>접촉 지도의 삼각형과 도메인 사이의 접촉</title>
 </head>
 <body>
-<noscript><img src="ch26-domains.png" alt="4번과 6번은 같은 도메인에 속하고, 5번과 7번은 서로 다른 도메인에 속한다. 두 쌍의 유전체 거리는 같다. 서로 다른 도메인 사이의 접촉이 상대적으로 드물면 지도에는 서로 맞닿은 삼각형 두 개가 보인다." style="width:100%"></noscript>
+<noscript><img src="ch26-domains.png" alt="4번과 6번은 같은 도메인에 속하고 5번과 7번은 서로 다른 도메인에 속한다. 두 쌍의 유전체 거리는 같다. 서로 다른 도메인 사이의 접촉이 상대적으로 드물면 지도에는 서로 맞닿은 삼각형 두 개가 보인다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -49,7 +49,7 @@ function stage(p,time,{narrow,L,font}){
  const n=12,b=6,inside=(a,c)=>Math.floor((a-1)/b)===Math.floor((c-1)/b)
  const strength=(a,c)=>(inside(a,c)?1:.16)/(1+.28*Math.abs(a-c))
  const pairs=[[4,6],[5,7]],cols=[blue,plum]
- paper(0,L('같은 구간을 두 축에','Twelve bins on both axes'),()=>{
+ paper(0,L('열두 구간의 접촉 지도','Twelve bins on both axes'),()=>{
   const v=i=>53+18*i,t=i=>67+16.5*i
   for(let i=1;i<=n;i++){
    text(i,v(i),63,11,gray);text(i,45,t(i)-5,11,gray)
@@ -82,20 +82,20 @@ function stage(p,time,{narrow,L,font}){
    p.stroke()
    fade(s,()=>text(inside(a,c)?L('도메인 내','Within'):L('도메인 간','Across'),x(12)+9,y-32,13,cols[i],'right'))
   })
-  fade(k(23,26),()=>text(L('4–6에서 더 잦은 접촉','More contacts for 4–6'),166,258,14,teal))
+  fade(k(23,26),()=>text(L('4번과 6번의 접촉이 더 잦다','More contacts for 4–6'),166,258,14,teal))
  },sim)
 
 
 }
-const cues=[["구간 12개를 서열 순서대로 두 축에 표시했다. 대각선을 중심으로 대칭인 두 칸은 같은 쌍의 접촉을 나타낸다.","Consider twelve consecutive bins. The same contact appears on both sides of the diagonal."],
-["대각선 한쪽만 표시해도 모든 쌍을 볼 수 있다. 구간 6개씩으로 이루어진 정사각형이 삼각형으로 보인다.","Keeping a single triangle retains every pair. Each six-bin square becomes a triangle."],
-["4번에서 6번까지는 두 칸이다. 두 위치는 같은 삼각형 안에 있다.","Bins 4 and 6 are two positions apart, within the same triangle."],
+const cues=[["12개 구간을 서열 순서대로 가로축과 세로축에 표시했다. 대각선 양쪽의 대칭인 두 칸은 같은 접촉을 나타낸다.","Consider twelve consecutive bins. The same contact appears on both sides of the diagonal."],
+["대각선 위쪽만 그려도 모든 쌍을 볼 수 있다. 여섯 구간씩 묶인 정사각형 두 개가 삼각형으로 보인다.","Keeping a single triangle retains every pair. Each six-bin square becomes a triangle."],
+["4번에서 오른쪽으로 두 칸 가면 6번이다. 4번과 6번은 같은 도메인에 속한다.","Bins 4 and 6 are two positions apart, within the same triangle."],
 ["5번과 7번도 두 칸 떨어져 있지만 서로 다른 도메인에 속한다.","Bins 5 and 7 have the same separation, but this pair crosses the boundary."],
-["유전체 거리가 같아도 서로 다른 도메인 사이에서 접촉 빈도가 더 낮을 수 있다.","Contacts can be rarer across a boundary even at the same genomic separation."]]
+["두 쌍 모두 간격은 같다. 이 지도에서는 같은 도메인에 속한 4번과 6번의 접촉 수가 더 많다.","Contacts can be rarer across a boundary even at the same genomic separation."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["4번과 6번은 같은 도메인에 속하고, 5번과 7번은 서로 다른 도메인에 속한다. 두 쌍의 유전체 거리는 같다. 서로 다른 도메인 사이의 접촉이 상대적으로 드물면 지도에는 서로 맞닿은 삼각형 두 개가 보인다.","The 4–6 and 5–7 pairs are both two bins apart. The latter crosses a boundary, where reduced contacts separate neighboring triangles."])
+ alt:({L})=>L(...["4번과 6번은 같은 도메인에 속하고 5번과 7번은 서로 다른 도메인에 속한다. 두 쌍의 유전체 거리는 같다. 서로 다른 도메인 사이의 접촉이 상대적으로 드물면 지도에는 서로 맞닿은 삼각형 두 개가 보인다.","The 4–6 and 5–7 pairs are both two bins apart. The latter crosses a boundary, where reduced contacts separate neighboring triangles."])
 })
 })()
 </script>

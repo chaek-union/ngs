@@ -10,12 +10,12 @@
 <script src="player.js"></script>
 <script>
 (() => {
-const cues=[["서로 다른 분자 2개의 인서트가 각각 400 bp라고 하자. 두 인서트 모두 구간 E와 유전자 X의 프로모터 쪽 DNA가 이어져 있다.","Suppose two different molecules each have a 400 bp insert. Both join DNA from E to DNA from the promoter of gene X."],
+const cues=[["두 인서트가 각각 400 bp라고 하자. 둘 다 구간 E와 유전자 X의 프로모터 쪽에서 온 DNA가 이어져 있다.","Suppose two different molecules each have a 400 bp insert. Both join DNA from E to DNA from the promoter of gene X."],
 ["첫째 분자에서는 E 쪽과 X 쪽이 각각 200 bp다. 왼쪽 끝에서 150 bp를 읽으면 R1에는 E 쪽 서열만 들어간다.","In the first molecule, each side is 200 bp long. R1 covers 150 bp from the left end, all from E."],
 ["오른쪽 끝에서 150 bp를 읽으면 R2에는 X 쪽 서열만 들어간다.","R2 covers 150 bp from the right end, all from the promoter side."],
-["첫째 분자의 연결부는 가운데 100 bp 안에 있다. 어느 쪽에서도 이 부분을 읽지 못한다.","The junction of the first molecule lies in the middle 100 bp. Neither read covers it."],
-["둘째 분자에서는 E 쪽이 90 bp다. R1은 E 쪽을 다 읽고 연결부를 지나 X 쪽을 60 bp 더 읽는다.","In the second molecule, R1 covers all 90 bp from E, crosses the junction and continues for 60 bp on the promoter side."],
-["둘째 분자에서도 R2는 X 쪽만 150 bp 읽는다. 가운데 100 bp는 여전히 읽지 못하지만 R1에는 연결부가 보인다.","R2 again covers 150 bp on the promoter side. Both inserts have a 100 bp gap between reads, but only the second R1 spans a junction."]]
+["두 끝에서 150 bp씩 읽고 나면 가운데 100 bp가 남는다. 첫째 분자의 연결부는 이 안에 있다.","The junction of the first molecule lies in the middle 100 bp. Neither read covers it."],
+["둘째 분자의 R1에는 E 쪽 90 bp와 연결부를 지나 X 쪽에서 읽은 60 bp가 함께 들어 있다.","In the second molecule, R1 covers all 90 bp from E, crosses the junction and continues for 60 bp on the promoter side."],
+["R2에는 X 쪽 서열 150 bp만 들어 있다. 가운데 100 bp를 읽지 않아도 이번에는 R1에서 연결부를 찾을 수 있다.","R2 again covers 150 bp on the promoter side. Both inserts have a 100 bp gap between reads, but only the second R1 spans a junction."]]
 const {phase,clamp}=motion
 const len=400,read=150,gap=len-2*read,junctions=[200,90]
 const ink='#26383a',teal='#2d6a6a',plum='#9670a8',purple='#714f83',gray='#526769'
@@ -99,8 +99,8 @@ function paint(p,t,view){
     })
     line(16,219,316,219,pale)
     fade(step(i?24.3:15,i?25.2:16),()=>{
-      text(cut<read ? L('R1이 연결부를 지난다','R1 crosses the junction')
-                    : L('연결부가 두 read 사이에 있다','The junction lies between the reads'),166,239,15,teal)
+      text(cut<read ? L('R1에 포함된 연결부','R1 crosses the junction')
+                    : L('두 read 사이의 연결부','The junction lies between the reads'),166,239,15,teal)
     })
     p.restore()
   })

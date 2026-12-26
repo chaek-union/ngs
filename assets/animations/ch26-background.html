@@ -6,7 +6,7 @@
 <title>Hi-C에서 한 점과 한 줄을 구별하는 방법</title>
 </head>
 <body>
-<noscript><img src="ch26-background.png" alt="E행 X열의 30쌍은 첫 지도에서 가로와 세로 이웃 평균의 6배다. 둘째 지도에서는 가로 이웃도 모두 30쌍이다." style="width:100%"></noscript>
+<noscript><img src="ch26-background.png" alt="E행 X열의 30쌍은 첫 지도에서 가로 네 칸과 세로 네 칸 평균의 6배다. 둘째 지도에서는 같은 행의 양옆 네 칸도 각각 30쌍이다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
@@ -125,7 +125,7 @@
           }
         }
         fade(t(start,start+.5),()=>{
-          label(column?L('X열 이웃 평균','Column neighbors'):L('E행 이웃 평균','Row neighbors'),right,yy,13,color)
+          label(column?L('X열 네 칸 평균','Column neighbors'):L('E행 네 칸 평균','Row neighbors'),right,yy,13,color)
           if(values.length<others.length || time<start+3.6) {
             label(values.join(' + '),right,yy+24,14)
           } else {
@@ -140,15 +140,15 @@
     }
   }
 
-  const cues=[["두 접촉 지도에서 대각선과 멀리 떨어진 E행 X열에 각각 리드가 30쌍씩 있다고 해 보자.","Suppose both maps show 30 read pairs in row E, column X, far from the diagonal."],
-    ["E행에서 가운데 칸은 빼고 왼쪽 2칸과 오른쪽 2칸의 접촉 수를 더해 4로 나눈다.","In row E, skip the center. Add the counts in the two pixels on each side and divide by four."],
-    ["첫 지도에서 30쌍은 가로 이웃 평균의 6배다. 둘째 지도에서는 같은 행의 이웃도 모두 30쌍이다.","In the first map, 30 pairs is six times the mean of the horizontal neighbors. In the second, all four neighbors have 30 pairs."],
-    ["X열에서 가운데 칸의 위아래로 2칸씩 고르면 두 지도 모두 4칸의 평균이 5쌍이다.","In column X, the two pixels above and the two below the center average five pairs in both maps."],
-    ["첫 지도에서만 가운데 칸의 접촉 수가 두 방향 모두 이웃 평균의 6배다. 이 비교만으로 피크를 판정할 수는 없다.","Only the spot has six times the mean of its neighbors in both directions. This comparison alone cannot establish a peak."]]
+  const cues=[["두 지도 모두 대각선에서 멀리 떨어진 E 행 X 열에 리드가 30쌍씩 있다고 하자.","Suppose both maps show 30 read pairs in row E, column X, far from the diagonal."],
+    ["E 행에서 가운데 칸은 빼고 왼쪽 2칸과 오른쪽 2칸을 더해 4로 나눈다.","In row E, skip the center. Add the counts in the two pixels on each side and divide by four."],
+    ["첫 지도에서 30쌍은 같은 행의 주변 네 칸 평균의 6배다. 둘째 지도에서는 양옆 네 칸에도 각각 30쌍이 있다.","In the first map, 30 pairs is six times the mean of the horizontal neighbors. In the second, all four neighbors have 30 pairs."],
+    ["X 열에서 가운데 칸의 위아래로 2칸씩 고르면 두 지도 모두 네 칸의 평균이 5쌍이다.","In column X, the two pixels above and the two below the center average five pairs in both maps."],
+    ["첫 지도에서만 가운데 값이 가로와 세로 어느 쪽 평균과 비교해도 6배다. 피크를 판정하려면 다른 조건도 확인해야 한다.","Only the spot has six times the mean of its neighbors in both directions. This comparison alone cannot establish a peak."]]
   conceptAnimation({
     seconds:30, size, setup(){}, paint,
     caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/6))]),
-    alt:({L})=>L("E행 X열의 30쌍은 첫 지도에서 가로와 세로 이웃 평균의 6배다. 둘째 지도에서는 가로 이웃도 모두 30쌍이다.",
+    alt:({L})=>L("E행 X열의 30쌍은 첫 지도에서 가로 네 칸과 세로 네 칸 평균의 6배다. 둘째 지도에서는 같은 행의 양옆 네 칸도 각각 30쌍이다.",
       "Both centers have 30 contacts. The first is sixfold above both neighbor means. The second matches its row neighbors and is sixfold above its column neighbors.")
   })
 })()

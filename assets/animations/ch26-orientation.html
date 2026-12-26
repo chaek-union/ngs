@@ -98,10 +98,10 @@ function stage(p,time,{narrow,L,font}){
 
 }
 const cues=[["일곱 구간에 CTCF 결합 서열이 하나씩 있다고 하자. 같은 쌍을 두 번 세지 않도록 지도의 절반만 본다.","Suppose seven bins each have one CTCF motif. Count each pair once in the upper half of a contact map."],
-["진한 점 네 곳부터 고른다. 가로와 세로의 번호를 따라가면 한 쌍을 이루는 두 화살표를 찾을 수 있다.","Select the four dark peaks. The row and column numbers identify the two arrows for each pair."],
+["진한 점 네 개를 고른다. 각 점의 행과 열을 따라가면 두 구간의 화살표가 어느 쪽을 향하는지 알 수 있다.","Select the four dark peaks. The row and column numbers identify the two arrows for each pair."],
 ["네 쌍 가운데 세 쌍에서 두 화살표가 마주 본다.","The arrows face one another in three of the four pairs."],
 ["화살표가 마주 보는 8쌍을 모두 골라 테두리를 그린다.","Now outline all eight pairs whose arrows face one another."],
-["테두리 안에 진한 점이 있는 쌍은 세 개다. 분모가 네 쌍에서 여덟 쌍으로 바뀌었다.","Three of the outlined pairs have dark peaks. The denominator changed from four pairs to eight."]]
+["화살표가 마주 보는 여덟 쌍 중 세 쌍에서 진한 점이 보인다. 분모가 네 쌍에서 여덟 쌍으로 바뀐다.","Three of the outlined pairs have dark peaks. The denominator changed from four pairs to eight."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),

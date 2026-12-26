@@ -6,7 +6,7 @@
 <title>Hi-C 접촉 행렬의 대칭성</title>
 </head>
 <body>
-<noscript><img src="ch26-hic.png" alt="접힌 DNA에서 E와 X의 프로모터가 가까워진다. 한 쌍의 접촉이 행렬의 대칭인 두 칸에 나타난다. E와 X 사이의 접촉 30회는 주변 평균 5회의 여섯 배다." style="width:100%"></noscript>
+<noscript><img src="ch26-hic.png" alt="접힌 DNA에서 E와 X의 프로모터가 가까워진다. 접촉 한 건이 대칭인 두 칸에 나타난다. E와 X를 잇는 30쌍은 주변 평균 5쌍의 여섯 배다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -157,24 +157,24 @@ function paint(p, time, {L, font, narrow}) {
       for(const [i,d] of [nearby,distant].entries()){
         const y=79+i*77
         txt(i?'E × X':L('가까운 구간 쌍','Nearby pair'),258,y,13,ink)
-        txt(L(d.contacts+'회',d.contacts+' contacts'),258,y+21,14,teal)
+        txt(L(d.contacts+'쌍',d.contacts+' contacts'),258,y+21,14,teal)
         fade(step(21+i,23+i),()=>txt(d.contacts+' / '+d.mean+' = '+(d.contacts/d.mean)+'×',258,y+42,14,ink))
       }
     })
     fade(mirror*(1-step(20,21)),()=>txt(L('대칭인 두 칸을 더하지 않는다','Do not add the symmetric entries'),166,252,14,teal))
     fade(step(21,22),()=>{
-      txt(L('접촉 횟수를 비교할 때의 분모','Denominator for each ratio'),166,240,13,teal)
-      txt(L('거리가 비슷한 주변 쌍의 평균 접촉 횟수','Mean count for local pairs at similar distances'),166,262,13,gray)
+      txt(L('비교에 쓴 평균','Denominator for each ratio'),166,240,13,teal)
+      txt(L('서열상 거리가 비슷한 칸의 평균 접촉 수','Mean count for local pairs at similar distances'),166,262,13,gray)
     })
   },simulated)
 
 }
 const cues = [
-  [0,"조절 부위 후보 E와 유전자 X의 프로모터는 유전체에서 100만 염기 떨어져 있다.","Suppose candidate element E and the promoter of gene X are one million bases apart."],
-  [5,"DNA가 접히면 두 구간이 공간적으로 가까워질 수 있다. 두 구간을 연결한 read 쌍 1개를 접촉 1회로 센다.","Folding can bring the two regions together. A read pair linking the two positions gives one contact record."],
-  [11,"E행 X열에 접촉 1회를 더하면 대각선 건너편 X행 E열에도 같은 값이 표시된다.","The contact appears in row E and column X. The symmetric entry shows the same record."],
-  [17,"여러 핵에서 접촉을 모았다고 하자. 가까운 두 구간은 100회, E와 X는 30회 만났다.","Suppose many nuclei yield 100 contacts for a nearby pair and 30 contacts for E and X."],
-  [23,"거리가 비슷한 주변 쌍과 비교하면 가까운 쌍은 평균과 같다. E와 X는 평균의 여섯 배다.","Compared with pairs at similar genomic distances, the nearby pair matches its local mean. E and X show sixfold enrichment."]
+  [0,"조절 부위 후보 E와 유전자 X의 프로모터가 DNA 서열에서 100만 염기 떨어져 있다고 하자.","Suppose candidate element E and the promoter of gene X are one million bases apart."],
+  [5,"DNA가 접히면 두 구간이 가까워질 수 있다. 두 구간을 잇는 read 한 쌍을 접촉 한 건으로 센다.","Folding can bring the two regions together. A read pair linking the two positions gives one contact record."],
+  [11,"E 행 X 열에 1을 더하면 대각선 맞은편의 X 행 E 열에도 1이 더해진다. 두 칸은 같은 쌍을 나타낸다.","The contact appears in row E and column X. The symmetric entry shows the same record."],
+  [17,"여러 핵에서 얻은 자료를 합쳐 보니 가까운 두 구간을 잇는 read는 100쌍, E와 X를 잇는 read는 30쌍이었다.","Suppose many nuclei yield 100 contacts for a nearby pair and 30 contacts for E and X."],
+  [23,"서열에서 같은 거리만큼 떨어진 쌍끼리 비교하면 100쌍은 평균과 같고 30쌍은 평균의 여섯 배다.","Compared with pairs at similar genomic distances, the nearby pair matches its local mean. E and X show sixfold enrichment."]
 ]
 conceptAnimation({
   seconds:30,
@@ -185,7 +185,7 @@ conceptAnimation({
     const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
     return L(ko,en)
   },
-  alt:({L})=>L(...["접힌 DNA에서 E와 X의 프로모터가 가까워진다. 한 쌍의 접촉이 행렬의 대칭인 두 칸에 나타난다. E와 X 사이의 접촉 30회는 주변 평균 5회의 여섯 배다.","DNA folding brings E and the promoter of X together. One pair maps to two symmetric entries. Thirty contacts exceed the background of five by a factor of six."])
+  alt:({L})=>L(...["접힌 DNA에서 E와 X의 프로모터가 가까워진다. 접촉 한 건이 대칭인 두 칸에 나타난다. E와 X를 잇는 30쌍은 주변 평균 5쌍의 여섯 배다.","DNA folding brings E and the promoter of X together. One pair maps to two symmetric entries. Thirty contacts exceed the background of five by a factor of six."])
 })
 })()
 </script>

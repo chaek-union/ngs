@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>두 경계의 좌표로 구한 TAD 길이</title>
+<title>시작점과 끝점으로 구한 TAD 길이</title>
 </head>
 <body>
 <noscript><img src="ch26-tad-length.png" alt="모의 자료에서 구간 하나의 너비는 40 kb다. 7~12번 구간을 포함하는 TAD의 길이는 240 kb이고 13~16번 구간을 포함하는 TAD의 길이는 160 kb다." style="width:100%"></noscript>
@@ -65,7 +65,7 @@
     rect(inset,inset,W-2*inset,H-2*inset,9,'#fff')
     c.restore()
     const titleY=inset+22
-    label(L('두 경계 사이의 TAD 길이','TAD length between boundaries'),pad,titleY,narrow?14:17,teal,'left')
+    label(L('TAD의 시작점과 끝점','TAD length between boundaries'),pad,titleY,narrow?14:17,teal,'left')
     label(L('모의 자료','Simulated data'),W-pad,titleY,12,gray,'right',500)
     line(pad,titleY+19,W-pad,titleY+19,pale,1.3)
 
@@ -188,12 +188,12 @@
     }
   }
 
-  const cues=[["1번 구간의 왼쪽 끝이 0 kb이고 구간 하나의 너비가 40 kb라고 해 보자.","Suppose bin 1 starts at 0 kb and each bin is 40 kb wide."],
-    ["6번과 7번 사이가 240 kb다. 이곳과 480 kb, 640 kb에서 경계를 찾았다고 하자.","Bins 6 and 7 meet at 240 kb. Suppose we find boundaries here and at 480 kb and 640 kb."],
-    ["240 kb와 480 kb 사이의 구간을 세어 보자. 7번부터 12번까지 6개다.","Count the bins between 240 kb and 480 kb. Bins 7 through 12 make six in all."],
-    ["오른쪽 경계의 좌표에서 왼쪽 경계의 좌표를 빼면 이 TAD의 길이는 240 kb다.","Subtract the left boundary coordinate from the right one. This TAD spans 240 kb."],
-    ["480 kb와 640 kb 사이에는 13번부터 16번까지 구간 4개가 있다.","Four bins, numbered 13 through 16, lie between 480 kb and 640 kb."],
-    ["구간 너비는 40 kb로 같다. 구간 6개를 포함한 TAD는 240 kb이고 4개를 포함한 TAD는 160 kb다.","Each bin is 40 kb wide. The six-bin TAD spans 240 kb and the four-bin TAD spans 160 kb."]]
+  const cues=[["1번 구간이 0 kb에서 시작하고 한 구간의 너비가 40 kb라고 하자.","Suppose bin 1 starts at 0 kb and each bin is 40 kb wide."],
+    ["6번 구간은 240 kb에서 끝난다. 이곳과 480 kb, 640 kb에서 TAD가 나뉜다고 하자.","Bins 6 and 7 meet at 240 kb. Suppose we find boundaries here and at 480 kb and 640 kb."],
+    ["240 kb에서 480 kb까지는 7번부터 12번까지 모두 6개 구간이다.","Count the bins between 240 kb and 480 kb. Bins 7 through 12 make six in all."],
+    ["12번의 끝 좌표 480 kb에서 7번의 시작 좌표 240 kb를 빼면 이 TAD의 길이는 240 kb다.","Subtract the left boundary coordinate from the right one. This TAD spans 240 kb."],
+    ["480 kb에서 640 kb까지는 13번부터 16번까지 모두 4개 구간이다.","Four bins, numbered 13 through 16, lie between 480 kb and 640 kb."],
+    ["한 구간의 너비는 40 kb다. 6개 구간에 걸친 TAD는 240 kb이고 4개 구간에 걸친 TAD는 160 kb다.","Each bin is 40 kb wide. The six-bin TAD spans 240 kb and the four-bin TAD spans 160 kb."]]
   conceptAnimation({
     seconds:30,size,setup(){},paint,
     caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/5))]),
