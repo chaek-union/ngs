@@ -6,8 +6,8 @@
 
 * [1장. 일루미나(Illumina)의 합성 기반 시퀀싱](part1/chapter1.md)
 * [2장. 팩바이오(PacBio)의 HiFi 시퀀싱](part1/chapter2.md)
-* [3장. 울티마 지노믹스(Ultima Genomics)의 플로 시퀀싱](part1/chapter3.md)
-* [4장. 옥스퍼드 나노포어(Oxford Nanopore)의 전류 측정](part1/chapter4.md)
+* [3장. 옥스퍼드 나노포어(Oxford Nanopore)의 전류 측정](part1/chapter3.md)
+* [4장. 울티마 지노믹스(Ultima Genomics)의 플로 시퀀싱](part1/chapter4.md)
 * [5장. 로슈(Roche)의 확장 시퀀싱(SBX)](part1/chapter5.md)
 
 ## Part 2. 전장 유전체 시퀀싱(WGS) 분석

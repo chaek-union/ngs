@@ -13,8 +13,8 @@
 const cues=[
  [0, "한 전사산물의 IP와 input 깊이다. 점선은 각 자료에서 구한 유전자의 중앙값이다.", "IP and input depth along one transcript. Dashed lines mark the gene medians."],
  [3, "100 nt 창을 50 nt씩 옮기며 창의 평균 깊이를 중앙값으로 나눈다.", "A 100-nt window moves in 50-nt steps. Its mean depth is divided by the median."],
- [8, "왼쪽 봉우리는 IP가 4배 높지만 input도 1.5배 높아 점수가 2에 미치지 못한다.", "The left bump is fourfold higher in IP but also 1.5-fold higher in input, so its score stays below 2."],
- [16, "오른쪽 봉우리에서는 IP가 9배, input이 1.5배다. 나누면 6이고 점수는 2.6이다.", "The right bump is ninefold in IP and 1.5-fold in input. The ratio is 6 and the score 2.6."],
+ [8, "왼쪽에서 솟은 구간은 IP가 4배 높지만 input도 1.5배 높아 점수가 2에 미치지 못한다.", "The left bump is fourfold higher in IP but also 1.5-fold higher in input, so its score stays below 2."],
+ [16, "오른쪽에서 솟은 구간에서는 IP가 9배, input이 1.5배다. 나누면 6이고 점수는 2.6이다.", "The right bump is ninefold in IP and 1.5-fold in input. The ratio is 6 and the score 2.6."],
  [24.5, "점수가 2를 넘는 이웃한 창을 이어 붙이면 피크가 된다.", "Adjacent windows scoring above 2 are merged into a peak."],
 ]
 function stage(p,time,{narrow,L,font}){

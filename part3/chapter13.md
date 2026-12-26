@@ -34,7 +34,7 @@ A에서 D까지 이어 읽으려면 시험관에 든 RNA가 A에서 D까지 이�
 
 한 번이라도 잘린 분자는 회색으로 표시했다. 평균 5,000개 염기마다 1번 잘리는 조건은 길이가 1,670개, 5,000개, 10,000개 염기인 3종의 전사산물에 똑같이 적용된다. 길이가 다르므로 20분자 가운데 온전하게 남는 분자는 14개, 7개, 3개로 달라진다.
 
-그래서 라이브러리를 만들기 전에 RNA가 얼마나 온전한지 잰다. 흔히 쓰는 값이 RNA 완전성 지수(RNA integrity number, RIN)다. RNA를 전기영동으로 길이에 따라 나눈 뒤 리보솜 RNA(rRNA)의 봉우리를 비롯한 여러 구간의 신호를 종합해 계산하며 10에 가까울수록 온전하다([Schroeder et al. 2006](https://doi.org/10.1186/1471-2199-7-3)). 팩바이오의 [Iso-Seq 라이브러리 절차서](https://crtp.ccr.cancer.gov/wp-content/uploads/fsgc-protocols/Procedure-checklist-Preparing-Iso-Seq-libraries-using-SMRTbell-prep-kit-3.0.pdf)(2024년 5월판)는 라이브러리 1개에 총 RNA 300 ng을 쓰고 RIN이 7.0 이상인 표본을 권한다. 그보다 낮으면 라이브러리 제작에 실패하거나 자료의 품질이 떨어질 수 있다고 적고 있다.
+그래서 라이브러리를 만들기 전에 RNA가 얼마나 온전한지 잰다. 흔히 쓰는 값이 RNA 완전성 지수(RNA integrity number, RIN)다. RNA를 전기영동으로 길이에 따라 나눈 뒤 리보솜 RNA(rRNA)의 피크를 비롯한 여러 구간의 신호를 종합해 계산하며 10에 가까울수록 온전하다([Schroeder et al. 2006](https://doi.org/10.1186/1471-2199-7-3)). 팩바이오의 [Iso-Seq 라이브러리 절차서](https://crtp.ccr.cancer.gov/wp-content/uploads/fsgc-protocols/Procedure-checklist-Preparing-Iso-Seq-libraries-using-SMRTbell-prep-kit-3.0.pdf)(2024년 5월판)는 라이브러리 1개에 총 RNA 300 ng을 쓰고 RIN이 7.0 이상인 표본을 권한다. 그보다 낮으면 라이브러리 제작에 실패하거나 자료의 품질이 떨어질 수 있다고 적고 있다.
 
 RIN이 7.0을 넘는다고 분해의 영향이 사라지지는 않는다. 사람 신경모세포종 세포의 RNA를 시간을 달리해 분해시킨 실험에서 평균 RIN은 9.8에서 7.25로 떨어졌다. 나노포어로 RNA를 직접 읽은 이 자료에서 정렬된 read 길이의 중앙값은 773개 염기에서 518개 염기로 줄었다([Prawer et al. 2023](https://doi.org/10.1093/nargab/lqad060), 논문 표 1). 장비와 라이브러리 제작법이 다르므로 이 값을 Iso-Seq에 그대로 옮길 수는 없다. 그래도 비교할 두 집단의 RIN이 크게 다르면 발현량의 차이와 분해의 차이를 나누기 어렵다는 점은 같다. 잘린 RNA도 시험관에는 그대로 남아 있다. A가 있는 조각과 D가 있는 조각 가운데 어느 쪽이 cDNA로 복사될까?
 
