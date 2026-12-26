@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tn5가 두 가닥에 어댑터를 연결하는 자리</title>
+<title>Tn5가 DNA 두 가닥을 자르고 어댑터를 연결하는 과정</title>
 </head>
 <body>
-<noscript><img src="ch25-strand-transfer.png" alt="Tn5가 두 가닥에 어댑터를 연결하는 자리" style="width:100%"></noscript>
+<noscript><img src="ch25-strand-transfer-v2.png" alt="Tn5가 두 가닥을 자른 위치는 9 bp 어긋나 있다. 잘린 DNA의 5′ 인산에 어댑터의 3′ 산소가 결합한다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const cues = [
-    [0,"Tn5가 결합한 DNA의 두 가닥은 서로 반대 방향으로 뻗는다. 짧은 세로선 하나는 염기쌍 하나다.","The DNA strands bound by Tn5 run in opposite directions. Each rung represents one base pair."],
-    [5,"두 가닥에서 반응할 자리가 9 bp 어긋나 있다. 위 가닥의 인산 하나를 확대해 보자.","The two sites are offset by 9 bp. Look at one phosphate in the upper strand."],
-    [10,"어댑터 가닥의 3′ 수산기가 표적 DNA의 인산에 다가간다.","The 3′ hydroxyl on the adapter strand approaches a phosphate in the target DNA."],
-    [16,"인산과 원래 가닥의 3′ 산소 사이가 끊어지면서 어댑터의 산소가 그 인산에 연결된다.","The bond to the original 3′ oxygen breaks as the adapter oxygen bonds to the same phosphate."],
-    [22,"반대 가닥에도 같은 반응이 일어난다. 두 자리의 간격은 한 번의 삽입에서 생긴다.","The same reaction occurs on the other strand. The offset comes from a single insertion event."],
-    [27,"각 가닥에서 표적 DNA 쪽의 5′ 인산과 어댑터 쪽의 3′ 산소가 이어졌다.","Each transferred strand now joins the 3′ oxygen of an adapter to a target 5′ phosphate."]
+    [0,"위 가닥의 5′ 말단은 왼쪽에 있다. 아래 가닥의 5′ 말단은 오른쪽에 있다.","The DNA strands bound by Tn5 run in opposite directions. Each rung represents one base pair."],
+    [5,"Tn5가 두 가닥을 자르는 위치는 9 bp만큼 어긋나 있다. 위 가닥에서 어댑터가 붙을 인산을 확대했다.","The two sites are offset by 9 bp. Look at one phosphate in the upper strand."],
+    [10,"어댑터의 3′ 말단에 있는 수산기(OH)가 표적 DNA의 인산에 가까워진다.","The 3′ hydroxyl on the adapter strand approaches a phosphate in the target DNA."],
+    [16,"표적 DNA에서 당의 3′ 산소와 인(P) 사이의 결합이 끊어지면서 어댑터의 3′ 산소가 그 인 원자와 결합한다.","The bond to the original 3′ oxygen breaks as the adapter oxygen bonds to the same phosphate."],
+    [22,"아래 가닥에서도 Tn5가 같은 반응을 촉매한다. 두 검은 점은 한 번의 삽입에서 Tn5가 두 가닥을 자른 위치다.","The same reaction occurs on the other strand. The offset comes from a single insertion event."],
+    [27,"두 가닥에서 각각 어댑터의 3′ 산소가 잘린 DNA의 5′ 인산과 결합했다.","Each transferred strand now joins the 3′ oxygen of an adapter to a target 5′ phosphate."]
   ]
   conceptAnimation({
     seconds: 32,
     size: ({narrow}) => narrow ? [350, 627] : [722, 319],
     setup() {},
-    alt: ({L}) => L(...["표적 DNA의 두 가닥에서 서로 9 bp 떨어진 인산에 어댑터 가닥의 3′ 끝이 연결된다.","An adapter strand joins each target strand at sites offset by 9 bp."]),
+    alt: ({L}) => L(...["Tn5가 두 가닥을 자른 위치는 9 bp 어긋나 있다. 잘린 DNA의 5′ 인산에 어댑터의 3′ 산소가 결합한다.","An adapter strand joins each target strand at sites offset by 9 bp."]),
     caption(t,{L}) { return L(...cues.filter(a=>a[0]<=t).pop().slice(1)) },
     paint(c,t,{narrow,L,font}) {
       const {mix,phase,clamp}=motion, p=(a,b)=>phase(t,a,b)
@@ -49,7 +49,7 @@
       c.lineCap=c.lineJoin='round'
       box(0,0,722,627,0,'#e9eeee')
       const bind=p(9,16.6), join=p(16.6,17.5), split=p(16.6,21)
-      panel(0,L('Tn5가 만난 두 가닥','Two target strands'),()=>{
+      panel(0,L('Tn5가 결합한 DNA','Two target strands'),()=>{
         const step=14, start=50, count=17, stagger=9, a=start+4*step,b=a+step*stagger,end=start+count*step
         const y=136,Y=183
         fade(p(3,5),()=>{
@@ -80,10 +80,10 @@
           })
           fade(p(4,6),()=>round(x,z,4,ink))
         })
-        label(L('한 번의 삽입에서 바뀌는 두 자리','Two sites in one insertion'),169,266,14,ink)
-        label(L('세로선 하나가 염기쌍 하나다','One rung represents one base pair'),169,286,12,dim)
+        label(L('두 가닥의 절단 위치','Two sites in one insertion'),169,266,14,ink)
+        label(L('세로선 1개는 염기쌍 1개에 해당한다','One rung represents one base pair'),169,286,12,dim)
       })
-      panel(1,L('표적 DNA의 인산 하나','One target phosphate'),()=>{
+      panel(1,L('표적 DNA의 인산','One target phosphate'),()=>{
         const x=164,y=162, u=107-split*24,v=y+split*48
         line(177,y,239,y,dna,3);label('5′',224,146,12,teal)
         sugar(258,y,dna);line(278,y,307,y,dna,3)
@@ -105,7 +105,7 @@
         fade(p(21,23),()=>label(L('새 결합','New bond'),202,98,13,blue))
         fade(p(21,23),()=>line(185,109,157,135,blue,1.5))
         label(L('P는 인산의 인 원자다','P denotes the phosphorus atom'),169,263,13,dim)
-        label(L('반응에 참여하는 결합만 표시했다','Only the reacting bonds are shown'),169,284,12,dim)
+        label(L('반응에 관여하는 결합만 그렸다','Only the reacting bonds are shown'),169,284,12,dim)
       })
     }
   })

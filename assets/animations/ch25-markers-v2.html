@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RNA로 선정한 표지 유전자와 다른 세포의 히스톤 신호</title>
+<title>표지 유전자별 H3K4me3 측정값으로 다른 세포의 유형을 추정하는 방법</title>
 </head>
 <body>
-<noscript><img src="ch25-markers.png" alt="RNA 자료에서 집단별로 선정한 표지 유전자 200개의 H3K4me3 신호를 다른 세포에서 합산했다. 이 모의 자료에서 세포 1은 가 집단의 유전자에서, 세포 2는 나 집단의 유전자에서 신호가 강하다. 두 세포에서 해당 유전자의 RNA를 직접 측정하지는 않았다." style="width:100%"></noscript>
+<noscript><img src="ch25-markers-v2.png" alt="가 집단과 나 집단에서 표지 유전자를 200개씩 고른 다음 다른 세포에서 H3K4me3를 측정한 예다. 세포 1에서는 가 집단의 표지 유전자에서, 세포 2에서는 나 집단의 표지 유전자에서 측정값의 합이 더 크다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -50,7 +50,7 @@ function stage(p,time,{narrow,L,font}){
  const group=i=>L(i?'나':'가',i?'B':'A'),colors=[mint,plum],n=200
  const signals=(cell,g)=>range(n).map(i=>cells[cell][g][(i*3+i%7)%5])
  const max=4*n
- paper(0,L('RNA로 고른 유전자','RNA marker lists'),()=>{
+ paper(0,L('집단별 표지 유전자','RNA marker lists'),()=>{
   ;[0,1].forEach(j=>{
    const y=j*95+72,c=colors[j]
    text(L(group(j)+' 집단','Group '+group(j)),19,y,14,c,'left')
@@ -62,7 +62,7 @@ function stage(p,time,{narrow,L,font}){
    const t=k(5.4+1.9*j,9+1.9*j)
    fade(t*(1-k(11.4,12.4)),()=>line(18+t*297,y+9,18+t*297,y+66,gold,2))
   })
-  text(L('한 칸에 유전자 하나','One gene per tile'),166,257,13,gray)
+  text(L('한 칸은 유전자 1개를 나타낸다','One gene per tile'),166,257,13,gray)
  },sim)
  paper(1,L('다른 세포의 H3K4me3','H3K4me3 in other cells'),()=>{
   cells.forEach((cell,i)=>{
@@ -78,20 +78,20 @@ function stage(p,time,{narrow,L,font}){
     box(43,yy-6,259*sum/max,12,colors[g])
    })
   })
-  fade(k(21,24),()=>text(L('목록별 신호의 합','Signal summed by gene set'),166,253,14,teal))
+  fade(k(21,24),()=>text(L('목록별 DNA 표지 수','Signal summed by gene set'),166,253,14,teal))
  },sim)
 
 
 }
-const cues=[["RNA 측정으로 나눈 두 집단에서 각 집단의 특징을 잘 보여 주는 유전자를 200개씩 골랐다고 하자.","Suppose each of two RNA-defined groups has a list of 200 marker genes."],
-["한 목록의 유전자가 어디에 있는지 다른 세포에서 얻은 염색질 지도에서 찾는다.","Locate the genes from one list on a chromatin map obtained from a different cell."],
-["세포 1에서는 가 집단의 유전자에 H3K4me3 신호가 많이 모였다고 하자.","Suppose cell 1 has more H3K4me3 signal over group A genes."],
-["세포 2에서는 나 집단 유전자에서 얻은 신호의 합이 더 크다.","Cell 2 has a larger sum over group B genes."],
-["점수로 두 세포의 특징을 구분했다. 두 세포에서 실제로 어떤 RNA를 읽었는지는 여전히 알 수 없다.","The scores distinguish the cells. The histone measurements leave their individual RNA profiles unknown."]]
+const cues=[["RNA 발현량으로 세포를 두 집단으로 나누고 집단별로 표지 유전자를 200개씩 골랐다고 하자.","Suppose each of two RNA-defined groups has a list of 200 marker genes."],
+["다른 세포에서 H3K4me3를 조사한다. 각 세포에서 두 유전자 목록에 따라 DNA 표지 수를 따로 더한다.","Locate the genes from one list on a chromatin map obtained from a different cell."],
+["세포 1에서는 가 집단의 표지 유전자 200개에서 DNA 표지가 더 많이 검출됐다.","Suppose cell 1 has more H3K4me3 signal over group A genes."],
+["세포 2에서는 나 집단의 표지 유전자에서 DNA 표지가 더 많이 검출됐다. 그래서 나 집단의 막대가 더 길다.","Cell 2 has a larger sum over group B genes."],
+["H3K4me3 분포로 보아 세포 1은 가 집단에, 세포 2는 나 집단에 가깝다. 두 세포의 RNA 발현량은 직접 측정하지 않았다.","The scores distinguish the cells. The histone measurements leave their individual RNA profiles unknown."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["RNA 자료에서 집단별로 선정한 표지 유전자 200개의 H3K4me3 신호를 다른 세포에서 합산했다. 이 모의 자료에서 세포 1은 가 집단의 유전자에서, 세포 2는 나 집단의 유전자에서 신호가 강하다. 두 세포에서 해당 유전자의 RNA를 직접 측정하지는 않았다.","Each set contains 200 genes selected from an RNA reference. An independent histone dataset contributes H3K4me3 signals over these genes. The bars are illustrative scores for two unpaired cells."])
+ alt:({L})=>L(...["가 집단과 나 집단에서 표지 유전자를 200개씩 고른 다음 다른 세포에서 H3K4me3를 측정한 예다. 세포 1에서는 가 집단의 표지 유전자에서, 세포 2에서는 나 집단의 표지 유전자에서 측정값의 합이 더 크다.","Each set contains 200 genes selected from an RNA reference. An independent histone dataset contributes H3K4me3 signals over these genes. The bars are illustrative scores for two unpaired cells."])
 })
 })()
 </script>

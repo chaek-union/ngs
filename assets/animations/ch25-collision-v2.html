@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>두 핵의 신호를 합산하게 되는 바코드 충돌</title>
+<title>바코드가 같은 핵 2개를 구별할 수 없는 경우</title>
 </head>
 <body>
-<noscript><img src="ch25-collision.png" alt="두 핵의 처음 두 표지가 같아도 마지막 표지가 다르면 두 핵을 구분할 수 있다. 마지막 표지까지 같으면 첫 핵에서 검출한 E의 접근성과 둘째 핵에서 검출한 X의 RNA가 한 열에 합산된다. 실제로 두 신호를 모두 검출한 핵은 없다." style="width:100%"></noscript>
+<noscript><img src="ch25-collision-v2.png" alt="마지막 표지까지 같으면 위의 핵에서 검출한 E의 절단점과 아래의 핵에서 검출한 X의 RNA가 한 열에 들어간다. 두 가지를 모두 검출한 핵은 없다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -48,7 +48,7 @@ function stage(p,time,{narrow,L,font}){
 
  const tags=['13','52','07']
  const move=k(19,24)
- paper(0,L('핵 두 개와 세 표지','Two nuclei, three tags'),()=>{
+ paper(0,L('핵 2개의 바코드 조합','Two nuclei, three tags'),()=>{
   for(let j=0;j<2;j++){
    const y=97+j*99,c=j?plum:blue
    arc(64,y,39,34,'#eef4f4',teal)
@@ -64,10 +64,10 @@ function stage(p,time,{narrow,L,font}){
   }
   text('96 × 96 × 96 = '+(96**3).toLocaleString('en-US'),166,257,15,teal)
  },sim)
- paper(1,L('바코드별 검출 기록','Detection by barcode'),()=>{
+ paper(1,L('바코드별 DNA와 RNA','Detection by barcode'),()=>{
   const y=115
   ;['E   DNA','X   RNA'].forEach((s,j)=>text(s,22,y+47*j,13,j?plum:blue,'left'))
-  text(L('끝 표지','Last tag'),22,72,13,gray,'left')
+  text(L('마지막 표지','Last tag'),22,72,13,gray,'left')
   ;[0,1].forEach(j=>{
    const x=mix(151+j*108,205,move)
    fade(k(11,13)*((j===0||move<1)?1:0),()=>{
@@ -81,20 +81,20 @@ function stage(p,time,{narrow,L,font}){
   })
   if(move===1){box(169,143,72,38,'#dfedeb');text(1,205,162,18,plum)}
   fade(k(12,14),()=>text(time<19?L('두 열','Two columns'):L('바코드 충돌','Barcode collision'),166,218,15,teal))
-  fade(k(24,26),()=>text(L('한 열에 E와 X','E and X in one column'),166,256,15,ink))
+  fade(k(24,26),()=>text(L('E와 X가 같은 열에 표시된다','E and X in one column'),166,256,15,ink))
  },sim)
 
 
 }
-const cues=[["첫 핵에서는 E에서 온 DNA만, 둘째 핵에서는 X의 RNA만 검출됐다고 하자.","Suppose only DNA from E is detected in the first nucleus and only RNA from X in the second."],
-["두 핵이 세 표지 가운데 앞의 두 표지를 공유한다고 하자.","Suppose the first two of three barcode components are shared."],
-["마지막 표지가 다르면 두 핵의 바코드가 달라져 각 핵의 신호를 별도 열에 집계한다.","Different final tags produce distinct barcode combinations. The measurements enter separate columns."],
-["마지막 표지까지 같으면 두 핵의 신호를 같은 열에 합산한다.","Now suppose the final tags also match. The two observations enter one column."],
-["이 열에는 E와 X가 모두 잡힌 것처럼 보인다. 처음 두 핵 어디에서도 보지 못한 조합이다.","One column now contains both E and X. Neither nucleus had this combination of signals."]]
+const cues=[["위의 핵에서는 구간 E의 절단점만, 아래의 핵에서는 유전자 X의 RNA만 검출됐다고 하자.","Suppose only DNA from E is detected in the first nucleus and only RNA from X in the second."],
+["두 핵에 첫 번째로 붙은 표지는 13번, 두 번째로 붙은 표지는 52번이다.","Suppose the first two of three barcode components are shared."],
+["마지막 표지가 07과 08로 다르다. E의 절단점 수와 X의 RNA 분자 수는 서로 다른 열에 들어간다.","Different final tags produce distinct barcode combinations. The measurements enter separate columns."],
+["마지막 표지까지 07로 같으면 두 핵을 구별할 수 없다. 두 측정값이 같은 열에 들어간다.","Now suppose the final tags also match. The two observations enter one column."],
+["이 열만 보면 한 핵에서 E의 절단점과 X의 RNA를 모두 검출한 것으로 잘못 해석할 수 있다.","One column now contains both E and X. Neither nucleus had this combination of signals."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["두 핵의 처음 두 표지가 같아도 마지막 표지가 다르면 두 핵을 구분할 수 있다. 마지막 표지까지 같으면 첫 핵에서 검출한 E의 접근성과 둘째 핵에서 검출한 X의 RNA가 한 열에 합산된다. 실제로 두 신호를 모두 검출한 핵은 없다.","Two nuclei carry separate E and X signals. Distinct final tags keep their columns separate. Matching all three tags merges them into an apparent joint observation."])
+ alt:({L})=>L(...["마지막 표지까지 같으면 위의 핵에서 검출한 E의 절단점과 아래의 핵에서 검출한 X의 RNA가 한 열에 들어간다. 두 가지를 모두 검출한 핵은 없다.","Two nuclei carry separate E and X signals. Distinct final tags keep their columns separate. Matching all three tags merges them into an apparent joint observation."])
 })
 })()
 </script>

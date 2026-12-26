@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHARE-seq로 비교한 분화 단계별 접근성과 발현</title>
+<title>SHARE-seq에서 염색질이 열리는 시기와 RNA 양이 늘어나는 시기</title>
 </head>
 <body>
-<noscript><img src="ch25-share.png" alt="분화 단계 순으로 세포를 배열한다. E의 접근성이 먼저 높아지고 X의 RNA가 뒤에 많아지는 예를 보여 준다." style="width:100%"></noscript>
+<noscript><img src="ch25-share-v2.png" alt="분화 단계별로 E의 접근성과 X의 RNA 양을 비교한 예다. E의 접근성이 먼저 높아지고 이후에 X의 RNA 양이 늘어난다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -119,16 +119,16 @@ function paint(p, time, {L, font, narrow}) {
     })
     fade(f,()=>{
       line(28,205,304,205,gray,1.5)
-      txt(L('분화 초기','Earlier'),26,224,13,gray,'left')
-      txt(L('분화 후기','Later'),306,224,13,gray,'right')
-      txt(L('세포 하나가 관측 한 쌍에 해당한다','Each cell provides a pair of observations'),166,256,13,teal)
+      txt(L('초기','Earlier'),26,224,13,gray,'left')
+      txt(L('후기','Later'),306,224,13,gray,'right')
+      txt(L('세포마다 접근성과 RNA 양을 측정한다','Each cell provides a pair of observations'),166,256,13,teal)
       line(108,95,299,95,teal)
-      txt(L('E가 열린 세포','Accessible E'),203,78,13,teal)
+      txt(L('E의 접근성이 높은 세포','Accessible E'),203,78,13,teal)
       line(222,116,299,116,plum,2)
       txt(L('X의 RNA 검출','X RNA detected'),212,116,12,'#67437d','right')
     })
   },'SHARE-seq')
-  page(1,L('분화 경로에서의 순서','Order along a path'),()=>{
+  page(1,L('분화 단계별 측정값','Order along a path'),()=>{
     const track=(i,t)=>1/(1+Math.exp(-23*(t-(i?.67:.25))))
     const pos=t=>31+270*t
     for(let i=0;i<2;i++) {
@@ -147,7 +147,7 @@ function paint(p, time, {L, font, narrow}) {
       const left=pos(.36),right=pos(.56)
       box(left,74,right-left,151,2,'rgba(58,142,128,.12)')
       line(left,232,right,232,teal)
-      txt(L('E는 열려 있고 X의 RNA는 드문 구간','Accessible E with little X RNA'),166,262,13,teal)
+      txt(L('E의 접근성은 높고 X의 RNA는 적은 단계','Accessible E with little X RNA'),166,262,13,teal)
     })
     txt(L('초기','Early'),31,240,12,gray,'left')
     txt(L('후기','Late'),301,240,12,gray,'right')
@@ -155,11 +155,11 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"분화 상태가 다른 세포에서 구간 E의 접근성과 유전자 X의 RNA를 함께 측정했다.","Suppose cells at different stages of differentiation are sampled. Each provides information about accessibility at E and RNA from gene X."],
-  [5,"각 세포의 두 측정값을 짝지은 채 세포를 분화 단계 순으로 배열한다.","Order the cells along a differentiation path. Both observations stay paired with their cell."],
-  [11,"경로의 앞부분에서 E가 열린 세포가 나타난다. 이때 X의 RNA는 드물다.","Cells with accessible E appear early along the path, while X RNA is still rare."],
-  [17,"경로를 더 따라가면 E가 열려 있으면서 X의 RNA가 많은 세포가 나타난다.","Farther along the path, cells have both accessible E and abundant X RNA."],
-  [23,"이 배열은 서로 다른 세포의 상태를 비교한 결과다. 한 세포에서 두 사건 사이에 걸린 시간은 알 수 없다.","The order compares different cells. It does not measure elapsed time between the two events in any one cell."]
+  [0,"분화 단계가 다른 세포에서 구간 E의 염색질이 얼마나 열려 있는지, 유전자 X의 RNA가 얼마나 많은지 조사했다고 하자.","Suppose cells at different stages of differentiation are sampled. Each provides information about accessibility at E and RNA from gene X."],
+  [5,"세포를 분화 단계에 따라 배열한다. 각 세포에서 E의 접근성과 X의 RNA 양을 함께 비교한다.","Order the cells along a differentiation path. Both observations stay paired with their cell."],
+  [11,"분화 초기에는 E의 접근성이 높은 세포에서도 X의 RNA가 거의 검출되지 않는다.","Cells with accessible E appear early along the path, while X RNA is still rare."],
+  [17,"분화 후기에는 E의 접근성이 높고 X의 RNA도 많은 세포가 늘어난다.","Farther along the path, cells have both accessible E and abundant X RNA."],
+  [23,"분화 단계가 다른 세포들을 비교한 결과다. 한 세포에서 E의 접근성이 높아진 뒤 얼마 만에 X의 RNA가 늘었는지는 알 수 없다.","The order compares different cells. It does not measure elapsed time between the two events in any one cell."]
 ]
 conceptAnimation({
   seconds:30,
@@ -170,7 +170,7 @@ conceptAnimation({
     const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
     return L(ko,en)
   },
-  alt:({L})=>L(...["분화 단계 순으로 세포를 배열한다. E의 접근성이 먼저 높아지고 X의 RNA가 뒤에 많아지는 예를 보여 준다.","Distinct cells are ordered along a differentiation path. In this example accessibility at E rises before X RNA abundance."])
+  alt:({L})=>L(...["분화 단계별로 E의 접근성과 X의 RNA 양을 비교한 예다. E의 접근성이 먼저 높아지고 이후에 X의 RNA 양이 늘어난다.","Distinct cells are ordered along a differentiation path. In this example accessibility at E rises before X RNA abundance."])
 })
 })()
 </script>

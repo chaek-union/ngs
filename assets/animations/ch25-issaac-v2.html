@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ISSAAC-seq로 같은 핵에서 검출한 두 신호</title>
+<title>ISSAAC-seq에서 구간 E의 절단점과 유전자 X의 RNA를 함께 검출한 핵의 수</title>
 </head>
 <body>
-<noscript><img src="ch25-issaac.png" alt="각 원은 핵 1개를 나타낸다. 핵 100개 중 E와 X가 함께 검출된 핵은 40개, E 또는 X만 검출된 핵은 각각 10개다. X의 검출 비율은 E의 표지를 검출한 집단에서 80%, 검출하지 못한 집단에서 20%다." style="width:100%"></noscript>
+<noscript><img src="ch25-issaac-v2.png" alt="핵 100개 중 40개에서 E의 절단점과 X의 RNA를 함께 검출했다. X의 RNA 검출률은 E의 절단점을 검출한 핵에서 80%, 검출하지 못한 핵에서 20%다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -103,7 +103,7 @@ function paint(p, time, {L, font, narrow}) {
     }
   }
   const sort=step(16,17)
-  page(0,L('원 하나가 핵 하나','One circle per nucleus'),()=>{
+  page(0,L('핵 100개','One circle per nucleus'),()=>{
     nuclei.forEach(({origin,e,x},i)=>{
       const f=step(10+(i%5)*.4,15+(i%5)*.4)
       const col=mix(origin%10,i%10,f),row=mix(Math.floor(origin/10),Math.floor(i/10),f)
@@ -124,13 +124,13 @@ function paint(p, time, {L, font, narrow}) {
       txt(totalX-both,304,169,14,gray)
       txt(nuclei.length-totalE-totalX+both,304,220,14,gray)
     })
-    txt(L('검출된 신호에만 색을 칠한다','Only detected signals are coloured'),166,268,13,gray)
+    txt(L('원 1개가 핵 1개를 나타낸다','Only detected signals are coloured'),166,268,13,gray)
   },'ISSAAC-seq')
-  page(1,L('같은 핵에서 검출한 신호','Paired signals'),()=>{
+  page(1,L('E의 절단점과 X의 RNA','Paired signals'),()=>{
     const rows=[
-      [1,0,L('E의 표지','Tag at E'),totalE,4],
+      [1,0,L('E의 절단점','Tag at E'),totalE,4],
       [0,1,L('X의 RNA','X RNA'),totalX,9],
-      [1,1,L('두 신호 모두','Both'),both,14]]
+      [1,1,L('둘 다 검출','Both'),both,14]]
     rows.forEach(([e,x,s,n,t],i)=>{
       const y=65+28*i
       nucleus(33,y,e,x)
@@ -151,11 +151,11 @@ function paint(p, time, {L, font, narrow}) {
 
 }
 const cues = [
-  [0,"원 1개는 핵 1개를 나타낸다. 핵 100개 중 50개에서 DNA 구간 E에 삽입된 표지가 보인다.","Suppose 50 of 100 nuclei have a tag at DNA region E. Each circle represents one nucleus."],
-  [5,"유전자 X의 RNA도 핵 50개에서 검출되었다. 바코드가 같은 DNA와 RNA 자료를 짝짓는다.","RNA from gene X also appears in 50 nuclei. Match the two records by nuclear barcode."],
-  [11,"두 신호를 함께 검출한 핵이 40개라면 E만 검출한 핵과 X만 검출한 핵은 각각 10개다.","If 40 nuclei have both signals, 10 have only E and 10 have only X."],
-  [17,"E가 검출된 핵을 모으면 50개 가운데 40개에 X의 RNA가 있다. 이 집단의 X 검출 비율은 80%다.","Among 50 nuclei with E detected, 40 have X RNA. That gives an X detection rate of 80%."],
-  [23,"E가 검출되지 않은 핵에서 X 검출 비율은 20%다. 세포 유형과 관측량의 차이도 두 비율에 영향을 줄 수 있다.","X is detected in 20% of nuclei without detectable E. Cell type and sampling depth can affect both rates."]
+  [0,"핵 100개 중 50개에서 구간 E의 절단점을 검출했다고 하자. 원 1개가 핵 1개를 나타낸다.","Suppose 50 of 100 nuclei have a tag at DNA region E. Each circle represents one nucleus."],
+  [5,"유전자 X의 RNA를 검출한 핵도 50개다. 세포 바코드를 대조해 두 자료에서 같은 핵을 찾는다.","RNA from gene X also appears in 50 nuclei. Match the two records by nuclear barcode."],
+  [11,"둘 다 검출한 핵이 40개라면 E의 절단점만 검출한 핵과 X의 RNA만 검출한 핵은 각각 10개다.","If 40 nuclei have both signals, 10 have only E and 10 have only X."],
+  [17,"E의 절단점을 검출한 핵 50개 중 40개에서 X의 RNA를 검출했다. 검출률은 80%다.","Among 50 nuclei with E detected, 40 have X RNA. That gives an X detection rate of 80%."],
+  [23,"E의 절단점을 검출하지 못한 핵에서는 X의 RNA 검출률이 20%다. 세포 유형과 핵마다 읽은 분자 수도 검출률에 영향을 줄 수 있다.","X is detected in 20% of nuclei without detectable E. Cell type and sampling depth can affect both rates."]
 ]
 conceptAnimation({
   seconds:30,
@@ -166,7 +166,7 @@ conceptAnimation({
     const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
     return L(ko,en)
   },
-  alt:({L})=>L(...["각 원은 핵 1개를 나타낸다. 핵 100개 중 E와 X가 함께 검출된 핵은 40개, E 또는 X만 검출된 핵은 각각 10개다. X의 검출 비율은 E의 표지를 검출한 집단에서 80%, 검출하지 못한 집단에서 20%다.","Each circle is a nucleus. Among 100 nuclei, 40 have both signals and 10 each have only one. X detection is 80% with E and 20% without E."])
+  alt:({L})=>L(...["핵 100개 중 40개에서 E의 절단점과 X의 RNA를 함께 검출했다. X의 RNA 검출률은 E의 절단점을 검출한 핵에서 80%, 검출하지 못한 핵에서 20%다.","Each circle is a nucleus. Among 100 nuclei, 40 have both signals and 10 each have only one. X detection is 80% with E and 20% without E."])
 })
 })()
 </script>

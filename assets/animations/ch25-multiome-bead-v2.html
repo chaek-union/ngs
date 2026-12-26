@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>한 젤 비드에서 나온 두 바코드와 결합할 자리</title>
+<title>10x Multiome 젤 비드의 RNA용 프라이머와 DNA용 바코드 가닥</title>
 </head>
 <body>
-<noscript><img src="ch25-multiome-bead.png" alt="한 젤 비드에서 나온 두 바코드와 결합할 자리" style="width:100%"></noscript>
+<noscript><img src="ch25-multiome-bead-v2.png" alt="젤 비드에서 풀려 나온 RNA용 프라이머는 poly(A) 꼬리에 붙는다. DNA용 가닥은 스페이서가 상보 가닥에 붙으면서 어댑터와 맞닿는다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -45,18 +45,18 @@ function artist(c,font) {
   return {part,label,line,box,disk,panel,stroke,barcode,umi}
 }
 const cues = [
-  [0,6,"한 방울에 핵 하나와 젤 비드 하나가 들어갔다고 하자. 비드에는 두 종류의 짧은 DNA 가닥이 붙어 있다.","Imagine one nucleus and one gel bead in a droplet. The bead carries two kinds of short DNA strands."],
-  [6,12,"젤 비드가 녹으면 두 종류의 가닥이 같은 방울에 풀려 나온다. 가닥마다 한쪽에 세포 바코드가 있다.","The gel bead dissolves and releases both kinds of strands into the droplet. Each strand carries a cell barcode."],
-  [12,18,"RNA용 프라이머에는 T가 이어진 부분이 있다. 이 부분이 RNA 꼬리의 A와 짝을 이룬다.","A stretch of T bases on the RNA primer pairs with A bases in the RNA tail."],
-  [18,24,"DNA용 바코드 가닥의 스페이서는 상보 가닥과 짝을 이룬다. 이때 바코드 가닥의 끝이 어댑터 옆에 놓인다.","The spacer pairs with a complementary strand. This places the end of the barcoded strand next to the adapter."],
-  [24,30,"줄무늬는 바코드를 나타낸다. 서열이 달라도 한 비드에서 나온 두 바코드는 미리 정해진 짝이다.","The stripes stand for barcodes. The two barcodes have different sequences but form a known pair on the same bead."]
+  [0,6,"한 방울에 핵 1개와 젤 비드 1개가 들어갔다고 하자. 비드에는 두 종류의 짧은 DNA 가닥이 붙어 있다.","Imagine one nucleus and one gel bead in a droplet. The bead carries two kinds of short DNA strands."],
+  [6,12,"젤 비드가 녹으면서 세포 바코드가 달린 DNA 가닥들이 방울 안에 풀려 나온다.","The gel bead dissolves and releases both kinds of strands into the droplet. Each strand carries a cell barcode."],
+  [12,18,"역전사 프라이머에서 T가 반복되는 부분이 RNA의 poly(A) 꼬리와 염기쌍을 이룬다.","A stretch of T bases on the RNA primer pairs with A bases in the RNA tail."],
+  [18,24,"DNA용 가닥의 스페이서가 상보 가닥에 붙으면 바코드가 달린 가닥과 어댑터의 끝이 맞닿는다.","The spacer pairs with a complementary strand. This places the end of the barcoded strand next to the adapter."],
+  [24,30,"줄무늬로 표시한 두 바코드는 서열이 다르다. 바코드 대응표를 보면 어느 두 서열이 같은 비드에 있었는지 알 수 있다.","The stripes stand for barcodes. The two barcodes have different sequences but form a known pair on the same bead."]
 ]
 conceptAnimation({
   seconds:30,
   size:({narrow})=>narrow?[350,528]:[722,344],
   setup(){},
   caption(t,{L}){const [,,ko,en]=cues[Math.min(4,Math.floor(t/6))];return L(ko,en)},
-  alt:({L})=>L('한 비드의 RNA용 프라이머는 poly(A)에 붙는다. DNA용 가닥의 스페이서는 상보 가닥과 짝을 이루고 바코드 가닥의 끝은 어댑터 옆에 놓인다.','One bead supplies both strands. The RNA primer binds poly(A). The ATAC spacer pairs with a complementary strand, placing the barcoded strand next to the adapter.'),
+  alt:({L})=>L('젤 비드에서 풀려 나온 RNA용 프라이머는 poly(A) 꼬리에 붙는다. DNA용 가닥은 스페이서가 상보 가닥에 붙으면서 어댑터와 맞닿는다.','One bead supplies both strands. The RNA primer binds poly(A). The ATAC spacer pairs with a complementary strand, placing the barcoded strand next to the adapter.'),
   paint(c,t,{narrow:n,L,font}){
     c.save()
     const {part,label,line,box,disk,panel,stroke,barcode,umi}=artist(c,font)
@@ -70,7 +70,7 @@ conceptAnimation({
     water.addColorStop(0,'#fff');water.addColorStop(.8,'#edf6f6');water.addColorStop(1,'#cfe5e5')
     disk(cx,cy,R,water);disk(cx,cy,R,tea,1.7)
     c.beginPath();c.arc(cx,cy,R-6,3.52,4.33);stroke('#fff',4)
-    label(L('한 방울 안의 분자','One droplet')+'  ·  GEM',n?255:cx,n?42:32,n?14:16,tea,700)
+    label(L('물방울','One droplet')+' (GEM)',n?255:cx,n?42:32,n?14:16,tea,700)
     const bx=cx-R*.32,by=cy-R*.18,nx=cx+R*.32,ny=cy+R*.21
     part(1-release,()=>{
       disk(nx,ny,R*.37,'#dcddec');disk(nx,ny,R*.37,'#8888a3',1.6)
@@ -115,7 +115,7 @@ conceptAnimation({
         barcode(205,119,36,12,false);label('ATAC',252,119,13,ink,700,'left')
       }
     })
-    label(release<.5?L('젤 비드 하나와 핵 하나','One bead and one nucleus'):L('한 비드의 바코드 쌍','One barcode pair'),n?255:cx,n?163:309,n?12:14,tea)
+    label(release<.5?L('젤 비드 1개와 핵 1개','One bead and one nucleus'):L('한 비드에 있던 바코드','One barcode pair'),n?255:cx,n?163:309,n?12:14,tea)
     // The two views enlarge the same droplet. Sequence lengths are schematic.
     const y0=dy+(n?61:68),y1=dy+(n?219:230),rail=dx+(n?149:194),step=n?16:21,bcw=n?47:63
     line(dx+17,dy+dh*.485,dx+dw-17,dy+dh*.485,border,1.2)
@@ -124,7 +124,7 @@ conceptAnimation({
       const arrive=f(g?5.9:6.7,g?10:11.6),bind=f(g?12:18,g?16.3:22.5)
       const targetY=Y+32,tip=rail+step*4,edge=dx+dw-29
       const movingY=targetY+(1-bind)*(n?16:20)
-      label(g?L('RNA의 꼬리','RNA tail'):L('DNA 조각의 끝','DNA fragment end'),dx+18,Y-(n?43:48),n?14:16,tea,700,'left')
+      label(g?L('RNA의 poly(A) 꼬리','RNA tail'):L('DNA 조각의 끝','DNA fragment end'),dx+18,Y-(n?43:48),n?14:16,tea,700,'left')
       label(g?'GEX':'ATAC',dx+dw-20,Y-(n?43:48),14,tag,700,'right')
       const curve=(u,v,amp)=>{c.beginPath();c.moveTo(u,v);c.bezierCurveTo(mix(u,edge,.24),v-amp,mix(u,edge,.52),v+amp,edge,v);stroke(C,3.5)}
       part(.7+.3*f(.3,3),()=>{

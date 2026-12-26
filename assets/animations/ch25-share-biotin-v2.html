@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHARE-seq에서 비오틴으로 cDNA를 분리하는 원리</title>
+<title>SHARE-seq에서 비오틴을 이용한 cDNA 분리</title>
 </head>
 <body>
-<noscript><img src="ch25-share-biotin.png" alt="같은 바코드가 붙은 두 분자 중 비오틴이 달린 cDNA가 스트렙타비딘 비드에 결합한다." style="width:100%"></noscript>
+<noscript><img src="ch25-share-biotin-v2.png" alt="비오틴이 달린 cDNA는 비드 표면의 스트렙타비딘에 결합한다. 비오틴이 없는 유전체 DNA는 용액에 남는다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const cues = [
-    [0,6,"한 핵에서 나온 두 분자에 7, 18, 42번 표지가 붙었다고 해 보자. 이 조합은 두 분자가 어느 핵에서 왔는지를 알려 준다.","Suppose both molecules carry tags 7, 18 and 42. The combination links the molecules to the same nucleus."],
-    [6,12,"역전사에 쓴 프라이머에는 비오틴이 달려 있었다. 그 프라이머는 cDNA의 일부로 남아 있다.","The primer used for reverse transcription carried biotin. That primer remains part of the cDNA."],
-    [12,18,"비드 표면의 단백질인 스트렙타비딘에는 비오틴이 들어갈 자리가 있다.","Streptavidin is a protein on the bead surface. It has a pocket that accommodates biotin."],
-    [18,24,"비오틴이 그 자리에서 강한 비공유 결합을 이룬다. 비드가 움직이면 cDNA도 함께 움직인다.","Biotin binds tightly through noncovalent interactions. The cDNA now moves with the bead."],
-    [24,31,"비오틴이 없는 유전체 DNA 조각은 용액에 남는다. 따로 모은 두 분자에서 같은 바코드 조합을 읽을 수 있다.","The genomic DNA fragment lacks biotin and stays in solution. The same barcode combination can be read from both molecules."]
+    [0,6,"유전체 DNA와 cDNA에 붙은 표지가 7번, 18번, 42번으로 같다. 두 분자를 어떻게 분리할까?","Suppose both molecules carry tags 7, 18 and 42. The combination links the molecules to the same nucleus."],
+    [6,12,"역전사 프라이머에 비오틴이 달려 있다. 프라이머가 cDNA의 일부가 되므로 비오틴도 cDNA에 붙어 있다.","The primer used for reverse transcription carried biotin. That primer remains part of the cDNA."],
+    [12,18,"비드 표면에 붙어 있는 단백질이 스트렙타비딘이다. 움푹 들어간 부분에 비오틴이 결합한다.","Streptavidin is a protein on the bead surface. It has a pocket that accommodates biotin."],
+    [18,24,"비오틴은 여러 비공유 상호작용으로 스트렙타비딘에 강하게 결합한다. 비드를 옮기면 cDNA도 함께 이동한다.","Biotin binds tightly through noncovalent interactions. The cDNA now moves with the bead."],
+    [24,31,"비오틴이 없는 유전체 DNA는 용액에 남는다. 두 분자를 따로 읽어도 바코드 조합은 같다.","The genomic DNA fragment lacks biotin and stays in solution. The same barcode combination can be read from both molecules."]
   ]
   const {phase, mix} = motion
   const tags=[7,18,42]
@@ -23,7 +23,7 @@
     seconds:31,
     size:({narrow})=>narrow?[350,626]:[722,324],
     setup(){},
-    alt:({L})=>L("비오틴이 달린 cDNA는 비드 표면의 스트렙타비딘에 붙고, 유전체 DNA 조각은 용액에 남는다. 양쪽의 바코드 조합은 그대로다.","Biotin on the cDNA binds streptavidin on a bead. The genomic DNA stays in solution. The tags persist on both molecules."),
+    alt:({L})=>L("비오틴이 달린 cDNA는 비드 표면의 스트렙타비딘에 결합한다. 비오틴이 없는 유전체 DNA는 용액에 남는다.","Biotin on the cDNA binds streptavidin on a bead. The genomic DNA stays in solution. The tags persist on both molecules."),
     caption(t,{L}){const row=cues.find(r=>t<r[1])||cues[4];return L(row[2],row[3])},
     paint(c,t,{narrow,L,font}){
       const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',green='#3a8e80',plum='#9670a8',gold='#ffcd48',lineGray='#d6e4e3'
@@ -105,7 +105,7 @@
       }
       const clip=()=>{c.beginPath();c.roundRect(1,45,334,254,[0,0,11,11]);c.clip()}
       c.save();c.lineCap=c.lineJoin='round';rect(0,0,722,626,0,'#e9eeee')
-      card(0,L('같은 표지를 받은 두 분자','Molecules with the same tags'),()=>{
+      card(0,L('바코드가 같은 DNA와 cDNA','Molecules with the same tags'),()=>{
         clip()
         const y1=mix(101,88,split), y2=176+33*split
         const bx=123+61*(1-P(9.7,15.5)), by=y2+20+61*(1-P(11.1,15.2))+34*(1-dock)
@@ -158,7 +158,7 @@
         fade(glow,()=>{
           c.strokeStyle='#cf9d1e';c.lineWidth=2.5;c.beginPath();c.arc(bx,by+3,31,0,Math.PI*2);c.stroke()
         })
-        fade(P(24.2,25.5),()=>text(L('비오틴의 비공유 결합','Noncovalent binding of biotin'),168,278,14,teal))
+        fade(P(24.2,25.5),()=>text(L('비오틴이 결합한 부위','Noncovalent binding of biotin'),168,278,14,teal))
       })
       c.restore()
     }

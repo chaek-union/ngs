@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHARE-seq에서 바코드가 나란히 놓이고 연결되는 과정</title>
+<title>SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정</title>
 </head>
 <body>
-<noscript><img src="ch25-share-ligation.png" alt="한 핵의 DNA와 cDNA에 같은 표지가 나란히 놓이고, 표지 사이의 끊어진 골격이 연결된다." style="width:100%"></noscript>
+<noscript><img src="ch25-share-ligation-v2.png" alt="핵 1개가 7번, 18번, 42번 홈을 거치면 그 핵에 들어 있는 DNA와 cDNA에 같은 바코드 조합이 붙는다. DNA 연결효소가 이웃한 바코드의 두 끝을 잇는다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const cues = [
-    [0,5,"한 핵에서 유전체 DNA 조각과 RNA를 역전사한 cDNA를 하나씩 골랐다고 해 보자.","Consider a genomic DNA fragment and a cDNA copied from RNA in the same nucleus."],
-    [5,12,"이 핵이 7번, 18번, 42번 홈을 거쳤다고 해 보자. 두 분자가 각 홈에서 같은 표지를 받는다.","Suppose the nucleus passes through wells 7, 18 and 42. Both molecules receive the same tag in each well."],
-    [12,18,"상보적인 염기가 짝을 이루면 표지가 나란히 놓인다. 이때 이웃한 표지 사이의 골격은 아직 끊어져 있다.","Complementary bases pair and align adjacent tags. A nick remains in the backbone between tags."],
-    [18,25,"DNA 연결효소가 한쪽의 3′ 수산기와 다른 쪽의 5′ 인산 사이에 인산다이에스터 결합을 만든다.","DNA ligase forms a phosphodiester bond between the 3′ hydroxyl of one tag and the 5′ phosphate of the next."],
-    [25,31,"유전체 DNA와 cDNA 양쪽에 같은 바코드 조합이 남는다. 7, 18, 42는 각 홈에서 받은 표지를 나타낸다.","Both molecules now carry the same barcode combination. The numbers 7, 18 and 42 stand for the tags from the three wells."]
+    [0,5,"7번 홈에 핵 하나를 넣었다고 하자. 핵 안에는 유전체 DNA 조각과 cDNA가 있다.","Consider a genomic DNA fragment and a cDNA copied from RNA in the same nucleus."],
+    [5,12,"핵을 섞어 다시 나눴더니 이 핵은 18번 홈, 그다음에는 42번 홈에 들어갔다. 홈마다 두 분자에 같은 표지가 붙는다.","Suppose the nucleus passes through wells 7, 18 and 42. Both molecules receive the same tag in each well."],
+    [12,18,"7번과 18번 표지가 상보 가닥에 붙으면 두 끝이 맞닿는다. 아직 두 표지 사이에는 공유결합이 없다.","Complementary bases pair and align adjacent tags. A nick remains in the backbone between tags."],
+    [18,25,"DNA 연결효소가 18번 표지의 3′ 수산기와 7번 표지의 5′ 인산 사이에 인산다이에스터 결합을 만든다.","DNA ligase forms a phosphodiester bond between the 3′ hydroxyl of one tag and the 5′ phosphate of the next."],
+    [25,31,"유전체 DNA와 cDNA에 7번, 18번, 42번 표지가 같은 순서로 붙었다.","Both molecules now carry the same barcode combination. The numbers 7, 18 and 42 stand for the tags from the three wells."]
   ]
   const {phase, mix} = motion
   const tags = [7,18,42]
@@ -23,7 +23,7 @@
     seconds:31,
     size:({narrow})=>narrow?[350,626]:[722,324],
     setup(){},
-    alt:({L})=>L("같은 핵에 있던 유전체 DNA와 cDNA에 7, 18, 42번 표지가 나란히 놓인다. 염기쌍이 두 끝을 마주 놓고 DNA 연결효소가 끊어진 골격을 잇는다.","Genomic DNA and cDNA from one nucleus carry tags 7, 18 and 42. Complementary base pairing aligns their ends, and DNA ligase seals the nicks."),
+    alt:({L})=>L("핵 1개가 7번, 18번, 42번 홈을 거치면 그 핵에 들어 있는 DNA와 cDNA에 같은 바코드 조합이 붙는다. DNA 연결효소가 이웃한 바코드의 두 끝을 잇는다.","Genomic DNA and cDNA from one nucleus carry tags 7, 18 and 42. Complementary base pairing aligns their ends, and DNA ligase seals the nicks."),
     caption(t,{L}){const row=cues.find(r=>t<r[1])||cues[4];return L(row[2],row[3])},
     paint(c,t,{narrow,L,font}){
       const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',green='#3a8e80',plum='#9670a8',gold='#ffcd48',lineGray='#d6e4e3'
@@ -133,18 +133,18 @@
       }
       c.save();c.lineCap=c.lineJoin='round';rect(0,0,722,626,0,'#e9eeee')
       card(0,L('같은 핵의 두 분자','Two molecules in one nucleus'),()=>{
-        text(L('가상의 홈 번호','Example well numbers'),313,66,12,gray,'right',500)
+        text(L('홈 번호의 예','Example well numbers'),313,66,12,gray,'right',500)
         tagsOn(122,false);tagsOn(223,true)
         line(18,261,318,261,lineGray,1)
-        text(L('유전체 DNA와 cDNA','Genomic DNA and cDNA'),168,280,14,teal)
+        fade(1-P(23.5,24),()=>text(L('유전체 DNA와 cDNA','Genomic DNA and cDNA'),168,280,14,teal))
         fade(P(24,25),()=>{
           rect(15,266,306,27,5,'#fff')
-          text(L('두 분자가 받은 표지','Tags on both molecules')+'   '+tags.join(' · '),168,280,14,teal)
+          text(L('두 분자의 바코드','Tags on both molecules')+'   '+tags.join(', '),168,280,14,teal)
         })
       })
-      card(1,L('7번과 18번 표지의 경계','Where tags 7 and 18 meet'),()=>{
+      card(1,L('7번과 18번 표지의 연결','Where tags 7 and 18 meet'),()=>{
         text(L('혼성화','Hybridization'),19,66,14,teal,'left')
-        fade(P(12,13),()=>text(L('끊어진 골격','Nick in the backbone'),317,66,13,gray,'right'))
+        fade(P(12,13),()=>text(L('연결 전의 두 끝','Nick in the backbone'),317,66,13,gray,'right'))
         junction(105,0,0.22+.78*P(8,10))
         fade(P(12,13.4),()=>text(L('상보적인 가닥','Complementary strand'),168,162,12,gray))
         line(18,181,318,181,lineGray,1)

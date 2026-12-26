@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ISSAAC-seq에서 두 프라이머가 구별하는 분자의 출처</title>
+<title>ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭</title>
 </head>
 <body>
-<noscript><img src="ch25-issaac-selection.png" alt="ISSAAC-seq에서 두 프라이머가 구별하는 분자의 출처" style="width:100%"></noscript>
+<noscript><img src="ch25-issaac-selection-v2.png" alt="서로 다른 두 Nextera 서열에 맞는 프라이머를 쓰면 유전체 DNA가 증폭된다. Nextera와 TruSeq 서열에 맞는 프라이머를 쓰면 cDNA가 증폭된다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const cues = [
-    [0,6,"cDNA가 RNA 쪽의 어댑터까지 복사했다. 이 cDNA를 주형으로 DNA를 한 가닥 더 합성하면 아래 조각이 생긴다.","The cDNA has copied the adapter on the RNA strand. Synthesis of a second DNA strand produces the lower fragment."],
-    [6,12,"가닥이 갈라지면 두 조각 모두 왼쪽의 Nextera 서열에 맞는 프라이머가 붙을 수 있다.","As the strands separate, the primer for the shared Nextera end can bind to both fragments on the left."],
-    [12,18,"TruSeq 서열에 맞는 프라이머는 cDNA의 오른쪽 끝에만 붙는다. 유전체 DNA에서는 한쪽 끝만 맞는다.","Only cDNA has a binding site for the TruSeq primer at its right end. Only one primer matches the genomic fragment."],
-    [18,24,"한쪽에서만 가닥을 연장해도 복제물은 생긴다. 양쪽 프라이머가 모두 맞는 cDNA에서는 새 가닥도 다음 증폭의 주형이 된다.","Extension from one end can produce a copy. With both primers matched, new cDNA strands can serve as templates in later cycles."],
-    [24,32,"별도의 반응에서 양 끝의 Nextera 서열에 맞는 프라이머 쌍이 유전체 DNA를 증폭한다. 두 반응에서 서로 다른 조각이 늘어난다.","In a separate reaction, two primers matching the distinct Nextera ends amplify genomic DNA. Each reaction enriches a different fragment."]
+    [0,6,"RNA에 붙은 어댑터 서열까지 cDNA에 복사됐다. 아래 그림은 이 cDNA를 주형으로 DNA를 한 가닥 더 합성한 뒤의 모습이다.","The cDNA has copied the adapter on the RNA strand. Synthesis of a second DNA strand produces the lower fragment."],
+    [6,12,"두 조각의 왼쪽 끝에는 같은 Nextera 서열이 있다. 가닥을 분리하면 두 조각에 같은 프라이머가 붙는다.","As the strands separate, the primer for the shared Nextera end can bind to both fragments on the left."],
+    [12,18,"오른쪽의 TruSeq 서열에 맞는 프라이머는 cDNA에만 붙는다. 유전체 DNA에는 왼쪽 프라이머만 붙는다.","Only cDNA has a binding site for the TruSeq primer at its right end. Only one primer matches the genomic fragment."],
+    [18,24,"유전체 DNA에서는 한 방향으로만 합성이 일어난다. 두 프라이머가 모두 붙는 cDNA에서는 새로 합성된 가닥도 다음 증폭에 쓰인다.","Extension from one end can produce a copy. With both primers matched, new cDNA strands can serve as templates in later cycles."],
+    [24,32,"이번에는 두 Nextera 서열에 맞는 프라이머로 따로 PCR을 한다. 유전체 DNA가 증폭된다.","In a separate reaction, two primers matching the distinct Nextera ends amplify genomic DNA. Each reaction enriches a different fragment."]
   ]
   const {phase,mix,clamp}=motion
   const ink='#26383a',teal='#2d6a6a',gray='#52706e',gold='#ffcd48'
@@ -26,7 +26,7 @@
   const size=({narrow})=>narrow?[350,546]:[722,282]
   conceptAnimation({
     seconds:cues.at(-1)[1], size, setup(){},
-    alt:({L})=>L("염기서열이 같은 엑손을 포함해도 유전체 DNA와 cDNA는 양 끝 표지가 다르다. 공통된 Nextera 프라이머와 짝을 이루는 다른 프라이머에 따라 증폭하는 분자가 달라진다.","Both fragments contain the same exon. The partner of the common Nextera primer determines which fragment amplifies in each reaction."),
+    alt:({L})=>L("서로 다른 두 Nextera 서열에 맞는 프라이머를 쓰면 유전체 DNA가 증폭된다. Nextera와 TruSeq 서열에 맞는 프라이머를 쓰면 cDNA가 증폭된다.","Both fragments contain the same exon. The partner of the common Nextera primer determines which fragment amplifies in each reaction."),
     caption(t,{L}){
       const [,,ko,en]=cues.find(([,end])=>t<end)||cues.at(-1)
       return L(ko,en)
@@ -158,7 +158,7 @@
         c.save();c.translate(n?0:6+360*offset,n?6+270*offset:8)
         c.save();c.shadowColor='#1435351f';c.shadowBlur=6;c.shadowOffsetY=2
         rect(6,0,338,264,12,'white');c.restore()
-        label(fromRNA?L('RNA 유래 cDNA','RNA-derived cDNA'):L('유전체 DNA','Genomic DNA'),22,22,16,fromRNA?'#764e89':teal,'left',700)
+        label(fromRNA?L('역전사로 만든 cDNA','RNA-derived cDNA'):L('유전체 DNA','Genomic DNA'),22,22,16,fromRNA?'#764e89':teal,'left',700)
         label('ISSAAC-seq',328,22,12,gray,'right')
         line(21,37,329,37,'#e1eaea',1)
         template(fromRNA,col,end,name)
@@ -175,8 +175,8 @@
         const status=t<6?L('두 끝의 서열','Sequences at the two ends'):
           t<12?L('공통 프라이머','Common primer'):
           matching?L('두 프라이머가 모두 결합','Both primers bind'):
-          fromRNA?L('TruSeq 쪽 프라이머','Primer for the TruSeq end'):
-          t<24?L('한쪽에만 결합','Only one primer binds'):L('다른 프라이머 쌍','A different primer pair')
+          fromRNA?L('TruSeq 프라이머','Primer for the TruSeq end'):
+          t<24?L('왼쪽에만 결합','Only one primer binds'):L('다른 프라이머 쌍','A different primer pair')
         label(status,175,179,13,matching?teal:gray)
         if(t<6){
           label('Nextera  +  '+name,175,213,16,ink)
@@ -184,7 +184,7 @@
           label(L('프라이머의 뾰족한 끝은 3′ 끝이다.','The primer tip marks its 3′ end.'),175,213,12,gray)
         }else if(!fromRNA&&t<24){
           show(p(18.7,20.1)*(1-p(22.5,23.8)),()=>{
-            label(L('한쪽에서만 연장','Extension from one end'),175,212,13,gray)
+            label(L('왼쪽에서만 합성','Extension from one end'),175,212,13,gray)
           })
         }
         copies(col,end,action+1.8)

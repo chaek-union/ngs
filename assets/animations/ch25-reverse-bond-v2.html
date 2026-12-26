@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>역전사 때 한 염기가 새 DNA 가닥에 남는 과정</title>
+<title>역전사효소가 프라이머에 뉴클레오타이드를 하나씩 잇는 과정</title>
 </head>
 <body>
-<noscript><img src="ch25-reverse-bond.png" alt="역전사 때 한 염기가 새 DNA 가닥에 남는 과정" style="width:100%"></noscript>
+<noscript><img src="ch25-reverse-bond-v2.png" alt="주형 RNA의 G와 dCTP의 C가 염기쌍을 이룬다. 프라이머의 3′ 산소가 dCTP의 α 인산과 결합하면서 피로인산이 떨어져 나온다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
   const cues = [
-    [0,"RNA의 A와 프라이머의 T가 짝을 이룬다고 하자. 주형과 프라이머의 방향은 서로 반대다.","Suppose primer T pairs with RNA A. The strands run in opposite directions."],
-    [5,"아직 짝이 없는 주형의 G 앞에 C를 가진 뉴클레오타이드가 들어온다.","An incoming nucleotide carrying C pairs with the next G on the RNA."],
-    [10,"새 뉴클레오타이드에는 인산이 3개 있다. 당에서 가장 가까운 인산을 α라고 한다.","The incoming nucleotide has three phosphates. The one nearest the sugar is the alpha phosphate."],
-    [16,"프라이머의 3′ 산소와 α 인산 사이에 공유결합이 생기고, 나머지 두 인산은 함께 떨어진다.","The primer’s 3′ oxygen bonds to the alpha phosphate. The other two phosphates leave together."],
-    [22,"방금 들어온 C에도 3′ 수산기가 있다. 역전사효소는 이 끝에 다음 뉴클레오타이드를 연결할 수 있다.","The newly added C has a 3′ hydroxyl. Reverse transcriptase can add the next nucleotide here."],
-    [27,"염기쌍은 주형을 가로질러 생긴다. 새 공유결합은 자라나는 DNA 한 가닥을 따라 생긴다.","Bases pair across the strands. The new covalent bond runs along the growing DNA strand."]
+    [0,"주형 RNA의 A와 DNA 프라이머의 T가 짝을 이루고 있다. 두 가닥의 5′ 말단은 서로 반대편에 있다.","Suppose primer T pairs with RNA A. The strands run in opposite directions."],
+    [5,"주형의 다음 염기는 G다. G와 짝을 이룰 C가 달린 dCTP가 들어온다.","An incoming nucleotide carrying C pairs with the next G on the RNA."],
+    [10,"dCTP의 당에 인산 3개가 달려 있다. 당에 가장 가까운 인산이 α 인산이다.","The incoming nucleotide has three phosphates. The one nearest the sugar is the alpha phosphate."],
+    [16,"프라이머의 3′ 산소가 α 인산의 인 원자와 결합한다. β 인산과 γ 인산은 피로인산으로 떨어져 나온다.","The primer’s 3′ oxygen bonds to the alpha phosphate. The other two phosphates leave together."],
+    [22,"C가 달린 당의 3′ 탄소에 수산기가 있다. 역전사효소는 여기에 다음 뉴클레오타이드를 잇는다.","The newly added C has a 3′ hydroxyl. Reverse transcriptase can add the next nucleotide here."],
+    [27,"G와 C 사이에는 수소결합이 생겼다. DNA 가닥에서 T와 C가 달린 두 당은 인산다이에스터 결합으로 이어졌다.","Bases pair across the strands. The new covalent bond runs along the growing DNA strand."]
   ]
   conceptAnimation({
     seconds: 32,
     size: ({narrow}) => narrow ? [350, 627] : [722, 319],
     setup() {},
-    alt: ({L}) => L(...["주형 RNA의 G가 C를 고르고 프라이머의 3′ 산소가 새 뉴클레오타이드의 첫 인산에 연결된다.","Template G selects C. The primer’s 3′ oxygen bonds to the first phosphate of the incoming nucleotide."]),
+    alt: ({L}) => L(...["주형 RNA의 G와 dCTP의 C가 염기쌍을 이룬다. 프라이머의 3′ 산소가 dCTP의 α 인산과 결합하면서 피로인산이 떨어져 나온다.","Template G selects C. The primer’s 3′ oxygen bonds to the first phosphate of the incoming nucleotide."]),
     caption(t,{L}) { return L(...cues.filter(a=>a[0]<=t).pop().slice(1)) },
     paint(c,t,{narrow,L,font}) {
       const {mix,phase,clamp}=motion, p=(a,b)=>phase(t,a,b)
@@ -54,7 +54,7 @@
         box(x-17,y-15,34,30,7,colors[b]+'67')
         label(b,x,y,17,ink,700)
       }
-      panel(0,L('역전사효소가 읽는 RNA','RNA template'),()=>{
+      panel(0,L('주형 RNA와 프라이머','RNA template'),()=>{
         const template='AAAG',pair={A:'T',G:'C'}, x=i=>72+62*i
         label('RNA',169,55,14,rna)
         line(45,80,292,80,rna,4)
@@ -81,9 +81,9 @@
         label('3′',229+join*68,198,14,cdna)
         label(L('DNA 프라이머','DNA primer'),128,226,14,cdna)
         fade(p(21,23),()=>label(L('새 3′ 끝','New 3′ end'),274,226,13,cdna))
-        label(L('염기 사이의 세로선은 수소결합이다','Vertical lines between bases are H bonds'),169,282,12,dim)
+        label(L('세로선은 염기 사이의 수소결합이다','Vertical lines between bases are H bonds'),169,282,12,dim)
       })
-      panel(1,L('3′ 끝에서 일어나는 반응','Chemistry at the 3′ end'),()=>{
+      panel(1,L('프라이머 말단의 반응','Chemistry at the 3′ end'),()=>{
         const y=146, d=38*(1-incoming)
         label(L('프라이머','Primer'),56,62,13,cdna)
         line(16,y,38,y,cdna,3);sugar(58,y,cdna)
@@ -110,7 +110,7 @@
             line(103,183,128,y+6,cdna,1.5);label(L('새 결합','New bond'),79,198,13,cdna)
           })
         })
-        label(L('α, β, γ는 당에서 가까운 순서다','Phosphates from the sugar outward: α, β, γ'),169,283,12,dim)
+        label(L('당에 가장 가까운 인산이 α 인산이다','Phosphates from the sugar outward: α, β, γ'),169,283,12,dim)
       })
     }
   })

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>피크 안의 절단점 수와 DNA 조각 수</title>
+<title>피크 E에 포함된 절단점 수와 DNA 조각 수</title>
 </head>
 <body>
-<noscript><img src="ch25-cuts.png" alt="한 조각의 양 끝이 피크에 포함될 때와 서로 다른 두 조각에서 한쪽 끝씩 포함될 때 절단점 수는 모두 2개다. 두 절단점이 같은 조각에서 유래했는지 확인하려면 read 쌍의 정보를 대조해야 한다." style="width:100%"></noscript>
+<noscript><img src="ch25-cuts-v2.png" alt="핵 1에서는 DNA 조각 1개의 양 끝이, 핵 2에서는 조각 2개의 한쪽 끝씩이 피크 E 안에 있다. 두 핵에서 모두 절단점은 2개다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -48,7 +48,7 @@ function stage(p,time,{narrow,L,font}){
 
  const e=[89,244],groups=[[[119,212]],[[23,140],[173,309]]]
  const within=x=>x>=e[0]&&x<e[1]
- paper(0,L('피크와 조각의 두 끝','Fragment ends'),()=>{
+ paper(0,L('피크 E와 DNA 조각','Fragment ends'),()=>{
   box(e[0],74,e[1]-e[0],179,'#e4f0ef')
   text('E',166,62,14,teal)
   e.forEach(x=>line(x,74,x,253,teal,1.4))
@@ -66,7 +66,7 @@ function stage(p,time,{narrow,L,font}){
    })
   })
  },sim)
- paper(1,L('두 핵의 피크 행','Counting within E'),()=>{
+ paper(1,L('핵별 절단점 수와 조각 수','Counting within E'),()=>{
   groups.forEach((frags,i)=>{
    const x=169+100*i
    text(L('핵 ','Nucleus ')+(i+1),x,82,14,ink)
@@ -78,21 +78,21 @@ function stage(p,time,{narrow,L,font}){
    })
   })
   text(L('E의 절단점','Cut sites in E'),18,132,13,teal,'left')
-  text(L('겹친 조각','Fragments'),18,196,13,blue,'left')
-  text(L('피크별 절단점 수','Peak entries count cut sites'),166,254,14,ink)
+  text(L('E와 겹친 조각','Fragments'),18,196,13,blue,'left')
+  text(L('두 핵 모두 절단점은 2개','Peak entries count cut sites'),166,254,14,ink)
  },sim)
 
 
 }
-const cues=[["한 핵에서 얻은 조각 위에 피크 E의 시작과 끝을 표시했다.","Mark both boundaries of peak E over fragments from one nucleus."],
-["한 조각의 두 끝이 피크 안에 들어오면 그 조각에서 절단점 두 곳을 센다.","With both ends inside E, a single fragment contributes two cut sites."],
-["다른 핵에서는 두 조각이 서로 반대쪽에서 E에 걸쳤다고 하자.","Suppose two fragments overlap E from opposite sides in another nucleus."],
-["각 조각에서 한쪽 끝만 E에 포함되므로 절단점 수는 2개다.","Each fragment contributes one end within E. Again the count is two."],
-["표의 피크 행에는 두 핵에 모두 2가 적힌다. 조각의 수를 알려면 양 끝을 다시 짝지어야 한다.","Both peak entries are two. Count fragments by tracking which ends belong together."]]
+const cues=[["핵 1에서 얻은 DNA 조각과 피크 E를 같은 염색체 좌표에 표시했다.","Mark both boundaries of peak E over fragments from one nucleus."],
+["DNA 조각 1개의 양 끝이 E 안에 있다. 이 조각에서 센 절단점은 2개다.","With both ends inside E, a single fragment contributes two cut sites."],
+["핵 2에서는 DNA 조각 2개가 E에 걸쳐 있다고 하자. 하나는 왼쪽에서, 다른 하나는 오른쪽에서 E와 겹친다.","Suppose two fragments overlap E from opposite sides in another nucleus."],
+["두 조각 모두 한쪽 끝만 E 안에 있다. 절단점은 모두 2개다.","Each fragment contributes one end within E. Again the count is two."],
+["피크 E에 해당하는 행에는 두 핵 모두 2로 표시된다. 조각 수는 핵 1에서 1개, 핵 2에서 2개다.","Both peak entries are two. Count fragments by tracking which ends belong together."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["한 조각의 양 끝이 피크에 포함될 때와 서로 다른 두 조각에서 한쪽 끝씩 포함될 때 절단점 수는 모두 2개다. 두 절단점이 같은 조각에서 유래했는지 확인하려면 read 쌍의 정보를 대조해야 한다.","Two cut sites in a peak can come from one fragment with both ends inside or two fragments with one end each inside."])
+ alt:({L})=>L(...["핵 1에서는 DNA 조각 1개의 양 끝이, 핵 2에서는 조각 2개의 한쪽 끝씩이 피크 E 안에 있다. 두 핵에서 모두 절단점은 2개다.","Two cut sites in a peak can come from one fragment with both ends inside or two fragments with one end each inside."])
 })
 })()
 </script>
