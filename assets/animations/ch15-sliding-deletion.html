@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6 bp 결실의 세 가지 정렬</title></head>
+<body>
+<noscript><img src="ch15-sliding-deletion.png" alt="6 bp 결실의 세 가지 정렬" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const ref='TACGTCCAAGTTTG',read='TACGTTTG',gap=ref.length-read.length,first=101,offset=3
+   const start=M+(N?68:113),w=(R-start)/ref.length,bw=Math.min(w-3,30),pos=i=>start+(i+.5)*w
+   const ri=(r,j)=>j+(j>=offset+r?gap:0),readX=j=>pos(j+gap/2)
+   const y0=88,readY=311,rows=[143,196,249],scan=Math.floor(ease(0,read.length,21,26.8))
+   const compare=ph(0,2.5),ending=ph(26.5,29),active=(j)=>t>=21&&j===scan
+   const block=(s,y,n,col)=>txt(s,M,y,n,col,'left',start-M-6)
+   block(L('참조','Ref'),y0,12,gray)
+   block('Read',readY,12,teal)
+   const repeated=[offset,offset+gap]
+   for(const k of repeated){
+    const x=pos(k)-w*.48
+    fade(compare,()=>stroke(x,y0+17,x+w*1.96*compare,y0+17,teal,2.7))
+   }
+   for(let i=0;i<ref.length;i++){
+    const j=i-offset
+    const lit=(t<4&&i>=offset&&i<offset+2&&compare>.4)||(t<4&&j>=gap&&j<gap+2&&compare>.8)||
+      (t>=9&&t<15&&(j===0||j===gap))||(t>=15&&t<21&&(j===1||j===gap+1))
+    base(ref[i],pos(i),y0,bw,22,lit)
+    if(i===0||i===ref.length-1)txt(first+i,pos(i),63,11,gray)
+    if(repeated.includes(i))txt((first+i)+'–'+(first+i+1),pos(i+.5),63,11,gray)
+   }
+   for(let j=0;j<read.length;j++){
+    const lit=(t>=4&&t<9&&(j===3||j===4))||(t>=9&&t<15&&j===3)||(t>=15&&t<21&&j===4)||active(j)
+    base(read[j],readX(j),readY,bw,22,lit)
+   }
+   for(const [r,y] of rows.entries()){
+    const prev=r?rows[r-1]:readY,time=[4,9,15][r]
+    const down=ph(time,time+1.6),move=r?ph(time+1.7,time+4.7):1
+    if(!down)continue
+    const switchIndex=offset+r-1,p=offset+r-1+move,py=mix(prev,y,down)
+    const a=first+offset+r
+    fade(down*move,()=>block(a+'–'+(a+gap-1),y,11,gray))
+    const skipX=pos(p)-w*.45
+    fade(r?down:ph(4.9,5.6),()=>{
+     for(let j=0;j<gap;j++){
+      const x=pos(p+j)
+      stroke(x-w*.25,py,x+w*.25,py,gray,1.7)
+     }
+     stroke(skipX,py+14,skipX+w*(gap-.1),py+14,coral,1.7)
+     for(const dx of [0,w*(gap-.1)])stroke(skipX+dx,py+14,skipX+dx,py+10,coral,1.7)
+    })
+    for(let j=0;j<read.length;j++){
+     const old=r?pos(ri(r-1,j)):readX(j),x=pos(ri(r,j))
+     const flying=r&&j===switchIndex
+     const px=mix(old,x,flying?move:down),arc=flying?Math.sin(Math.PI*move)*24:0
+     const lit=(flying&&move<1)||(r===0&&t<9&&(j===3||j===4))||active(j)
+     fade(down,()=>base(read[j],px,py-arc,bw,22,lit))
+    }
+    fade(ending,()=>{
+     const j=3,mid=pos(ri(r,j)),last=pos(ri(r,j+1))
+     for(const x of [mid,last])stroke(x-w*.43,y+15,x+w*.43,y+15,teal,2.6)
+    })
+   }
+   fade(ph(21,22),()=>{
+    const a=readX(0)-w*.46
+    stroke(a,328,a+(read.length-.08)*w*ph(21,26.8),328,teal,2.2)
+   })
+
+   g.restore()
+  }
+ })
+})(["6 bp 결실의 세 가지 정렬","Three alignments for a 6 bp deletion"], [
+ [
+  0,
+  "참조의 101번부터 114번 사이에서 여덟 염기 TACGTTTG를 읽었다고 해 보자.",
+  "Suppose the read between reference positions 101 and 114 is TACGTTTG."
+ ],
+ [
+  4,
+  "참조의 104번부터 109번까지 여섯 칸을 비우면 read의 G와 T가 110번과 111번에 맞는다.",
+  "Leave a gap at positions 104–109. G and T in the read align to 110 and 111."
+ ],
+ [
+  9,
+  "같은 G를 104번에 맞춰 보자. 갭이 한 칸 오른쪽으로 옮겨 간다.",
+  "Move the same G to position 104. The gap shifts one base to the right."
+ ],
+ [
+  15,
+  "이제 111번에 맞췄던 T를 105번에 맞춘다. 갭은 106번에서 시작한다.",
+  "Move T from 111 to 105. The gap now starts at 106."
+ ],
+ [
+  21,
+  "각 줄에서 짧은 선을 건너뛰고 염기만 읽는다. 세 줄에서 같은 순서로 같은 염기가 나온다.",
+  "Read each row without the dashes. All three rows give the same bases in the same order."
+ ],
+ [
+  26,
+  "두 곳에 공통으로 있는 GT 때문에 결실의 길이를 알아도 세 위치 중 어느 곳에서 끊어졌는지 구별할 수 없다.",
+  "The two copies of GT leave three possible positions for a deletion of the same length."
+ ]
+])
+</script>
+</body></html>

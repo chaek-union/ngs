@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1,000 bp 결실을 찾는 네 방법</title></head>
+<body>
+<noscript><img src="ch15-four-methods.png" alt="1,000 bp 결실을 찾는 네 방법" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const X=M+(N?76:137),w=(R-X)/3,left=X+w,right=R-w,mid=(left+right)/2
+   const cols=[blue,violet,green],x=i=>X+i*w
+   const gap=2001-1000-1,del=gap.toLocaleString('en-US')
+   function label(s,y,start){
+     const current=t>=start&&t<start+6
+     fade(ph(start-.35,start+.4),()=>txt(s,M,y,12,current?teal:gray,'left',X-M-6,current?750:600))
+   }
+   txt(L('참조','Reference'),M,73,12,gray,'left',X-M-5)
+   for(let i=0;i<3;i++){
+     shape(x(i),62,w,22,cols[i],2)
+     txt(['A','B','C'][i],x(i+.5),73,13,white)
+   }
+   for(const p of [left,right])stroke(p,85,p,281,'#b9cfcd',1,[3,4])
+   txt('1,000',left-4,94,11,blue,'right');txt('2,001',right+4,94,11,green,'left')
+   for(const y of [148,190,236])stroke(M,y,R,y,fog,1.3)
+   label(L('리드 깊이','Depth'),125,4)
+   label(L('페어드엔드','Read pair'),169,10)
+   label(L('분할 정렬','Split read'),213,16)
+   label(L('조립','Assembly'),260,22)
+   const loss=ph(.5,3.7)
+   fade(1-ph(4,5),()=>{
+     for(const i of [0,2]){
+       const p=x(i)+(i?-.5:.5)*w*loss
+       shape(p,113,w,19,cols[i]+'27',3,cols[i]);txt('ABC'[i],p+w/2,122,12)
+     }
+     fade(1-loss,()=>{shape(left,113+14*loss,w,19,violet,3);txt('B',mid,122+14*loss,12,white)})
+   })
+   const depths=[32,15,28],d=ph(4.6,9)
+   fade(ph(4.5,5.5),()=>{
+     for(const [i,value] of depths.entries()){
+       const count=Math.round(value*d)
+       shape(x(i)+3,143-count*1.18,w-6,count*1.18,cols[i]+'35',2)
+       stroke(x(i)+3,143-count*1.18,x(i+1)-3,143-count*1.18,cols[i],2)
+       fade(ph(7.6,9),()=>txt(count+'×',x(i+.5),134,13,ink))
+     }
+   })
+   const p=ph(11,14.4),a=X+w*(1-p)/2,z=R-w*(1-p)/2
+   fade(ph(10,11),()=>{
+     stroke(a,170,z,170,gray,1,[3,3])
+     arrow(a,a+w*.75,170,blue,6);arrow(z,z-w*.75,170,green,6)
+     fade(1-ph(11,12),()=>txt('400 bp',mid,159,11,teal))
+     fade(ph(13.5,15),()=>{shape(left+1,157,w-2,26,white,2);txt('r42',mid,161,11,gray);txt((400+gap).toLocaleString('en-US')+' bp',mid,178,12,teal,'center',w-3)})
+   })
+   const q=ph(17,21),endA=mid-q*w/2,startC=mid+q*w/2
+   fade(ph(16,17),()=>{
+     stroke(endA,213,startC,213,gray,1.5,[3,4])
+     shape(endA-w*.4,205,w*.4,16,blue,3);shape(startC,205,w*.35,16,green,3)
+     base('G',endA-11,213,18,22,q<1);base('T',startC+11,213,18,22,q<1)
+     fade(ph(19.5,21),()=>{
+       txt('80 bp',endA-w*.4-4,213,11,blue,'right',w*.6-6)
+       txt('70 bp',startC+w*.35+4,213,11,green,'left',w*.65-6)
+       shape(mid-19,204,38,18,white,2);txt('r73',mid,213,12,gray)
+     })
+   })
+   const unit=w/200
+   for(let i=0;i<5;i++){
+     const s=22+i*.7,k=ph(s,s+1.6),b=i*60,first=Math.min(150,Math.max(0,200-b))
+     const u=mix(i%2?X:R-150*unit,mid+(b-200)*unit,k),y=mix(244+i*8,259,ph(26,27.4))
+     fade(k*(1-ph(26.5,27.8)),()=>{shape(u,y,first*unit,5,blue,1);shape(u+first*unit,y,(150-first)*unit,5,green,1)})
+   }
+   fade(ph(26.5,27.8),()=>{
+     shape(mid-w,249,w,22,blue,3);shape(mid,249,190*unit,22,green,3)
+     txt('200',mid-.65*w,260,12,white);txt('190',mid+.61*w,260,12,white)
+     base('G',mid-11,260,18,22);base('T',mid+11,260,18,22)
+     stroke(left,229,mid-11,246,blue,1.3,[2,3]);stroke(right,229,mid+11,246,green,1.3,[2,3])
+   })
+   foot(t<4?L('표본 한쪽에서 B가 빠진 경우','B is absent from one copy'):t<10?L('B의 깊이   15 / 30 = ½','Depth in B   15 / 30 = ½'):t<16?'r42    1,400 − 400 = '+del+' bp':t<22?'r73    2,001 − 1,000 − 1 = '+del+' bp':L('조립 서열   200 + 190 = 390 bp','Contig   200 + 190 = 390 bp'))
+
+   g.restore()
+  }
+ })
+})(["1,000 bp 결실을 찾는 네 방법","Four ways to detect a 1,000 bp deletion"], [
+ [
+  0,
+  "두 염색체 중 하나에서 B가 빠졌다고 해 보자. 참조에서 B는 1,001번부터 2,000번까지다.",
+  "Suppose one chromosome lacks B, which spans positions 1,001–2,000 on the reference."
+ ],
+ [
+  4,
+  "각 구간에서 1,000 bp씩 비교하니 B의 깊이는 양옆 평균의 절반이다. 고르게 읽혔다면 B가 한 개 남은 셈이다.",
+  "Across equal 1 kb windows, B has half the depth of its flanks. Uniform sampling would suggest one copy."
+ ],
+ [
+  10,
+  "양옆 200 bp씩을 확대해 r42를 맞춘다. 400 bp 조각의 두 끝이 참조에서 1,400 bp에 걸친다.",
+  "Zoom in on 200 bp on each side. The ends of r42, a 400 bp fragment, span 1,400 bp on the reference."
+ ],
+ [
+  16,
+  "r73의 80번째 G와 81번째 T가 참조에서 1,000번과 2,001번에 맞는다.",
+  "Adjacent bases G and T in r73 map to 1,000 and 2,001 on the reference."
+ ],
+ [
+  22,
+  "다섯 read를 이으면 G까지 200개와 T부터 190개를 복원한다. 조립한 서열에서도 G와 T가 붙어 있다.",
+  "Five overlapping reads recover 200 bases ending at G and 190 starting at T. The contig joins G to T."
+ ]
+])
+</script>
+</body></html>

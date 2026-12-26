@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>염색체의 끝을 맞바꾸면 생기는 두 연결</title></head>
+<body>
+<noscript><img src="ch15-reciprocal-joins.png" alt="염색체의 끝을 맞바꾸면 생기는 두 연결" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(function create(title,cues) {
+ const { clamp, mix, phase }=motion
+ const ink='#26383a', teal='#2d6a6a', gray='#50696a', fog='#e9eeee', white='#fff'
+ const green='#3a8e80', blue='#5c7eb2', ochre='#d69614', coral='#d66a54', violet='#9670a8', gold='#ffcd48'
+ const dna={A:green,C:blue,G:ochre,T:coral}
+ const cue=t=>cues.filter(a=>a[0]<=t).at(-1)
+ conceptAnimation({
+  seconds:30, size:({narrow})=>[narrow?350:722,350], setup(){},
+  alt:({L})=>L(...title)+'. '+cues.map(([,a,b])=>L(a,b)).join(' '),
+  caption(t,{L}){const [,a,b]=cue(t);return L(a,b)},
+  paint(g,t,{narrow:N,L,font}) {
+   const W=N?350:722, H=350, M=N?23:40, R=W-M,C=W/2,D=R-M
+   const ph=(a,b)=>phase(t,a,b), ease=(a,b,x,y)=>mix(a,b,ph(x,y))
+   function fade(opacity,fn){if(opacity<=0)return;g.save();g.globalAlpha*=clamp(opacity);fn();g.restore()}
+   function stroke(x,y,a,b,col=ink,w=1,dash=[]){
+    g.beginPath();g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=w;g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.setLineDash([])
+   }
+   function shape(x,y,w,h,col,r=4,edge='',width=1.2){
+    if(w<=0||h<=0)return
+    g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));g.fillStyle=col;g.fill()
+    if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke()}
+   }
+   function dot(x,y,r,col,edge='',w=1){
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()
+    if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
+   }
+   function txt(s,x,y,size=14,col=ink,align='center',width=D,bold=600){
+    g.textBaseline='middle';g.textAlign=align;g.font=bold+' '+(size+(N?0:2))+'px '+font
+    g.fillStyle=col;g.fillText(String(s),x,y+.5,width)
+   }
+   function bracket(x,a,y,label,dir=1,col=gray){
+    stroke(x,y,a,y,col,1.1);for(let i of [x,a])stroke(i,y,i,y-dir*5,col,1.1)
+    txt(label,(x+a)/2,y+dir*13,12,col)
+   }
+   function arrow(x,a,y,col,w=4){
+    if(Math.abs(x-a)<2)return
+    const gap=Math.sign(a-x)*Math.min(8,Math.abs(x-a)*.5)
+    stroke(x,y,a-gap,y,col,w)
+    g.fillStyle=col;g.beginPath();g.moveTo(a,y);g.lineTo(a-gap,y-w*1.25);g.lineTo(a-gap,y+w*1.25);g.fill()
+   }
+   function base(char,x,y,w=24,h=23,active=false){
+    const col=dna[char]||teal
+    if(active)shape(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+    shape(x-w/2,y-h/2,w,h,white,4);shape(x-w/2,y-h/2,w,h,col+'30',4,col,1.6)
+    txt(char,x,y,Math.max(11,Math.min(16,h*.62)),ink,'center',w-2,700)
+   }
+   function cell(x,y,r,col,ang=0){
+    g.save();g.translate(x,y);g.rotate(ang)
+    const wash=g.createRadialGradient(-.3*r,-.3*r,1,0,0,r)
+    wash.addColorStop(0,white);wash.addColorStop(1,col+'44')
+    g.beginPath()
+    for(let k=0;k<=70;k++){const a=k*Math.PI/35,d=r*(1+.045*Math.sin(a*3)+.046*Math.cos(a*5));g.lineTo(d*Math.cos(a),d*.92*Math.sin(a))}
+    g.closePath();g.fillStyle=wash;g.fill();g.strokeStyle=col;g.lineWidth=1.6;g.stroke()
+    dot(-r*.12,-r*.13,r*.38,col+'66',col,1);dot(-r*.16,-r*.09,r*.11,col+'b0')
+    g.restore()
+   }
+   function foot(s){
+    shape(17,294,W-34,42,'#edf5f4',8)
+    txt(s,C,315,14,teal,'center',W-48,700)
+   }
+   g.save()
+   g.lineCap=g.lineJoin='round'
+   g.fillStyle=fog;g.fillRect(0,0,W,H)
+   g.save();g.shadowColor='#223c3e28';g.shadowBlur=6;g.shadowOffsetY=2;shape(7,6,W-14,H-12,white,11);g.restore()
+   txt(L(...title),M,29,15,ink,'left',D-(N?67:130),720)
+   txt(L('가상 예','Illustration'),R,29,11,gray,'right',N?62:100,500)
+   stroke(M,48,R,48,fog,2);stroke(M,48,M+D*clamp(t/28),48,teal,2)
+
+   const origin=M+(N?37:59),span=R-origin,cut=origin+.47*span,end=span*.53,ys=[104,165],yr=[250,311]
+   const shift=ph(4.3,8.6),lift=Math.sin(Math.PI*shift),detach=ph(2.7,4.3)-ph(8.6,10)
+   const sec=span*.038*detach,tail=(end-sec)*.54*lift**2,colors=[blue,violet,green,ochre,coral]
+   // Ideograms retain the constriction of each proximal arm throughout the exchange.
+   function arm(x,y,w,id,proximal,terminal){
+    const col=colors[id],c=x+.39*w
+    g.save();g.beginPath()
+    if(proximal){
+     g.moveTo(x+10,y-10);g.lineTo(c-9,y-10)
+     g.bezierCurveTo(c-2,y-10,c-4,y-3,c,y-3);g.bezierCurveTo(c+4,y-3,c+2,y-10,c+9,y-10)
+     g.lineTo(x+w,y-10);g.lineTo(x+w,y+10);g.lineTo(c+9,y+10)
+     g.bezierCurveTo(c+2,y+10,c+4,y+3,c,y+3);g.bezierCurveTo(c-4,y+3,c-2,y+10,c-9,y+10)
+     g.lineTo(x+10,y+10);g.arc(x+10,y,10,Math.PI/2,Math.PI*1.5)
+    }else g.roundRect(x,y-10,w,20,[0,terminal?10:0,terminal?10:0,0])
+    g.clip();shape(x,y-10,w,20,col,0)
+    for(const [frac,scale] of [[.04,.07],[.15,.028],[.26,.06],[.77,.025],[.87,.07]])
+     shape(x+frac*w,y-10,w*scale,20,ink+'32',0)
+    stroke(x,y-7,x+w,y-7,'#ffffff4c',2)
+    g.restore()
+    txt('ABCDE'[id],x+w*(proximal ? .66 : .53),y,13,id===3?ink:white)
+   }
+   const cuts=ph(1.5,2.7)-ph(3.8,4.5)
+   txt(L('표본','Sample'),M,64,12,gray,'left')
+   txt(L('참조','Reference'),M,209,12,gray,'left')
+   for(const i of [0,1]){
+    const id=i?3:0,y=ys[i],r=yr[i]
+    txt(i?'chr8':'chr1',M,y,11,gray,'left');txt(i?'chr8':'chr1',M,r,11,gray,'left')
+    arm(origin-sec,y,cut-origin,id,true,false)
+    arm(origin,r,cut-origin,id,true,false)
+    fade(cuts,()=>stroke(cut,y-17,cut,y+17,coral,2,[4,3]))
+    const distal=(x,Y,w)=>{
+     if(i)arm(x,Y,w,4,false,true)
+     else{arm(x,Y,w*.56,1,false,false);arm(x+w*.56,Y,w*.44,2,false,true)}
+    }
+    distal(cut,r,end)
+    // Foreshorten the two arms in transit so neither hides the other.
+    distal(cut+sec+(i?0:tail),mix(y,ys[1-i],shift),end-sec-tail)
+   }
+   // The two ends of one fragment travel together to different reference rows.
+   for(const i of [0,1]){
+    const start=i?18:9.5,read=ph(start,start+3),map=ph(start+3.5,start+7.5),color=i?coral:teal
+    const y=ys[i]-20,name=i?'D–B':'A–E',out=span*.171,inside=span*.038
+    fade(read,()=>{
+     stroke(cut-out,y-7,cut+out,y-7,color,1.2)
+     for(const s of [-1,1])stroke(cut+s*out,y-7,cut+s*out,y-4,color,1.2)
+     txt(name,cut-out-8,y,12,color,'right')
+    })
+    for(const s of [-1,1]){
+     const x=cut+s*out,a=cut+s*inside,r=yr[s<0?i:1-i]-20
+     arrow(x,mix(x,a,read),y,color,4)
+     if(map>0){
+      const dest=mix(y,r,map),bend=s*span*.09*Math.sin(Math.PI*map)
+      fade(4*map*(1-map),()=>arrow(x+bend,a+bend,dest,white,7))
+      arrow(x+bend,a+bend,dest,color,4)
+     }
+     fade(map,()=>txt(name,x+s*7,r,12,color,s<0?'right':'left'))
+    }
+   }
+   fade(ph(26,28.5),()=>{
+    const h=cut+end*.56
+    for(const y of [ys[1],yr[0]])stroke(cut+1,y+14,h-1,y+14,violet,2)
+    txt(L('B 한 사본','One copy of B'),R,209,12,violet,'right')
+   })
+
+   g.restore()
+  }
+ })
+})(["염색체의 끝을 맞바꾸면 생기는 두 연결","Two joins after a reciprocal exchange"], [
+ [
+  0,
+  "1번 염색체에는 A, B, C가 있고 8번 염색체에는 D, E가 있다고 해 보자.",
+  "Suppose chromosome 1 carries A, B and C, and chromosome 8 carries D and E."
+ ],
+ [
+  4,
+  "A 뒤와 D 뒤에서 끊어진 두 염색체가 끝부분을 맞바꾼다. B와 C는 함께 움직인다.",
+  "The chromosomes break after A and D and exchange their ends. B stays next to C."
+ ],
+ [
+  9,
+  "한쪽에서는 A와 E가 이웃한다. 이 연결을 사이에 둔 한 조각의 양 끝을 읽는다.",
+  "A and E are now neighbors. Read the ends of one fragment spanning this junction."
+ ],
+ [
+  13,
+  "두 read는 참조에서 1번의 A와 8번의 E에 맞는다. 이 쌍만으로는 B가 어디로 갔는지 알 수 없다.",
+  "These reads map to A on chromosome 1 and E on chromosome 8. This pair alone cannot tell us where B went."
+ ],
+ [
+  18,
+  "다른 염색체에서 D와 B를 잇는 조각의 양 끝을 읽는다.",
+  "On the other chromosome, read the ends of a second fragment spanning D and B."
+ ],
+ [
+  22,
+  "둘째 쌍은 참조에서 8번의 D와 1번의 B에 맞는다.",
+  "The second pair maps to D on chromosome 8 and B on chromosome 1."
+ ],
+ [
+  26,
+  "두 쌍은 서로 다른 연결을 지지한다. 염색체의 끝을 모두 맞바꾸더라도 B의 개수는 그대로다.",
+  "The two pairs support different joins. A complete exchange leaves the copy count of B unchanged."
+ ]
+])
+</script>
+</body></html>
