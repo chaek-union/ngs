@@ -88,6 +88,12 @@ CCT가 2곳에 있고 양옆의 서열은 두 곳을 구별할 수 있을 만큼
 
 후보 1에서 오른쪽 끝의 GA와 TC를 맞바꾸면 후보 2가 된다. `AACCT`와 `GCCT`를 각각 `CCTGA`와 `CCTTC` 중 어느 쪽과 짝지었는지만 다르다. 네 read가 조립 결과에 빠짐없이 들어 있는지만 확인하면 두 후보를 구별할 수 없다.
 
+<div hidden>
+
+\clearpage
+
+</div>
+
 각 read를 점 하나로 표시하고 한 read의 끝과 다른 read의 시작이 겹치면 앞의 점에서 뒤의 점으로 화살표를 그린다. 이런 그래프를 중첩 그래프(overlap graph)라고 한다. 3개 이상의 염기가 겹칠 때만 점을 이으면 `AACCT`에서 나가는 화살표가 2개다. `GCCT`에서도 같은 두 점으로 화살표가 나간다.
 
 <iframe src="../assets/animations/ch11-overlap-v2.html" title="CCT 다음에 올 염기를 결정하는 단서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
