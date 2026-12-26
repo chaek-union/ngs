@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD Rhapsody와 10x Chromium에서 역전사가 일어나는 곳</title>
+</head>
+<body>
+<noscript><img src="ch07-bd-chromium.png" width="100%" alt="BD는 mRNA가 붙은 비드를 모아 역전사하고 10x는 각 물방울 안에서 역전사한 뒤 cDNA를 모은다."></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const cues = [
+    [0, "두 세포가 유전자 X에서 똑같은 mRNA를 만들었다고 해 보자. 위쪽 비드의 프라이머에는 ‘가’, 아래쪽에는 ‘나’라는 바코드가 있다.", "Suppose two cells make identical X transcripts. The primers carry barcode 1 above and barcode 2 below."],
+    [5, "세포가 터지면서 mRNA가 나온다. 오른쪽에서는 젤 비드도 녹아 프라이머가 물방울 안으로 풀려난다.", "The cells break open and release mRNA. On the right, the gel beads dissolve and release their primers into the droplets."],
+    [10, "양쪽 모두 mRNA의 꼬리가 프라이머에 붙는다. 왼쪽의 프라이머는 비드에 고정돼 있다.", "On both sides, the mRNA tail binds to a primer. On the left, the primer stays attached to the bead."],
+    [14, "왼쪽에서는 두 웰의 비드를 한 튜브에 모은다. 비드에 붙은 mRNA도 함께 옮겨 간다.", "On the left, the beads from both wells go into one tube. Each bead carries its captured mRNA with it."],
+    [17, "오른쪽에서는 물방울마다 역전사가 일어난다. 역전사 효소가 지나간 자리에 초록색 cDNA가 남는다.", "On the right, reverse transcriptase extends the primers inside separate droplets. The new cDNA is shown in green."],
+    [21, "왼쪽에서는 한 튜브에 모인 두 비드 위에서 역전사가 일어난다. 오른쪽에서는 역전사가 끝나야 방울을 깬다.", "On the left, reverse transcription takes place on the beads in one tube. On the right, the droplets are broken after reverse transcription."],
+    [26, "두 방식 모두 X를 복사한 cDNA 한 가닥에는 ‘가’가, 다른 가닥에는 ‘나’가 들어 있다. 이 바코드로 두 세포에서 나온 X를 구별한다.", "In both methods, one cDNA copy of X carries barcode 1 and the other carries barcode 2. The two copies can now be assigned to different cells."]
+  ]
+  const size = ({ narrow }) => narrow ? [350, 352] : [722, 372]
+  const ink = '#26383a', teal = '#2d6a6a', rna = '#8a529d', dna = '#137265'
+  const primer = '#536574'
+  const blue = '#40679e', orange = '#b84c36', light = '#e9eeee', paper = '#ffffff'
+  const tau = 2 * Math.PI
+
+  function paint(g, t, view) {
+    const { narrow, L, font } = view
+    const [w,h] = size(view), center = narrow ? 182 : 192, scale = narrow ? 0.96 : 1.06
+    const interval = (a,b) => phase(t,a,b)
+    const burst = interval(5,8), dissolve = interval(5.3,9.3), bind = interval(8.8,12.4)
+    const pooledBD = interval(14,16.9), pooledGEM = interval(21.6,24.5)
+    const writtenBD = interval(21,25.6), writtenGEM = interval(17,20.6)
+    const finish = interval(26,27.6)
+    g.save()
+    g.lineCap = g.lineJoin = 'round'
+    function at(x,y,s,opacity,fn) {
+      if (opacity <= 0) return
+      g.save(); g.globalAlpha *= opacity
+      g.translate(x,y); g.scale(s,s)
+      fn()
+      g.restore()
+    }
+    function text(str,x,y,px,color=ink,bold=600,align='center') {
+      g.fillStyle = color; g.font = bold+' '+px+'px '+font
+      g.textBaseline = 'middle'; g.textAlign = align
+      g.fillText(str,x,y)
+    }
+    function path(fill,stroke,width=1) {
+      if (fill) { g.fillStyle = fill; g.fill() }
+      if (stroke) { g.strokeStyle = stroke; g.lineWidth = width; g.stroke() }
+    }
+    function circle(x,y,r,fill,stroke,width) {
+      g.beginPath(); g.arc(x,y,r,0,tau); path(fill,stroke,width)
+    }
+    function rect(x,y,b,d,r,fill,stroke,width) {
+      g.beginPath(); g.roundRect(x,y,b,d,r); path(fill,stroke,width)
+    }
+    function line(x,y,u,v,color,width=1) {
+      g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); path(null,color,width)
+    }
+    function wash(x,y,r,outer,inner=paper) {
+      const a = g.createRadialGradient(x-r*.32,y-r*.45,0,x,y,r)
+      a.addColorStop(0,inner); a.addColorStop(1,outer)
+      return a
+    }
+
+    // Cross-section of a fixed well. The lip stays put while the bead rises.
+    function well() {
+      g.beginPath()
+      g.moveTo(-65,-33); g.lineTo(-56,-33); g.lineTo(-51,16)
+      g.bezierCurveTo(-49,33,-34,36,0,36)
+      g.bezierCurveTo(34,36,49,33,51,16)
+      g.lineTo(56,-33); g.lineTo(65,-33)
+      path('#e3f3f3','#88a2a6',8)
+      path(null,'#cadbdc',5)
+      g.beginPath(); g.moveTo(-52,-28); g.quadraticCurveTo(0,-22,52,-28)
+      path(null,'#8bbeb9',1.6)
+      line(-67,-36,-55,-36,teal,1.6); line(55,-36,67,-36,teal,1.6)
+    }
+    function droplet() {
+      circle(0,0,53,wash(0,0,53,'#d1ecee'),'#559896',1.6)
+      circle(0,0,50.5,null,paper,1.5)
+      g.beginPath(); g.arc(0,0,45,3.72,4.5); path(null,paper,5)
+      g.beginPath(); g.arc(0,0,47,.64,1.07); path(null,'#95c8cc',2)
+    }
+    function tube() {
+      g.beginPath(); g.moveTo(-69,-99); g.lineTo(-66,55)
+      g.quadraticCurveTo(-66,63,-58,69); g.lineTo(-10,106)
+      g.quadraticCurveTo(0,113,10,106); g.lineTo(58,69)
+      g.quadraticCurveTo(66,63,66,55); g.lineTo(69,-99)
+      path('#f4fafa','#789598',2.2)
+      g.save(); g.clip()
+      const liquid = g.createLinearGradient(-66,0,66,0)
+      liquid.addColorStop(0,'#c5e4e6'); liquid.addColorStop(.55,'#ebf8f9'); liquid.addColorStop(1,'#c9e5e8')
+      g.beginPath(); g.moveTo(-69,-66); g.quadraticCurveTo(0,-58,69,-66)
+      g.lineTo(69,115); g.lineTo(-69,115); g.closePath(); path(liquid,'#77aeb0',1.5)
+      line(-62,-90,-60,57,paper,3)
+      for(let i=0;i<7;i++) line(64,-83+22*i,i%2===0?54:59,-83+22*i,'#83a9aa',1.3)
+      g.restore()
+      rect(-74,-104,148,9,4,'#e4f0ef','#789598',1.8)
+      line(-66,-101,66,-101,paper,2)
+    }
+    function cell(x,y,breakup) {
+      at(x,y,1+breakup*.22,1-breakup,()=>{
+        circle(0,0,16,wash(0,0,16,'#91c9b3','#ecf7e8'),'#347c6f',1.4)
+        circle(0,0,14.4,null,paper,.9)
+        circle(-3,-3,7.3,'#82b4ae','#33786c',1.15)
+        circle(-5,-5,2.7,'#4a9189')
+        for(const [u,v] of [[4,-10],[9,-6],[11,-2],[-11,4],[-8,7]]) circle(u,v,1,'#519487')
+      })
+    }
+    // The short radial strands and the enlarged primer share the bead barcode.
+    function bead(x,y,c,loss) {
+      at(x,y,1,1-loss,()=>{
+        const radius = 14-5*loss
+        circle(0,0,radius,wash(0,0,radius,c),c,1.2)
+        circle(-4,-6,2.8,paper)
+        g.beginPath(); g.arc(0,0,radius-2,.25,1.32); path(null,c,1.5)
+      })
+      for(let j=1;j<12;j++) {
+        const a = tau*j/12
+        const d = 14+loss*(7+4*Math.sin(j))
+        at(x+Math.cos(a)*d,y+Math.sin(a)*d,1,1-loss*loss,()=>{
+          g.rotate(a+loss*j*.5)
+          line(0,0,6,0,c,1.9); line(6,0,9,0,primer,1.1); line(9,0,10,-2,primer,1.1)
+        })
+      }
+    }
+    function tag(x,y,i) {
+      const c = i ? orange : blue
+      rect(x-8.7,y-8.4,17.4,17,4,c)
+      text(i ? L('나','2') : L('가','1'),x,y+.5,12,paper,700)
+    }
+    function strand(i,bd,pool,made) {
+      const dir = i ? 1 : -1, loss = bd ? 0 : dissolve
+      const fromY = dir*59
+      const y = mix(fromY,dir*34+4,pool)-(bd?23:0)*Math.sin(Math.PI*pool)
+      const beadX = bd ? -29 : -27, cellX = bd ? 32 : 31
+      const c = i ? orange : blue
+      // Barcode at the base of the primer. The 3' end points towards the template.
+      const px = bd ? -5 : mix(-3,-28,loss)
+      const py = bd ? 0 : -14*Math.sin(Math.PI*loss)
+      const end = bd ? 46 : 39
+      const tail = px+11, tip = tail+12
+      at(0,y,1,1,()=>{
+        cell(cellX,0,burst)
+        bead(beadX,0,c,loss)
+        line(px-10,py,px+9,py,c,2.5)
+        line(px+9,py,mix(11,tip,burst),py,primer,2.5)
+        tag(px,py,i)
+        // Unfold one transcript from the cell, pair the tail, then extend cDNA.
+        const straight = interval(5.5,10.6)
+        const x0 = mix(cellX-6,tail,straight), x1 = mix(cellX+8,end,straight)
+        const base = mix(8,-15,burst)+7*bind
+        const wave = (k)=>base+Math.sin(k*Math.PI*3.6)*mix(2.3,3.4,straight)*(1-bind)
+        for(let k=0;k<=11;k++) {
+          const x = tail+(end-tail)*k/11
+          if (x>tip+(end-tip)*made+.1) break
+          at(x,0,1,bind*bind,()=>line(0,-7,0,-1,'#6b9891',1.35))
+        }
+        g.beginPath()
+        for(let k=0;k<=48;k++) {
+          const x = mix(x0,x1,k/48), v = wave(k/48)
+          if(k) g.lineTo(x,v); else g.moveTo(x,v)
+        }
+        path(null,rna,2.7)
+        const head = mix(tip,end,made)
+        if(made>0) line(tip,0,head,0,dna,3.2)
+        if(made>0 && made<1) {
+          circle(head,-4,7,'#ffcd48','#bf8e2c',1.1)
+          circle(head+1,-4,2.8,dna)
+        }
+        at(0,0,1,interval(10.4,12.4),()=>text('X',(tip+end)/2,base-10,13,rna,700))
+      })
+    }
+    function leaders(bd) {
+      const show = 1-interval(4.5,5.4)
+      at(0,-59,1,show,()=>{
+        const x = bd ? 29 : 27
+        for(const side of [-1,1]) {
+          const from = side===1 ? 31 : x
+          g.beginPath(); g.moveTo(side*(from+6),-17); g.lineTo(side*(from+18),-40); g.lineTo(side*82,-40)
+          path(null,'#6d918c',1.2)
+          text(side===1 ? L('세포','Cell') : bd ? L('비드','Bead') : L('젤 비드','Gel bead'),side*88,-40,13,ink,500,side===1?'left':'right')
+        }
+      })
+      at(0,0,1,finish,()=>{
+        const px = bd ? -5 : -28
+        line(px,-21,px,-4,'#698688',1.1)
+        line(px,-4,-79,-4,'#698688',1.1)
+        text(L('바코드','Barcode'),-84,-4,13,ink,500,'right')
+        line(39,-38,82,-53,'#698688',1.1)
+        text('mRNA',87,-53,13,rna,600,'left')
+        line(37,-30,82,-13,'#698688',1.1)
+        text('cDNA',87,-13,13,dna,600,'left')
+      })
+    }
+    function title(bd) {
+      if (t<5) return bd ? L('마이크로웰','Microwells') : L('기름 속 물방울','Droplets in oil')
+      if (t<10) return bd ? L('비드에 고정된 프라이머','Bead-bound primers') : L('풀려난 프라이머','Released primers')
+      if (t<14) return bd ? L('비드에 붙은 mRNA','mRNA on beads') : L('방울 안의 mRNA','mRNA in droplets')
+      if (t<21) return bd ? L('비드 회수','Pooling beads') : t<17 ? L('분리된 두 방울','Separate droplets') : L('방울 안에서 역전사','RT in each droplet')
+      if (t<26) return bd ? L('비드 위에서 역전사','RT on beads') : L('cDNA 회수','Pooling cDNA')
+      return bd ? L('비드를 모은 뒤 역전사','RT after pooling beads') : L('방울을 깨기 전 역전사','RT before pooling cDNA')
+    }
+    g.fillStyle=light; g.fillRect(0,0,w,h)
+    g.save(); g.shadowColor='rgba(27,59,64,.14)'; g.shadowOffsetY=2; g.shadowBlur=5
+    rect(5,5,w-10,h-10,8,paper)
+    g.restore()
+    line(w/2,15,w/2,h-42,'#cfdddd',1.1)
+    for(const bd of [true,false]) {
+      const cx = w*(bd ? .25 : .75)+(narrow?(bd?2:-2):0)
+      const pool = bd ? pooledBD : pooledGEM
+      text(bd?'BD Rhapsody':'10x Chromium',cx,25,narrow?15:19,ink,700)
+      text(title(bd),cx,49,narrow?12:15,teal,600)
+      at(cx,center,scale,1,()=>{
+        at(0,0,1,1-pool,()=>{
+          for(const dir of [-1,1]) {
+            at(0,dir*59+(bd ? 13*pool : 0),bd ? 1 : 1+.08*pool,1,bd ? well : droplet)
+          }
+        })
+        at(0,0,1,phase(pool,.34,1),tube)
+        for(let i=0;i<2;i++) strand(i,bd,pool,bd?writtenBD:writtenGEM)
+        if (!narrow) leaders(bd)
+      })
+    }
+    line(16,h-40,w-16,h-40,'#d6e2e0')
+    at(w/2,h-22,1,1,()=>{
+      const f = narrow ? 11.6 : 14, x = narrow ? -148 : -237
+      tag(x,0,0); tag(x+20,0,1)
+      text(L('바코드','Barcode'),x+32,1,f,ink,500,'left')
+      const entries = [[rna,'mRNA'],[primer,L('프라이머','Primer')],[dna,'cDNA']]
+      entries.forEach(([color,name],i)=>{
+        const u = narrow ? [-61,9,91][i] : [-91,31,165][i]
+        line(u,0,u+(narrow?13:21),0,color,3)
+        text(name,u+(narrow?17:27),1,f,ink,500,'left')
+      })
+    })
+    g.restore()
+  }
+  conceptAnimation({
+    seconds:32, size, setup(){}, paint,
+    caption(t,{L}) {
+      const [,ko,en] = cues.filter(([start])=>start<=t).pop()
+      return L(ko,en)
+    },
+    alt: ({L}) => L('왼쪽의 BD Rhapsody에서는 웰에서 mRNA가 붙은 비드를 모아 역전사한다. 오른쪽의 10x Chromium에서는 젤 비드가 녹고 물방울마다 역전사가 끝난 뒤 cDNA를 모은다.', 'Left, BD Rhapsody pools beads carrying mRNA from separate wells before reverse transcription. Right, 10x Chromium gel beads dissolve. Reverse transcription takes place in separate droplets before cDNA is pooled.')
+  })
+})()
+</script>
+</body>
+</html>
