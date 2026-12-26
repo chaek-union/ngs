@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHARE-seq에서 비오틴으로 cDNA를 분리하는 원리</title>
+</head>
+<body>
+<noscript><img src="ch25-share-biotin.png" alt="같은 바코드가 붙은 두 분자 중 비오틴이 달린 cDNA가 스트렙타비딘 비드에 결합한다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues = [
+    [0,6,"한 핵에서 나온 두 분자에 7, 18, 42번 표지가 붙었다고 해 보자. 이 조합은 두 분자가 어느 핵에서 왔는지를 알려 준다.","Suppose both molecules carry tags 7, 18 and 42. The combination links the molecules to the same nucleus."],
+    [6,12,"역전사에 쓴 프라이머에는 비오틴이 달려 있었다. 그 프라이머는 cDNA의 일부로 남아 있다.","The primer used for reverse transcription carried biotin. That primer remains part of the cDNA."],
+    [12,18,"비드 표면의 단백질인 스트렙타비딘에는 비오틴이 들어갈 자리가 있다.","Streptavidin is a protein on the bead surface. It has a pocket that accommodates biotin."],
+    [18,24,"비오틴이 그 자리에서 강한 비공유 결합을 이룬다. 비드가 움직이면 cDNA도 함께 움직인다.","Biotin binds tightly through noncovalent interactions. The cDNA now moves with the bead."],
+    [24,31,"비오틴이 없는 유전체 DNA 조각은 용액에 남는다. 따로 모은 두 분자에서 같은 바코드 조합을 읽을 수 있다.","The genomic DNA fragment lacks biotin and stays in solution. The same barcode combination can be read from both molecules."]
+  ]
+  const {phase, mix} = motion
+  const tags=[7,18,42]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,626]:[722,324],
+    setup(){},
+    alt:({L})=>L("비오틴이 달린 cDNA는 비드 표면의 스트렙타비딘에 붙고, 유전체 DNA 조각은 용액에 남는다. 양쪽의 바코드 조합은 그대로다.","Biotin on the cDNA binds streptavidin on a bead. The genomic DNA stays in solution. The tags persist on both molecules."),
+    caption(t,{L}){const row=cues.find(r=>t<r[1])||cues[4];return L(row[2],row[3])},
+    paint(c,t,{narrow,L,font}){
+      const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',green='#3a8e80',plum='#9670a8',gold='#ffcd48',lineGray='#d6e4e3'
+      const P=(a,b)=>phase(t,a,b)
+      const fade=(a,draw)=>{if(a<=0)return;c.save();c.globalAlpha*=a;draw();c.restore()}
+      const text=(s,x,y,n=14,color=ink,anchor='center',weight=600)=>{
+        c.font=weight+' '+n+'px '+font;c.textBaseline='middle';c.textAlign=anchor;c.fillStyle=color;c.fillText(s,x,y)
+      }
+      const rect=(x,y,w,h,r,color)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+      const path=(pts,color,w=2)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+      const line=(x,y,u,v,col,w)=>path([[x,y],[u,v]],col,w)
+      const circle=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+      const card=(i,title,draw)=>{
+        c.save();c.translate(narrow?7:15+354*i,narrow?8+310*i:11)
+        c.save();c.shadowColor='#183b3922';c.shadowBlur=6;c.shadowOffsetY=2;rect(0,0,336,300,12,'white');c.restore()
+        text(title,18,24,16,teal,'left',700)
+        line(18,44,318,44,lineGray,1.1)
+        draw();c.restore()
+      }
+      function insert(y,cdna){
+        const color=cdna?plum:green
+        const point=(i,d)=>[23+i,y+(cdna?5:8)*Math.sin(i*Math.PI/29)*d]
+        if(!cdna){
+          for(let i=3;i<87;i+=5)path([point(i,-1),point(i,1)],'#7eb3ab',2)
+          path(Array.from({length:88},(_,i)=>point(i,-1)),'#94c8c0',3.8)
+        }else{
+          for(let i=3;i<86;i+=6){const [x,v]=point(i,1);line(x,v,x,v+7,plum+'99',2.3)}
+        }
+        path(Array.from({length:88},(_,i)=>point(i,1)),color,4.7)
+        line(110,y,137,y,color,4.7)
+        text(cdna?'cDNA':L('유전체 DNA','Genomic DNA'),22,y-27,14,cdna?'#77528b':teal,'left')
+      }
+      const violet='#77528b',red='#b85040',rust='#d66a54'
+      const dock=P(15.2,19.2), split=P(20.5,25), pulse=P(5.3,6.1)-P(11.6,12.3)
+      function tagged(y,cdna){
+        insert(y,cdna)
+        const glow=P(1.4,2.4)-P(4.6,5.5)+P(25.3,26.4)-P(28.8,30.6)
+        tags.forEach((n,i)=>{
+          const x=144+i*56
+          fade(glow,()=>rect(x+3,y-27,38,22,11,'#ffedb1'))
+          line(x-4,y,x+46,y,blue,5.4)
+          line(x-7,y,x-2,y,teal,5.4)
+          for(let q=0;q<4;q++)line(x+5+q*11,y,x+5+q*11,y+5,blue,2.3)
+          text(String(n),x+22,y-16,16,ink,'center',700)
+        })
+      }
+      // Two fused rings identify the biotin tag in both views.
+      function biotin(x,y,scale){
+        c.save();c.translate(x,y);c.scale(scale,scale)
+        const points=[[-10,-14],[2,-17],[11,-7],[6,4],[-7,4],[-13,14],[-2,22],[9,15]]
+        for(const ring of [[0,1,2,3,4],[4,3,7,6,5]]){
+          c.beginPath()
+          ring.forEach((j,i)=>i?c.lineTo(...points[j]):c.moveTo(...points[j]))
+          c.closePath();c.fillStyle='#f9dcd4';c.fill();c.strokeStyle=red;c.lineWidth=2.7;c.stroke()
+        }
+        c.restore()
+      }
+      function subunit(col,d){
+        c.beginPath()
+        c.moveTo(d[0],d[1])
+        for(let j=2;j<d.length;j+=6)c.bezierCurveTo(...d.slice(j,j+6))
+        c.closePath();c.fillStyle=col;c.fill()
+        c.strokeStyle='#456a6a';c.lineWidth=1.5;c.stroke()
+      }
+      // Enlarged section of one binding pocket, with the protein fixed to a bead.
+      function pocket(x,y,scale){
+        c.save();c.translate(x,y);c.scale(scale,scale)
+        subunit('#a6c7bd',[-8,33,-33,10,-59,13,-69,33,-81,57,-63,84,-44,80,-18,74,-21,96,-3,82,10,72,9,46,-8,33])
+        subunit('#d4e7e0',[2,38,23,16,67,11,70,44,74,65,60,78,39,74,27,72,22,90,3,81,-11,74,-14,55,2,38])
+        subunit('#78a9a1',[-16,-12,-32,-33,-63,-11,-65,8,-68,32,-57,45,-38,41,-19,36,-6,61,2,40,5,32,-3,26,-9,21,-17,15,-16,4,-16,-12])
+        subunit('#b7d6d1',[14,-12,32,-24,57,-17,63,2,72,24,50,52,28,41,17,36,11,55,2,40,-2,32,3,29,10,21,18,12,16,0,14,-12])
+        c.restore()
+      }
+      function bead(cx,cy,r){
+        const g=c.createRadialGradient(cx-r*.23,cy-r*.91,0,cx,cy,r*1.05)
+        g.addColorStop(0,'#eef4fb');g.addColorStop(1,'#bad0e7')
+        circle(cx,cy,r,g);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2)
+        c.strokeStyle='#7494b5';c.lineWidth=1.8;c.stroke()
+      }
+      const clip=()=>{c.beginPath();c.roundRect(1,45,334,254,[0,0,11,11]);c.clip()}
+      c.save();c.lineCap=c.lineJoin='round';rect(0,0,722,626,0,'#e9eeee')
+      card(0,L('같은 표지를 받은 두 분자','Molecules with the same tags'),()=>{
+        clip()
+        const y1=mix(101,88,split), y2=176+33*split
+        const bx=123+61*(1-P(9.7,15.5)), by=y2+20+61*(1-P(11.1,15.2))+34*(1-dock)
+        // The cDNA follows the bead only after binding.
+        tagged(y1,false);tagged(y2,true)
+        fade(P(9.6,12),()=>{
+          bead(bx,by+23+132,132)
+          pocket(bx,by,.34)
+          for(const sign of [-1,1]){
+            c.save();c.translate(bx+sign*51,by+12);c.rotate(sign*.35)
+            pocket(0,0,.29);c.restore()
+          }
+          fade(P(12.5,14),()=>text(L('비드','Bead'),bx,by+45,14,'#395e82'))
+        })
+        line(123,y2,123,y2+15,rust,2.4)
+        fade(pulse,()=>circle(123,y2+20,13,'#ffedb1'))
+        biotin(123,y2+20,.36)
+        fade(P(5,6)-P(14,15),()=>{
+          text(L('비오틴','Biotin'),148,y2+20,13,red,'left')
+          line(131,y2+20,143,y2+20,red,1)
+        })
+        fade(P(23,24.8),()=>{
+          text(L('용액에 남은 DNA','DNA in solution'),315,118,13,teal,'right')
+          line(18,142,317,142,lineGray,1)
+          text(L('비드에 붙은 cDNA','Bead-bound cDNA'),315,246,13,violet,'right')
+        })
+      })
+      card(1,L('비오틴과 스트렙타비딘','Biotin and streptavidin'),()=>{
+        clip()
+        const q=1-dock, bx=142, by=153+41*q
+        const y=153-30*q,x=bx-36*(1-P(13.2,16.7))
+        fade(P(9,12),()=>{
+          bead(bx,by+80+231,231)
+          pocket(bx,by,1)
+          text(L('비드','Bead'),bx,by+99,15,'#395e82')
+          path([[bx+50,by+22],[bx+78,by+39],[310,by+39]],teal,1.2)
+          text(L('스트렙타비딘','Streptavidin'),310,by+28,13,teal,'right')
+        })
+        const baseY=80
+        text(L('cDNA의 프라이머 부분','Primer region of the cDNA'),18,62,13,violet,'left')
+        line(24,baseY,233,baseY,plum,6)
+        line(234,baseY,309,baseY,blue,6)
+        for(let i=0;i<20;i++)line(26+i*14,baseY,26+i*14,baseY+7,i<15?plum:blue,2.5)
+        path([[106,baseY],[106,91],[x-11, y-24],[x-10,y-14]],red,2.6)
+        fade(pulse,()=>circle(x,y,26,'#ffedb1'))
+        biotin(x,y,1)
+        text(L('비오틴','Biotin'),310,109,14,red,'right')
+        path([[x+11,y-9],[218,109],[L(257,260),109]],red,1.2)
+        const glow=P(17.8,18.9)-P(21,22.6)
+        fade(glow,()=>{
+          c.strokeStyle='#cf9d1e';c.lineWidth=2.5;c.beginPath();c.arc(bx,by+3,31,0,Math.PI*2);c.stroke()
+        })
+        fade(P(24.2,25.5),()=>text(L('비오틴의 비공유 결합','Noncovalent binding of biotin'),168,278,14,teal))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

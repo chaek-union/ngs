@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tn5가 두 가닥에 어댑터를 연결하는 자리</title>
+</head>
+<body>
+<noscript><img src="ch25-strand-transfer.png" alt="Tn5가 두 가닥에 어댑터를 연결하는 자리" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const cues = [
+    [0,"Tn5가 결합한 DNA의 두 가닥은 서로 반대 방향으로 뻗는다. 짧은 세로선 하나는 염기쌍 하나다.","The DNA strands bound by Tn5 run in opposite directions. Each rung represents one base pair."],
+    [5,"두 가닥에서 반응할 자리가 9 bp 어긋나 있다. 위 가닥의 인산 하나를 확대해 보자.","The two sites are offset by 9 bp. Look at one phosphate in the upper strand."],
+    [10,"어댑터 가닥의 3′ 수산기가 표적 DNA의 인산에 다가간다.","The 3′ hydroxyl on the adapter strand approaches a phosphate in the target DNA."],
+    [16,"인산과 원래 가닥의 3′ 산소 사이가 끊어지면서 어댑터의 산소가 그 인산에 연결된다.","The bond to the original 3′ oxygen breaks as the adapter oxygen bonds to the same phosphate."],
+    [22,"반대 가닥에도 같은 반응이 일어난다. 두 자리의 간격은 한 번의 삽입에서 생긴다.","The same reaction occurs on the other strand. The offset comes from a single insertion event."],
+    [27,"각 가닥에서 표적 DNA 쪽의 5′ 인산과 어댑터 쪽의 3′ 산소가 이어졌다.","Each transferred strand now joins the 3′ oxygen of an adapter to a target 5′ phosphate."]
+  ]
+  conceptAnimation({
+    seconds: 32,
+    size: ({narrow}) => narrow ? [350, 627] : [722, 319],
+    setup() {},
+    alt: ({L}) => L(...["표적 DNA의 두 가닥에서 서로 9 bp 떨어진 인산에 어댑터 가닥의 3′ 끝이 연결된다.","An adapter strand joins each target strand at sites offset by 9 bp."]),
+    caption(t,{L}) { return L(...cues.filter(a=>a[0]<=t).pop().slice(1)) },
+    paint(c,t,{narrow,L,font}) {
+      const {mix,phase,clamp}=motion, p=(a,b)=>phase(t,a,b)
+      const ink='#26383a', dim='#526b6b', teal='#2d6a6a', dna='#2f8275', rna='#c95e47', cdna='#86589a', blue='#4a70a9', gold='#ffcd48'
+      const line=(x,y,X,Y,col,w=2)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+      const box=(x,y,w,h,r,col)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=col;c.fill()}
+      const label=(s,x,y,b=14,col=ink,weight=600,align='center')=>{c.font=weight+' '+b+'px '+font;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
+      const fade=(k,fn)=>{if(k<=0)return;c.save();c.globalAlpha*=clamp(k);fn();c.restore()}
+      const round=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+      const P=(x,y,txt='P')=>{round(x,y,13,'#fcebc4');label(txt,x,y,14,'#704f0b',700)}
+      const sugar=(x,y,col)=>{
+        c.beginPath()
+        ;[[-20,-3],[-5,-18],[19,-10],[16,13],[-10,17]].forEach(([a,b],i)=>i?c.lineTo(x+a,y+b):c.moveTo(x+a,y+b))
+        c.closePath();c.fillStyle=col+'22';c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke()
+        label(L('당','Sugar'),x,y+1,11,col,700)
+      }
+      const panel=(idx,title,draw)=>{
+        c.save();c.translate(narrow?6:10+idx*357,narrow?7+idx*310:8)
+        c.save();c.shadowColor='#1b3c3920';c.shadowBlur=6;c.shadowOffsetY=2
+        box(0,0,338,303,13,'white');c.restore()
+        label(title,169,25,16,teal,720)
+        draw();c.restore()
+      }
+      c.lineCap=c.lineJoin='round'
+      box(0,0,722,627,0,'#e9eeee')
+      const bind=p(9,16.6), join=p(16.6,17.5), split=p(16.6,21)
+      panel(0,L('Tn5가 만난 두 가닥','Two target strands'),()=>{
+        const step=14, start=50, count=17, stagger=9, a=start+4*step,b=a+step*stagger,end=start+count*step
+        const y=136,Y=183
+        fade(p(3,5),()=>{
+          box(a,y-5,b-a,Y-y+10,4,'#fff6d9')
+          line(a,62,b,62,dim,1.5); [a,b].forEach(x=>line(x,56,x,68,dim,1.5))
+          label(stagger+' bp',(a+b)/2,50,14,ink,700)
+          c.save(); c.setLineDash([2,5]); line(a,71,a,y-5,dim,1);line(b,71,b,Y-4,dim,1);c.restore()
+        })
+        const d=split*28
+        for(let i=0;i<count;i++){
+          const x=start+(i+.5)*step
+          line(x,y+(x<a?d:0),x,Y-(x>b?d:0),x>a&&x<b?'#70ada2':'#9ebfb8',2)
+        }
+        const strand=(x,X,z,sign)=>{
+          line(x,z,X,z,dna,5)
+          line(sign===1?start:end,z+d*sign,sign===1?a-4*split:b+4*split,z+d*sign,dna,5)
+          label('5′',sign===1?32:305,z+d*sign,13,teal)
+          label('3′',sign===1?305:32,z,13,teal)
+        }
+        strand(a,end,y,1);strand(start,b,Y,-1)
+        ;[[a,y,1],[b,Y,-1]].forEach(([x,z,sign])=>{
+          fade(p(3,6)*(1-join),()=>round(x,z,10,gold))
+          const dx=x-sign*13*(1-bind),dy=z-sign*43*(1-bind)
+          fade(p(7.5,10),()=>{
+            line(dx-sign*46,dy,dx-sign*3,dy,blue,5)
+            for(let j=0;j<5;j++) line(dx-sign*(5+9*j),dy,dx-sign*(5+9*j),dy-7*sign,blue,2)
+            label(L('어댑터','Adapter'),dx-21*sign,dy-21*sign,12,blue)
+          })
+          fade(p(4,6),()=>round(x,z,4,ink))
+        })
+        label(L('한 번의 삽입에서 바뀌는 두 자리','Two sites in one insertion'),169,266,14,ink)
+        label(L('세로선 하나가 염기쌍 하나다','One rung represents one base pair'),169,286,12,dim)
+      })
+      panel(1,L('표적 DNA의 인산 하나','One target phosphate'),()=>{
+        const x=164,y=162, u=107-split*24,v=y+split*48
+        line(177,y,239,y,dna,3);label('5′',224,146,12,teal)
+        sugar(258,y,dna);line(278,y,307,y,dna,3)
+        label(L('표적 DNA','Target DNA'),262,125,13,teal)
+        line(u-36,v,u-12,v,dna,3)
+        sugar(u-54,v,dna);label('3′',u-24,v-15,12,teal)
+        fade(1-join,()=>line(118,y,151,y,dna,3))
+        label(split>.35?'OH':'O',u,v,15,teal,700)
+        fade(p(4,6)*(1-split),()=>round(x,y,23,'#ffcd485e'))
+        P(x,y)
+        const h=74+bind*51
+        fade(p(6,9),()=>{
+          line(42,h,68,h,blue,3);sugar(88,h,blue)
+          line(106,h,129,h,blue,3);label('3′',120,h-14,12,blue)
+          label(L('어댑터 가닥','Adapter strand'),92,h-29,13,blue)
+          label(join>.1?'O':'OH',142,h,15,blue,700)
+          fade(join,()=>line(148,h+8,157,y-12,blue,3.5))
+        })
+        fade(p(21,23),()=>label(L('새 결합','New bond'),202,98,13,blue))
+        fade(p(21,23),()=>line(185,109,157,135,blue,1.5))
+        label(L('P는 인산의 인 원자다','P denotes the phosphorus atom'),169,263,13,dim)
+        label(L('반응에 참여하는 결합만 표시했다','Only the reacting bonds are shown'),169,284,12,dim)
+      })
+    }
+  })
+})()
+</script>
+</body>
+</html>
