@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>피크 최댓값의 파일 좌표와 화면 좌표</title>
+<title>피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이</title>
 </head>
 <body>
-<noscript><img src="ch22-summit.png" alt="피크 시작점에서 신호가 가장 높은 염기까지 거리는 73 bp다. 첫 염기를 0번으로 세는 파일에서는 이 염기의 좌표가 1,073이고 1번으로 세는 화면에서는 1,074다." style="width:100%"></noscript>
+<noscript><img src="ch22-summit-v2.png" alt="피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -49,7 +49,7 @@ function stage(p,time,{narrow,L,font}){
  const start=1000,end=1200,offset=73,len=end-start,x=i=>30+272*i/len
  const q=k(0,5),s=k(11,16)
  const fmt=v=>v.toLocaleString('en-US')
- paper(0,L('피크의 시작과 끝','Peak interval'),()=>{
+ paper(0,L('피크 구간과 꼭대기까지의 거리','Peak interval'),()=>{
   for(let i=0;i<len;i++){
    const h=7+102*Math.exp(-.5*((i-offset)/(i<offset?23:38))**2)
    box(x(i),183-h*q,1.4,h*q,blue,0)
@@ -63,10 +63,10 @@ function stage(p,time,{narrow,L,font}){
    text(Math.round(offset*s),x(offset/2),58,12,teal)
   })
  },sim)
- paper(1,L('같은 꼭대기의 위치','Same summit'),()=>{
+ paper(1,L('피크 꼭대기의 염기 번호','Same summit'),()=>{
   ;[0,1].forEach(i=>{
    let y=104+105*i
-   text(i?L('1부터 센 화면','One-based display'):'narrowPeak',24,y-37,14,ink,'left')
+   text(i?L('화면에서 첫 염기를 1번으로 셀 때','One-based display'):'narrowPeak',24,y-37,14,ink,'left')
    line(x(0),y,x(len),y,pale,5)
    const f=k(16+6*i,20+6*i)
    fade(f,()=>{
@@ -79,15 +79,15 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["정렬한 조각들이 1,000에서 1,200 사이에 모여 피크를 이루었다고 하자.","Suppose aligned fragments give a peak between 1,000 and 1,200."],
-["첫 염기를 0으로 세는 파일에서 1,200은 구간 밖에 있다. 전체 길이는 200개 염기다.","In the zero-based file, 1,200 lies just outside the interval. Its length is 200 bases."],
-["시작점에서 신호가 집중된 쪽으로 73개 염기만큼 이동하면 꼭대기에 닿는다.","Move 73 bases from the start to reach the summit."],
-["파일의 시작값 1,000에 73을 더하면 1,073이다.","In the file, the start of 1,000 plus 73 gives 1,073."],
-["첫 염기를 1로 표시하면 꼭대기에는 1,074가 적힌다. 같은 염기를 가리킨다.","With one-based labels, the same base is numbered 1,074."]]
+const cues=[["피크 파일에서는 염색체의 첫 염기를 0번으로 센다. 이 피크의 시작 좌표는 1,000이고 끝 좌표는 1,200이다.","Suppose aligned fragments give a peak between 1,000 and 1,200."],
+["피크는 1,000번 염기부터 시작하고 1,200번 염기는 포함하지 않으므로 길이는 200 bp다.","In the zero-based file, 1,200 lies just outside the interval. Its length is 200 bases."],
+["마지막 열의 73은 피크의 첫 염기에서 꼭대기까지의 거리로 단위는 bp다.","Move 73 bases from the start to reach the summit."],
+["파일에서 피크 꼭대기의 좌표는 시작 좌표 1,000에 73을 더한 1,073이다.","In the file, the start of 1,000 plus 73 gives 1,073."],
+["염색체의 첫 염기를 1번으로 세면 같은 피크는 1,001번에서 시작하고 꼭대기는 1,074번이다.","With one-based labels, the same base is numbered 1,074."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["피크 시작점에서 신호가 가장 높은 염기까지 거리는 73 bp다. 첫 염기를 0번으로 세는 파일에서는 이 염기의 좌표가 1,073이고 1번으로 세는 화면에서는 1,074다.","The summit is 73 bases from the start of the peak. It has position 1,073 in zero-based coordinates and 1,074 in one-based coordinates."])
+ alt:({L})=>L(...["피크가 시작하는 염기에서 꼭대기까지의 거리는 73 bp다. 염색체의 첫 염기를 0번으로 세면 꼭대기는 1,073번이고 1번으로 세면 같은 염기가 1,074번이다.","The summit is 73 bases from the start of the peak. It has position 1,073 in zero-based coordinates and 1,074 in one-based coordinates."])
 })
 })()
 </script>

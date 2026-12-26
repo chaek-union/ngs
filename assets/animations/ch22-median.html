@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이웃한 세 구간의 중앙값으로 나타낸 피크 모양</title>
+</head>
+<body>
+<noscript><img src="ch22-median.png" alt="이웃한 세 구간의 중앙값으로 나타낸 피크 모양" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues = [
+  [0, "다섯 구간의 신호가 9, 9, 1, 8, 8이라면 셋째 구간에서만 신호가 약하다.", "Suppose the signal drops to 1 only in the third of five equal bins."],
+  [7, "처음 세 구간의 신호를 작은 수부터 나열하면 1, 9, 9다. 둘째 구간에 중앙값 9를 표시한다.", "Sorting the first three values gives 1, 9, 9. The median at bin 2 is 9."],
+  [14, "둘째부터 넷째 구간까지의 신호는 9, 1, 8이다. 셋째 구간에 중앙값 8을 표시한다.", "Shift by one bin. The median of 9, 1 and 8 replaces the value of 1 in bin 3."],
+  [22, "넷째 구간에도 중앙값 8을 표시하면 셋째 구간과 신호의 높이가 같아진다.", "The median at bin 4 is also 8, so the dip between the two peaks disappears."]
+]
+conceptAnimation({
+ seconds: 30,
+ size: ({narrow})=>narrow?[350,614]:[722,318],
+ setup(){},
+ alt: ({L})=>L(...["다섯 구간의 신호가 9, 9, 1, 8, 8인 모의 자료다. 이웃한 세 구간을 한 구간씩 옮겨 가며 중앙값을 구하면 둘째부터 넷째 구간까지의 신호는 9, 8, 8이다.", "The simulated values are 9, 9, 1, 8 and 8. A sliding median over three bins gives 9, 8 and 8 for the three interior bins."]),
+ caption(t,{L}) {
+   const [,ko,en]=cues.filter(([s])=>s<=t).pop()
+   return L(ko,en)
+ },
+ paint(c,t,{narrow,L,font}){
+   const {phase,mix}=motion,k=(a,b)=>phase(t,a,b)
+   const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8'
+   const gold='#ffcd48',pale='#dce9e8',white='#fff',sim=L('모의 자료','Simulated data')
+   const range=n=>Array.from({length:n},(_,i)=>i)
+   function part(a,fn){if(a<=0)return;c.save();c.globalAlpha*=a;fn();c.restore()}
+   function label(s,x,y,size=14,col=ink,align='center',weight=600){
+     c.fillStyle=col;c.font=weight+' '+size+'px '+font
+     c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y+0.5)
+   }
+   function line(x,y,u,v,col=teal,w=1.5,dash=[]){
+     c.beginPath();c.setLineDash(dash);c.moveTo(x,y);c.lineTo(u,v)
+     c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=2){
+     if(w<=0||h<=0)return
+     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=col;c.fill()
+   }
+   function dot(x,y,r,col,outline=white){
+     c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()
+     c.lineWidth=1.5;c.strokeStyle=outline;c.stroke()
+   }
+   function panel(i,title,tag,fn){
+     c.save();c.translate(narrow?9:20+350*i,narrow?10+302*i:13)
+     c.save();c.shadowColor='#20404428';c.shadowBlur=8;c.shadowOffsetY=2
+     rect(0,0,332,292,white,9);c.restore()
+     label(title,16,24,16,teal,'left',700);label(tag,316,24,12,gray,'right',500)
+     line(16,43,316,43,pale,1.3)
+     fn()
+     c.restore()
+   }
+   c.save();c.lineJoin=c.lineCap='round'
+   c.fillStyle='#e9eeee';c.fillRect(0,0,722,614)
+
+   const raw=[9,9,1,8,8],x=i=>67+i*54,y=v=>215-v*14
+   const center=2-k(6,8)+k(13.5,15.3)+k(21.5,23.3)-k(27,28.5)
+   const spread=k(6,8),results=[9,16,24]
+   const triple=i=>raw.slice(i,i+3).sort((a,b)=>a-b)
+   const axes=()=>{
+     label(L('신호','Signal'),19,61,12,gray,'left')
+     for(const v of [0,4,8]){
+       label(v,29,y(v),12,gray,'right')
+       line(39,y(v),309,y(v),v?pale:gray,1.1)
+     }
+     for(let i=0;i<5;i++)label(i+1,x(i),232,13,gray)
+   }
+   panel(0,L('구간별 신호','Signal by bin'),sim,()=>{
+     const a=x(center)-23-spread*54,b=x(center)+23+spread*54
+     rect(a,67,b-a,148,'#fff4ce',4)
+     axes()
+     raw.forEach((v,i)=>{
+       const h=k(.1+i*.45,1.9+i*.45)
+       rect(x(i)-18,y(v*h),36,14*v*h,i===2?red:blue)
+       part(h,()=>label(v,x(i),y(v)-13,16))
+     })
+     for(const edge of [a,b])line(edge,67,edge,215,'#c49424',1.5)
+     const j=t<6?null:t<14?0:t<22||t>=27.7?1:2
+     if(j===null)label(L('셋째 구간의 신호는 1이다.','Bin 3 has a value of 1.'),166,264,15)
+     else {
+       label(L('작은 수부터','Sorted'),113,264,13,gray,'right')
+       const move=k(results[j]-1,results[j]+.9)
+       const ranked=range(3).sort((a,b)=>raw[j+a]-raw[j+b])
+       for(let i=0;i<3;i++){
+         const rank=ranked.indexOf(i),u=mix(148+50*i,148+50*rank,move)
+         const v=264-Math.sin(move*Math.PI)*14*Math.sign(i-rank)
+         part(move,()=>{if(rank===1)rect(u-14,v-12,28,24,gold,5)})
+         label(raw[j+i],u,v,16)
+       }
+     }
+   })
+   panel(1,L('이웃한 세 구간의 중앙값','Median of three bins'),sim,()=>{
+     axes()
+     for(let i=0;i<5;i++){
+       const v=raw[i],u=x(i)
+       rect(u-18,y(v),36,14*v,'#eef2f5')
+       line(u-18,y(v),u+18,y(v),i===2?red:blue,2,[4,3])
+       if(i===0||i===4)continue
+       const s=results[i-1],a=k(s+1,s+3.4),m=triple(i-1)[1]
+       part(a,()=>{
+         rect(u-15,y(m*a),30,14*m*a,mint)
+         label(m,u,y(m)-13,16,teal)
+         if(i===2)line(u-18,y(v),u+18,y(v),red,2.6,[4,3])
+       })
+     }
+     part(1-k(13,15),()=>label(L('첫째와 다섯째 구간은 중앙값을 구하지 않음','Edge bins excluded'),166,264,14,gray))
+     part(k(16,18),()=>label(L('점선은 원래 신호','Original value'),19,264,13,gray,'left'));part(k(16,18),()=>label(L('셋째 구간    1 → 8','Bin 3    1 → 8'),312,264,16,teal,'right'))
+   })
+   c.restore()
+ }
+})
+})()
+</script>
+</body>
+</html>

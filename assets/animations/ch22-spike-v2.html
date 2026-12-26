@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>전체 ChIP 조각 수와 외부 염색질을 기준으로 한 비교</title>
+<title>구간 X에서 회수한 DNA 조각 수와 스파이크인 조각 수의 비</title>
 </head>
 <body>
-<noscript><img src="ch22-spike.png" alt="두 번째 표본에서 구간 X의 조각 수와 전체 조각 수가 모두 절반으로 줄어 X의 비율은 10%로 일정하다. 두 표본에서 각각 100개씩 얻은 외부 염색질 조각 수로 나누면 X의 상대량은 1에서 0.5로 줄어든다." style="width:100%"></noscript>
+<noscript><img src="ch22-spike-v2.png" alt="구간 X에서 회수한 DNA 조각 수와 스파이크인 조각 수의 비" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -47,7 +47,7 @@ function stage(p,time,{narrow,L,font}){
 
 
  const ex=100,ct=[100,50],other=[900,450]
- paper(0,L('표본의 조각 수','Fragment counts'),()=>{
+ paper(0,L('면역침강으로 회수한 DNA 조각 수','Fragment counts'),()=>{
   ;[0,1].forEach(i=>{
    const y=85+i*98,prog=k(0+5*i,5+5*i),n=ct[i]+other[i]
    text(L('표본 ','Sample ')+(i+1),20,y-21,13,ink,'left')
@@ -58,15 +58,15 @@ function stage(p,time,{narrow,L,font}){
    }
    fade(k(17+i,19+i),()=>{
     for(let j=0;j<ex/10;j++)box(20+j*11.55,y+37,9,5,plum,1)
-    text(L('외부 기준 ','Spike-in ')+ex,312,y+39,13,plum,'right')
+    text(L('스파이크인 ','Spike-in ')+ex,312,y+39,13,plum,'right')
    })
   })
-  text(L('선 하나에 10조각','10 fragments per dash'),166,259,13,gray)
+  text(L('가로선 하나는 DNA 조각 10개','10 fragments per dash'),166,259,13,gray)
  },sim)
- paper(1,L('X의 비교 기준','Denominator for X'),()=>{
+ paper(1,L('분모에 따른 구간 X의 조각 수 비율','Denominator for X'),()=>{
   for(let j=0;j<2;j++){
    const y=65+j*108,pr=k(10+j*11,15+j*11)
-   text(j?L('외부 기준','Spike-in'):L('표본 전체','All sample fragments'),20,y,14,j?plum:blue,'left')
+   text(j?L('스파이크인 조각 수로 나눈 비','Spike-in'):L('원래 표본의 전체 조각 중 X의 비율','All sample fragments'),20,y,14,j?plum:blue,'left')
    for(let i=0;i<2;i++){
     const total=j?ex:ct[i]+other[i],v=ct[i]/total,r=y+29+31*i
     text(i+1,22,r,13,gray)
@@ -78,15 +78,15 @@ function stage(p,time,{narrow,L,font}){
 
 
 }
-const cues=[["첫 표본의 조각 1,000개 중 100개가 X에서 왔다고 하자.","Suppose 100 of 1,000 fragments in the first sample map to X."],
-["두 번째 표본에서 X와 나머지 유전체의 조각이 함께 절반으로 줄어든다.","Both X and the rest of the genome yield half as many fragments in sample two."],
-["각 표본 안에서 X가 차지한 몫을 비교하면 양쪽 모두 10%다.","The proportion of fragments from X is still 10% in both samples."],
-["두 표본에서 외부 염색질 조각을 각각 100개씩 얻었다.","Now suppose each sample also contains 100 fragments of external chromatin."],
-["같은 100개를 기준으로 나누면 X는 1에서 0.5로 줄어든다.","Relative to the same external count, X falls from 1 to 0.5."]]
+const cues=[["첫 표본에서 DNA 조각을 1,000개 회수했다. 구간 X에서 100개, 나머지 구간에서 900개를 얻었다.","Suppose 100 of 1,000 fragments in the first sample map to X."],
+["둘째 표본에서 모든 구간의 조각 수가 절반으로 줄면 X에서는 50개, 나머지 구간에서는 450개를 얻는다.","Both X and the rest of the genome yield half as many fragments in sample two."],
+["첫 표본에서 1,000개 중 100개, 둘째 표본에서 500개 중 50개가 X의 조각이므로 비율은 모두 10%다.","The proportion of fragments from X is still 10% in both samples."],
+["면역침강 전에 넣은 다른 종의 염색질에서도 표본마다 조각 100개씩을 회수했다고 가정한다.","Now suppose each sample also contains 100 fragments of external chromatin."],
+["X의 조각 수를 스파이크인 조각 수로 나눈 비는 첫 표본에서 1, 둘째 표본에서 0.5다.","Relative to the same external count, X falls from 1 to 0.5."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["두 번째 표본에서 구간 X의 조각 수와 전체 조각 수가 모두 절반으로 줄어 X의 비율은 10%로 일정하다. 두 표본에서 각각 100개씩 얻은 외부 염색질 조각 수로 나누면 X의 상대량은 1에서 0.5로 줄어든다.","Halving X and all other genomic fragments leaves X at 10% in both samples. With 100 external fragments in each, the ratios become 1 and 0.5."])
+ alt:({L})=>L(...["구간 X에서 회수한 DNA는 첫 표본에서 1,000개 중 100개, 둘째 표본에서 500개 중 50개로 각각 10%다. 표본마다 회수한 스파이크인 조각 100개로 X의 조각 수를 나누면 첫 표본에서는 1, 둘째 표본에서는 0.5다.","Halving X and all other genomic fragments leaves X at 10% in both samples. With 100 external fragments in each, the ratios become 1 and 0.5."])
 })
 })()
 </script>
