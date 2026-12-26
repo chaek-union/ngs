@@ -37,3 +37,7 @@
   * [27장. Olink와 근접 연장 분석법](part7/chapter27.md)
   * [28장. SomaScan과 SomaSeq의 DNA 압타머](part7/chapter28.md)
   * [29장. CITE-seq와 단일세포 단백질 측정](part7/chapter29.md)
+* 8부. 유전자 발현 조절의 실험적 검증
+  * [30장. MPRA의 원리와 실험 설계](part8/chapter30.md)
+  * [31장. 배양 세포에서의 Perturb-seq](part8/chapter31.md)
+  * [32장. 생체 내 Perturb-seq와 세포 유형별 반응](part8/chapter32.md)
