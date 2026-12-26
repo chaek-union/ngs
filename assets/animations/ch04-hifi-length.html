@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA 길이와 같은 자리를 읽은 횟수</title>
+</head>
+<body>
+<noscript><img src="ch04-hifi-length.png" alt="같은 위치를 관측한 횟수와 HiFi 및 듀플렉스의 길이별 정확도 경향" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase,clamp,mix}=motion
+  const total=150, lengths=[15,30,150], passes=lengths.map(l=>Math.floor(total/l))
+  const teal='#2d6a6a', ink='#26383a', grey='#526d70', blue='#5c7eb2', mark='#ffcd48'
+  const color={T:'#d66a54',A:'#3a8e80'}
+  const captions=[
+    [0,'팩바이오의 중합효소가 어댑터를 빼고 총 150 kb를 합성한다고 해 보자. 두 장비에서 같은 위치를 몇 번 지날까?',
+       'Suppose a PacBio polymerase copies 150 kb, excluding adapters. How often does each system visit the marked site?'],
+    [3.5,'15 kb씩 한 가닥을 읽을 때마다 한 패스다. 한 바퀴에 두 패스이므로 다섯 바퀴를 돌면 같은 자리를 열 번 본다.',
+       'Each 15 kb strand is one pass. Five laps give ten views of the site, two per lap.'],
+    [8,'DNA를 30 kb로 늘리면 다섯 패스가 된다. 나노포어에서는 가닥이 길어져도 그 자리의 T가 한 번만 지나간다.',
+       'A 30 kb insert allows five passes. In the nanopore, T still passes the sensor once on this strand.'],
+    [14,'DNA를 150 kb로 늘려 보자. 나노포어에서 처음 15 kb가 지나면 같은 가닥에 아직 135 kb가 남아 있다.',
+       'Now consider a 150 kb molecule. After 15 kb, another 135 kb remains on the same nanopore strand.'],
+    [17.5,'팩바이오에서는 150 kb를 한 번 읽으면 합성이 끝난다. 한 패스만으로는 HiFi 합의 서열을 얻지 못한다.',
+       'At 150 kb, the polymerase finishes just one pass. There is no second pass for a HiFi consensus.'],
+    [21,'실제 자료에서 판독 길이와 정확도는 어떤 관계였을까? 이번에는 나노포어에서 두 가닥을 모두 읽은 듀플렉스와 HiFi를 비교한다.',
+       'How did accuracy vary with read length in a real study? The comparison now uses HiFi and nanopore duplex reads from both strands.'],
+    [25,'HG002의 X 염색체에 정렬한 HiFi read는 길수록 품질 점수가 낮아지는 경향이 있었다.',
+       'Among HiFi reads aligned to the HG002 X chromosome, longer reads tended to have lower quality scores.'],
+    [29,'같은 자료에서 듀플렉스 read에는 뚜렷한 하락 경향이 없었다. 한 가닥만 읽은 경우의 정확도는 이 비교로 알 수 없다.',
+       'Duplex reads showed no clear decline in this study. These results do not establish accuracy for single-strand reads.']
+  ]
+  conceptAnimation({
+    seconds:34, size:({narrow})=>narrow?[350,488]:[722,495],setup(){},
+    alt:({L})=>L('팩바이오에서 총 150 kb를 합성하면 15, 30, 150 kb에서 10, 5, 1패스가 된다. 나노포어는 한 가닥의 같은 자리를 한 번 읽는다. HG002에서는 HiFi의 품질만 길이에 따라 낮아지는 경향이 있었다.',
+      'At 150 kb of synthesis, 15, 30 and 150 kb inserts yield ten, five and one passes. A nanopore reads each site once per strand. Only HiFi showed declining quality with length in the HG002 comparison.'),
+    caption(t,{L}){const a=captions.filter(v=>v[0]<=t).pop();return L(a[1],a[2])},
+    paint(c,t,{L,font,narrow:N}){
+      const W=N?350:722,H=N?488:495, margin=N?6:13, w=(W-margin*3)/2
+      const left=margin+w/2,right=W-left, mid=W/2, unit=N?12:14
+      const j=t<8?0:t<14?1:2, kb=lengths[j], max=passes[j], start=[1.1,8.5,14.6][j], stop=[7,13,20.3][j]
+      const curr=j!==2 ? clamp((t-start)/(stop-start)) :
+        .1*clamp((t-start)/.65)+.9*clamp((t-16.4)/(stop-16.4))
+      const p=curr*max, onetime=Number(curr>=.5)
+      const xpad=N?13:22
+      function box(x,y,width,height,r,fill) {
+        c.beginPath();c.roundRect(x,y,width,height,r);c.fillStyle=fill;c.fill()
+      }
+      function sheet(x,y,width,height) {
+        c.save();c.shadowBlur=9;c.shadowColor='#143c3d1c';c.shadowOffsetY=2
+        box(x,y,width,height,11,'white');c.restore()
+      }
+      function label(s,x,y,size=unit,col=ink,bold=600,align='center'){
+        c.font=bold+' '+size+'px '+font;c.fillStyle=col
+        c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)
+      }
+      function line(x,y,X,Y,col,weight=1){
+        c.strokeStyle=col;c.lineWidth=weight;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()
+      }
+      function base(b,x,y,seen){
+        box(x-9,y-10,18,20,5,seen?mark:'#eef4f4')
+        label(b,x,y+1,14,color[b],800)
+      }
+      c.fillStyle='#e9eeee';c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round'
+      label(L('계산 예시','Example'),margin+6,21,unit,teal,700,'left')
+      label('DNA   '+kb+' kb',mid,21,N?16:19,ink,750)
+      label(L('축척 생략','Not to scale'),W-margin-6,21,N?11:13,grey,550,'right')
+      sheet(margin,42,w,181);sheet(right-w/2,42,w,181)
+      label(L('팩바이오','PacBio'),left,64,N?16:19,ink,750)
+      label(L('나노포어','Nanopore'),right,64,N?16:19,ink,750)
+      label(L('총 150 kb 합성 가정','Assume 150 kb copied'),left,86,unit,teal)
+      label(L('한 가닥을 읽을 때','One strand'),right,86,unit,teal)
+      // Each straight arm of the closed template is one pass. The turns are adapters.
+      const arm=(w/2-(N?32:50))*(.55+.23*phase(t,8,8.55)+.22*phase(t,14,14.6))
+      const cy=134,r=17,a=left-arm,b=left+arm
+      c.strokeStyle='#9cbcb9';c.lineWidth=3.4;c.beginPath()
+      c.moveTo(a,cy-r);c.lineTo(b,cy-r);c.arc(b,cy,r,-Math.PI/2,Math.PI/2)
+      c.lineTo(a,cy+r);c.arc(a,cy,r,Math.PI/2,1.5*Math.PI);c.stroke()
+      for(let u=a+6;u<b;u+=7)if(Math.abs(u-left)>11)line(u,cy-r+4,u,cy+r-4,'#c9dedc',1.4)
+      const f=p%1,reverse=Math.floor(p)%2===1,read=clamp(f/(p>=max-1?1:.87))
+      const times=Math.floor(p)+Number(read>=.5)
+      const x=reverse?mix(b,a,read):mix(a,b,read),y=cy+(reverse?-r:r)
+      if(curr>0){
+        if(p>=2)line(a,y,b,y,teal,3.6)
+        line(reverse?b:a,y,x,y,teal,3.6)
+        if(p>=1)line(a,2*cy-y,b,2*cy-y,teal,3.6)
+      }
+      // Ease the enzyme round a hairpin only if another strand follows.
+      const turn=p>=max-1?0:clamp((f-.87)/.13)*Math.PI
+      const last=p>=max
+      const ex=last?(max%2?b:a):x+(reverse?-1:1)*r*Math.sin(turn)
+      const ey=last?cy+(max%2?r:-r):cy+(reverse?-1:1)*r*Math.cos(turn)
+      c.beginPath();c.moveTo(ex-10,ey-5);c.bezierCurveTo(ex-7,ey-16,ex+1,ey-7,ex+6,ey-10)
+      c.bezierCurveTo(ex+17,ey-5,ex+11,ey+12,ex+5,ey+10)
+      c.bezierCurveTo(ex-8,ey+16,ex-14,ey+2,ex-10,ey-5)
+      c.fillStyle=teal;c.fill()
+      c.strokeStyle='#9acfc4';c.lineWidth=2.8;c.stroke()
+      base('T',left,cy-r,Math.abs(ex-left)<10&&ey<cy)
+      base('A',left,cy+r,Math.abs(ex-left)<10&&ey>cy)
+      // Move a single continuous strand from right to left through a fixed pore.
+      const q=(w-(N?37:52))*(.5+.2*phase(t,8,8.55)+.3*phase(t,14,14.6))
+      const u=right-curr*q, z=u+q
+      c.save();c.beginPath();c.rect(right-w/2+5,99,w-10,70);c.clip()
+      for(let d of [-1,1]){
+        c.save();c.translate(right,cy);c.scale(1,d)
+        box(-11,16,22,20,2,'#dee9f6')
+        c.beginPath();c.moveTo(-20,20);c.quadraticCurveTo(-18,11,-9,12)
+        c.lineTo(9,12);c.bezierCurveTo(25,13,24,30,12,26)
+        c.lineTo(-10,26);c.quadraticCurveTo(-22,30,-20,20)
+        c.fillStyle='#d0e0f1';c.fill();c.strokeStyle=blue;c.lineWidth=1.6;c.stroke();c.restore()
+      }
+      line(u,cy,z,cy,'#a0bacd',3.4)
+      if(curr>0)line(u,cy,right,cy,blue,3.4)
+      for(let v=u;v<=z;v+=6)line(v,cy-3,v,cy+3,v<right?blue:'#8da8c2',1.4)
+      base('T',u+q/2,cy,Math.abs(curr-.5)*q<10)
+      c.restore()
+      const final=curr>=1
+      const passCount=L(times+'패스',times+(times===1?' pass':' passes'))
+      label(final?passCount:L(times+'회 관측',times+(times===1?' view':' views')),left,183,N?17:20,teal,740)
+      label(L(onetime+'회 관측',onetime+(onetime===1?' view':' views')),right,183,N?17:20,blue,740)
+      label(j===2&&final?L('한 패스로는 합의 불가','No HiFi consensus'):
+        L('어댑터 길이 제외','Excluding adapters'),left,206,N?11:13,grey)
+      label(j===2 && t>=15.25 && t<16.4?L('15 kb 통과 · 135 kb 남음','15 kb read · 135 kb left'):Math.floor(kb*curr)+' / '+kb+' kb',right,206,N?12:14,grey)
+      // Keep the three outcomes visible when the quality plots appear.
+      const strip=H-184
+      sheet(margin,231,W-2*margin,strip-239)
+      const col=(W-2*margin)/4
+      const colX=i=>margin+col*(i+.5),dy=(strip-239)/3
+      if(t<21)box(colX(j+1)-col/2+3,235,col-6,strip-247,6,'#e5f3ee')
+      const row=i=>231+dy*(i+.5)
+      for(const [i,s] of [L('DNA 길이','Length'),L('팩바이오','PacBio'),L('나노포어','Nanopore')].entries())
+        label(s,colX(0),row(i),N?11:13,grey,650)
+      for(const [i,len] of lengths.entries()){
+        const x=colX(i+1),done=i<j || (i===j && final)
+        label(len+' kb',x,row(0),unit,ink,700)
+        label(done?L(passes[i]+'패스',passes[i]+(passes[i]===1?' pass':' passes')):'·',x,row(1),unit,teal,700)
+        label(done?L('가닥당 1회','1 per strand'):'·',x,row(2),N?11:14,blue,700)
+      }
+      sheet(margin,strip,W-2*margin,H-strip-margin)
+      if(t<21){
+        label(L('같은 자리에서 읽은 염기','Bases read at the marked site'),mid,strip+23,N?14:16,ink,700)
+        const sx=margin+(N?78:190), dx=N?21:(W-2*sx)/9
+        for(const [i,n] of [times,onetime].entries()){
+          const yy=strip+60+38*i
+          label(i?L('나노포어','Nanopore'):L('팩바이오','PacBio'),sx-(N?17:38),yy,N?11:13,i?blue:teal,700,'right')
+          for(let m=0;m<(i?1:max);m++){
+            let px=sx+m*dx
+            if(m<n)base(i||m%2===0?'T':'A',px,yy,m===n-1 && !final)
+            else line(px-5,yy+8,px+5,yy+8,'#c5d4d6',2)
+          }
+        }
+        label(j===2 ? L('한 패스로는 같은 자리를 다시 볼 수 없다.','A single pass cannot revisit the site.') :
+          L('중합효소가 두 가닥을 차례로 복사하면 T와 A가 번갈아 붙는다.','Copying opposite strands gives T and A in turn.'),mid,strip+138,N?11:14,grey)
+      }else{
+        label(L('관측 경향 모식도','Trends (schematic)')+'   ·   HG002 X   ·   Koren et al. 2024',mid,strip+19,N?11:14,ink,700)
+        line(mid,strip+37,mid,H-margin-9,'#dde7e8')
+        for(let i=0;i<2;i++){
+          const x=i?right:left,col=i?blue:teal
+          const x1=x-w/2+xpad+6,x2=x+w/2-xpad,y0=strip+126
+          label(i?L('나노포어 듀플렉스','Nanopore duplex'):'PacBio HiFi',x,strip+44,N?13:16,col,750)
+          line(x1,strip+74,x1,y0,'#a1b7b9',1.35);line(x1,y0,x2,y0,'#a1b7b9',1.35)
+          label(L('정확도 (Q)','Quality (Q)'),x1-1,strip+63,N?11:12,grey,550,'left')
+          label(L('짧은 read','Short read'),x1-2,y0+14,N?11:12,grey,550,'left')
+          label(L('긴 read','Long read'),x2,y0+14,N?11:12,grey,550,'right')
+          const amt=i?phase(t,26.7,30.2):phase(t,22,26.6)
+          // Schematic trends, independent length axes, no point estimates.
+          if(amt>0){
+            c.beginPath()
+            for(let n=0;n<=100;n++){
+              const a=amt*n/100,px=mix(x1+7,x2-6,a)
+              const y=strip+(i?94+1.8*Math.sin(6.28*a):83+25*a**1.45)
+              if(!n)c.moveTo(px,y);else c.lineTo(px,y)
+            }
+            c.strokeStyle=col+'36';c.lineWidth=13;c.stroke();c.strokeStyle=col;c.lineWidth=2.8;c.stroke()
+          }
+          if(amt>.8)label(i?L('뚜렷한 하락 없음','No clear decline'):L('낮아지는 경향','Downward trend'),x,strip+158,N?12:13,col,680)
+        }
+      }
+    }
+  })
+})()
+</script>
+</body>
+</html>
