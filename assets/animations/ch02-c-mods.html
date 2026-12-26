@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>염기서열에 남은 C 열 개와 변형 판정</title></head>
+<body>
+<noscript><img src="ch02-c-mods.png" alt="염기서열에 남은 C 열 개와 변형 판정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "예를 들어 같은 위치를 덮는 열 분자에서 모두 C를 읽었다고 하자.",
+    "Assume ten molecules all read C at one site."
+  ],
+  [
+    "서열에 표시한 글자는 변형이 있어도 C다.",
+    "A modified cytosine is still written as C in the sequence."
+  ],
+  [
+    "변형 판정까지 보면 네 분자는 C의 5번 탄소에 메틸기가 있다.",
+    "Four calls show a methyl group at carbon 5."
+  ],
+  [
+    "두 분자에서는 그 자리에 하이드록시메틸기가 있다.",
+    "Two show a hydroxymethyl group there."
+  ],
+  [
+    "염기는 10개 모두 C다. 이 중 5hmC로 판정한 비율은 2/10이다.",
+    "All ten bases read C. Two of ten are called 5hmC."
+  ]
+]
+const draw=({M,W,n,L,t,p,box,line,dot,txt,base,fade,green,blue,teal,pale,purple,label,result})=>{
+ label('CpG의 C  ·  가상 예','C at a CpG  ·  Example')
+ const w=(W-58)/10,x=i=>29+w*(i+.5),u=p(4,10)
+ const groups=[['C','–H',4,blue],['5mC','–CH₃',4,green],['5hmC','–CH₂OH',2,purple]]
+ let start=0
+ for(let j=0;j<3;j++){
+  let [name,group,count,col]=groups[j],v=p(9+j*4,11+j*4)
+  const center=(x(start)+x(start+count-1))/2
+  for(let i=start;i<start+count;i++){
+   let X=M+(x(i)-M)*u,Y=(1-u)*(57+20*i)+u*142
+   fade(1-p(3,4),()=>{
+    line(M-78,Y,M+78,Y,pale,2)
+    txt(M+32,Y,'G',12,teal)
+   })
+   txt(X,Y,'C',14,blue)
+   fade(v,()=>{line(X,122,X,130,col,2);dot(X,117,4,col)})
+  }
+  fade(v,()=>{
+   line(x(start)-6,104,x(start+count-1)+6,104,col,2)
+   txt(center,87,group,13,col)
+   txt(center,179,name,14,col)
+   txt(center,207,count+'/10',14)
+  })
+  start+=count
+ }
+ fade(p(9,10),()=>txt(M,56,L('5번 탄소에 붙은 기','Group at carbon 5'),12,teal))
+ result('C  10/10     ·     5hmC  '+groups[2][2]*10+'%','C  10/10     ·     5hmC  '+groups[2][2]*10+'%')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("같은 위치에서 읽은 분자 열 개를 한 줄씩 놓으면 C 열 개가 한 열에 모인다. 그 열을 가로로 펼친 뒤 변형 판정을 함께 표시했다. 두 분자의 C에만 하이드록시메틸기가 있다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>

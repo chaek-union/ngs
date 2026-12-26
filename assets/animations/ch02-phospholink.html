@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새 가닥에 남는 α 인산과 떠나는 형광 표지</title></head>
+<body>
+<noscript><img src="ch02-phospholink.png" alt="새 가닥에 남는 α 인산과 떠나는 형광 표지" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "왼쪽은 자라는 가닥의 끝이다. 오른쪽 A에는 인산이 세 개 달려 있다.",
+    "The growing strand is on the left. The incoming A carries three phosphates."
+  ],
+  [
+    "주형의 T 맞은편에 A가 오면 인산 사슬 끝의 표지도 함께 머문다.",
+    "A pairs with T and holds the terminal dye in view."
+  ],
+  [
+    "앞 당의 3′ 산소가 α 인산과 결합하면서 α와 β 사이가 끊어진다.",
+    "The preceding 3′ oxygen bonds to the alpha phosphate as the alpha–beta bond breaks."
+  ],
+  [
+    "β와 γ는 형광 표지를 달고 함께 떠난다.",
+    "Beta and gamma leave together with the dye."
+  ],
+  [
+    "새로 붙은 A의 당에는 다음 결합에 쓸 3′ 수산기가 남는다.",
+    "The new sugar has a free 3′ hydroxyl for the next bond."
+  ]
+]
+const draw=({c,M,n,W,L,p,box,line,dot,txt,fade,base,teal,blue,gold,ink,green,purple,label,result})=>{
+ label('A가 들어갈 때 인산 세 개의 행방','Where do the three phosphates go?')
+ const d=n?70:112,u=p(2,10),v=p(12,15),leave=p(15,23),a=M+36*(1-u),b=a+d
+ const y=195,ax=a+16*(1-u),ay=y-54*(1-u)
+ function sugar(x,baseName){
+  line(x,y,x,234,ink,2)
+  c.beginPath()
+  for(let i=0;i<5;i++){let r=i*2*Math.PI/5-Math.PI/2;c.lineTo(x+22*Math.cos(r),y+20*Math.sin(r))}
+  c.closePath();c.fillStyle='#d4eae8';c.fill()
+  txt(x,y,L('당','Sugar'),11,teal);base(x,237,baseName,21)
+ }
+ function phosphate(x,y,k){dot(x,y,13,blue);txt(x,y,k,14,'#fff')}
+ const l=M-d
+ line(l,y,l+29,y,teal,2)
+ line(ax,ay,b,ay,teal,2)
+ const bx=ax-8-23*leave,by=ay-37-41*leave,gx=bx-36,gy=by-15
+ fade(1-v,()=>line(ax,ay,bx,by,blue,2))
+ line(bx,by,gx,gy,blue,2);line(gx,gy,gx-30,gy-10,green,2)
+ fade(1-.68*leave,()=>dot(gx-30,gy-10,17,gold))
+ dot(gx-30,gy-10,9,green)
+ txt(gx-30,gy-30,L('표지','Dye'),11,green)
+ phosphate(gx,gy,'γ');phosphate(bx,by,'β')
+ fade(v,()=>line(l+27,y,ax,ay,teal,3))
+ phosphate(ax,ay,'α');sugar(l,'C')
+ txt(l+30,y-14,'3′ O',11,teal)
+ c.save();c.translate(0,ay-y);sugar(b,'A');c.restore()
+ fade(u,()=>{txt(b+23,ay-20,'3′ OH',12,teal);line(b+15,ay-9,b+22,ay-14,teal)})
+ fade(leave,()=>{txt(M+18,104,L('피로인산','Pyrophosphate'),12,blue,'left');txt(M,222,L('DNA 골격','Backbone'),12,teal)})
+ result('α는 DNA에, β와 γ는 표지와 함께','α in DNA, β and γ with the dye')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("왼쪽 당의 3′ 산소와 오른쪽 당의 5′ 쪽을 잇는 인산은 하나다. 떨어져 나가는 두 인산을 따라가면 형광 표지가 합성 중인 DNA에서 멀어지는 경로를 알 수 있다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>
