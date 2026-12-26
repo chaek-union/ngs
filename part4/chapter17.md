@@ -234,7 +234,13 @@ FLNC read는 아직 한 줄씩 따로 놓인 서열이다. 같은 전사산물�
 
 대표 서열은 pbmm2로 유전체에 정렬한다. B의 마지막 염기에서 정렬이 끊기고 C를 지나 D의 첫 염기에서 이어지므로 인트론을 건너뛴 자리가 드러난다. 서로 다른 무리의 대표 서열이 같은 엑손 구조로 정렬되기도 한다. 판독 오류나 끝의 길이 차이 때문에 무리가 나뉜 경우다. collapse는 이렇게 구조가 겹치는 것을 합쳐 목록에 한 번만 싣는다.
 
-어디까지를 같은 구조로 볼지는 정해 주어야 한다. 여러 세포의 RNA를 한데 모아 읽은 자료(bulk)에는 `--do-not-collapse-extra-5exons` 옵션을 권한다. 이 옵션이 없으면 5′ 쪽 엑손이 모자란 cDNA도 더 긴 전사산물에 합쳐진다. 옵션을 켜고 나머지를 [collapse의 기본값](https://isoseq.how/classification/isoseq-collapse.html)(4.0.0판)으로 두면 엑손이 이어진 자리가 5개 염기 이내로 어긋나고 같은 엑손 안에서 5′ 말단이 50개 염기, 3′ 말단이 100개 염기 이내로 차이 나면 합친다. 5′ 말단만 80개 염기 다른 두 cDNA는 따로 남고 30개 염기 다른 두 cDNA는 하나가 된다. 목록에 실린 전사산물의 수는 이 기준에 따라 달라진다.
+어디까지를 같은 구조로 볼지는 정해 주어야 한다. 여러 세포의 RNA를 한데 모아 읽은 자료(bulk)에는 다음 옵션을 권한다.
+
+```text
+--do-not-collapse-extra-5exons
+```
+
+이 옵션이 없으면 5′ 쪽 엑손이 모자란 cDNA도 더 긴 전사산물에 합쳐진다. 옵션을 켜고 나머지를 [collapse의 기본값](https://isoseq.how/classification/isoseq-collapse.html)(4.0.0판)으로 두면 엑손이 이어진 자리가 5개 염기 이내로 어긋나고 같은 엑손 안에서 5′ 말단이 50개 염기, 3′ 말단이 100개 염기 이내로 차이 나면 합친다. 5′ 말단만 80개 염기 다른 두 cDNA는 따로 남고 30개 염기 다른 두 cDNA는 하나가 된다. 목록에 실린 전사산물의 수는 이 기준에 따라 달라진다.
 
 <iframe src="../assets/animations/ch17-flnc.html" title="전장 비키메라 read 12개와 전사산물 구조 1종" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
