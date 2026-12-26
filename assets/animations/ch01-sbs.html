@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일루미나의 합성 주기와 형광 기록</title>
+</head>
+<body>
+<noscript><img src="ch01-sbs.png" alt="일루미나의 합성 주기와 형광 기록" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"주형에 T가 세 개 이어져 있다고 해 보자. 첫 번째 T에 A가 짝을 이룬다.","Suppose three T bases occur in a row. An A pairs with the first T."],
+    [4,"A가 하나 붙으면 새 가닥의 끝이 잠시 막힌다. 이때 클러스터의 형광을 기록한다.","Extension stops after one A. The instrument records fluorescence from the cluster."],
+    [8,"표지와 차단기를 제거하면 두 번째 T에 A가 붙을 수 있다.","Removing the label and blocking group allows another A to pair with the second T."],
+    [13,"같은 클러스터가 다음 주기에도 A에 해당하는 신호를 낸다.","The same cluster yields an A signal again in the second cycle."],
+    [17,"세 번째 A도 한 주기를 차지한다.","The third A takes a full cycle of its own."],
+    [23,"세 주기 동안 A를 한 번씩 판정한다. 이 자리에 해당하는 서열은 AAA다.","Three separate calls of A give the sequence AAA."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("주형의 T 세 자리를 읽는 동안 새 가닥의 끝이 세 번 막힌다. 한 주기마다 같은 클러스터에서 A에 해당하는 신호를 한 번씩 기록하므로 세 주기의 기록을 이으면 AAA가 된다.", "Suppose three T bases occur in a row. An A pairs with the first T. Extension stops after one A. The instrument records fluorescence from the cluster. Removing the label and blocking group allows another A to pair with the second T. The same cluster yields an A signal again in the second cycle. The third A takes a full cycle of its own. Three separate calls of A give the sequence AAA."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const template='TTT', seq=[...template].map(b=>match[b])
+      const turn=i=>2+i*7.6
+      panel(0,L('일루미나 SBS · 한 가닥','Illumina SBS · one strand'),()=>{
+        label(L('주형','Template'),29,61,13,gray,'left')
+        label(L('새 가닥','New strand'),29,132,13,gray,'left')
+        line(115,43,292,43,gray,3)
+        const x=i=>136+66*i
+        for(let i=0;i<3;i++){
+          line(x(i),43,x(i),50,gray,2)
+          base(template[i],x(i),66)
+          let a=turn(i), move=p(a,a+2), stop=p(a+1.65,a+2.1)-p(a+5,a+6.2)
+          part(move,()=>{
+            line(x(i),82,x(i),111,'#8dacaa',1.8)
+            line(x(i)-4,82,x(i)-4,111,'#8dacaa',1.8)
+            line(x(i)-21-(i>0?24:0),150,x(i)+20,150,teal,3)
+          })
+          part(p(a-.7,a+.4),()=>{
+            base(seq[i],x(i)+34*(1-move),mix(199,129,move))
+          })
+          part(stop,()=>{
+            line(x(i)+22,137,x(i)+22,163,red,5)
+            line(x(i),145,x(i),169,teal,1.5)
+            dot(x(i),175,6,green)
+            dot(x(i),175,10+2*Math.sin(5*t),green+'60',2)
+          })
+        }
+        line(69,218,69,232,red,4); label(L('차단기','Block'),79,225,13,ink,'left')
+        dot(199,225,5,green); label(L('형광 표지','Label'),209,225,13,ink,'left')
+      })
+      panel(1,L('한 클러스터의 기록','One cluster over time'),()=>{
+        seq.forEach((b,i)=>{
+          const cx=75+100*i, a=turn(i)
+          label(L((i+1)+'주기','Cycle '+(i+1)),cx,60)
+          rect(cx-37,80,74,74,10,ink)
+          part(p(a+1.9,a+2.6)-p(a+4.5,a+5.3),()=>rect(cx-39,78,78,78,11,gold,3))
+          part(p(a+2,a+3.2),()=>{
+            const glow=c.createRadialGradient(cx,117,0,cx,117,31)
+            glow.addColorStop(0,'#bcffe8'); glow.addColorStop(.52,'#50d7a9'); glow.addColorStop(1,'#50d7a900')
+            dot(cx,117,31,glow)
+          })
+          part(p(a+3.2,a+4.4),()=>base(b,cx,mix(155,190,p(a+3.2,a+4.5)),32))
+        })
+        label(L('형광과 색은 개념도','Schematic fluorescence and colors'),175,225,12,gray)
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

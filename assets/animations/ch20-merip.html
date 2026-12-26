@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeRIP-seq에서 함께 회수되는 아데노신</title>
+</head>
+<body>
+<noscript><img src="ch20-merip.png" alt="서로 다른 자리에 m⁶A가 있는 조각이 같은 서열로 읽힌다. IP에서 같은 수의 조각을 얻어도 input에 대한 비는 구간마다 다를 수 있다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const {phase, mix, clamp} = motion
+const ink='#26383a', teal='#2d6a6a', pale='#dce9e8', gray='#526769',
+      blue='#5c7eb2', mint='#3a8e80', red='#d66a54', plum='#9670a8', gold='#ffcd48'
+function paint(p, time, {L, font, narrow}) {
+  const step=(a,b)=>phase(time,a,b)
+  function local(x,y,draw,alpha=1,angle=0) {
+    if (alpha<=0) return
+    p.save()
+    p.translate(x,y)
+    p.rotate(angle)
+    p.globalAlpha*=alpha
+    draw()
+    p.restore()
+  }
+  const fade=(alpha,draw)=>local(0,0,draw,alpha)
+  function txt(s,x,y,n=14,c=ink,align='center',w=600) {
+    p.font=w+' '+n+'px '+font
+    p.textAlign=align
+    p.textBaseline='middle'
+    p.fillStyle=c
+    p.fillText(s,x,y)
+  }
+  function box(x,y,w,h,r,c) {
+    p.beginPath()
+    p.roundRect(x,y,w,h,r)
+    p.fillStyle=c
+    p.fill()
+  }
+  function line(x,y,u,v,c=teal,w=2) {
+    p.beginPath()
+    p.moveTo(x,y)
+    p.lineTo(u,v)
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  function oval(x,y,rx,ry,c,edge,angle=0) {
+    p.beginPath()
+    p.ellipse(x,y,rx,ry,angle,0,Math.PI*2)
+    p.fillStyle=c
+    p.fill()
+    if (edge) {p.strokeStyle=edge; p.lineWidth=1.3; p.stroke()}
+  }
+  function trace(sample,n,c,w,start=0,end=1) {
+    p.beginPath()
+    for(let i=0;i<=n;i++) {
+      const [x,y]=sample(mix(start,end,i/n))
+      if (i===0) p.moveTo(x,y)
+      else p.lineTo(x,y)
+    }
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  const [width,height]=narrow?[350,607]:[722,313]
+  p.fillStyle='#e9eeee'
+  p.fillRect(0,0,width,height)
+  p.lineJoin=p.lineCap='round'
+  function page(index,heading,draw,tag='') {
+    local(narrow?9:20+350*index,narrow?10+297*index:14,()=>{
+      p.save()
+      p.shadowColor='#1c45452e'
+      p.shadowBlur=7
+      p.shadowOffsetY=2
+      box(0,0,332,285,9,'#fff')
+      p.restore()
+      txt(heading,17,23,16,teal,'left')
+      if (tag) txt(tag,315,23,12,gray,'right',400)
+      line(17,42,315,42,pale,1.4)
+      draw()
+    })
+  }
+  const simulated=L('모의 자료','Simulated data')
+
+  // One arm of the antibody meets the epitope at (x,y).
+  function antibody(x,y,angle=0) {
+    local(x,y,()=>{
+      for(const [w,color] of [[9,'#724e86'],[6,plum]]) {
+        line(0,0,12,-17,color,w)
+        line(24,0,12,-17,color,w)
+        line(12,-17,12,-39,color,w)
+      }
+      line(0,0,3,-4,'#563a65',7)
+      line(24,0,21,-4,'#563a65',7)
+    },1,angle)
+  }
+
+  const cols=[78,166,254]
+  page(0,L('세 자리를 포함한 RNA 조각','Three sites per fragment'),()=>{
+    const release=step(9,12), align=step(11,15)
+    for(let j=0;j<2;j++) {
+      const drift=(1-2*j)*17*(1-align)
+      const attach=step(1+j,5+j)
+      const y=mix(138+105*j,116+46*j,align)-15*step(5.8,9)*(1-align)
+      local(drift,y,()=>{
+        const wave=u=>Math.sin(Math.PI*4*u)*6*(1-align)
+        trace(t=>[40+252*t,wave(t)],96,teal,3.3)
+        cols.forEach((x,i)=>{
+          const v=wave((x-40)/252)
+          oval(x,v,13,13,'#fff',mint)
+          txt('A',x,v,15,teal)
+          if(i!==j*2) return
+          fade(1-release,()=>{
+            line(x,v-13,x,v-20,mint,2)
+            oval(x,v-21,5,5,red)
+            txt('m⁶A',x+(j?-33:33),v-15,12,'#8f412f')
+            const s=j?1:-1
+            antibody(x+s*30*(1-attach+release),v-26-15*(1-attach),s*.2)
+          })
+        })
+      })
+    }
+    fade(align,()=>{
+      txt(L('정렬한 두 조각','Aligned fragments'),166,68,14,gray)
+      cols.forEach(x=>{
+        line(x,178,x,201,pale)
+        txt('?',x,214,21,plum)
+      })
+      txt(L('항체가 결합한 자리의 후보 3개','Three possible binding sites'),166,256,14,teal)
+    })
+  },'MeRIP-seq')
+  page(1,L('구간별 조각 수','Fragments per region'),()=>{
+    const data=[['X',20,80],['Y',80,80]]
+    for(const [i,[gene,input,ip]] of data.entries()) {
+      const y=66+94*i
+      txt(L('유전자 ','Gene ')+gene,20,y,14,ink,'left')
+      for(const [k,val] of [ip,input].entries()) {
+        const f=step(16+5*k+i*.65,19+5*k+i*.65)
+        const yy=y+25+k*24
+        txt(k?'Input':'IP',20,yy,13,gray,'left')
+        line(71,yy,271,yy,'#eef4f4',12)
+        if(f>0) box(65,yy-6,212*val*f/80,12,3,k?blue:mint)
+        fade(f,()=>txt(val,310,yy,14,ink,'right'))
+      }
+      fade(step(24+i,26+i),()=>txt('IP / Input = '+(ip/input),310,y,15,teal,'right'))
+    }
+    txt(L('IP와 input의 전체 조각 수는 같다','Equal total counts in IP and input'),166,258,13,gray)
+  },simulated)
+
+}
+const cues = [
+  [0,"같은 서열의 RNA 조각 두 개에서 각각 첫 번째와 마지막 아데노신에 메틸기가 붙어 있다고 해 보자.","Suppose two identical RNA sequences have m⁶A at different sites, one at the first adenosine and one at the last."],
+  [5,"항체가 m⁶A에 결합하면 그 자리를 포함한 조각 전체가 함께 회수될 수 있다.","When an antibody binds m⁶A, the entire RNA fragment can be recovered with it."],
+  [11,"서열을 정렬하면 두 조각이 정확히 겹친다. 세 아데노신 중 어느 자리가 항체에 붙었는지는 알 수 없다.","The two sequences align over the same interval. Any of the three adenosines remains a candidate."],
+  [17,"두 자료에서 비교할 수 있는 전체 조각 수가 같다고 하자. 면역침강으로 X와 Y에서 각각 80개를 얻었다.","Suppose input and IP libraries have equal totals. Immunoprecipitation yields 80 fragments each from X and Y."],
+  [23,"면역침강 전의 조각 수와 비교하면 X에서는 4배로 늘었고 Y에서는 그대로다. 이 비로 메틸화된 분자의 비율을 바로 알 수는 없다.","Relative to input, X is enriched fourfold and Y is unchanged. This ratio does not directly give a methylated fraction."]
+]
+conceptAnimation({
+  seconds:30,
+  size:({narrow})=>narrow?[350,607]:[722,313],
+  setup(){},
+  paint,
+  caption(time,{L}) {
+    const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
+    return L(ko,en)
+  },
+  alt:({L})=>L(...["서로 다른 자리에 m⁶A가 있는 조각이 같은 서열로 읽힌다. IP에서 같은 수의 조각을 얻어도 input에 대한 비는 구간마다 다를 수 있다.","Two fragments with m⁶A at different positions yield identical sequences. Equal counts after immunoprecipitation can give different enrichments."])
+})
+})()
+</script>
+</body>
+</html>

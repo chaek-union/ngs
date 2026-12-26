@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MERFISH의 형광 바코드와 해밍 거리</title>
+</head>
+<body>
+<noscript><img src="ch09-merfish.png" alt="MERFISH의 형광 바코드와 해밍 거리" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"두 표적 RNA에 1100과 0011을 배정했다고 해 보자. 같은 좌표에서 형광을 네 번 관찰한다.","Suppose two RNA targets carry codes 1100 and 0011. Four images sample the same position."],
+    [3,"첫 영상에서는 빛이 보여 1로 기록한다.","The first image shows a signal, recorded as 1."],
+    [7,"두 번째부터 네 번째까지는 이 자리에 형광이 보이지 않아 0을 기록한다.","At this position, the next three images show no signal. Each gives 0."],
+    [15,"네 번의 기록을 합치면 1000이다. 후보마다 관측값과 다른 자리를 센다.","The four records form 1000. Count the positions that disagree with each candidate."],
+    [20,"1100까지 해밍 거리는 1이고 0011까지는 3이다.","The Hamming distance to 1100 is one. The distance to 0011 is three."],
+    [24,"오류가 한 자리에서만 생겼다면 첫 표적에 해당한다. 두 번째 신호를 놓친 셈이다.","With only one error, this is the first target with a missed second signal."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("같은 좌표를 네 번 촬영해 첫 영상에만 빛이 찍혔다면 관측 바코드는 1000이다. 1100과는 두 번째 자리만 다르고 0011과는 첫째, 셋째, 넷째 자리가 다르다. 오류가 한 자리에서만 생겼다고 가정하면 원래 바코드는 1100이다.", "Suppose two RNA targets carry codes 1100 and 0011. Four images sample the same position. The first image shows a signal, recorded as 1. At this position, the next three images show no signal. Each gives 0. The four records form 1000. Count the positions that disagree with each candidate. The Hamming distance to 1100 is one. The distance to 0011 is three. With only one error, this is the first target with a missed second signal."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const codes=['1100','0011'], observed='1000'
+      const difference=(b,n)=>[...b].slice(0,n).filter((v,i)=>v!==observed[i]).length
+      panel(0,L('MERFISH · 같은 위치의 형광','MERFISH · one site over four images'),()=>{
+        for(let i=0;i<4;i++){
+          const x=67+72*i, a=1+3.6*i
+          label(L((i+1)+'차','Round '+(i+1)),x,60,13,gray)
+          const f=p(a,a+1.8)
+          rect(x-31,80,62,78,6,'#23383a')
+          part(f,()=>{
+            const light=c.createRadialGradient(x,119,0,x,119,21)
+            light.addColorStop(0,'#ecfff3'); light.addColorStop(.2,'#8fffb3'); light.addColorStop(1,'#47e19700')
+            if(observed[i]==='1')dot(x,119,21,light)
+            dot(x,119,15,'#e5ffffad',1.2)
+            line(x-23,119,x-16,119,'#e5ffffa1',1.2)
+            line(x+16,119,x+23,119,'#e5ffffa1',1.2)
+            line(x,96,x,103,'#e5ffffa1',1.2)
+            line(x,135,x,142,'#e5ffffa1',1.2)
+          })
+          part(p(a,a+.7)-p(a+2.9,a+3.6),()=>{
+            const y=mix(85,153,p(a,a+2.5))
+            line(x-29,y,x+29,y,gold,1.8)
+          })
+          part(p(a+1.7,a+2.8),()=>label(observed[i],x,mix(166,185,p(a+1.7,a+2.8)),22,teal))
+        }
+        label(L('1  형광 검출      0  미검출','1  Signal detected      0  No signal'),175,220,13,gray)
+      })
+      panel(1,L('표적 바코드와 해밍 거리','Target codes and Hamming distance'),()=>{
+        const coord=i=>127+36*i
+        label(L('관측','Observed'),28,66,13,gray,'left')
+        label(L('거리','Distance'),290,66,13,gray)
+        const progress=clamp((t-15)/5.6)*4
+        part(p(14.9,15.5)-p(20.6,21.4),()=>rect(coord(Math.min(3,progress))-16,45,32,151,7,gold+'61'))
+        for(let i=0;i<4;i++){
+          part(p(2.8+3.6*i,3.9+3.6*i),()=>label(observed[i],coord(i),66,21,teal))
+        }
+        line(28,91,315,91,pale,1.5)
+        codes.forEach((b,j)=>{
+          const y=121+50*j, d=difference(b,4)
+          label(L('표적 ','Target ')+(j+1),28,y,13,gray,'left')
+          ;[...b].forEach((v,i)=>{
+            let x=coord(i)
+            if(v!==observed[i])part(clamp(progress-i),()=>dot(x,y,14,red,2))
+            label(v,x,y,19)
+          })
+          part(p(15,15.7),()=>label(difference(b,Math.floor(progress)),290,y,19))
+          if(d===1)part(p(22,24),()=>rect(22,y-21,300,42,7,teal,1.8))
+        })
+        part(p(16,18),()=>{
+          dot(86,217,7,red,1.7)
+          label(L('관측과 다른 자리','Mismatch with observed bit'),100,217,13,gray,'left')
+        })
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

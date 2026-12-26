@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전사산물 길이와 상대 위치</title></head>
+<body>
+<noscript><img src="ch16-coverage.png" alt="전사산물 길이와 상대 위치" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {mix,phase,clamp} = motion
+  const captions = [
+  [
+    "엑손 길이의 합이 각각 1,000개 염기와 2,000개 염기라고 해 보자.",
+    "Suppose two spliced transcripts are 1,000 and 2,000 bases long."
+  ],
+  [
+    "5′ 끝부터 100개 염기를 세면 각각 전체의 10%와 5%다.",
+    "The first 100 bases cover 10% and 5% of the respective lengths."
+  ],
+  [
+    "5′ 끝을 0%, 3′ 끝을 100%에 맞추면 같은 길이였던 구간의 폭이 달라진다.",
+    "Align the 5′ and 3′ ends at 0% and 100%. The two 100-base intervals now have different widths."
+  ],
+  [
+    "앞쪽 10%를 비교하려면 긴 쪽에서 200개 염기의 깊이를 평균한다.",
+    "For a comparison of the first 10%, average depth over 200 bases on the longer transcript."
+  ]
+]
+  const name = ["전사산물 길이와 상대 위치","Transcript length and relative position"]
+  const index = t => Math.min(3,Math.floor(t/7))
+  const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
+    blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
+    white='#fff', grey='#537070', dna={A:green,C:blue,G:ochre,T:coral}
+  conceptAnimation({
+    seconds:28, size:({narrow})=>[narrow?350:722,380],setup(){},
+    caption(t,{L}){return L(...captions[index(t)])},
+    alt({L}){return L(...name)+'. '+L(...captions[3])},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722, C=W/2, M=N?27:49, R=W-M, span=R-M, p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){if(v<=0)return;g.save();g.globalAlpha*=clamp(v);fn();g.restore()}
+      function draw(path,col,weight=1,fill=''){
+        g.beginPath(); path(); if(fill){g.fillStyle=fill;g.fill()}
+        if(col&&weight){g.strokeStyle=col;g.lineWidth=weight;g.stroke()}
+      }
+      function rect(x,y,w,h,fill,r=5,col='',weight=1){
+        draw(()=>g.roundRect(x,y,w,h,Math.min(Math.abs(w)/2,h/2,r)),col,weight,fill)
+      }
+      function dot(x,y,r,fill,col='',weight=1){draw(()=>g.arc(x,y,r,0,Math.PI*2),col,weight,fill)}
+      function path(points,col=ink,w=1,dash=[]){
+        g.setLineDash(dash);draw(()=>{points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))},col,w);g.setLineDash([])
+      }
+      function curve(x,y,cx,cy,dx,dy,tx,ty,col,w=2,d=[]){
+        g.setLineDash(d)
+        draw(()=>{g.moveTo(x,y);g.bezierCurveTo(cx,cy,dx,dy,tx,ty)},col,w);g.setLineDash([])
+      }
+      function text(s,x,y,sz=14,color=ink,align='center',weight=600,max=W-30){
+        g.fillStyle=color;g.font=weight+' '+(N?sz:sz+2)+'px '+font;g.textAlign=align;g.textBaseline='middle'
+        g.fillText(s,x,y,max)
+      }
+      function bracket(x,y,z,s,up=1,col=grey){
+        path([[x,y-5*up],[x,y],[z,y],[z,y-5*up]],col,1.3)
+        text(s,(x+z)/2,y+up*15,12,col)
+      }
+      function base(b,x,y,w=23,h=26,high=false){
+        if(high)rect(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+        rect(x-w/2,y-h/2,w,h,dna[b]||teal,4)
+        text(b,x,y+.5,Math.min(16,h*.61), b==='G' ? '#32250c':white)
+      }
+      function footer(s,col=teal) {
+        rect(13,317,W-26,50,'#eef5f4',7)
+        text(s,C,342,N?15:17,col,'center',600,W-56)
+      }
+      g.save();g.lineCap=g.lineJoin='round'
+      g.fillStyle=pale;g.fillRect(0,0,W,380)
+      g.save();g.shadowColor='rgba(20,52,55,.14)';g.shadowBlur=7;g.shadowOffsetY=3
+      rect(9,8,W-18,363,white,10);g.restore()
+      text(L(...name),M,34,15,ink,'left',600,span-60)
+      for(let i=0;i<4;i++){const x=R-48+i*13;dot(x,34,i===index(t)?4.4:3.5,i<=index(t)?teal:'#d7e3e2')}
+      path([[M,54],[R,54]],pale,1.5)
+      const sizes=[1000,2000],nt=100,target=nt/sizes[0], stretch=p(13,19),measure=p(4,9),equal=p(20,25)
+      const num=n=>n.toLocaleString('en-US')
+      const x=M+6,w=span-12, ends=sizes.map(n=>n*target)
+      const unit=L('개 염기',' bases')
+      for(const [i,n] of sizes.entries()){
+       const length=mix(n/sizes[1],1,stretch)*w
+       const m=Math.round(mix(nt,ends[i],equal)), frac=m/n, len=length*frac*measure
+       const y=125+i*124
+       text(num(n)+unit,x+length/2,y-39,14,ink)
+       text('5′',x,y-21,12,grey)
+       text('3′',x+length,y-21,12,grey)
+       rect(x,y-8,length,16,i?blue:teal,6)
+       if(len>0)rect(x,y-8,len,16,gold,3)
+       for(let j=1;j<10;j++){const dx=x+length*j/10
+         path([[dx,y-8],[dx,y+8]],white,1.3)
+       }
+       fade(measure,()=>{
+        path([[x,y+16],[x,y+21],[x+len,y+21],[x+len,y+16]],ink,1)
+        text(num(m)+unit+'   ·   '+(100*frac).toFixed(i&&equal>0&&equal<1?2:0)+'%',x,y+43,13,teal,'left')
+       })
+       fade(stretch,()=>{
+        text('100%',x+length,y+24,12,grey,'right')
+       })
+      }
+      fade(stretch,()=>path([[x+w*target,135],[x+w*target,151]],teal,1.5,[2,3]))
+      footer(t<7?L('엑손 길이의 합','Total exon length'):t<14?'100 / 1,000      100 / 2,000':t<21?'5′    0%                         100%    3′':ends.map((n,i)=>num(n)+' / '+num(sizes[i])).join('  =  ')+'  =  '+Math.round(100*target)+'%')
+      g.restore()
+    }
+  })
+})()
+</script>
+</body></html>

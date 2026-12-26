@@ -1,0 +1,35 @@
+# 목차
+
+* [들어가며](README.md)
+* 1부. 시퀀싱 기술
+  * [1장. 일루미나(Illumina)의 합성 기반 시퀀싱](part1/chapter1.md)
+  * [2장. 팩바이오(PacBio)의 HiFi 시퀀싱](part1/chapter2.md)
+  * [3장. 울티마 지노믹스(Ultima Genomics)의 플로 시퀀싱](part1/chapter3.md)
+  * [4장. 옥스퍼드 나노포어(Oxford Nanopore)의 전류 측정](part1/chapter4.md)
+  * [5장. 로슈(Roche)의 확장 시퀀싱(SBX)](part1/chapter5.md)
+* 2부. 단일세포와 조직 분석의 응용 기술
+  * [6장. 10x Genomics Chromium과 단일세포 RNA 시퀀싱(RNA-seq)](part2/chapter6.md)
+  * [7장. BD Rhapsody와 마이크로웰](part2/chapter7.md)
+  * [8장. Visium과 Xenium의 조직 내 RNA 측정](part2/chapter8.md)
+  * [9장. MERFISH의 형광 바코드](part2/chapter9.md)
+* 3부. 전장 유전체 시퀀싱(WGS) 분석
+  * [10장. 참조 유전체 정렬(Alignment)](part3/chapter10.md)
+  * [11장. 유전체 조립(Assembly)](part3/chapter11.md)
+  * [12장. 작은 변이 검출(Small variant calling)](part3/chapter12.md)
+  * [13장. 여러 표본의 공동 변이 검출(Joint calling)](part3/chapter13.md)
+  * [14장. 위상 결정(Phasing)](part3/chapter14.md)
+  * [15장. Structural variant calling과 절단점](part3/chapter15.md)
+* 4부. RNA-seq 키트와 분석
+  * [16장. 일루미나 bulk RNA-seq의 라이브러리 선택과 rRNA 제거](part4/chapter16.md)
+  * [17장. 팩바이오 Iso-Seq와 전장 전사산물](part4/chapter17.md)
+  * [18장. 나노포어 RNA 시퀀싱과 FLAIR 분석](part4/chapter18.md)
+* 5부. RNA의 m⁶A 변형
+  * [19장. GLORI-seq와 m⁶A의 위치별 정량](part5/chapter19.md)
+  * [20장. MeRIP-seq와 m⁶A가 풍부한 RNA 구간](part5/chapter20.md)
+* 6부. 염색질과 유전자 발현 조절
+  * [21장. ATAC-seq와 열린 염색질](part6/chapter21.md)
+  * [22장. ChIP-seq와 단백질에 결합한 DNA](part6/chapter22.md)
+  * [23장. CUT&RUN과 표적 주변의 DNA 절단](part6/chapter23.md)
+  * [24장. CUT&Tag와 항체로 지정한 표지 위치](part6/chapter24.md)
+  * [25장. 단일세포 멀티오믹스와 RNA 발현](part6/chapter25.md)
+  * [26장. Hi-C와 유전체의 공간 접촉](part6/chapter26.md)

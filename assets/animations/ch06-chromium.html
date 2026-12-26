@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10x Chromium의 세포 바코드와 UMI별 분자 수</title>
+</head>
+<body>
+<noscript><img src="ch06-chromium.png" alt="10x Chromium의 세포 바코드와 UMI별 분자 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"두 액적에서 유전자 X의 RNA를 포획했다고 해 보자. 비드마다 세포 바코드가 다르다.","Suppose two droplets capture RNA from gene X. Each bead supplies its own cell barcode."],
+    [5,"가에서 얻은 read 네 개의 UMI는 P, P, P, Q다.","The four reads in droplet A carry UMIs P, P, P and Q."],
+    [10,"나에서 얻은 read 두 개의 UMI는 모두 P다.","Both reads in droplet B carry P."],
+    [14,"같은 액적에서 유전자 X에 속하는 read를 UMI별로 모은다.","Within each droplet, group reads that share gene X and the same UMI."],
+    [20,"가는 두 분자, 나는 한 분자로 추정한다. 같은 P라도 세포 바코드가 다르면 따로 센다.","The estimates are two molecules in A and one in B. P counts separately in each droplet."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("유전자 X에 속하는 read 여섯 개를 세포 바코드별로 나누면 가에 네 개, 나에 두 개가 남는다. 가에서 세 번 관측한 P는 한 번만 세고 나에서 두 번 관측한 P도 따로 한 번 센다. 가의 Q까지 더하면 X의 추정 분자 수는 모두 세 개다.", "Suppose two droplets capture RNA from gene X. Each bead supplies its own cell barcode. The four reads in droplet A carry UMIs P, P, P and Q. Both reads in droplet B carry P. Within each droplet, group reads that share gene X and the same UMI. The estimates are two molecules in A and one in B. P counts separately in each droplet."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const drops=[L('가','A'),L('나','B')], colors=[teal,blue]
+      const reads=['PPPQ','PP'], unique=reads.map(r=>[...new Set(r)])
+      panel(0,L('10x Chromium · 두 액적','10x Chromium · two droplets'),()=>{
+        drops.forEach((id,i)=>{
+          let x=97+156*i, y=126, col=colors[i]
+          const g=c.createRadialGradient(x-18,y-18,5,x,y,69)
+          g.addColorStop(0,'#fff'); g.addColorStop(1,col+'28')
+          dot(x,y,69,g); dot(x,y,69,col,1.6)
+          dot(x,y-19,22,col)
+          label(id,x,y-19,19,'white')
+          unique[i].forEach((umi,j)=>{
+            const a=1+i*.6+j, f=p(a,a+2.6), xx=x+(unique[i].length===1?0:36*j-18)
+            const y0=144+12*(1-f), x0=xx+8*(1-f)
+            c.beginPath()
+            for(let k=0;k<=25;k++)c.lineTo(x0+5*Math.sin(k*.49+(1-f)*3),y0+k)
+            path(purple,2.5)
+            part(f,()=>{
+              line(x+(xx-x)*.6,y-3,xx,y0,col,1.8)
+              dot(xx,y0,11,'white'); dot(xx,y0,11,col,1.3)
+              label(umi,xx,y0,13,col)
+            })
+          })
+          label(L('비드 ','Bead ')+id,x,75,12,ink)
+        })
+        label(L('가·나  세포 바코드      P·Q  UMI','A, B  Cell barcode       P, Q  UMI'),175,216,13,gray)
+      })
+      panel(1,L('유전자 X · read와 추정 분자 수','Gene X · reads and estimated molecules'),()=>{
+        const collapse=p(14,19)
+        for(const i of [0,1]){
+          let r=reads[i],y=80+i*80,col=colors[i],start=5+i*5
+          label(drops[i],36,y,17,col)
+          const n=Math.min(r.length,Math.max(0,Math.floor((t-start+.625)/1.05)))
+          label(L('read '+n+'개',n+(n===1?' read':' reads')),66,y-34,13,gray,'left')
+          ;[...r].forEach((umi,j)=>{
+            const appear=p(start+j*1.05,start+j*1.05+.85)
+            const target=unique[i].indexOf(umi)
+            const x=mix(84+51*j,122+64*target,collapse)
+            const yy=y-5*(1-appear)+Math.sin(collapse*Math.PI)*(j-1.5)*4
+            part(appear,()=>{
+              rect(x-21,yy-13,42,26,6,col)
+              label(drops[i],x-10,yy,13,'white')
+              rect(x,yy-11,19,22,4,'white')
+              label(umi,x+9.5,yy,14,col)
+            })
+          })
+          part(p(19,20),()=>label(L('분자 '+unique[i].length+'개',unique[i].length+(i?' molecule':' molecules')),275,y,14,ink))
+        }
+        part(p(20,22),()=>{
+          const total=unique.reduce((v,r)=>v+r.length,0)
+          label(L('추정 분자 수  '+total,'Estimated molecules   '+total),175,214,17,teal)
+        })
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

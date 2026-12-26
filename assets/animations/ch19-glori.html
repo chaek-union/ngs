@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLORI에서 A로 읽히는 두 종류의 분자</title>
+</head>
+<body>
+<noscript><img src="ch19-glori.png" alt="아데노신이 이노신으로 바뀌면 G로 읽힌다. 표본의 A 비율 20%와 대조군의 5%로부터 메틸화 비율을 15.8%로 추정한다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const {phase, mix, clamp} = motion
+const ink='#26383a', teal='#2d6a6a', pale='#dce9e8', gray='#526769',
+      blue='#5c7eb2', mint='#3a8e80', red='#d66a54', plum='#9670a8', gold='#ffcd48'
+function paint(p, time, {L, font, narrow}) {
+  const step=(a,b)=>phase(time,a,b)
+  function local(x,y,draw,alpha=1,angle=0) {
+    if (alpha<=0) return
+    p.save()
+    p.translate(x,y)
+    p.rotate(angle)
+    p.globalAlpha*=alpha
+    draw()
+    p.restore()
+  }
+  const fade=(alpha,draw)=>local(0,0,draw,alpha)
+  function txt(s,x,y,n=14,c=ink,align='center',w=600) {
+    p.font=w+' '+n+'px '+font
+    p.textAlign=align
+    p.textBaseline='middle'
+    p.fillStyle=c
+    p.fillText(s,x,y)
+  }
+  function box(x,y,w,h,r,c) {
+    p.beginPath()
+    p.roundRect(x,y,w,h,r)
+    p.fillStyle=c
+    p.fill()
+  }
+  function line(x,y,u,v,c=teal,w=2) {
+    p.beginPath()
+    p.moveTo(x,y)
+    p.lineTo(u,v)
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  function oval(x,y,rx,ry,c,edge,angle=0) {
+    p.beginPath()
+    p.ellipse(x,y,rx,ry,angle,0,Math.PI*2)
+    p.fillStyle=c
+    p.fill()
+    if (edge) {p.strokeStyle=edge; p.lineWidth=1.3; p.stroke()}
+  }
+  function trace(sample,n,c,w,start=0,end=1) {
+    p.beginPath()
+    for(let i=0;i<=n;i++) {
+      const [x,y]=sample(mix(start,end,i/n))
+      if (i===0) p.moveTo(x,y)
+      else p.lineTo(x,y)
+    }
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  const [width,height]=narrow?[350,607]:[722,313]
+  p.fillStyle='#e9eeee'
+  p.fillRect(0,0,width,height)
+  p.lineJoin=p.lineCap='round'
+  function page(index,heading,draw,tag='') {
+    local(narrow?9:20+350*index,narrow?10+297*index:14,()=>{
+      p.save()
+      p.shadowColor='#1c45452e'
+      p.shadowBlur=7
+      p.shadowOffsetY=2
+      box(0,0,332,285,9,'#fff')
+      p.restore()
+      txt(heading,17,23,16,teal,'left')
+      if (tag) txt(tag,315,23,12,gray,'right',400)
+      line(17,42,315,42,pale,1.4)
+      draw()
+    })
+  }
+  const simulated=L('모의 자료','Simulated data')
+
+  const baseColor={A:mint,'m⁶A':mint,I:plum,G:'#d69614'}
+  function base(s,x,y) {
+    const r=s==='m⁶A'?22:15
+    oval(x,y,r,15,'#fff',baseColor[s])
+    txt(s,x,y,15,s==='G'?'#855800':s==='I'?'#67427e':teal)
+  }
+  page(0,L('같은 자리의 세 가지 경우','Three outcomes at one site'),()=>{
+    const xs=[48,165,284]
+    ;[L('원래 RNA','RNA'),L('전환 후','After GLORI'),L('읽은 염기','Base call')].forEach((s,i)=>txt(s,xs[i],65,13))
+    const rows=[['m⁶A','m⁶A','A'],['A','I','G'],['A','A','A']]
+    rows.forEach((row,i)=>{
+      const y=106+55*i
+      const f=step(1+i*.6,5+i*.6),g=step(6+i*.5,10+i*.5)
+      line(17,y,78,y,teal,2.5)
+      trace(t=>[48+117*t,y-9*Math.sin(t*Math.PI)],45,pale,2)
+      trace(t=>[165+119*t,y-9*Math.sin(t*Math.PI)],45,pale,2)
+      base(row[0],xs[0],y)
+      if(f) base(row[f>.54?1:0],mix(48,165,f),y-9*Math.sin(f*Math.PI))
+      if(g) base(row[g>.54?2:1],mix(165,284,g),y-9*Math.sin(g*Math.PI))
+    })
+    fade(step(10,11),()=>{
+      line(303,106,311,106,teal)
+      line(311,106,311,216,teal)
+      line(303,216,311,216,teal)
+      txt(L('m⁶A와 전환되지 않은 A는 구별되지 않는다','Both m⁶A and unconverted A give A'),166,258,13,teal)
+    })
+  },'GLORI')
+  const control=5/(5+95),sample=20/(20+80)
+  const theta=(sample-control)/(1-control)
+  const x=t=>26+280*t, pct=t=>Math.round(100*t)+'%'
+  page(1,L('A로 읽힌 비율','Fraction read as A'),()=>{
+    ;[control,sample].forEach((a,i)=>{
+      const y=83+i*52, f=step(11+3*i,14+3*i)
+      txt(i?L('표본','Sample'):L('비메틸화 대조 RNA','Unmethylated control'),26,y-18,13,ink,'left')
+      box(26,y,280,13,3,pale)
+      if (f>0) {
+        box(26,y,280*a*f,13,2,mint)
+        if (f*a<1) box(x(a*f),y,280*(1-a)*f,13,2,'#f1d790')
+      }
+      fade(f,()=>txt('A '+pct(a)+'   G '+pct(1-a),306,y-18,13,teal,'right'))
+    })
+    fade(step(16,17.5),()=>{
+      const f=step(17.5,21)
+      txt(L('메틸화 비율','Methylated fraction'),306,176,13,ink,'right')
+      const left=x(control*f)
+      line(left,204,306,204,teal,3)
+      ;[left,306].forEach((xx,i)=>{
+        line(xx,197,xx,211,teal)
+        txt(i?'100%':'0%',xx,225,12,gray)
+      })
+      const xx=x(mix(control,sample,step(21,24)))
+      line(xx,199,xx,209,red,3)
+      fade(step(20,21),()=>{
+        p.setLineDash([3,4])
+        line(x(control),150,x(control),197,teal,1.4)
+        line(x(sample),148,x(sample),197,teal,1.4)
+        p.setLineDash([])
+        oval(xx,204,6,6,red,'#fff')
+      })
+    })
+    fade(step(23,25),()=>txt('(20 − 5) / (100 − 5) ≈ '+(theta*100).toFixed(1)+'%',166,258,17,teal))
+  },simulated)
+
+}
+const cues = [
+  [0,"같은 자리에 m⁶A가 있는 RNA와 메틸화되지 않은 RNA가 섞여 있다고 해 보자.","Suppose that some RNA molecules have m⁶A at a particular site and others have unmodified A."],
+  [5,"아데노신이 이노신(I)으로 바뀌면 G로 읽힌다. 이노신으로 바뀌지 않은 아데노신은 m⁶A와 똑같이 A로 읽힌다.","Adenosine converted to inosine (I) reads as G. Unconverted adenosine and m⁶A both read as A."],
+  [11,"비메틸화 대조 RNA에서 A가 5% 남았다고 하자. 표본에서도 메틸화되지 않은 분자의 5%가 A로 읽힌다고 가정한다.","Suppose that 5% of the unmethylated control reads as A. Assume the same rate for unmethylated molecules in the sample."],
+  [17,"m⁶A가 모두 A로 읽힌다면 관측되는 A의 비율은 5%에서 100% 사이에 놓인다.","If all m⁶A reads as A, the expected A fraction ranges from 5% to 100%."],
+  [23,"표본에서 A로 읽힌 비율 20%는 대조군보다 15%포인트 높다. 메틸화 비율의 추정값은 15를 95로 나눈 약 15.8%다.","An observed A fraction of 20% is 15 percentage points above the baseline. Dividing by the 95-point range gives an estimated 15.8% methylation."]
+]
+conceptAnimation({
+  seconds:30,
+  size:({narrow})=>narrow?[350,607]:[722,313],
+  setup(){},
+  paint,
+  caption(time,{L}) {
+    const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
+    return L(ko,en)
+  },
+  alt:({L})=>L(...["아데노신이 이노신으로 바뀌면 G로 읽힌다. 표본의 A 비율 20%와 대조군의 5%로부터 메틸화 비율을 15.8%로 추정한다.","Converted adenosine reads as G. An observed A fraction of 20% and a control fraction of 5% give an estimated methylated fraction of 15.8%."])
+})
+})()
+</script>
+</body>
+</html>

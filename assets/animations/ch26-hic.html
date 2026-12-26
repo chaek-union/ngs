@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hi-C 접촉 한 쌍과 대칭인 두 칸</title>
+</head>
+<body>
+<noscript><img src="ch26-hic.png" alt="접힌 DNA에서 E와 X의 프로모터가 가까워진다. 한 쌍의 접촉이 행렬의 대칭인 두 칸에 나타난다. E와 X 사이의 접촉 30회는 주변 평균 5회의 여섯 배다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const {phase, mix, clamp} = motion
+const ink='#26383a', teal='#2d6a6a', pale='#dce9e8', gray='#526769',
+      blue='#5c7eb2', mint='#3a8e80', red='#d66a54', plum='#9670a8', gold='#ffcd48'
+function paint(p, time, {L, font, narrow}) {
+  const step=(a,b)=>phase(time,a,b)
+  function local(x,y,draw,alpha=1,angle=0) {
+    if (alpha<=0) return
+    p.save()
+    p.translate(x,y)
+    p.rotate(angle)
+    p.globalAlpha*=alpha
+    draw()
+    p.restore()
+  }
+  const fade=(alpha,draw)=>local(0,0,draw,alpha)
+  function txt(s,x,y,n=14,c=ink,align='center',w=600) {
+    p.font=w+' '+n+'px '+font
+    p.textAlign=align
+    p.textBaseline='middle'
+    p.fillStyle=c
+    p.fillText(s,x,y)
+  }
+  function box(x,y,w,h,r,c) {
+    p.beginPath()
+    p.roundRect(x,y,w,h,r)
+    p.fillStyle=c
+    p.fill()
+  }
+  function line(x,y,u,v,c=teal,w=2) {
+    p.beginPath()
+    p.moveTo(x,y)
+    p.lineTo(u,v)
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  function oval(x,y,rx,ry,c,edge,angle=0) {
+    p.beginPath()
+    p.ellipse(x,y,rx,ry,angle,0,Math.PI*2)
+    p.fillStyle=c
+    p.fill()
+    if (edge) {p.strokeStyle=edge; p.lineWidth=1.3; p.stroke()}
+  }
+  function trace(sample,n,c,w,start=0,end=1) {
+    p.beginPath()
+    for(let i=0;i<=n;i++) {
+      const [x,y]=sample(mix(start,end,i/n))
+      if (i===0) p.moveTo(x,y)
+      else p.lineTo(x,y)
+    }
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  const [width,height]=narrow?[350,607]:[722,313]
+  p.fillStyle='#e9eeee'
+  p.fillRect(0,0,width,height)
+  p.lineJoin=p.lineCap='round'
+  function page(index,heading,draw,tag='') {
+    local(narrow?9:20+350*index,narrow?10+297*index:14,()=>{
+      p.save()
+      p.shadowColor='#1c45452e'
+      p.shadowBlur=7
+      p.shadowOffsetY=2
+      box(0,0,332,285,9,'#fff')
+      p.restore()
+      txt(heading,17,23,16,teal,'left')
+      if (tag) txt(tag,315,23,12,gray,'right',400)
+      line(17,42,315,42,pale,1.4)
+      draw()
+    })
+  }
+  const simulated=L('모의 자료','Simulated data')
+
+  // A double strand follows the centreline. Orient each rung along the normal.
+  function dna(curve,n=42,c=teal) {
+    function rail(t,d) {
+      const [x,y]=curve(t)
+      const [u,v]=curve(Math.min(1,t+.001))
+      const [a,b]=curve(Math.max(0,t-.001))
+      const length=Math.hypot(u-a,v-b)||1
+      return [x-d*(v-b)/length,y+d*(u-a)/length]
+    }
+    for(let j=0;j<n;j++) line(...rail((j+.5)/n,-3),...rail((j+.5)/n,3),'#8fb6b5',1.5)
+    for(const d of [-3.5,3.5]) trace(t=>rail(t,d),100,c,1.8)
+  }
+
+  const fold=step(2,9)
+  page(0,L('접힌 DNA의 두 위치','Two positions on DNA'),()=>{
+    const x1=mix(56,149,fold), x2=332-x1
+    const y=mix(141,175,fold)
+    const loop=t=>[mix(56+220*t,166-17*Math.cos(Math.PI*t)-70*Math.sin(2*Math.PI*t),fold),
+      y-101*Math.sin(Math.PI*t)**2*fold]
+    for(const [a,b] of [[20,x1],[x2,312]]) dna(t=>[mix(a,b,t),y+10*fold*Math.sin(Math.PI*t)],Math.ceil((b-a)/7))
+    dna(loop,65)
+    const regions=[['E',x1,teal],['X',x2,'#875a9e']]
+    regions.forEach(([letter,x,c],i)=>{
+      box(x-12,y-8,24,16,5,c)
+      const labelX=i?264:68
+      line(x,y+12,labelX,208,c,1.4)
+      txt(i?L('X의 프로모터','Promoter of X'):L('조절 후보 E','Element E'),labelX,222,13,c)
+    })
+    fade(1-step(2,4),()=>{
+      line(56,101,276,101,gray,1.3)
+      for(const x of [56,276]) line(x,96,x,106,gray,1.3)
+      txt(L('100만 염기','1 million bases'),166,79,15,ink)
+    })
+    fade(step(8,10),()=>{
+      line(160,175,172,175,red,2.2)
+      txt(L('접촉 한 쌍','One pair'),166,142,14,ink)
+      txt(L('서열을 따라 잰 거리는 100만 염기','Genomic distance remains 1 million bases'),166,260,13,teal)
+    })
+  },'Hi-C')
+  const e=1,x=5
+  const nearby={contacts:100,mean:100},distant={contacts:30,mean:5}
+  page(1,L('같은 접촉을 나타내는 두 칸','One pair in two entries'),()=>{
+    const u=i=>49+i*21,v=j=>83+j*21
+    const single=step(10,13), mirror=step(13,16)
+    const aggregate=step(16,20)
+    for(let i=0;i<7;i++) {
+      if(i===e||i===x) {
+        const name=i===e?'E':'X',c=i===e?teal:'#875a9e'
+        txt(name,u(i),60,14,c)
+        txt(name,23,v(i),14,c)
+      }
+      for(let j=0;j<7;j++) {
+        const d=Math.abs(i-j)
+        box(u(i)-10,v(j)-10,20,20,2,'#eaf1f0')
+        fade(aggregate*.91*Math.exp(-.72*d),()=>box(u(i)-10,v(j)-10,20,20,2,teal))
+      }
+    }
+    ;[[x,e,single],[e,x,mirror]].forEach(([col,row,k])=>{
+      fade(k,()=>{
+        line(u(col),72,u(col),mix(72,v(row),k),plum,1.5)
+        line(35,v(row),mix(35,u(col),k),v(row),mint,1.5)
+        box(u(col)-10,v(row)-10,20,20,3,red)
+        txt(aggregate<.5?1:distant.contacts,u(col),v(row),13,'#192929')
+      })
+    })
+    fade(single*(1-step(16,17)),()=>{
+      txt(L('접촉 기록','Contact'),257,117,14,gray)
+      txt(L('한 쌍','One pair'),257,149,19,teal)
+    })
+    fade(aggregate,()=>{
+      for(const [i,d] of [nearby,distant].entries()){
+        const y=79+i*77
+        txt(i?'E × X':L('가까운 구간 쌍','Nearby pair'),258,y,13,ink)
+        txt(L(d.contacts+'회',d.contacts+' contacts'),258,y+21,14,teal)
+        fade(step(21+i,23+i),()=>txt(d.contacts+' / '+d.mean+' = '+(d.contacts/d.mean)+'×',258,y+42,14,ink))
+      }
+    })
+    fade(mirror*(1-step(20,21)),()=>txt(L('대칭인 두 칸을 더하지 않는다','Do not add the symmetric entries'),166,252,14,teal))
+    fade(step(21,22),()=>{
+      txt(L('접촉 횟수를 비교할 때의 분모','Denominator for each ratio'),166,240,13,teal)
+      txt(L('거리가 비슷한 주변 쌍의 평균 접촉 횟수','Mean count for local pairs at similar distances'),166,262,13,gray)
+    })
+  },simulated)
+
+}
+const cues = [
+  [0,"조절 후보 E와 X의 프로모터가 서열을 따라 100만 염기 떨어져 있다고 해 보자.","Suppose candidate element E and the promoter of gene X are one million bases apart."],
+  [5,"DNA가 접히면 두 구간이 공간적으로 가까워질 수 있다. 두 위치를 함께 읽은 한 쌍이 접촉 기록 하나가 된다.","Folding can bring the two regions together. A read pair linking the two positions gives one contact record."],
+  [11,"행렬에서 E 행과 X 열이 만나는 칸에 이 접촉이 기록된다. 반대쪽의 대칭인 칸에도 같은 기록이 보인다.","The contact appears in row E and column X. The symmetric entry shows the same record."],
+  [17,"여러 핵에서 접촉을 모았다고 하자. 가까운 두 구간은 100회, E와 X는 30회 만났다.","Suppose many nuclei yield 100 contacts for a nearby pair and 30 contacts for E and X."],
+  [23,"거리가 비슷한 주변 쌍과 비교하면 가까운 쌍은 평균과 같다. E와 X는 평균의 여섯 배다.","Compared with pairs at similar genomic distances, the nearby pair matches its local mean. E and X show sixfold enrichment."]
+]
+conceptAnimation({
+  seconds:30,
+  size:({narrow})=>narrow?[350,607]:[722,313],
+  setup(){},
+  paint,
+  caption(time,{L}) {
+    const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
+    return L(ko,en)
+  },
+  alt:({L})=>L(...["접힌 DNA에서 E와 X의 프로모터가 가까워진다. 한 쌍의 접촉이 행렬의 대칭인 두 칸에 나타난다. E와 X 사이의 접촉 30회는 주변 평균 5회의 여섯 배다.","DNA folding brings E and the promoter of X together. One pair maps to two symmetric entries. Thirty contacts exceed the background of five by a factor of six."])
+})
+})()
+</script>
+</body>
+</html>

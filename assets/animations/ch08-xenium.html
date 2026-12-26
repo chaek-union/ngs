@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xenium에서 세포 경계에 따라 바뀌는 분자 수</title>
+</head>
+<body>
+<noscript><img src="ch08-xenium.png" alt="Xenium에서 세포 경계에 따라 바뀌는 분자 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"유전자 X의 RNA 열 개가 이웃한 두 세포에 걸쳐 있다고 해 보자.","Suppose ten molecules of RNA from gene X lie across two adjacent cells."],
+    [4,"처음 경계에서는 가에 여덟 개, 나에 두 개가 있다. 가의 분자 수는 나의 네 배다.","The initial boundary assigns eight to cell A and two to B. The ratio is four to one."],
+    [10,"분자와 핵을 고정한 채 두 세포 사이의 경계를 왼쪽으로 옮겨 보자.","Move the estimated boundary to the left while keeping nuclei and molecules fixed."],
+    [15,"경계 근처 두 분자의 소속이 가에서 나로 바뀐다.","The boundary crosses two molecules, reassigning both from A to B."],
+    [20,"가는 여섯 개, 나는 네 개가 되어 비율은 1.5배가 된다. 두 세포를 합하면 여전히 열 개다.","Six in A and four in B give a ratio of 1.5. The sum is still ten."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("조직에서 유전자 X의 RNA 열 개가 검출된 자리를 고정하고 세포 경계만 옮겨 보자. 경계 옆 두 분자를 가에서 나로 다시 배정하면 가와 나의 분자 수 비는 4배에서 1.5배로 낮아진다. 두 세포를 합한 분자 수는 그대로다.", "Suppose ten molecules of RNA from gene X lie across two adjacent cells. The initial boundary assigns eight to cell A and two to B. The ratio is four to one. Move the estimated boundary to the left while keeping nuclei and molecules fixed. The boundary crosses two molecules, reassigning both from A to B. Six in A and four in B give a ratio of 1.5. The sum is still ten."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const points=[[71,109],[86,84],[122,81],[65,144],[93,170],[133,160],[164,100],[181,144],[260,81],[268,155]]
+      const names=[L('가','A'),L('나','B')], colors=[teal,blue]
+      const boundary=(y,f)=>204-56*f+7*Math.sin((y-58)/24)
+      const cell=(x,y,f)=>+(x>=boundary(y,f))
+      const count=f=>names.map((_,i)=>points.filter(([x,y])=>cell(x,y,f)===i).length)
+      const f=p(10,19)
+      function edge(v){
+        c.beginPath()
+        for(let y=42;y<=205;y++) c.lineTo(boundary(y,v),y)
+      }
+      function tissue(){
+        c.beginPath()
+        c.moveTo(59,75); c.bezierCurveTo(132,20,159,64,212,49)
+        c.bezierCurveTo(316,23,356,152,275,186)
+        c.bezierCurveTo(219,209,189,169,138,192)
+        c.bezierCurveTo(57,225,1,131,59,75)
+        c.closePath()
+      }
+      panel(0,L('Xenium · 유전자 X의 RNA','Xenium · gene X transcripts'),()=>{
+        c.save(); tissue(); c.clip()
+        rect(0,0,350,220,0,blue+'27')
+        edge(f); c.lineTo(0,205); c.lineTo(0,42); c.closePath(); path(teal+'27')
+        if(f>0){
+          c.setLineDash([4,5]); edge(0); path(gray,1.2); c.setLineDash([])
+        }
+        edge(f); path(ink,2.4)
+        c.restore(); tissue(); path('#87a5a4',1.5)
+        names.forEach((v,i)=>{
+          const x=i?244:105
+          c.beginPath(); c.ellipse(x,123,26,18,i?-.5:.5,0,tau)
+          path(colors[i]); label(v,x,123,15,'white')
+        })
+        points.forEach(([x,y],i)=>{
+          if(cell(x,y,0)!==cell(x,y,1))part(p(8,10),()=>dot(x,y,10,red,1.5))
+          part(p(i*.22,i*.22+1),()=>{
+            dot(x,y,6,'white'); dot(x,y,5,purple)
+          })
+        })
+        dot(60,222,5,purple); label(L('점 하나가 RNA 한 분자','One dot per RNA'),73,222,12,gray,'left')
+        part(f,()=>{
+          c.save(); c.setLineDash([4,5]); line(213,222,237,222,gray,1.4); c.restore()
+          label(L('처음 경계','First edge'),245,222,12,gray,'left')
+        })
+      })
+      panel(1,L('세포별 분자 수','Molecules assigned per cell'),()=>{
+        const initial=count(0), current=count(f)
+        names.forEach((name,i)=>{
+          const y=66+44*i
+          label(name,36,y,15,colors[i])
+          for(let j=0;j<points.length;j++)dot(67+23*j,y,7,pale)
+          part(p(2.4,4),()=>label(current[i],306,y,17,ink))
+        })
+        // 처음 나에 있던 분자를 먼저 놓고, 옮겨 가는 두 분자는 경계가 지나는 순서로 배치한다.
+        points.forEach(([x0,y0],j)=>{
+          const original=cell(x0,y0,0), dest=cell(x0,y0,1)
+          const rank=points.slice(0,j).filter(([x,y])=>cell(x,y,0)===original).length
+          const move=phase(x0-boundary(y0,f),-5,5)
+          const crossed=points.filter(([x,y])=>!cell(x,y,0)&&cell(x,y,1)&&x-boundary(y,0)>x0-boundary(y0,0)).length
+          const nextRank=original===dest?rank:initial[1]+crossed
+          const x=67+23*mix(rank,nextRank,move)
+          const yDot=66+44*mix(original,dest,move)
+          part(p(2.4,4),()=>dot(x,yDot,7,cell(x0,y0,f)?blue:teal))
+        })
+        const ratio=a=>a[0]+' / '+a[1]+'  =  '+(a[0]/a[1])
+        part(p(4,5),()=>{
+          label(L('처음','Initial'),46,153,14,gray,'left')
+          label(ratio(initial),295,153,16,gray,'right')
+        })
+        part(p(10,11),()=>{
+          label(L('새 경계','New edge'),46,184,14,teal,'left')
+          label(ratio(current),295,184,16,teal,'right')
+        })
+        part(p(4,5),()=>label(L('합계  ','Total   ')+(current[0]+current[1]),175,220,15,ink))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마이크로웰과 세포를 기준으로 센 동시 포획 비율</title>
+</head>
+<body>
+<noscript><img src="ch07-rhapsody.png" alt="마이크로웰과 세포를 기준으로 센 동시 포획 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"마이크로웰 100개 중 18개에 세포가 하나씩, 두 곳에 두 개씩 들어간다고 해 보자.","Suppose 18 of 100 wells get one cell each and two wells get two cells each."],
+    [7,"세포가 두 개 든 웰이 전체 웰에서 차지하는 비율은 2%다.","Two wells with two cells each account for 2% of all wells."],
+    [12,"빈 웰 80개를 빼면 세포가 든 웰은 20개다. 이 중 두 곳은 10%에 해당한다.","Excluding 80 empty wells leaves 20 occupied wells. Two of these represent 10%."],
+    [18,"세포 수를 세면 같은 웰에 있는 세포가 두 곳에서 두 개씩 모두 네 개다.","Counting individual cells gives four sharing a well, two in each of two wells."],
+    [23,"전체 세포 22개에서 하나를 고르면 다른 세포와 웰을 공유할 확률은 약 18%다.","A cell chosen from all 22 has about an 18% chance of sharing a well."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("세포가 두 개씩 든 웰 두 곳은 전체 100개 웰의 2%이고 세포가 든 20개 웰의 10%다. 세포를 기준으로 세면 전체 22개 가운데 네 개가 다른 세포와 웰을 공유한다. 같은 영상에서 집계한 비율이 약 18%까지 올라간다.", "Suppose 18 of 100 wells get one cell each and two wells get two cells each. Two wells with two cells each account for 2% of all wells. Excluding 80 empty wells leaves 20 occupied wells. Two of these represent 10%. Counting individual cells gives four sharing a well, two in each of two wells. A cell chosen from all 22 has about an 18% chance of sharing a well."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const occupied=[4,7,12,18,20,23,26,31,36,44,45,49,58,61,67,75,79,82,87,95]
+      const wells=Array.from({length:100},(_,i)=>[23,75].includes(i)?2:+occupied.includes(i))
+      const full=wells.filter(Boolean), doubles=wells.filter(n=>n===2)
+      const total=ns=>ns.reduce((a,b)=>a+b,0)
+      const shift=p(12,14), cells=p(18,20)
+      panel(0,L('BD Rhapsody · 웰 100개','BD Rhapsody · 100 wells'),()=>{
+        wells.forEach((n,i)=>{
+          const x=92.2+(i%10)*18.4, y=48+Math.floor(i/10)*18.4
+          const begin=.2+(occupied.indexOf(i)%6)*.72
+          part(1-(n?cells*.56:shift*.78),()=>{
+            dot(x,y,8.1,'#f2f7f6')
+            dot(x,y,8.1,n===2&&t>6?red:'#acc4c0',n===2&&t>6?1.8:1)
+          })
+          for(let j=0;j<n;j++){
+            const f=p(begin+j,begin+j+1.75)
+            const xx=x+(n===1?0:(2*j-1)*3.8)+9*(1-f)
+            const yy=y-12*(1-f)
+            const r=(n===2?3.4:4.2)+.5*cells
+            part(f,()=>{
+              dot(xx,yy,r,n===2?red:teal)
+              dot(xx-.5,yy-.7,1.3,'#ffffffab')
+            })
+          }
+        })
+        label(L('점 하나가 세포 하나','One dot per cell'),175,230,12,gray)
+      })
+      panel(1,L('기준에 따라 달라지는 분모','Changing the denominator'),()=>{
+        const titles=[L('전체 웰','All wells'),L('세포가 든 웰','Occupied wells'),L('전체 세포','All cells')]
+        const denominators=[wells.length,full.length,total(full)]
+        const numerators=[doubles.length,doubles.length,total(doubles)]
+        titles.forEach((title,i)=>{
+          const y=52+i*62, a=[6.5,12,18][i]
+          const ratio=100*numerators[i]/denominators[i], r=Math.round(ratio), f=p(a+.5,a+3.7)
+          label(title,35,y,14,ink,'left')
+          rect(35,y+18,274,9,4.5,pale)
+          part(p(a,a+.9),()=>{
+            label(numerators[i]+' / '+denominators[i],181,y,15)
+            label((r===ratio?'':'≈ ')+r+'%',309,y,17,teal,'right')
+            if(f)rect(35,y+18,2.74*ratio*f,9,4.5,red)
+          })
+        })
+        label(L('붉은색은 두 세포가 한 웰을 공유하는 경우','Red marks wells or cells in pairs'),175,226,12,gray)
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

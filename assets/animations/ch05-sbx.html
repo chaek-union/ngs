@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로슈 SBX의 가닥 확장과 표지 간격</title>
+</head>
+<body>
+<noscript><img src="ch05-sbx.png" alt="로슈 SBX의 가닥 확장과 표지 간격" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0,"주형을 따라 T, G, A가 놓여 있다고 해 보자.","Suppose the template presents T, G and A in order."],
+    [4,"주형과 짝을 이루는 X-NTP마다 새 가닥의 염기를 알리는 표지가 달려 있다.","Each complementary X-NTP carries a reporter for the base entering the new strand."],
+    [10,"합성된 가닥의 염기로 표지를 표시하면 순서는 A, C, T다.","The three reporters encode A, C and T in synthesis order."],
+    [14,"가닥이 확장되면서 표지 사이의 물리적 간격이 늘어난다.","Expansion increases the physical spacing between reporters."],
+    [22,"확장한 뒤에도 표지 세 개의 순서는 A, C, T로 유지된다.","The expanded strand still carries three reporters in A, C, T order."]
+  ]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("주형의 T, G, A에 맞춰 새 가닥에 A, C, T가 들어가면 각 염기에 대응하는 표지도 같은 순서로 놓인다. 가닥을 확장해 표지 사이의 거리를 늘려도 판독할 표지는 세 개다.", "Suppose the template presents T, G and A in order. Each complementary X-NTP carries a reporter for the base entering the new strand. The three reporters encode A, C and T in synthesis order. Expansion increases the physical spacing between reporters. The expanded strand still carries three reporters in A, C, T order."),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const template=[...'TGA'], seq=template.map(b=>match[b])
+      function reporter(x,y,b){
+        dot(x,y,15,bases[b]); dot(x,y,12,'#fff')
+        label(b,x,y,15)
+      }
+      panel(0,L('로슈 SBX · X-NTP의 결합','Roche SBX · X-NTP incorporation'),()=>{
+        const x=i=>105+i*70
+        line(73,55,277,55,gray,2)
+        label(L('주형','Template'),27,74,12,gray,'left')
+        label(L('새 가닥','Copy'),27,132,12,gray,'left')
+        label(L('표지','Reporter'),27,195,12,gray,'left')
+        template.forEach((b,i)=>{
+          const a=1+3.35*i, f=p(a,a+2.8), xx=x(i)+35*(1-f), yy=132+20*(1-f)
+          base(b,x(i),74)
+          part(p(a,a+1),()=>{
+            if(i>0)part(f,()=>line(x(i-1)+16,132,xx-16,yy,teal,3))
+            part(f,()=>line(x(i),90,xx,yy-16,gray,2))
+            base(seq[i],xx,yy)
+            c.beginPath(); c.moveTo(xx,yy+15)
+            c.bezierCurveTo(xx+25,yy+20,xx-25,yy+43,xx,yy+48)
+            path(purple,2.5)
+            reporter(xx,yy+63,seq[i])
+          })
+        })
+      })
+      panel(1,L('표지 사이의 간격','Reporter spacing'),()=>{
+        const chain=(y,f)=>{
+          const spacing=mix(50,119,f)
+          seq.forEach((b,i)=>{
+            const x=175+spacing*(i-1)
+            if(i){
+              c.beginPath(); c.moveTo(x-spacing,y)
+              for(let j=1;j<=100;j++){
+                const q=j/100
+                c.lineTo(x-spacing*(1-q),y+Math.sin(q*4*Math.PI)*18*(1-f))
+              }
+              path(purple,2.8)
+            }
+          })
+          seq.forEach((b,i)=>reporter(175+spacing*(i-1),y,b))
+        }
+        part(p(10,12),()=>{
+          chain(80,0)
+          label(L('확장 전','Before expansion'),175,51,13,gray)
+        })
+        part(p(13,14),()=>{
+          const f=p(14,21.5)
+          chain(164,f)
+          label(L('확장 가닥','Expanded strand'),175,126,13,gray)
+        })
+        part(p(21,23),()=>label(L('표지 '+seq.length+'개','Reporters   '+seq.length)+'     '+seq.join('  '),175,215,16,teal))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직접 RNA 시퀀싱의 판독 방향</title></head>
+<body>
+<noscript><img src="ch18-direct-rna.png" alt="직접 RNA 시퀀싱의 판독 방향" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {mix,phase,clamp} = motion
+  const captions = [
+  [
+    "길이가 2,000개 염기인 RNA를 가정하자. 꼬리 길이와 판독 오류는 무시한다.",
+    "Suppose an RNA molecule has 2,000 bases. Ignore tail length and reading errors."
+  ],
+  [
+    "3′ 쪽부터 통로에 들어간다. 전류 기록이 이어지면서 읽은 구간이 길어진다.",
+    "The 3′ end enters the pore first. The part read grows as current is recorded."
+  ],
+  [
+    "1,200개 염기를 읽은 시점에 기록이 끝났다고 하자.",
+    "Suppose the recording stops after 1,200 bases."
+  ],
+  [
+    "5′ 쪽의 800개 염기는 관측하지 못했다. 첫 엑손이 이 구간에 있으면 구별하기 어렵다.",
+    "The 800 bases at the 5′ end are unobserved. A first exon within this interval would be missed."
+  ]
+]
+  const name = ["직접 RNA 시퀀싱의 판독 방향","Direction of direct RNA sequencing"]
+  const index = t => Math.min(3,Math.floor(t/7))
+  const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
+    blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',
+    white='#fff', grey='#537070', dna={A:green,C:blue,G:ochre,T:coral}
+  conceptAnimation({
+    seconds:28, size:({narrow})=>[narrow?350:722,380],setup(){},
+    caption(t,{L}){return L(...captions[index(t)])},
+    alt({L}){return L(...name)+'. '+L(...captions[3])},
+    paint(g,t,{narrow:N,L,font}){
+      const W=N?350:722, C=W/2, M=N?27:49, R=W-M, span=R-M, p=(a,b)=>phase(t,a,b)
+      function fade(v,fn){if(v<=0)return;g.save();g.globalAlpha*=clamp(v);fn();g.restore()}
+      function draw(path,col,weight=1,fill=''){
+        g.beginPath(); path(); if(fill){g.fillStyle=fill;g.fill()}
+        if(col&&weight){g.strokeStyle=col;g.lineWidth=weight;g.stroke()}
+      }
+      function rect(x,y,w,h,fill,r=5,col='',weight=1){
+        draw(()=>g.roundRect(x,y,w,h,Math.min(Math.abs(w)/2,h/2,r)),col,weight,fill)
+      }
+      function dot(x,y,r,fill,col='',weight=1){draw(()=>g.arc(x,y,r,0,Math.PI*2),col,weight,fill)}
+      function path(points,col=ink,w=1,dash=[]){
+        g.setLineDash(dash);draw(()=>{points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))},col,w);g.setLineDash([])
+      }
+      function curve(x,y,cx,cy,dx,dy,tx,ty,col,w=2,d=[]){
+        g.setLineDash(d)
+        draw(()=>{g.moveTo(x,y);g.bezierCurveTo(cx,cy,dx,dy,tx,ty)},col,w);g.setLineDash([])
+      }
+      function text(s,x,y,sz=14,color=ink,align='center',weight=600,max=W-30){
+        g.fillStyle=color;g.font=weight+' '+(N?sz:sz+2)+'px '+font;g.textAlign=align;g.textBaseline='middle'
+        g.fillText(s,x,y,max)
+      }
+      function bracket(x,y,z,s,up=1,col=grey){
+        path([[x,y-5*up],[x,y],[z,y],[z,y-5*up]],col,1.3)
+        text(s,(x+z)/2,y+up*15,12,col)
+      }
+      function base(b,x,y,w=23,h=26,high=false){
+        if(high)rect(x-w/2-3,y-h/2-3,w+6,h+6,gold,6)
+        rect(x-w/2,y-h/2,w,h,dna[b]||teal,4)
+        text(b,x,y+.5,Math.min(16,h*.61), b==='G' ? '#32250c':white)
+      }
+      function footer(s,col=teal) {
+        rect(13,317,W-26,50,'#eef5f4',7)
+        text(s,C,342,N?15:17,col,'center',600,W-56)
+      }
+      g.save();g.lineCap=g.lineJoin='round'
+      g.fillStyle=pale;g.fillRect(0,0,W,380)
+      g.save();g.shadowColor='rgba(20,52,55,.14)';g.shadowBlur=7;g.shadowOffsetY=3
+      rect(9,8,W-18,363,white,10);g.restore()
+      text(L(...name),M,34,15,ink,'left',600,span-60)
+      for(let i=0;i<4;i++){const x=R-48+i*13;dot(x,34,i===index(t)?4.4:3.5,i<=index(t)?teal:'#d7e3e2')}
+      path([[M,54],[R,54]],pale,1.5)
+      const total=2000, end=1200, n=Math.round(end*p(5,17)), unread=total-n, fraction=n/total
+      const fmt=n=>n.toLocaleString('en-US'), gap=(N?56:85)*(1-p(1,5))
+      const a=M+12,b=R-12,w=b-a,axis=a+w*.4
+      const y=138,readEnd=axis-gap+fraction*w,unreadEnd=readEnd-w
+      for(const side of [-1,1]){
+       const y1=y+side*26
+       for(let i=0;i<3;i++){
+         const x=axis-6+i*6
+         path([[x,y1],[x,y+side*50]],line,4)
+       }
+       draw(()=>{
+        const z=q=>y+side*q
+        g.moveTo(axis-25,z(28));g.bezierCurveTo(axis-32,z(12),axis-18,z(13),axis-11,z(17))
+        g.bezierCurveTo(axis-1,z(22),axis+7,z(3),axis+21,z(8))
+        g.bezierCurveTo(axis+29,z(17),axis+18,z(28),axis+17,z(43))
+        g.bezierCurveTo(axis+12,z(57),axis-9,z(38),axis-25,z(28))
+       },teal,1.4,'#b9d9d4')
+      }
+      text(L('통로','Pore'),axis,69,13,teal)
+      const leading=Math.max(a,unreadEnd)
+      const t0=lead=>Math.max(0,Math.min(1,(axis-lead)/w*3))
+      const yAt=x=>y+t0(x)*Math.sin((x-readEnd)/(N?10:19))*17
+      const pts=[]
+      for(let i=0;i<=100;i++){
+       const x=mix(leading,axis-gap,i/100)
+       pts.push([x,yAt(x)])
+      }
+      path(pts,blue,4)
+      if(n>0)path([[axis,y],[readEnd,y]],teal,4)
+      for(let i=0;i<=42;i++){
+       const x=readEnd-i*w/42
+       if(x>=a){
+         const yy=yAt(x)
+         path([[x,yy-6],[x,yy+2]],x<=axis?blue:teal,1.8)
+       }
+      }
+      fade(Math.min(1,Math.max(0,(Math.abs(readEnd-axis)-25)/10)),()=>text('3′',readEnd+4,yAt(readEnd)-22,14,teal))
+      if(unreadEnd>=a-1)text('5′',a,yAt(a)-19,14,blue)
+      else text('…',a-11,yAt(a),16,blue)
+      const z=b-w*fraction
+      rect(a,235,w,15,'#dfe7f4',5)
+      if(n>0)rect(z,235,b-z,15,teal,5)
+      text('5′',a,219,12,blue)
+      text('3′',b,219,12,teal)
+      fade(p(8,11),()=>bracket(z,262,b,fmt(n)+L('개 판독',' read'),1,teal))
+      fade(p(19,22),()=>bracket(a,262,z,fmt(unread)+L('개 미관측',' unseen'),1,blue))
+      footer(t<6?'RNA     '+fmt(total)+L('개 염기',' bases'):t<20?fmt(n)+'   /   '+fmt(total):fmt(total)+'  −  '+fmt(n)+'  =  '+fmt(unread))
+      g.restore()
+    }
+  })
+})()
+</script>
+</body></html>
