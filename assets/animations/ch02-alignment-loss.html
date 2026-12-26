@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빠진 A 하나와 뒤따르는 세 글자의 평가</title></head>
+<body>
+<noscript><img src="ch02-alignment-loss.png" alt="빠진 A 하나와 뒤따르는 세 글자의 평가" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "정답에는 A가 여섯 개, 예측에는 다섯 개 있다고 하자. 두 줄이 모두 GTC로 끝난다.",
+    "Assume the prediction is one A short. Both end in GTC."
+  ],
+  [
+    "같은 번호끼리 비교하면 정답의 여섯 번째 A 아래에 G가 온다.",
+    "By index, G faces the last A."
+  ],
+  [
+    "뒤따르는 T와 C도 한 칸씩 어긋난다. 마지막 C에는 짝이 없다.",
+    "The shift affects four columns."
+  ],
+  [
+    "예측한 GTC를 함께 오른쪽으로 옮긴다. A 하나가 들어갈 자리가 열린다.",
+    "Slide GTC to the right to allow a gap."
+  ],
+  [
+    "빈칸 하나로 GTC가 모두 맞는다. 훈련할 때 정렬을 고려하는 이유다.",
+    "One gap restores all three matches. Training accounts for alignment."
+  ]
+]
+const draw=({L,n,W,M,t,p,base,box,txt,line,muted,teal,pale,fade,label,result})=>{
+ const truth='CAAAAAAGTC',pred='CAAAAAGTC',gap=truth.indexOf('G')-1,d=Math.min(53,(W-45)/truth.length)
+ const x=i=>M+(i-(truth.length-1)/2)*d,v=p(18,22)
+ const a=pred.slice(0,gap)+'-'+pred.slice(gap),b=pred.padEnd(truth.length,'-')
+ const count=s=>[...s].filter((e,i)=>truth[i]!==e).length
+ label('훈련 중 두 서열의 비교  ·  예','Training example')
+ txt(M,60,L('확인한 서열','Known sequence'),13,muted)
+ ;[...truth].forEach((e,i)=>{
+  let mark=i>=gap&&t>=6+(i-gap)*2.5
+  if(mark)fade(i===gap?1:1-v,()=>box(x(i)-d/2+1,77,d-2,106,'#ffe7dd',5))
+  base(x(i),95,e,d-5)
+  if(i<gap||v===1&&i>gap)line(x(i),112,x(i),144,teal,2)
+  if(mark)fade(i===gap?1:1-v,()=>txt(x(i),128,'×',17,'#aa482f'))
+ })
+ ;[...pred].forEach((e,i)=>base(x(i+(i>=gap?v:0)),162,e,d-5))
+ fade(v,()=>base(x(gap),162,'-',d-5))
+ txt(M,198,L('예측한 서열','Prediction'),13,muted)
+ const score=t<15?'':L('번호대로 '+count(b)+'칸','By index: '+count(b))+(t<22?'':L('     정렬 후 '+count(a)+'칸','     Aligned: '+count(a)))
+ txt(M,232,score,15,teal)
+ result(t<6?'두 줄의 끝  ·  GTC':t<18?'같은 번호의 글자를 비교한다':v<1?'GTC를 한 칸 옮긴다':'A 하나가 모자란다',t<18?'Compare by index':'Align the suffix GTC')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("윗줄은 훈련에 쓰는 정답이고 아랫줄은 예측한 서열이다. 글자 번호대로 비교하면 끝의 네 칸이 어긋난다. 빈칸을 넣어 다시 정렬하면 A 하나만 모자란다. 색칠한 칸 수는 비교 방법을 설명하기 위한 값이다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>

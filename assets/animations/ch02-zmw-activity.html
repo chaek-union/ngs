@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시간에 따라 달라지는 활성 비율과 P1</title></head>
+<body>
+<noscript><img src="ch02-zmw-activity.png" alt="시간에 따라 달라지는 활성 비율과 P1" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "구멍 열 곳에서 신호를 지켜본다고 하자. 노란 선은 지금 보고 있는 시각이다.",
+    "Follow ten ZMWs. The yellow line marks the current time."
+  ],
+  [
+    "처음 네 곳에서 양질의 기록이 시작되었다. 지금 네 곳이 모두 활동 중이다.",
+    "Four wells are active."
+  ],
+  [
+    "두 곳에서 기록이 끝났다. 그래도 이미 얻은 기록은 남아 있다.",
+    "Two stop. Their earlier records remain."
+  ],
+  [
+    "다른 두 곳에서 좋은 기록이 시작된다. 지금 활동하는 곳이 다시 네 곳으로 늘어난다.",
+    "Two others start. Four are active again."
+  ],
+  [
+    "여기서 측정을 끝내면 활성 비율은 40%다. 한 번이라도 좋은 기록을 낸 P1은 60%다.",
+    "At the end 40% are active and 60% have qualified as P1."
+  ]
+]
+const draw=({L,n,W,t,M,txt,line,box,muted,teal,pale,gold,blue,label,result})=>{
+ const start=[2,3,4,5,18.3,20.8,Infinity,Infinity,Infinity,Infinity]
+ const end=[12.5,14,26,26,26,26,26,26,26,26]
+ const time=Math.min(t,24),x=u=>55+(W-150)*u/24
+ const seen=start.filter(a=>a<=time).length,active=start.filter((a,i)=>a<=time&&time<end[i]).length
+ label('ZMW 열 곳의 신호  ·  가정한 예','Ten ZMWs  ·  Example')
+ txt(37,54,L('번호','ID'),11,muted)
+ txt(x(12),54,L('측정 시작부터 지난 시간','Elapsed time'),12,muted)
+ txt(W-57,54,L('좋은 기록','HQ region'),11,muted)
+ start.forEach((a,i)=>{
+  const y=75+i*18.7
+  txt(37,y,i+1,12,muted)
+  line(x(0),y,x(24),y,pale,2)
+  if(time>=a)box(x(a),y-4,x(Math.min(time,end[i]))-x(a),8,teal,3)
+  txt(W-57,y,time<a?'–':time<end[i]?L('진행 중','Active'):L('종료','Ended'),12,time<a?muted:teal)
+ })
+ line(x(time),66,x(time),253,gold,3)
+ const pct=a=>Math.round(a/start.length*100)+'%'
+ result('현재 '+pct(active)+'     '+(time===24?'P1':'누적')+' '+pct(seen),'Active '+pct(active)+'    Ever '+pct(seen))
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("가로줄 하나는 구멍 한 곳의 기록이다. 짙은 선은 양질의 신호가 이어진 시간이다. 노란 세로선이 지나는 짙은 선은 네 줄이지만, 왼쪽부터 한 번이라도 짙은 선이 나온 행은 여섯 줄이다. 열 곳만 관찰한다고 가정했다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>
