@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 다섯 기록을 개수와 염기 수로 비교하기</title></head>
+<body>
+<noscript><img src="ch02-n50-bases.png" alt="같은 다섯 기록을 개수와 염기 수로 비교하기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "60 kb 한 개와 10 kb 네 개를 길이순으로 놓는다.",
+    "Sort five records."
+  ],
+  [
+    "다섯 기록의 합은 100 kb다. 한 줄로 이어 보자.",
+    "Join 100 kb of sequence."
+  ],
+  [
+    "50 kb 지점은 첫 기록 안에 있다.",
+    "The halfway point is in the first record."
+  ],
+  [
+    "95 kb 지점은 다섯 번째 기록 안에 있다.",
+    "95 kb lies in the last record."
+  ],
+  [
+    "두 지점에서 각각 기록 전체의 길이 60 kb와 10 kb를 읽는다.",
+    "Read off both lengths."
+  ]
+]
+const draw=({L,W,M,t,p,fade,box,line,txt,label,result,teal,blue,red,muted})=>{
+ label('다섯 기록의 길이  ·  kb','Five lengths  ·  kb')
+ const d=(W-76)/100,x=v=>38+v*d,f=p(5,11)
+ ;[0,60,70,80,90].forEach((v,i)=>{
+  const col=i?blue:teal,y=66+i*33*(1-f)+f*79,u=x(v*f)
+  box(u,y,(i?10:60)*d-2,25,col,3)
+  txt(u+(i?5:30)*d-1,y+13,i?'10':'60',12,'white')
+ })
+ ;[50,95].forEach((v,i)=>fade(p(12+6*i,14+6*i),()=>{
+  line(x(v),102,x(v),144,red,2.5)
+  line(x(v),171,x(v),201,red,2.5)
+  txt(x(v),86,v+'%',14,red)
+  txt(x(v)-(i?0:25),225,i?'N95 = 10 kb':'N50 = 60 kb',14,teal,i?'right':'center')
+ }))
+ if(t<6)result('평균  100 ÷ 5 = 20 kb','Mean  100 ÷ 5 = 20 kb')
+ else if(t<12)result('60 + 10 + 10 + 10 + 10 = 100 kb','60 + 10 + 10 + 10 + 10 = 100 kb')
+ else if(t<18)result('첫 기록 하나로 50 kb를 넘는다','The first read spans 50 kb')
+ else result('N50은 60 kb, N95는 10 kb','N50 = 60 kb, N95 = 10 kb')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("가정한 다섯 기록을 긴 순으로 이었다. 세로선은 총 100 kb의 50%와 95%를 가리킨다. 각 선이 지나가는 조각의 전체 길이가 각각 N50과 N95다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>

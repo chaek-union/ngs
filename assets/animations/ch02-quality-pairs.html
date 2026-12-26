@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q20을 넘은 50개의 길이에 따라 달라지는 양</title></head>
+<body>
+<noscript><img src="ch02-quality-pairs.png" alt="Q20을 넘은 50개의 길이에 따라 달라지는 양" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "가로축은 길이, 세로축은 예상 품질이다. 칸마다 같은 길이와 품질의 read를 모은다.",
+    "Group consensus reads by length and quality."
+  ],
+  [
+    "첫 시료에서는 10 kb짜리 50개가 Q32다.",
+    "Short reads pass on the left."
+  ],
+  [
+    "둘째 시료에서는 20 kb짜리 50개가 Q32다.",
+    "Long reads pass on the right."
+  ],
+  [
+    "각각 점선 위에 있는 read만 HiFi 산출량에 더한다.",
+    "Count only reads above the line."
+  ],
+  [
+    "같은 50개여도 왼쪽은 0.5 Mb, 오른쪽은 1.0 Mb다.",
+    "The same count gives twice the yield."
+  ]
+]
+const draw=({L,t,W,M,p,fade,txt,box,line,label,result,teal,pale,blue,muted,red})=>{
+ label('합의 서열  ·  칸마다 개수 표시','Consensus read counts')
+ const step=(W-100)/4
+ ;['Q32','Q18'].forEach((s,i)=>txt(53,106+64*i,s,12,muted,'right'))
+ for(let j=0;j<2;j++){
+  const x=62+j*(step*2+14)
+  txt(x+step,61,L(j?'둘째 시료':'첫 시료',j?'Sample B':'Sample A'),14,teal)
+  for(let k=0;k<2;k++){
+   const a=x+k*step
+   txt(a+step/2,214,(k?'20':'10')+' kb',12,muted)
+   for(let h=0;h<2;h++){
+    const y=82+h*64,full=h===(k^j)
+    box(a,y,step-3,48,pale)
+    fade(p(4+j*7,8+j*7),()=>{
+     if(full)box(a,y,step-3,48,h?blue:teal)
+     txt(a+step/2-1,y+24,full?'50':'0',15,full?'white':muted)
+    })
+   }
+  }
+  fade(p(20,24),()=>txt(x+step,242,j?'1.0 Mb':'0.5 Mb',15,teal))
+ }
+ fade(p(16,18),()=>{
+  txt(53,138,'Q20',12,red,'right')
+  for(let x=62;x<W-26;x+=9)line(x,138,x+5,138,red,2)
+ })
+ if(t<18)result('두 시료에 각각 100개','100 reads per sample')
+ else result('Q20 이상은 각각 50개','50 reads pass in each sample')
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+ const W=n?350:722,M=W/2,D=W-76
+ const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+ const colors={A:green,C:blue,G:'#d69614',T:red},comp={A:'T',T:'A',G:'C',C:'G'}
+ const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+ const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+ const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+  c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:2))+'px '+font
+  c.fillText(String(v),x,y,max)
+ }
+ function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+ function base(x,y,b,w=25,active=false){
+  if(active)box(x-w/2-3,y-17,w+6,34,gold,6)
+  box(x-w/2,y-13,w,26,b==='-'?'#f2f6f5':'white')
+  box(x-w/2,y+8,w,5,colors[b]||muted,1)
+  txt(x,y-1,b,15)
+ }
+ function strand(s,y,step=Math.min(45,D/s.length),mid=M,focus=-1){
+  line(mid-step*s.length/2,y,mid+step*s.length/2,y,muted,2)
+  ;[...s].forEach((b,i)=>base(mid+(i-(s.length-1)/2)*step,y,b,step-4,i===focus))
+ }
+ function tick(x,y,v){line(x,y-4,x,y+5);txt(x,y+17,v,12,muted)}
+ function label(k,e){txt(M,29,L(k,e),16,teal)}
+ function result(k,e){line(26,264,W-26,264,pale);txt(M,291,L(k,e),16,teal)}
+ c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+ c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+ box(10,9,W-20,304,'#fff',9);c.restore()
+ draw({c,t,n,L,W,M,D,ink,teal,muted,pale,gold,blue,red,green,purple,colors,comp,mix,clamp,p,box,line,dot,txt,fade,base,strand,tick,label,result})
+}
+conceptAnimation({
+ seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+ alt:({L})=>L("두 시료에서 색이 짙은 칸마다 합의 서열 50개가 들어 있다. 점선 위에 남은 50개의 길이는 왼쪽이 10 kb, 오른쪽이 20 kb다. 길이와 품질을 짝짓는 방법만 바꾼 계산 예다.",cues.map(c=>c[1]).join(" ")),
+ caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
+})
+</script></body></html>
