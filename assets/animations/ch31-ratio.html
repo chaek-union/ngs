@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNA를 600번씩 읽은 두 후보의 상대 활성</title>
+</head>
+<body>
+<noscript><img src="ch31-ratio.png" alt="E-A와 E-G가 RNA에서 차지하는 비율은 모두 0.3%다. DNA에서는 각각 0.1%와 0.3%여서 상대 활성은 3과 1이다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {phase,mix,clamp} = motion
+  const cues = [
+  [
+    "두 후보의 바코드를 RNA에서 각각 600번씩 읽었다고 하자.",
+    "Suppose the barcodes for each candidate account for 600 RNA reads."
+  ],
+  [
+    "DNA에서 두 바코드의 read 수를 더하면 E-A는 100개, E-G는 300개다.",
+    "The two barcodes add up to 100 DNA reads for E-A and 300 for E-G."
+  ],
+  [
+    "전체 RNA read 20만 개 중에서 각 후보가 차지하는 비율은 0.3%다.",
+    "Each candidate accounts for 0.3% of the 200,000 RNA reads."
+  ],
+  [
+    "전체 DNA read 10만 개 중에서 E-A는 0.1%, E-G는 0.3%를 차지한다.",
+    "Of the 100,000 DNA reads, 0.1% come from E-A and 0.3% from E-G."
+  ],
+  [
+    "RNA에서 차지하는 비율을 DNA에서 차지하는 비율로 나누면 상대 활성은 E-A가 3, E-G가 1이다.",
+    "Divide each RNA share by the corresponding DNA share. Relative activity is 3 for E-A and 1 for E-G."
+  ]
+]
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?[350,608]:[722,316],
+    setup(){},
+    caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...["E-A와 E-G가 RNA에서 차지하는 비율은 모두 0.3%다. DNA에서는 각각 0.1%와 0.3%여서 상대 활성은 3과 1이다.","E-A and E-G each account for 0.3% of RNA reads. Their shares of DNA reads are 0.1% and 0.3%, giving relative activities of 3 and 1."]),
+    paint(p,t,{narrow,L,font}){
+      const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80'
+      const red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+      const k=(a,b)=>phase(t,a,b),lit=(a,b)=>k(a,a+.8)-k(b,b+.8)
+      function at(x,y,opacity,draw){
+        if(opacity<=0)return
+        p.save();p.translate(x,y);p.globalAlpha*=clamp(opacity)
+        draw();p.restore()
+      }
+      function txt(str,x,y,s=14,c=ink,align='center',weight=600){
+        p.fillStyle=c;p.font=weight+' '+s+'px '+font
+        p.textAlign=align;p.textBaseline='middle';p.fillText(str,x,y+.5)
+      }
+      function line(x,y,u,v,c=teal,w=2){
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v);p.strokeStyle=c;p.lineWidth=w;p.stroke()
+      }
+      function rect(x,y,w,h,c,r=3){
+        if(w<=0||h<=0)return
+        p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()
+      }
+      function panel(i,title,draw){
+        at(narrow?9:20+350*i,narrow?10+300*i:15,1,()=>{
+          p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+          rect(0,0,332,286,white,10);p.restore()
+          txt(title,16,23,16,teal,'left',700)
+          txt(L('모의 자료','Simulated data'),316,23,12,gray,'right',500)
+          line(16,43,316,43,pale,1.3)
+          draw()
+        })
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.fillStyle='#e9eeee';p.fillRect(0,0,722,608)
+      function tag(code,x,y){
+        const color={P:teal,Q:'#aa4938',R:'#4b6798',S:'#705681'}[code]
+        rect(x-13,y-11,26,22,color,4)
+        txt(code,x,y,15,white,'center',700)
+      }
+      const candidates=[
+        {name:'E-A',tags:['P','R'],RNA:[360,240],DNA:[60,40]},
+        {name:'E-G',tags:['Q','S'],RNA:[240,360],DNA:[120,180]}
+      ]
+      const totals={RNA:200000,DNA:100000}
+      const sum=values=>values[0]+values[1]
+      const share=(c,kind)=>sum(c[kind])/totals[kind]
+      const scale=Math.max(...candidates.flatMap(c=>['RNA','DNA'].map(key=>share(c,key))))
+      const pct=v=>(v*100).toFixed(1)+'%'
+      candidates.forEach((c,j)=>panel(j,c.name,()=>{
+        txt(L('바코드','Barcode'),18,64,13,gray,'left')
+        c.tags.forEach((code,i)=>tag(code,113+73*i,64))
+        txt(L('합계','Total'),274,64,13,gray)
+        ;['RNA','DNA'].forEach((kind,i)=>{
+          const y=94+30*i,start=i*6
+          const color=i?teal:'#4267a0'
+          const values=c[kind],total=sum(values)
+          const add=k(start+1.5,start+4)
+          at(0,0,i?k(6,7):1,()=>{
+            txt(kind,18,y,15,color,'left',700)
+            values.forEach((value,u)=>{
+              const x=113+73*u
+              txt(value,x,y,16)
+              at(mix(x,274,add),y,Math.sin(Math.PI*add),()=>rect(-19,-9,38,18,gold+'8a'))
+            })
+            txt('+',149,y,16,gray);txt('=',229,y,16,gray)
+            at(0,0,k(start+3.6,start+4.6),()=>txt(total,274,y,17,color))
+          })
+          const by=k(12+start,13+start),expand=k(12.5+start,16.5+start)
+          const r=share(c,kind),pos=163+i*41
+          at(0,0,by,()=>{
+            txt(kind,18,pos,14,color,'left',700)
+            txt(total+' / '+totals[kind].toLocaleString('en-US'),72,pos,14,ink,'left')
+            txt(pct(r),313,pos,15,color,'right',700)
+            rect(18,pos+11,294,8,pale)
+            const length=294*r/scale
+            rect(18,pos+11,length*expand,8,color)
+            const split=length*values[0]/total
+            if(expand>values[0]/total)line(18+split,pos+11,18+split,pos+19,white,1.5)
+          })
+        })
+        line(16,143,316,143,pale,1.3)
+        const r=share(c,'RNA'),d=share(c,'DNA')
+        at(0,0,k(24,25.5),()=>{
+          line(16,232,316,232,pale,1.3)
+          txt(L('상대 활성','Relative activity'),17,257,14,gray,'left')
+          txt(pct(r)+' ÷ '+pct(d)+' =',256,257,16,ink,'right')
+          at(0,0,k(25.2,27),()=>{
+            rect(268,241,42,32,gold+'98',6)
+            txt((r/d).toFixed(0),289,257,21,ink,'center',700)
+          })
+        })
+      }))
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

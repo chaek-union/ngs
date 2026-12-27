@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단백질이 혈장에서 더 천천히 사라질 때</title>
+</head>
+<body>
+<noscript><img src="ch28-clearance.png" alt="매시간 같은 양이 들어와도 제거 속도상수가 절반으로 줄면 정상상태의 농도는 처음의 두 배에 가까워진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+
+ const z=Math.max(0,time-10)*.29
+ for(let j=0;j<2;j++)paper(j,j?L('둘째 사람','Second person'):L('첫째 사람','First person'),()=>{
+  const lower=j&&time>=10,val=lower?2-Math.exp(-z):1,rate=val*(lower?.5:1)
+  for(let [y,t,v,c] of [[70,L('유입','In'),1,blue],[98,L('제거','Out'),rate,red]]){
+    text(t,21,y,13,ink,'left');box(65,y-5,178*v,10,c,3);text(v.toFixed(2),298,y,14,ink,'right')
+  }
+  line(45,124,45,230,gray,1);line(45,230,300,230,gray,1)
+  for(let [y,t] of [[190,'1'],[137,'2']]){
+   line(45,y,300,y,pale,1);text(t,36,y,13,ink,'right')
+  }
+  const X=t=>45+8.4*t,Y=t=>190-(j?53*(1-Math.exp(-.29*Math.max(0,t-10))):0)
+  for(let q=0;q<time;q+=.2)line(X(q),Y(q),X(q+.2),Y(q+.2),teal,2.7)
+  arc(X(time),Y(time),4.5,4.5,gold,teal)
+  text(L('시간에 따른 농도   (처음 = 1)','Concentration over time (start = 1)'),166,254,14)
+ },lowerLabel())
+ function lowerLabel(){return L('유입 속도 = 1','Inflow = 1')}
+
+}
+const cues=[
+  [
+    "매시간 같은 양의 P가 혈장으로 들어온다. 처음에는 그만큼 빠져나가 농도가 일정하다.",
+    "Initially entry and removal balance."
+  ],
+  [
+    "둘째 사람에게서만 제거 속도상수 k가 절반이 됐다고 하자. 아직 농도는 첫째 사람과 같다.",
+    "The removal constant falls by half only in the second person."
+  ],
+  [
+    "농도가 그대로일 때 k가 절반이 되면 시간당 제거량도 절반으로 줄어든다. 들어오는 양이 더 많아져 P가 쌓인다.",
+    "Only half as much leaves at first and P accumulates."
+  ],
+  [
+    "분자 하나가 제거될 확률은 낮아졌지만 혈장에 P가 많아지면서 시간당 제거량은 다시 늘어난다.",
+    "As P rises, the amount removed per hour increases."
+  ],
+  [
+    "둘째 사람의 농도가 두 배에 가까워지면 들어오는 양과 나가는 양이 다시 비슷해진다.",
+    "The concentration approaches twice its initial value."
+  ]
+]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/6))]),
+ alt:({L})=>L(...["매시간 같은 양이 들어와도 제거 속도상수가 절반으로 줄면 정상상태의 농도는 처음의 두 배에 가까워진다.", "The concentration approaches twice its initial value."])
+})
+})()
+</script>
+</body>
+</html>

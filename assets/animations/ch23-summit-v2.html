@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이</title>
+</head>
+<body>
+<noscript><img src="ch23-summit-v2.png" alt="피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ const start=1000,end=1200,offset=73,len=end-start,x=i=>30+272*i/len
+ const q=k(0,5),s=k(11,16)
+ const fmt=v=>v.toLocaleString('en-US')
+ paper(0,L('피크 구간과 꼭대기까지의 거리','Peak interval'),()=>{
+  for(let i=0;i<len;i++){
+   const h=7+102*Math.exp(-.5*((i-offset)/(i<offset?23:38))**2)
+   box(x(i),183-h*q,1.4,h*q,blue,0)
+  }
+  line(30,184,302,184,gray,1.5)
+  ;[start,end].forEach(n=>text(fmt(n),x(n-start),201,12,ink))
+  fade(k(4,8),()=>span(x(0),x(len),224,len+' bp'))
+  fade(k(11,13),()=>{
+   line(x(0),71,x(offset*s),71,teal)
+   line(x(offset*s),68,x(offset*s),186,red)
+   text(Math.round(offset*s),x(offset/2),58,12,teal)
+  })
+ },sim)
+ paper(1,L('피크 꼭대기의 염기 번호','Same summit'),()=>{
+  ;[0,1].forEach(i=>{
+   let y=104+105*i
+   text(i?L('화면에서 첫 염기를 1번으로 셀 때','One-based display'):'narrowPeak',24,y-37,14,ink,'left')
+   line(x(0),y,x(len),y,pale,5)
+   const f=k(16+6*i,20+6*i)
+   fade(f,()=>{
+    line(x(0),y,x(offset*f),y,teal,5)
+    line(x(offset*f),y-13,x(offset*f),y+13,red,2.5)
+    text(fmt(start+i)+' + '+offset+' = '+fmt(start+i+offset),166,y+35,16,teal)
+   })
+  })
+ },sim)
+
+
+}
+const cues=[["피크 파일에서는 염색체의 첫 염기를 0번으로 센다. 이 피크의 시작 좌표는 1,000이고 끝 좌표는 1,200이다.","Suppose aligned fragments give a peak between 1,000 and 1,200."],
+["피크는 1,000번 염기부터 시작하고 1,200번 염기는 포함하지 않으므로 길이는 200 bp다.","In the zero-based file, 1,200 lies just outside the interval. Its length is 200 bases."],
+["마지막 열의 73은 피크의 첫 염기에서 꼭대기까지의 거리로 단위는 bp다.","Move 73 bases from the start to reach the summit."],
+["파일에서 피크 꼭대기의 좌표는 시작 좌표 1,000에 73을 더한 1,073이다.","In the file, the start of 1,000 plus 73 gives 1,073."],
+["염색체의 첫 염기를 1번으로 세면 같은 피크는 1,001번에서 시작하고 꼭대기는 1,074번이다.","With one-based labels, the same base is numbered 1,074."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["피크가 시작하는 염기에서 꼭대기까지의 거리는 73 bp다. 염색체의 첫 염기를 0번으로 세면 꼭대기는 1,073번이고 1번으로 세면 같은 염기가 1,074번이다.","The summit is 73 bases from the start of the peak. It has position 1,073 in zero-based coordinates and 1,074 in one-based coordinates."])
+})
+})()
+</script>
+</body>
+</html>

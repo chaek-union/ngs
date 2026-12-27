@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율</title></head>
+<body>
+<noscript><img src="ch22-haplotype-coopen.png" alt="인핸서 E와 프로모터 P의 평균 접근성이 둘 다 50%인 두 시료에서 단일 분자 섬유를 펼치면 배타적 개방(0%)과 동시 개방(50%)이 뚜렷이 갈린다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+const cues=[
+  [
+    "시료 가와 시료 나 모두 인핸서 E와 프로모터 P의 평균 접근성이 50%라고 해 보자.",
+    "Suppose samples A and B both show 50% average accessibility at enhancer E and promoter P."
+  ],
+  [
+    "집단 평균 막대만 비교하면 두 시료의 E와 P 높이가 완전히 똑같아 구별되지 않는다.",
+    "Population-average bars look identical in both samples."
+  ],
+  [
+    "이제 DNA를 자르지 않은 Fiber-seq 단일 분자 6줄을 펼쳐 각 분자의 상태를 확인한다.",
+    "Unfolding six intact single-molecule fibers reveals each molecule's state."
+  ],
+  [
+    "시료 가에서는 E가 열린 분자에서 P가 닫혀 있어 두 부위가 함께 열린 비율이 0%다.",
+    "In sample A, E and P never open on the same molecule (0% co-open)."
+  ],
+  [
+    "시료 나에서는 E와 P가 같은 분자에서 함께 열려 동시 개방 비율이 50%로 뚜렷이 갈린다.",
+    "In sample B, E and P open together on the same molecules (50% co-open)."
+  ]
+]
+const draw=({c,M,W,n,L,t,p,box,line,dot,txt,fade,green,blue,teal,red,pale,muted,gold,purple,label,result})=>{
+  label('평균 50% 뒤의 단일 분자 동시 개방 (가상 예)','Single-molecule co-opening behind 50% mean')
+  const xL=n?20:42, xR=n?W-20:W-42, half=(xR-xL-20)/2
+  const leftX=xL, rightX=M+10
+  const unfold=p(8,18), tally=p(18,24)
+
+  const panels=[
+    {x:leftX, title:L('시료 가 (배타적)','Sample A (exclusive)'), rows:[[1,0],[1,0],[1,0],[0,1],[0,1],[0,1]], co:'0%'},
+    {x:rightX, title:L('시료 나 (동시 개방)','Sample B (co-open)'), rows:[[1,1],[1,1],[1,1],[0,0],[0,0],[0,0]], co:'50%'}
+  ]
+
+  for(const pan of panels){
+    const cx=pan.x+half/2
+    const ex=pan.x+half*0.30, px=pan.x+half*0.70
+    txt(cx, 54, pan.title, 13, teal)
+    txt(ex, 74, 'E (50%)', 11, '#b56e0c')
+    txt(px, 74, 'P (50%)', 11, green)
+
+    // Average bars fade out cleanly as single molecules unfold
+    fade(1-unfold, ()=>{
+      box(ex-18, 118, 36, 56, '#d6961488', 4)
+      box(px-18, 118, 36, 56, '#3a8e8088', 4)
+      txt(cx, 192, L('집단 평균 50%','Mean 50%'), 11, muted)
+    })
+
+    // Single-molecule fibers appear sequentially
+    const showN=Math.floor(unfold*6.01)
+    for(let i=0;i<showN;i++){
+      const y=94+i*23
+      const [eO, pO]=pan.rows[i]
+      const both=eO&&pO
+      line(pan.x+12, y, pan.x+half-12, y, both?teal:pale, both?2.4:1.8)
+      if(eO){box(ex-16, y-6, 32, 12, '#d69614', 3)} else {box(ex-12, y-5, 24, 10, pale, 5)}
+      if(pO){box(px-16, y-6, 32, 12, green, 3)} else {box(px-12, y-5, 24, 10, pale, 5)}
+    }
+
+    fade(tally, ()=>{
+      const col=pan.co==='50%'?green:red
+      txt(cx, 244, L('동시 개방 '+pan.co,'Co-open '+pan.co), 13, col)
+    })
+  }
+
+  if(tally>0.5){
+    result('평균은 둘 다 50%지만 동시 개방은 0% 대 50%로 갈린다','Same 50% mean, but 0% vs 50% single-molecule co-opening')
+  } else if(unfold>0.2){
+    result('비절단 단일 분자 6줄을 펼쳐 E와 P의 짝을 확인한다','Unfolding six intact fibers pairs E and P per molecule')
+  } else {
+    result('집단 평균 접근성만 보면 두 시료가 완전히 같다','Population averages alone look identical across both samples')
+  }
+}
+const paint=function paint(c,t,{narrow:n,L,font}){
+  const W=n?350:722,M=W/2
+  const ink='#26383a',teal='#2d6a6a',muted='#526968',pale='#dce8e7',gold='#ffcd48',blue='#5c7eb2',red='#d66a54',green='#3a8e80',purple='#9670a8'
+  const {mix,phase,clamp}=motion,p=(a,b)=>phase(t,a,b)
+  const box=(x,y,w,h,color,r=4)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,Math.max(.01,w),h,r);c.fill()}
+  const line=(x,y,X,Y,color=muted,l=1.5)=>{c.strokeStyle=color;c.lineWidth=l;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+  const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+  function txt(x,y,v,size=15,color=ink,a='center',max=W-42){
+    c.textAlign=a;c.textBaseline='middle';c.fillStyle=color;c.font='600 '+(size+(n?0:1))+'px '+font
+    c.fillText(String(v),x,y,max)
+  }
+  function fade(a,f){if(a>0){c.save();c.globalAlpha*=clamp(a);f();c.restore()}}
+  function label(k,e){txt(M,27,L(k,e),15,teal)}
+  function result(k,e){line(26,266,W-26,266,pale);txt(M,292,L(k,e),14,teal)}
+  c.fillStyle='#e9eeee';c.fillRect(0,0,W,324)
+  c.save();c.shadowColor='#17373921';c.shadowBlur=9;c.shadowOffsetY=2
+  box(10,9,W-20,304,'#fff',9);c.restore()
+  draw({c,t,n,L,W,M,ink,teal,muted,pale,gold,blue,red,green,purple,mix,clamp,p,box,line,dot,txt,fade,label,result})
+}
+conceptAnimation({
+  seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
+  alt:({L})=>L("인핸서 E와 프로모터 P의 평균 접근성이 둘 다 50%인 두 시료에서 단일 분자 섬유를 펼치면 배타적 개방(0%)과 동시 개방(50%)이 뚜렷이 갈린다.",cues.map(c=>c[1]).join(" ")),
+  caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/5.6))])
+})
+</script></body></html>

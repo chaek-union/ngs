@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 단백질에 붙은 두 항체와 DNA의 연장</title>
+</head>
+<body>
+<noscript><img src="ch28-extension.png" alt="두 항체가 단백질 P에 함께 붙으면 항체에 달린 DNA의 일부가 서로 짝을 이룬다. 한 가닥이 맞은편 가닥을 따라 길어진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function arrow(x,y,z,c,h=8) {
+  const d=Math.sign(z-x),b=z-d*Math.min(7,Math.abs(z-x))
+  if(!d)return
+  box(Math.min(x,b),y-h/2,Math.abs(b-x),h,c,1)
+  p.beginPath();p.moveTo(b,y-h*.82);p.lineTo(z,y);p.lineTo(b,y+h*.82);p.closePath();p.fillStyle=c;p.fill()
+ }
+ function span(x,z,y,s,c=teal){line(x,y,z,y,c,1.4);[x,z].forEach(t=>line(t,y-4,t,y+4,c,1.4));text(s,(x+z)/2,y+16,13,c)}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ const left=k(1,6),right=k(6.1,11.4),meet=k(11.4,15.5)
+ const add=range(4).map(i=>k(18+i*1.9,19.4+i*1.9))
+ paper(0,L('항체 쌍과 단백질 P','Antibody pair and P'),()=>{
+  // Each Y-shaped immunoglobulin binds one exposed site with one Fab arm.
+  at(166,205,()=>{
+   p.beginPath()
+   p.moveTo(-51,4);p.bezierCurveTo(-59,-19,-42,-31,-29,-28)
+   p.bezierCurveTo(-15,-27,-14,-38,0,-32);p.bezierCurveTo(15,-29,19,-17,31,-25)
+   p.bezierCurveTo(51,-35,64,-8,52,6);p.bezierCurveTo(48,25,31,30,22,23)
+   p.bezierCurveTo(5,16,2,44,-15,33);p.bezierCurveTo(-35,30,-52,25,-51,4)
+   p.fillStyle='#d8ece6';p.fill();p.strokeStyle=mint;p.lineWidth=2;p.stroke()
+   text('P',0,3,22,teal)
+   line(-41,-27,-31,-24,blue,6);line(31,-24,41,-27,plum,6)
+  })
+  function antibody(side,amount,c){
+   const x=166+side*(63+45*(1-amount)),y=146-(1-amount)*21
+   const dnaEnd=166+side*(52*(1-amount)+26*(1-meet)-14*meet)
+   const yEnd=side<0?81:91
+   p.beginPath();p.moveTo(x,y-27)
+   p.bezierCurveTo(x+side*10,y-68,x-side*5,yEnd,dnaEnd+side*25,yEnd)
+   p.lineTo(dnaEnd,yEnd);p.lineWidth=3;p.strokeStyle=c;p.stroke()
+   for(let j=0;j<4;j++)line(dnaEnd+side*(3.5+7*j),yEnd,dnaEnd+side*(3.5+7*j),yEnd-side*(3+2*meet),c,2)
+   at(x,y,()=>{
+    for(const d of [-1,1]){
+     line(3*d,-28,3*d,-5,c,6)
+     line(3*d,0,24*d,29,c,7)
+     line(13*d,1,31*d,25,c,5)
+     line(21*d,25,24*d,29,teal,6);line(28*d,21,31*d,25,teal,5)
+    }
+    line(-6,-3,6,-3,c,3)
+   })
+   text(side<0?L('항체 1','Ab 1'):L('항체 2','Ab 2'),x+side*26,y-17,13,c)
+  }
+  antibody(-1,left,blue);antibody(1,right,plum)
+  for(const i of range(4)) fade(add[i],()=>line(180+6*i,81,186+6*i,81,mint,3))
+  text('DNA',166,61,13,gray)
+  text(L('단백질의 서로 다른 두 결합 부위','Two distinct binding sites on P'),166,263,14,teal)
+ })
+ const pos=i=>56+20*i, top='TACCATGC', complementary={A:'T',T:'A',C:'G',G:'C'}
+ const bottom=Array.from(top.slice(4),b=>complementary[b]).join('')+'CCTA'
+ const up=114,lo=mix(195,157,meet)
+ paper(1,L('DNA 가닥의 3′ 끝','The 3′ end of DNA'),()=>{
+  text(L('항체 1 쪽 DNA','DNA on antibody 1'),23,66,13,blue,'left')
+  text(L('항체 2 쪽 DNA','DNA on antibody 2'),309,225,13,plum,'right')
+  function strand(s,start,y,c,first,last){
+   for(let i=0;i<s.length;i++)base(s[i],pos(i+start),y,17)
+   text(first,pos(start)-21,y,13,c)
+   if(last)text(last,pos(s.length+start-1)+21,y,13,c)
+  }
+  line(47,up-15,pos(7)+9,up-15,blue,3)
+  line(pos(4)-9,lo+16,pos(11)+9,lo+16,plum,3)
+  strand(top,0,up,blue,'5′','');strand(bottom,4,lo,plum,'3′','5′')
+  const pairing=k(14,17)
+  for(let i=4;i<8;i++)fade(pairing,()=>line(pos(i),up+14,pos(i),lo-14,gray,1.5))
+  const next=add.reduce((s,v)=>s+v,0)
+  for(const i of range(4)){
+   const x=pos(8+i),a=add[i]
+   fade(a,()=>{
+    base(complementary[bottom[i+4]],x,mix(87,up,a),17)
+    line(x-10,up-15,x+10,up-15,mint,3)
+    fade(a,()=>line(x,up+14,x,lo-14,gray,1.5))
+   })
+  }
+  text('3′',pos(7+next)+21,up,13,next?teal:blue)
+  if(next)fade(k(19.5,20.5),()=>text(L('새로 합성한 DNA','New DNA'),pos(9.5),66,13,teal))
+  fade(k(13,15),()=>span(pos(4)-9,pos(7)+9,lo+26,L('상보적 구간','Paired segment'),gray))
+  fade(k(24,26),()=>text(L('주형 CCTA에 맞춰 GGAT를 합성','GGAT copied from CCTA'),166,263,14,teal))
+ },L('예시 서열','Example'))
+
+}
+const cues=[
+  [
+    "단백질 P의 양쪽에 항체가 하나씩 붙는다. 항체마다 짧은 DNA 한 가닥이 달려 있다.",
+    "Suppose two antibodies recognize different sites on protein P. Each carries a short DNA strand."
+  ],
+  [
+    "두 항체가 같은 P에 붙으면 한쪽 DNA 끝이 다른 쪽 DNA에 닿을 수 있다.",
+    "When both antibodies bind the same P molecule, their DNA strands come close together."
+  ],
+  [
+    "위 가닥 끝의 ATGC가 아래 가닥의 TACG와 짝을 이룬다. 아래 가닥에는 CCTA가 더 남아 있다.",
+    "Complementary segments of the two strands pair up. Only four pairs are shown here."
+  ],
+  [
+    "아래 가닥의 첫 C에 맞춰 중합효소가 위 가닥의 3′ 끝에 G를 붙인다. 그다음에는 G, A, T가 붙는다.",
+    "G pairs with C in the lower strand. Polymerase adds bases to the 3′ end of the upper strand."
+  ],
+  [
+    "위 가닥의 서열은 TACCATGCGGAT가 됐다. 두 가닥이 떨어져도 새로 붙인 GGAT는 남는다.",
+    "The extended upper strand carries its original sequence and a new sequence copied from the lower strand."
+  ]
+]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/6))]),
+ alt:({L})=>L(...["두 항체가 단백질 P에 함께 붙으면 항체에 달린 DNA의 일부가 서로 짝을 이룬다. 한 가닥이 맞은편 가닥을 따라 길어진다.","Two antibodies bound to protein P bring complementary DNA segments together. One strand extends using the opposite strand as its template."])
+})
+})()
+</script>
+</body>
+</html>

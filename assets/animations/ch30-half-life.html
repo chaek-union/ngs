@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전사를 멈춘 뒤 4시간 동안의 분자 수 변화</title>
+</head>
+<body>
+<noscript><img src="ch30-half-life.png" alt="전사가 멈추고 4시간이 지나면 mRNA는 평균 1분자가 남는다. 단백질은 처음에 있던 16분자와 나중에 만든 12분자가 남는다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ const beta=Math.log(2), delta=beta/2, m=t=>16*Math.exp(-beta*t), old=t=>64*Math.exp(-delta*t)
+ const added=t=>old(t)*(1-Math.exp(-delta*t)), total=t=>old(t)+added(t)
+ const elapsed=4*clamp((time-3)/14), t2=4*clamp((time-18)/7)
+ const fmt=n=>String(+n.toFixed(1))
+ function axes(max,col,tag){
+  text(L('세포당 평균 분자 수','Mean count per cell'),38,61,12,gray,'left')
+  text(tag,307,61,13,col,'right')
+  const x=t=>38+t*64,y=n=>198-116*n/max
+  for(let j=0;j<=4;j++){
+   const n=max*j/4
+   line(38,y(n),294,y(n),pale,1)
+   text(n,29,y(n),12,gray,'right')
+   text(j,x(j),213,12,gray)
+   line(x(j),198,x(j),201,gray,1)
+  }
+  line(38,82,38,198,gray,1.4);line(38,198,294,198,gray,1.4)
+  text(L('전사 중단 후 경과 시간','Hours since transcription stopped'),166,232,12,gray)
+  function plot(fn,c,t,lower){
+   p.beginPath();p.moveTo(x(0),y(fn(0)))
+   for(let i=1;i<=96;i++)p.lineTo(x(t*i/96),y(fn(t*i/96)))
+   p.strokeStyle=c;p.lineWidth=2.8;p.stroke()
+   if(lower){for(let i=96;i>=0;i--)p.lineTo(x(t*i/96),y(lower(t*i/96)))
+    p.closePath();p.fillStyle=c+'24';p.fill()}
+   for(let i=0;i<=t;i++)arc(x(i),y(fn(i)),3.8,3.8,white,c)
+   if(t<4)arc(x(t),y(fn(t)),5,5,gold,c)
+  }
+  return {x,y,plot}
+ }
+ paper(0,L('남은 mRNA','Remaining mRNA'),()=>{
+  const {x,y,plot}=axes(16,blue,L('반감기 1시간','Half-life 1 h'))
+  plot(m,blue,elapsed,()=>0)
+  for(let i=0;i<=elapsed;i++)text(fmt(m(i)),x(i)+(!i?14:0),y(m(i))-(i?15:0),13,blue)
+  text(L(fmt(elapsed)+'시간 후  '+fmt(m(elapsed))+'분자',fmt(elapsed)+' h   '+fmt(m(elapsed))+' molecules'),166,261,15,blue)
+ },sim)
+ paper(1,L('처음부터 있던 단백질과 새 단백질','Old and new proteins'),()=>{
+  const {x,y,plot}=axes(64,teal,L('반감기 2시간','Half-life 2 h'))
+  plot(old,teal,elapsed,()=>0)
+  if(time>=18)plot(total,red,t2,old)
+  fade(k(12,15),()=>text(L('처음부터 있던 분자','Old protein'),135,173,13,teal))
+  fade(k(15,17),()=>text(fmt(old(4)),309,y(old(4)),13,teal))
+  fade(k(22,24),()=>{line(x(1.7),y((old(1.7)+total(1.7))/2),200,88,red,1.3);text(L('새로 만든 분자','New protein'),205,86,12,ink,'left')})
+  fade(k(24,25),()=>text(fmt(total(4)),309,y(total(4)),13,red))
+  text(time<18?L('처음 64분자 중 '+fmt(old(elapsed))+'분자 잔존',fmt(old(elapsed))+' of 64 original molecules remain'):
+    L(fmt(t2)+'시간 후  ',fmt(t2)+' h   ')+(t2<4 ? L('총 '+fmt(total(t2))+'분자',fmt(total(t2))+' molecules') : fmt(old(t2))+' + '+fmt(added(t2))+' = '+fmt(total(t2))),166,261,15,teal)
+ },sim)
+
+}
+const cues=[["전사가 멈췄을 때 세포당 평균 mRNA가 16분자, 단백질이 64분자였다고 하자.", "Suppose transcription stops with a mean of 16 mRNA and 64 protein molecules per cell."], ["매시간 mRNA가 절반씩 줄어 2시간 뒤에는 4분자가 남는다.", "The mRNA count halves every hour, leaving four molecules after two hours."], ["처음부터 있던 단백질은 2시간마다 절반씩 줄어 4시간 뒤에 16분자가 남는다.", "Of the initial protein molecules, half remain every two hours. Sixteen remain after four hours."], ["전사가 멈춰도 리보솜은 남아 있는 mRNA를 번역한다. 두 단백질 곡선의 높이 차이가 새로 만든 단백질 중 남아 있는 양이다.", "The remaining mRNA supports new protein synthesis. Some of these new proteins also degrade."], ["4시간 뒤에는 처음 64분자 중 16분자가 남고 새로 만든 단백질도 12분자가 남는다. 합하면 세포당 평균 28분자다.", "After four hours the mean protein count is 28 per cell, 16 old molecules and 12 new ones."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["전사가 멈추고 4시간이 지나면 mRNA는 평균 1분자가 남는다. 단백질은 처음에 있던 16분자와 나중에 만든 12분자가 남는다.", "After four hours, one mRNA and 28 protein molecules remain on average, including 12 new proteins."])
+})
+})()
+</script>
+</body>
+</html>

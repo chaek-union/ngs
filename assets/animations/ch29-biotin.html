@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빛을 받은 뒤 구슬에 남는 비오틴과 떨어져 나오는 압타머</title>
+</head>
+<body>
+<noscript><img src="ch29-biotin.png" alt="빛을 받은 뒤 구슬에 남는 비오틴과 떨어져 나오는 압타머" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0, "압타머에 단백질 P가 붙어 있다고 하자. 압타머의 다른 쪽 끝에는 비오틴이 달려 있다.", "Suppose P is bound to an aptamer with biotin attached at its other end."],
+    [5, "구슬 표면의 스트렙타비딘에 비오틴이 들어맞는다. 압타머에 붙은 P도 구슬과 함께 남는다.", "Biotin fits inside streptavidin on the bead, retaining P and its aptamer."],
+    [11, "용액을 바꾸어도 비오틴과 스트렙타비딘은 단단히 붙어 있다. 비오틴과 압타머 사이에는 빛에 약한 결합이 있다.", "Biotin stays bound during a wash. Follow its link to the aptamer."],
+    [16, "빛을 받으면 비오틴과 압타머 사이의 연결 부위가 끊어진다.", "Light cleaves the link between biotin and the aptamer."],
+    [22, "비오틴은 여전히 구슬에 붙어 있다. 구슬에서 떨어져 나온 압타머에는 단백질 P가 붙어 있다.", "Biotin stays behind. The released aptamer carries protein P away."]
+  ]
+  conceptAnimation({
+    seconds: 30,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("빛을 받으면 압타머와 비오틴 사이의 연결 부위가 끊어진다. 비오틴은 스트렙타비딘에 붙어 있고 압타머와 단백질 P는 함께 구슬에서 떨어져 나온다.", cues.map(cue => cue[2]).join(" ")),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      for(const j of [0,1])panel(j,L(j && t<16?'빛이 끊는 연결 부위':j?'빛을 비춘 뒤':'비오틴이 구슬에 붙을 때',j?'After illumination':'Biotin capture'),()=>{
+        const approach=1-p(3,8),release=j?p(17,22):0
+        c.save(); c.beginPath(); c.rect(8,36,334,168); c.clip()
+        const grad=c.createRadialGradient(-31,80,15,-80,137,153)
+        grad.addColorStop(0,'#edf5ff');grad.addColorStop(1,'#7599c2')
+        dot(-80,127,150,grad);c.restore()
+        label(L('구슬','Bead'),35,112,13,ink)
+        c.beginPath(); c.moveTo(72,89); c.bezierCurveTo(96,77,122,91,115,109)
+        c.bezierCurveTo(112,115,97,109,94,122)
+        c.bezierCurveTo(91,135,110,131,115,141)
+        c.bezierCurveTo(125,174,65,177,59,146)
+        c.bezierCurveTo(47,120,58,96,72,89)
+        path('#c3e5dc');path(teal,2)
+        line(86,163,86,187,gray)
+        label(L('스트렙타비딘','Streptavidin'),86,196,12,teal)
+        const bx=107+29*approach, by=124-17*approach
+        line(bx,by-10,bx,67,gray)
+        label(L('비오틴','Biotin'),bx,55,13,'#ab4837')
+        line(bx,by,bx+25,by,gray,3)
+        dot(bx,by,8,red)
+        const dx=bx+25+51*release, dy=by-30*release
+        line(dx,dy,dx+20,dy,gray,3)
+        c.save(); c.translate(dx,dy)
+        c.beginPath(); c.moveTo(17,0)
+        c.bezierCurveTo(30,-25,43,19,47,-8)
+        c.bezierCurveTo(48,-23,21,-28,31,-5)
+        c.bezierCurveTo(42,35,60,-8,71,6)
+        c.bezierCurveTo(83,20,59,27,62,4)
+        c.bezierCurveTo(64,-21,89,-11,86,7)
+        path(purple,4)
+        c.beginPath();c.moveTo(83,12);c.bezierCurveTo(65,17,55,41,78,48)
+        c.bezierCurveTo(96,76,133,43,121,28)
+        c.bezierCurveTo(135,-2,84,-21,83,12)
+        path('#d4e5f6');path(blue,2)
+        label('P',99,26,15)
+        label(L('압타머','Aptamer'),56,-36,13,purple)
+        c.restore()
+        part(j*(p(12,15)-p(18,21)),()=>{
+          c.beginPath();c.moveTo(152,43);c.lineTo(165,47);c.lineTo(138,138);c.lineTo(119,133);c.closePath();path('#ffcd4875')
+          dot(132,124,10,gold,3)
+        })
+        part(1-release,()=>line(bx+25,by-4,bx+25,by+4,ink,3))
+        label(j&&release>.6?L('비오틴은 구슬에 남는다.','Biotin stays on the bead.'):L('압타머와 비오틴 사이의 연결 부위','Link between aptamer and biotin'),175,222,13,ink)
+        part(1-release,()=>{line(bx+25,by+6,bx+37,209,gray,1)})
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

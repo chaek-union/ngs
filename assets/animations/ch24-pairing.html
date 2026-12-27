@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>양 끝의 짝에 따라 달라지는 길이와 중심</title>
+</head>
+<body>
+<noscript><img src="ch24-pairing.png" alt="양 끝의 좌표를 따로 세면 표본 A와 B가 같다. A의 두 단편은 중심이 120.5와 130.5에 있고 B의 두 단편은 모두 125.5에 있다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {phase, mix} = motion
+  const samples = [
+    {name:'A', pairs:[[101,140], [111,150]]},
+    {name:'B', pairs:[[101,150], [111,140]]}
+  ]
+  const ink='#26383a', teal='#2d6a6a', gray='#526769', pale='#dce9e8', gold='#ffcd48'
+  const colors=['#5c7eb2','#3a8e80'], dark=['#365b8e','#23675c']
+  const size=({narrow})=>narrow ? [350,607] : [722,313]
+  const cues=[["표본 A와 B에서 DNA 단편을 2개씩 얻었다고 하자. 왼쪽 끝은 두 표본 모두 101번과 111번이다.","In this example, each sample has two DNA fragments with left ends at 101 and 111."],
+    ["오른쪽 끝도 140번과 150번으로 같다. 어느 쪽이 101번과 짝을 이루는지는 아직 모른다.","Both samples have right ends at 140 and 150. Either could pair with 101."],
+    ["이름이 같은 read를 짝지으면 101번에서 시작한 단편이 A에서는 140번에, B에서는 150번에 끝난다.","Matching read names show that the fragment starting at 101 ends at 140 in A and at 150 in B."],
+    ["111번에서 시작한 단편의 길이는 A에서 40 bp, B에서 30 bp다.","The fragment starting at 111 spans 40 bp in A and 30 bp in B."],
+    ["각 단편의 양 끝에서 같은 거리만큼 안쪽으로 이동하면 두 점이 중심에서 만난다.","The marks move inward by equal distances from both ends and meet at the midpoint."],
+    ["A의 두 단편은 중심이 10 bp 떨어져 있다. B에서는 길이가 다른 두 단편의 중심이 125.5에서 겹친다.","In A the midpoints lie 10 bp apart. In B both midpoints fall at 125.5 despite the different fragment lengths."]]
+  function paint(p,t,view) {
+    const {L,font,narrow}=view
+    const step=(a,b)=>phase(t,a,b)
+    function fade(a,f) {
+      if(a<=0) return
+      p.save(); p.globalAlpha*=a; f(); p.restore()
+    }
+    function text(s,x,y,n=14,c=ink,align='center',weight=600) {
+      p.fillStyle=c; p.textBaseline='middle'; p.textAlign=align
+      p.font=weight+' '+n+'px '+font; p.fillText(s,x,y)
+    }
+    function line(x,y,u,v,color,w=1.5) {
+      p.beginPath(); p.moveTo(x,y); p.lineTo(u,v)
+      p.strokeStyle=color; p.lineWidth=w; p.stroke()
+    }
+    function box(x,y,w,h,r,c) {
+      p.fillStyle=c; p.beginPath(); p.roundRect(x,y,w,h,r); p.fill()
+    }
+    function midpoint(x,y,c) {
+      p.beginPath(); p.arc(x,y,5.6,0,2*Math.PI)
+      p.fillStyle=c; p.fill(); p.strokeStyle='white'; p.lineWidth=1.5; p.stroke()
+    }
+    const x=n=>166+(n-125.5)*5.2
+    const ruler=mix(152,80,step(7.4,9.4))
+    const rows=[123,177]
+    p.save(); p.lineJoin=p.lineCap='round'
+    p.fillStyle='#e9eeee'; p.fillRect(0,0,...size(view))
+    samples.forEach(({name,pairs},i)=>{
+      p.save(); p.translate(narrow?9:20+350*i,narrow?10+297*i:14)
+      p.save(); p.shadowColor='#2040442b'; p.shadowBlur=8; p.shadowOffsetY=2
+      box(0,0,332,285,9,'#fff'); p.restore()
+      text(L('표본 ','Sample ')+name,17,23,16,teal,'left')
+      text(L('모의 자료','Simulated data'),315,23,12,gray,'right',500)
+      line(17,42,315,42,pale)
+      const shift=1-step(7,8.4)
+      fade(step(8.8,9.6),()=>text(L('양 끝의 위치','Endpoints'),166,ruler-19,13,gray))
+      line(29,ruler,303,ruler,'#9bb7b5')
+      for(let n=101;n<=150;n++) line(x(n),ruler-2,x(n),ruler+2,'#9bb7b5',1)
+      for(let side=0;side<2;side++) {
+        const ends=pairs.map(pair=>pair[side]).sort((a,b)=>a-b)
+        const shown=side?step(4.6,5.5):1
+        fade(shift*shown,()=>text(side?L('오른쪽 끝','Right ends'):L('왼쪽 끝','Left ends'),
+          x((ends[0]+ends[1])/2),ruler-49,15,teal))
+        ends.forEach((n,j)=>{
+          const at=4.6*side+1.35*j
+          fade(side||j?step(at,at+.7):1,()=>{
+            fade((1-step(at+1.1,at+2))*shift,()=>box(x(n)-16,ruler-30,32,21,4,gold))
+            text(n,x(n),ruler-19,14)
+            line(x(n),ruler-5,x(n),ruler+5,ink,2.5)
+          })
+        })
+      }
+      fade(step(5.7,6.6)*(1-step(7.7,8.6)),()=>{
+        text(L('101번의 짝은 아직 알 수 없다.', 'The other end is still unknown.'),166,ruler+46,15,teal)
+      })
+
+      // Each lane belongs to a distinct template in this sample. One rung per base pair.
+      pairs.forEach(([l,r],j)=>{
+        const begin=9.5+5*j, y=rows[j], color=colors[j], label=dark[j]
+        const n=r-l+1, mid=(l+r)/2, id=name+(j+1)
+        const fall=step(begin,begin+1.7), reveal=step(begin+1.6,begin+2.3)
+        for(const end of [l,r]) {
+          fade(step(begin-.3,begin+.1),()=>{
+            line(x(end),ruler-5,x(end),ruler+5,color,3.5)
+            fade(1-.7*step(begin+2,begin+2.7),()=>{
+              p.setLineDash([2,4])
+              line(x(end),ruler+7,x(end),mix(ruler+7,y,fall),color,1.4)
+            })
+            const cy=mix(ruler,y,fall)
+            line(x(end),cy-6,x(end),cy+6,color,3)
+            fade(step(begin+1.35,begin+1.85),()=>{
+              const left=end===l
+              text(id,x(end)+(left?-9:9),cy,13,label,left?'right':'left',700)
+            })
+          })
+        }
+        fade(reveal,()=>{
+          for(let b=l;b<=r;b++) line(x(b),y-5,x(b),y+5,color,1.6)
+          for(const d of [-5,5]) line(x(l)-2.6,y+d,x(r)+2.6,y+d,color,2.1)
+          const sweep=step(begin+2.2,begin+4.1)
+          fade(step(begin+2,begin+2.3)*(1-step(begin+4.1,begin+4.7)),()=>{
+            box(x(l)-2.6,y-7,n*5.2*sweep,14,1,'#ffcd4888')
+          })
+          const avoid=j===1 ? step(23.4,23.95)-step(24.6,25.1) : 0
+          fade(step(begin+3.6,begin+4.2),()=>text(n+' bp',x(mid)+44*avoid,y-20,14,label))
+        })
+        const start=19.4+j*.8, converge=step(start,start+3.5)
+        fade(step(start-.2,start+.25),()=>{
+          for(const end of [l,r]) midpoint(x(mix(end,mid,converge)),y,ink)
+        })
+      })
+
+      const collect=step(23,24)
+      fade(collect,()=>{
+        text(L('단편 중심','Midpoints'),17,213,14,teal,'left')
+        text(L('점 1개 = 단편 1개','1 dot = 1 fragment'),17,232,12,gray,'left',500)
+        line(29,248,303,248,'#9bb7b5')
+      })
+      const counts=new Map()
+      pairs.forEach(([l,r],j)=>{
+        const mid=(l+r)/2, level=counts.get(mid)||0
+        counts.set(mid,level+1)
+        const start=23.7+j*1.45, drop=step(start,start+1.6)
+        fade(step(start,start+.3),()=>{
+          const target=241-level*12
+          midpoint(x(mid),mix(rows[j],target,drop),dark[j])
+          if(!level) fade(step(start+1.2,start+1.7),()=>text(mid,x(mid),264,14))
+        })
+      })
+      p.restore()
+    })
+    p.restore()
+  }
+  conceptAnimation({
+    seconds:30, size, setup(){}, paint,
+    caption:(t,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(t/5))]),
+    alt:({L})=>L("두 표본 모두 왼쪽 끝이 101번과 111번이고 오른쪽 끝이 140번과 150번이다. A의 두 단편은 길이가 40 bp씩이고 중심은 120.5와 130.5다. B의 두 단편은 50 bp와 30 bp이고 중심은 모두 125.5다.",
+      "Both samples have left ends at 101 and 111 and right ends at 140 and 150. In A two 40 bp fragments have midpoints at 120.5 and 130.5. In B fragments of 50 bp and 30 bp share a midpoint at 125.5.")
+  })
+})()
+</script>
+</body>
+</html>

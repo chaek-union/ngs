@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>항체에서 DNA 표지가 떨어져 나오는 위치</title>
+</head>
+<body>
+<noscript><img src="ch30-linkage.png" alt="세포에 결합한 항체를 확대하면 비오틴과 DNA 사이의 이황화 결합이 보인다. 이 결합이 끊어지면 DNA 표지가 떨어진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+function stage(p,time,{narrow,L,font}){
+ const {clamp,phase,mix}=motion
+ const k=(a,b)=>phase(time,a,b)
+ const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'
+ const sim=L('모의 자료','Simulated data')
+ const baseColor={A:mint,T:red,G:'#d69614',C:blue,I:plum}
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ function at(x,y,fn,a=1){if(a<=0)return;p.save();p.translate(x,y);p.globalAlpha*=a;fn();p.restore()}
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,size=14,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font;p.textAlign=align;p.textBaseline='middle';p.fillText(s,x,y)
+ }
+ function line(x,y,z,w,c=teal,l=2){p.beginPath();p.moveTo(x,y);p.lineTo(z,w);p.strokeStyle=c;p.lineWidth=l;p.stroke()}
+ function box(x,y,w,h,c,r=2){if(w<=0||h<=0)return;p.beginPath();p.roundRect(x,y,w,h,r);p.fillStyle=c;p.fill()}
+ function arc(x,y,w,h,c,s){p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fillStyle=c;p.fill();if(s){p.strokeStyle=s;p.lineWidth=1.5;p.stroke()}}
+ function base(s,x,y,n=16){const c=baseColor[s];box(x-n/2,y-n*.63,n,n*1.26,c+'20');text(s,x,y,n*.86,s==='G'?'#825b00':ink);line(x-n*.39,y+n*.58,x+n*.39,y+n*.58,c,2.4)}
+ function paper(i,title,fn,tag=''){
+  at(narrow?9:20+i*350,narrow?10+i*297:14,()=>{
+   p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+   box(0,0,332,285,white,9);p.restore()
+   text(title,16,23,16,teal,'left');text(tag,316,23,12,gray,'right',500)
+   line(16,42,316,42,pale,1.3)
+   fn()
+  })
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,narrow?350:722,narrow?607:313)
+
+
+ function dock(x,y,r){
+  at(x,y,()=>{
+   p.scale(r,r)
+   p.fillStyle=plum;p.beginPath();p.moveTo(16,-8)
+   p.bezierCurveTo(9,-38,-29,-29,-29,0);p.bezierCurveTo(-29,28,10,37,16,8)
+   p.bezierCurveTo(-4,11,-4,-11,16,-8);p.fill()
+   arc(12,0,8,5,'#f8d7b9','#b56724');line(20,0,35,0,gray,2)
+  })
+ }
+ const attach=k(1,6),cut=k(18,19),release=k(19,24)
+ function tag(x,y,r){
+  at(x,y,()=>{
+   p.scale(r,r);line(0,0,70,0,teal,2.7)
+   range(11).forEach(j=>line(5+6*j,0,5+6*j,-(j%2?7:5),blue,3))
+   range(3).forEach(j=>base('A',78+15*j,0,14))
+  })
+ }
+ paper(0,L('세포 표면에 결합한 항체','Antibody at the cell surface'),()=>{
+  box(18,219,296,49,'#e7f1f0',7)
+  for(let i=0;i<23;i++){
+   const x=23+i*13
+   line(x-2,217,x-2,230,mint,1.4);line(x+2,217,x+2,230,mint,1.4)
+   for(const y of [215,232])arc(x,y,4,4,white,mint)
+  }
+  box(74,183,20,61,blue,6);arc(84,183,19,15,blue);arc(84,169,8,7,'#f6a28d',red)
+  text(L('항원결정기','Epitope'),130,180,13,ink,'left');line(94,170,124,179,red,1)
+  text(L('세포막','Cell membrane'),164,253,13,teal)
+  at(127,117-19*(1-attach),()=>{
+   line(0,-31,0,0,teal,16)
+   for(const d of [-1,1]){
+    line(0,0,d*43,43,teal,13)
+    line(d*19,5,d*49,35,mint,7)
+   }
+   text(L('항체','Antibody'),-42,-3,13,teal,'right')
+   line(4,-21,26,-21,teal,4);dock(36,-21,.55)
+   line(54,-21,63,-21,gray,2)
+   fade(1-cut,()=>line(63,-21,72,-21,red,3))
+   arc(63,-21,3.7,3.7,red)
+   at(72+32*release,-21+42*release,()=>{
+    arc(0,0,3.7,3.7,red);line(4,0,11,0,gray,2);line(11,0,53,0,teal,2.6);range(7).forEach(j=>line(14+j*6,0,14+j*6,-5,blue,2))
+    text(L('DNA 표지','DNA tag'),37,-21,13,blue)
+   })
+  })
+  fade(k(7,9),()=>{p.setLineDash([4,4]);p.beginPath();p.arc(177,96,34,0,Math.PI*2);p.strokeStyle=plum;p.lineWidth=1.5;p.stroke()})
+ },L('초기 설계','Original design'))
+ paper(1,L('비오틴과 DNA 사이의 결합','Link between biotin and DNA'),()=>{
+  const view=(y,f,open,initial)=>at(0,y,()=>{
+   text(initial?L('환원 전','Before reduction'):L('환원 후','After reduction'),19,-34,13,teal,'left')
+   line(23,0,55,0,teal,9);dock(78,0,1)
+   line(108,0,121,0,gray)
+   if(open<1)fade(1-open,()=>{if(time>=12&&time<19)box(137,-10,23,20,gold,5);line(138,0,158,0,red,2.7)})
+   text('S',130,0,17,red)
+   at(165+23*f,12*f,()=>{text('S',0,0,17,red);line(8,0,15,0,gray);tag(15,0,.95)})
+  })
+  view(102,0,0,true)
+  text(L('스트렙타비딘','Streptavidin'),60,144,12,plum);line(61,119,61,133,plum,1)
+  text(L('비오틴','Biotin'),105,67,12,ink);line(92,93,103,77,gray,1)
+  text(L('이황화 결합','Disulfide bond'),148,130,12,ink);line(148,108,148,120,red,1)
+  text(L('DNA 표지','DNA tag'),239,75,13,blue)
+  line(16,160,316,160,pale,1)
+  fade(k(16,18),()=>{view(218,release,cut,false)
+   fade(release,()=>text(L('분리된 DNA 표지','Released DNA tag'),241,259,13,blue))})
+ })
+
+}
+const cues=[["초기 CITE-seq에 쓴 항체에는 세포 표면의 표적을 알아보는 위치와 DNA 표지를 매단 위치가 있다.", "An antibody binds a cell surface target in the original CITE-seq design."], ["항체 끝이 표적의 항원결정기와 맞닿는다. 항체의 다른 위치에는 스트렙타비딘이 달려 있다.", "The antibody tip meets the epitope. Streptavidin is attached elsewhere on the antibody."], ["스트렙타비딘에 결합한 비오틴과 DNA 사이에는 황 원자 두 개가 공유결합으로 이어져 있다.", "A pair of sulfur atoms links DNA to biotin, which binds streptavidin."], ["환원 반응으로 두 황 원자를 잇는 이황화 결합이 끊어진다.", "Reduction breaks the bond between the two sulfur atoms."], ["비오틴은 스트렙타비딘에 그대로 붙어 있다. DNA 표지만 항체에서 떨어져 나온다.", "Biotin remains bound to streptavidin as the DNA tag separates."]]
+conceptAnimation({
+ seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
+ caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
+ alt:({L})=>L(...["세포에 결합한 항체를 확대하면 비오틴과 DNA 사이의 이황화 결합이 보인다. 이 결합이 끊어지면 DNA 표지가 떨어진다.", "A disulfide link between biotin and DNA breaks, releasing the tag from a cell-bound antibody."])
+})
+})()
+</script>
+</body>
+</html>

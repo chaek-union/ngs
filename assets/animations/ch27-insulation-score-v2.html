@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>접촉 수의 합과 insulation score의 극솟값</title>
+</head>
+<body>
+<noscript><img src="ch27-insulation-score-v2.png" alt="6번과 7번 사이에서 네 칸의 합은 32쌍, 칸당 평균은 8쌍이다. 아홉 곳의 칸당 평균에서 구한 중앙값 32로 8을 나누고 밑이 2인 로그를 취하면 −2다. 양옆의 0에서 극솟값까지 깊이는 2다." style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase,mix}=motion
+  const ink='#26383a',teal='#2d6a6a',gray='#526769',white='#fff',pale='#dce9e8'
+  const violet='#805694',red='#a44835',coral='#d66a54',gold='#ffcd48'
+  const size=({narrow})=>narrow?[350,656]:[722,338]
+  const sums=[128,128,128,92,32,92,128,128,128], n=4
+  const means=sums.map(s=>s/n)
+  const order=means.map((_,i)=>i).sort((a,b)=>means[a]-means[b])
+  const middle=Math.floor(order.length/2), median=means[order[middle]]
+  const ratios=means.map(v=>v/median), scores=ratios.map(v=>Math.log2(v))
+  const low=scores.findIndex((v,i)=>v<scores[i-1] && v<scores[i+1])
+  const k=i=>i+2, m=k(low)
+  const left=Math.max(...scores.slice(0,low)),right=Math.max(...scores.slice(low+1))
+  const top=Math.min(left,right), depth=top-scores[low]
+  const fmt=v=>Number(v.toFixed(2)).toString().replace('-','−')
+  const fraction='1/'+(1/ratios[low])
+  const formula='I('+m+') = log₂('+means[low]+' / '+median+') = '+fmt(scores[low])
+  function paint(c,time,view) {
+    const {narrow,L,font}=view
+    const t=(a,b)=>phase(time,a,b)
+    const appear=i=>Math.abs(i-low)<=2?1:t(1+Math.abs(i-low)*.42,1.7+Math.abs(i-low)*.42)
+    const divide=i=>t(5.6+i*.30,6.24+i*.30)
+    const resize=t(8.9,10.6), sort=t(12,13.3), pick=t(14,14.7)
+    const ratio=t(16.6,18.5), log=t(22.2,24.2), measure=t(27.8,30.1)
+    const light=i=>time>=5.6+i*.30 && time<5.9+i*.30
+    function text(s,x,y,px=14,color=ink,align='center',weight=600) {
+      c.font=weight+' '+px+'px '+font
+      c.fillStyle=color
+      c.textAlign=align
+      c.textBaseline='middle'
+      c.fillText(s,x,y)
+    }
+    function box(x,y,w,h,r,color) {
+      c.beginPath()
+      c.roundRect(x,y,w,h,r)
+      c.fillStyle=color
+      c.fill()
+    }
+    function line(x,y,a,b,color,width=1) {
+      c.beginPath()
+      c.moveTo(x,y)
+      c.lineTo(a,b)
+      c.lineWidth=width
+      c.strokeStyle=color
+      c.stroke()
+    }
+    function dot(x,y,r,color) {
+      c.beginPath()
+      c.arc(x,y,r,0,Math.PI*2)
+      c.fillStyle=color
+      c.fill()
+    }
+    function fade(alpha,draw) {
+      if(alpha<=0) return
+      c.save()
+      c.globalAlpha*=alpha
+      draw()
+      c.restore()
+    }
+    function panel(i,title,note,draw) {
+      c.save()
+      c.translate(narrow?9:20+350*i,narrow?10+324*i:13)
+      c.save()
+      c.shadowColor='#2040442b'
+      c.shadowBlur=8
+      c.shadowOffsetY=2
+      box(0,0,332,312,9,white)
+      c.restore()
+      text(title,16,22,16,teal,'left')
+      text(note,316,22,12,gray,'right',500)
+      line(16,41,316,41,pale,1.3)
+      draw()
+      c.restore()
+    }
+    c.fillStyle='#e9eeee'
+    c.fillRect(0,0,...size(view))
+
+    panel(0,L('접촉 수의 합과 칸당 평균','Sums and pixel means'),L('모의 자료','Simulated data'),()=>{
+      const x=i=>66+i*29.4, sortedX=i=>30+i*34
+      box(x(low)-14,47,28,60+29*t(5.4,6),5,'#fcedea')
+      text('k',32,62,14,gray)
+      text('S(k)',32,92,14,teal)
+      line(16,76,316,76,pale,1.2)
+      fade(t(5,5.55),()=>text('M(k)',32,121,14,teal))
+      for(const [i,v] of sums.entries()) {
+        fade(appear(i),()=>{
+          if(light(i)) box(x(i)-13,80,26,24,4,gold)
+          text(k(i),x(i),62,13,i===low?red:gray)
+          text(v,x(i),92,13,i===low?red:ink)
+          fade(divide(i),()=>text(means[i],x(i),121,14,i===low?red:ink))
+        })
+      }
+      fade(1-t(10.5,11.1),()=>{
+        text(L('칸당 평균','Mean per pixel'),166,163,14,teal)
+        text('M(k) = S(k) ÷ '+n,166,191,18)
+      })
+      // Move the three groups along separate tracks so that labels never cross.
+      fade(t(11.4,12),()=>{
+        const levels=Array.from(new Set(means)).sort((a,b)=>b-a)
+        for(const [rank,i] of order.entries()) {
+          const lane=146+23*levels.indexOf(means[i])
+          const y=mix(mix(134,lane,t(11.4,12)),188,t(13.3,13.9))
+          const cx=mix(x(i),sortedX(rank),sort)
+          const selected=rank===middle
+          if(selected) fade(pick,()=>box(cx-15,y-13,30,26,5,violet))
+          if(i===low) box(cx-13,y-12,26,24,4,'#fcedea')
+          text(means[i],cx,y,14,selected && pick>.5?white:i===low?red:ink)
+        }
+      })
+      fade(t(13.6,14),()=>text(L('크기순으로 정렬한 평균','Means in ascending order'),166,155,13,gray))
+      line(16,211,316,211,pale,1.3)
+      text(L(m+'번 뒤의 합 S('+m+')','Sum after bin '+m),17,231,14,red,'left')
+      text(L(sums[low]+'쌍',sums[low]+' pairs'),315,231,15,red,'right')
+      fade(pick,()=>{
+        text(L('칸당 평균의 중앙값','Median of nine means'),17,256,14,violet,'left')
+        text(L('칸당 '+median+'쌍',median+' pairs per pixel'),315,256,15,violet,'right')
+      })
+      fade(t(5.4,6.2)*(1-t(21.7,22.2)),()=>{
+        text('M('+m+') = '+sums[low]+' ÷ '+n+' = '+means[low],166,289,17)
+      })
+      fade(t(22.3,23.2),()=>text(formula,166,289,17))
+    })
+
+    const title=time<5.5?L('네 칸의 합 S(k)','Sum of four pixels S(k)'):
+      time<8.8?'S(k) ÷ '+n:
+      time<16.5?L('칸당 평균 M(k)','Mean per pixel M(k)'):
+      time<22?L('중앙값과의 비','Ratio to the median'):'Insulation score I(k)'
+    panel(1,title,L(m+'번과 '+(m+1)+'번 사이','Between '+m+' and '+(m+1)),()=>{
+      const x=i=>43+29*i
+      const yMax=80, yMin=206
+      const yScore=v=>yMax+(top-v)*(yMin-yMax)/depth
+      const high=mix(Math.max(...sums),Math.max(...means),resize)
+      const yBefore=v=>yMin-(yMin-yMax)*v/high
+      const y=i=>mix(yBefore(mix(sums[i],means[i],divide(i))),yScore(scores[i]),log)
+      const height=v=>mix(yMin,yMax,v)
+      for(const f of [0,.5,1]) {
+        const py=height(f)
+        line(34,py,302,py,pale,1.2)
+        const tick=log>.5?top-depth*(1-f):ratio>.5?f:Math.round(f*high)
+        text(fmt(tick),28,py,12,gray,'right',500)
+      }
+      line(34,yMax-7,34,yMin,'#93adac',1.2)
+      fade(pick*(1-ratio),()=>{
+        c.setLineDash([4,3])
+        line(34,yBefore(median),302,yBefore(median),violet,1.7)
+        text(L('중앙값','Median')+' '+median,159,61,13,violet)
+      })
+      for(let i=1;i<sums.length;i++) {
+        fade(Math.min(appear(i),appear(i-1)),()=>line(x(i-1),y(i-1),x(i),y(i),teal,2.2))
+      }
+      for(const [i,v] of sums.entries()) {
+        const px=x(i), py=y(i), color=i===low?red:teal
+        fade(appear(i),()=>{
+          if(light(i)) dot(px,py,9,gold)
+          dot(px,py,5.5,white)
+          dot(px,py,4.3,color)
+          // Keep both shoulder labels outside the V and the minimum in its open center.
+          const side=Math.abs(i-low)===1?i-low:0
+          const labelX=px+10*side
+          const labelY=side?py+12:i===low?py-mix(36,44,log):py-15
+          const value=log>.5?fmt(scores[i]):ratio>.5?(i===low?fraction:fmt(ratios[i])):
+            divide(i)>.5?means[i]:v
+          const opacity=Math.min(...[divide(i),ratio,log].map(p=>Math.abs(1-2*p)))
+          fade(opacity,()=>{
+            text(value,labelX,labelY,13,color,side<0?'right':side>0?'left':'center')
+            c.lineJoin='round'
+            c.strokeStyle=white
+            c.lineWidth=3
+            c.strokeText(value,labelX,labelY)
+            c.fillText(value,labelX,labelY)
+          })
+          if(i===low) box(px-12,217,24,22,5,'#fae5de')
+          text(k(i),px,228,13,i===low?red:gray)
+        })
+      }
+      text(L('k번 구간 뒤','After bin k'),159,252,13,gray)
+      line(16,269,316,269,pale,1.3)
+      fade(t(26.4,27.3),()=>{
+        c.beginPath()
+        c.arc(x(low),y(low),8,0,2*Math.PI)
+        c.lineWidth=1.7
+        c.strokeStyle=coral
+        c.stroke()
+      })
+      if(measure>0) {
+        const end=mix(yMin,yMax,measure)
+        fade(t(27.8,28.5),()=>{
+          c.setLineDash([4,3])
+          line(x(low)+10,yMin,296,yMin,coral,1.4)
+          line(281,yMax,296,yMax,coral,1.4)
+        })
+        line(296,yMin,296,end,red,1.9)
+        for(const yy of [end,yMin]) line(290,yy,302,yy,red,1.9)
+        fade(t(29.8,30.4),()=>text(fmt(depth),312,(end+yMin)/2,17,red))
+      }
+      let equation
+      if(time<5.5) equation='S('+m+') = '+sums[low]
+      else if(time<11) equation='M(k) = S(k) ÷ '+n
+      else if(time<16.5) equation=L('다섯 번째로 작은 값','Fifth smallest mean')+' = '+median
+      else if(time<22) equation=means[low]+' / '+median+' = '+fraction
+      else if(time<27.5) equation='log₂('+fraction+') = '+fmt(scores[low])
+      else equation=L('깊이','Depth')+'  '+fmt(top)+' − ('+fmt(scores[low])+') = '+fmt(depth)
+      text(equation,166,290,17,time>=27.5?red:teal)
+    })
+  }
+  const cues=[["아홉 곳에서 각각 네 칸의 접촉 수를 더했다. 6번과 7번 사이의 합은 32쌍이다.","Suppose we sum four pixels at each of nine positions. The sum between bins 6 and 7 is 32 pairs."],
+    ["각 합을 4로 나누면 칸당 평균이 나온다. 6번 뒤에서는 32쌍을 4로 나누어 칸당 8쌍이다.","Divide each sum by four. After bin 6, the mean is 8 pairs per pixel."],
+    ["아홉 곳의 칸당 평균을 작은 값부터 나열한다. 다섯 번째 값인 32쌍이 중앙값이다.","Sort the nine means. The fifth value is the median, 32 pairs per pixel."],
+    ["각 위치의 평균을 중앙값으로 나눈다. 6번 뒤의 평균은 8쌍이므로 8/32 = 1/4이다.","Divide each mean by the median. After bin 6, the mean of 8 pairs per pixel is one quarter of the median."],
+    ["1을 2로 두 번 나누면 1/4이다. 밑이 2인 로그로 나타내면 log₂(1/4) = −2다.","Dividing 1 by 2 twice gives one quarter. Its base-2 logarithm gives a score of −2."],
+    ["6번 뒤의 점수는 −2다. 양쪽에서 점수가 0까지 올라가므로 극솟값의 깊이는 0 − (−2) = 2다.","The score reaches a minimum after bin 6. Both sides rise to zero, so the depth of the dip is 2."]]
+  conceptAnimation({
+    seconds:33,size,setup(){},paint,
+    caption:(time,{L})=>L(...cues[Math.min(cues.length-1,Math.floor(time/5.5))]),
+    alt:({L})=>L('6번과 7번 사이에서 네 칸의 합은 32쌍, 칸당 평균은 8쌍이다. 아홉 곳의 칸당 평균에서 구한 중앙값 32로 8을 나누고 밑이 2인 로그를 취하면 −2다. 양옆의 0에서 극솟값까지 깊이는 2다.',
+      'The sum of 32 pairs between bins 6 and 7 gives a mean of 8 per pixel. The median mean is 32 per pixel. The log₂ score is −2, and the dip has a depth of 2.')
+  })
+})()
+</script>
+</body>
+</html>

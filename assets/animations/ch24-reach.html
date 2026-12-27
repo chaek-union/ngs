@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이웃 단백질에 따라 달라지는 MNase의 도달 범위</title>
+</head>
+<body>
+<noscript><img src="ch24-reach.png" alt="두 경우 모두 같은 Fab 끝이 단백질 P에 붙어 있다. 경첩과 연결 부위가 움직일 때 MNase가 드러난 DNA의 여러 곳에 닿는다. 붉은 표시 하나는 MNase와 DNA의 접촉 한 번을 뜻한다. 이웃 단백질이 DNA의 일부를 덮으면 가려지지 않은 위치에만 붉은 표시가 남는다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[
+ ["두 경우 모두 항체의 한쪽 팔이 P의 같은 위치에 붙어 있다고 하자. 한쪽에서는 이웃 단백질이 DNA의 일부를 덮고 있다.","Suppose an antibody arm binds the same site on P in both cases. A second protein covers part of the DNA in one case."],
+ ["항체의 경첩이 휘면 Fc와 거기 붙은 단백질 A가 함께 움직인다.","When the antibody hinge bends, Fc and the protein A domain bound to it move together."],
+ ["단백질 A와 MNase를 잇는 부분도 휜다. MNase가 DNA에 닿을 때마다 그 아래에 붉은 표시가 하나씩 남는다.","The linker between protein A and MNase can also bend. Each mark records where MNase touched the DNA."],
+ ["가까운 DNA를 이웃 단백질이 덮으면 MNase가 그 위치에 닿기 어렵다.","A neighboring protein shields part of the DNA from MNase."],
+ ["P가 같은 위치에 있어도 MNase가 자주 닿는 곳은 주변 단백질의 배치에 따라 달라질 수 있다.","Even when P stays in place, nearby proteins can change which sites MNase reaches most often."],
+ ["잘린 위치에서 몇 염기 떨어진 곳에 P가 붙었는지, 항체의 길이만으로는 알 수 없다.","A fixed distance from a cut cannot locate the binding site of P."]
+]
+const panel=350
+
+const {phase,mix}=motion
+const ink='#26383a',gray='#526769',teal='#2d6a6a',pale='#dce9e8',gold='#ffcd48'
+const H=['#c3a4d3','#9670a8','#66477a'], B=['#a8c7e6','#5c7eb2','#385888']
+const T=['#8bc5ba','#3a8e80','#225d57'], R=['#f5ae95','#d66a54','#a23e2a']
+const G=['#c5d2d5','#80969a','#50676b']
+const sin=Math.sin,cos=Math.cos,pi=Math.PI
+function stage(p,time,{narrow,L,font}){
+ const k=(a,b)=>phase(time,a,b)
+ const W=narrow?350:722, height=narrow?2*panel+32:panel+28
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,height);p.lineJoin=p.lineCap='round'
+ function at(x,y,fn,a=1,theta=0,zoom=1){
+   if(a<=0)return
+   p.save();p.translate(x,y);p.globalAlpha*=a;p.rotate(theta);p.scale(zoom,zoom);fn();p.restore()
+ }
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,sz=14,c=ink,align='center',weight=600){
+   p.textBaseline='middle';p.font=weight+' '+sz+'px '+font;p.textAlign=align;p.fillStyle=c;p.fillText(s,x,y)
+ }
+ function path(d,fill,c,w=1.4){
+   const shape=new Path2D(d)
+   if(fill){p.fillStyle=fill;p.fill(shape)}
+   if(c){p.strokeStyle=c;p.lineWidth=w;p.stroke(shape)}
+ }
+ function line(x,y,u,v,c=gray,w=1.3){path('M'+x+' '+y+' L'+u+' '+v,null,c,w)}
+ function oval(x,y,rx,ry,fill,c,w=1.3){
+   p.beginPath();p.ellipse(x,y,rx,ry,0,0,pi*2)
+   if(fill){p.fillStyle=fill;p.fill()}
+   if(c){p.strokeStyle=c;p.lineWidth=w;p.stroke()}
+ }
+ function shade(col,x,y,r){
+   const g=p.createRadialGradient(x,y,1,x,y,r)
+   col.forEach((v,i)=>g.addColorStop([0,.55,1][i],v));return g
+ }
+ function paper(i,title,fn,tag=L('모식도','Schematic')){
+   at(narrow?9:20+350*i,narrow?10+i*(panel+12):14,()=>{
+     p.save();p.shadowColor='#20404429';p.shadowBlur=8;p.shadowOffsetY=2
+     p.beginPath();p.roundRect(0,0,332,panel,10);p.fillStyle='white';p.fill();p.restore()
+     text(title,16,23,16,teal,'left');text(tag,316,24,12,gray,'right',500)
+     line(16,43,316,43,pale)
+     fn()
+   })
+ }
+
+ // Ig domains, with exposed turns at the amino-terminal ends of VH and VL.
+ function domain(x,y,col,v=0,label='',undo=0,lit=0){
+   at(x,y,()=>{
+     const top=v?'Q-13 -23 -9 -24 Q-6 -25 -5 -21 Q-3 -28 1 -26 Q4 -26 4 -21 Q11 -26 12 -17':'Q-7 -25 -1 -21 Q9 -24 12 -17'
+     const d='M-12 -15 '+top+' C17 -10 13 -6 14 0 C16 6 11 8 12 12 Q10 22 4 20 Q-1 25 -6 20 Q-14 19 -13 9 Q-17 6 -14 -4 Q-16 -11 -12 -15Z'
+     path(d,shade(col,-5,-12,36),col[2],1.2)
+     path('M-9 10 Q-8 4 -10 -8 Q-10 -17 -7 -16 Q-4 -15 -4 -4 L-3 10 Q-2 16 1 14 Q4 13 3 -1 L3 -13 Q6 -19 8 -12 L9 7',null,'#ffffff44',2.7)
+     path('M-11 13 Q-6 19 -1 17 Q6 16 7 11',null,col[2]+'95',1.4)
+     if(v)fade(lit,()=>path(d,null,gold,2))
+     if(v)path('M-12 -16 Q-13 -23 -9 -24 Q-6 -25 -5 -21 Q-3 -28 1 -26 Q4 -26 4 -21 Q11 -26 12 -17',null,lit>0?gold:col[2],lit>0?3:1.8)
+     if(label)at(0,0,()=>{
+       p.font='700 12px '+font;p.textAlign='center';p.textBaseline='middle'
+       p.lineWidth=2.6;p.strokeStyle=col[2];p.strokeText(label,0,0)
+       text(label,0,0,12,'white','center',700)
+     },1,-undo)
+   })
+ }
+ function fab(s,a,labels=false,lit=0,light=1){
+   at(0,0,()=>{
+     const x=6*s,z=37*s
+     path('M'+x+' -28 L'+x+' -92',null,H[2],6)
+     domain(x,-43,H,0,labels?'CH1':'',a)
+     domain(x,-91,H,1,labels?'VH':'',a,lit)
+     fade(light,()=>{
+       line(z,-43,z,-92,B[2],6)
+       domain(z,-43,B,0,labels?'CL':'',a)
+       domain(z,-91,B,1,labels?'VL':'',a,lit)
+       path('M'+z+' -22 Q'+(z-1*s)+' -15 '+(z-9*s)+' -17 L'+(x+6*s)+' -17',null,B[2],3)
+       line(x+6*s,-17,x,-17,'#a95c26',3.2)
+     })
+     path('M'+x+' -22 C'+x+' -12 '+s*4+' -9 0 0',null,H[2],5)
+   },1,a)
+ }
+ function fc(a,labels=false){
+   at(0,0,()=>{
+     for(const s of [-1,1]){
+       path('M'+s*6+' 3 Q'+s*6+' 14 '+s*17+' 21 L'+s*22+' 39 L'+s*15+' 87',null,H[2],5.5)
+       domain(22*s,40,H,0,labels?'CH2':'',a)
+       domain(15*s,88,H,0,labels?'CH3':'',a)
+     }
+   },1,a)
+ }
+ function links(){
+   for(const s of [-1,1])line(6*s,0,s*6,8,H[2],5)
+   for(const y of [1,7])line(-5.5,y,5.5,y,'#a95c26',2.3)
+ }
+ function target(x,y,a=0){
+   at(x,y,()=>{
+     path('M-30 -6 Q-25 -20 -15 -16 Q-7 -29 1 -21 Q7 -26 14 -16 Q29 -19 30 -4 Q36 7 26 14 Q23 24 10 21 Q2 28 -6 21 Q-20 24 -24 14 Q-35 12 -30 -6Z',shade(T,-12,-11,44),T[2])
+     path('M-22 7 Q-28 2 -22 -4 Q-20 -13 -13 -11 M13 16 Q22 13 21 7 Q29 3 24 -5',null,'#ffffff66',3)
+     path('M-16 -16 Q-7 -29 1 -21 Q7 -26 14 -16',null,'#164c4a',3)
+   },1,a)
+   text('P',x,y+1,16,'white','center',700)
+ }
+
+ // Three helices of one Fc-binding domain. Only one copy is drawn.
+ function proteinA(x,y,a=0,scale=1){
+   at(x,y,()=>{
+     path('M-10 -13 Q-18 -25 -3 -26 Q6 -29 7 -16 L3 16 Q4 28 12 21 Q18 16 12 10',null,T[2],3)
+     for(const [offset,theta] of [[10,.18],[-10,.16],[0,-.15]]){
+       at(offset,0,()=>{
+         for(let j=0;j<6;j++){
+           const h=-18+j*6
+           path('M-5 '+h+' q5 1 10 6',null,T[2],5.6)
+           path('M-5 '+(h+5)+' q4 -6 10 -6 l0 4 q-6 1 -10 6Z',shade(T,-2,h+1,8),T[2],.6)
+         }
+       },1,theta)
+     }
+   },1,a,scale)
+ }
+ function enzyme(x,y,a=0,scale=1){
+   at(x,y,()=>{
+     path('M-25 5 C-34 0 -29 -16 -18 -17 Q-12 -31 1 -24 Q11 -29 19 -18 Q31 -17 28 -6 C35 1 28 12 22 14 Q16 25 9 19 C4 11 1 11 -6 19 Q-13 26 -20 17 Q-28 16 -25 5Z',shade(R,-13,-13,40),R[2],1.2)
+     path('M-19 2 Q-25 -7 -16 -8 L-10 -10 Q-6 -19 -2 -15 Q3 -9 -11 -4 Q-18 0 -12 6 Q-9 9 -5 3 Q2 -3 7 -4 Q16 -6 12 -14 M12 12 Q12 4 21 0',null,'#fff7da88',2.8)
+     path('M-7 18 Q2 8 9 19',null,'#863225',2.3)
+   },1,a,scale)
+ }
+
+ const Y=253
+ function dna(){
+   // Backbone ribbons on opposite faces of a duplex. The intervening bars are base pairs.
+   const yy=(x,s)=>Y+6.9*sin(x*.155+s*pi)
+   for(let x=17;x<316;x+=4)line(x,yy(x,0),x,yy(x,1),'#83a2c5',1.55)
+   for(let j=0;j<2;j++)for(let s=0;s<=1;s++)for(let x=16;x<316;x++){
+     const f=cos((x+.5)*.155+s*pi)
+     if((f>=0)!==!!j)continue
+     line(x,yy(x,s),x+1,yy(x+1,s),j?B[2]:B[0],j?3.2:2.5)
+   }
+ }
+ function neighbor(){
+   at(121,239,()=>{
+     path('M-24 -1 Q-32 -12 -20 -16 Q-16 -26 -7 -22 Q0 -31 12 -22 Q25 -25 26 -12 Q36 -5 26 5 Q26 15 12 14 Q4 22 -9 15 Q-22 18 -25 9Z',shade(G,-8,-15,36),G[2])
+     path('M-19 -5 Q-21 -12 -13 -12 Q-8 -19 -2 -16 M12 8 Q18 5 16 -2',null,'#ffffff88',3)
+   })
+ }
+ // Each excursion ends either at the duplex or above the shielding protein.
+ const visits=[120,128,207,120,128,221,112,214,120,128]
+ const n=visits.length
+ const elapsed=Math.max(0,time-1.3)/2.85
+ const pass=Math.min(n-1,Math.floor(elapsed)),progress=Math.min(1,elapsed-pass)
+ const ease=(a,b)=>phase(progress,a,b)
+ const reach=ease(.04,.57)*(pass===n-1?1:1-ease(.73,1))
+ const closer=visits[pass]<165
+ for(let i=0;i<2;i++)paper(i,i?L('이웃 단백질이 덮은 DNA','Shielded DNA'):L('드러난 DNA','Exposed DNA'),()=>{
+   const blocked=i&&closer
+   const hx=112,hy=158,z=.72
+   const turn=-1.57+.12*sin(time*1.46)+.15*(closer?1:-1)*reach
+   const a=-2.57,other=-.39+.095*sin(.82*time)
+   const x=hx+z*(-45*cos(turn)-64*sin(turn)),y=hy+z*(-45*sin(turn)+64*cos(turn))
+   const ox=hx+z*(6+21.5*cos(a)+135*sin(a)),oy=hy+z*(21.5*sin(a)-135*cos(a))
+   const targetX=blocked?184:visits[pass]
+   const ex=mix(209+5*sin(time),targetX,reach)
+   const ey=mix(208+2*sin(time),blocked?224:Y-11-6.9*Math.abs(sin(.155*targetX)),reach*(1+.7*(1-reach)))
+   const color=R[2]
+   dna()
+   at(ox,oy,()=>target(0,0,a+pi),1,0,z)
+   // The occupied arm stays fixed relative to P.
+   at(hx,hy,()=>{
+     at(6,0,()=>fab(1,a,false,1))
+     at(-6,0,()=>fab(-1,other))
+     for(const s of [-1,1]){
+       const u=6*s*cos(turn)-4*sin(turn),v=6*s*sin(turn)+4*cos(turn)
+       line(s*6,3,u,v,H[2],5)
+     }
+     fc(turn);links()
+   },1,0,z)
+   if(i)neighbor()
+   const arc=8*cos(time*2.1)
+   path('M'+x+' '+(y+4)+' C'+(x+24+arc)+' '+(y+14)+' '+(ex+arc-19)+' '+(ey-27)+' '+(ex-6)+' '+(ey-5),null,T[2],3.2)
+   proteinA(x,y,turn+pi,z)
+   if(!blocked)fade(ease(.49,.57)*(pass===n-1?1:1-ease(.75,.88)),()=>oval(ex,Y-6,16,12,gold+'60',gold,2.5))
+   enzyme(ex,ey,(1-reach)*.28*cos(time),.7)
+   text('DNA',19,276,13,B[2],'left')
+   text('Fab',33,146,13,H[2]);line(48,150,71,165,H[2],1.1)
+   text('Fc',183,91,14,H[2])
+   line(183,103,hx-62*sin(turn),hy+62*cos(turn)-28,H[2],1)
+   text(L('단백질 A','Protein A'),315,148,13,T[2],'right')
+   path('M245 148 H225 L'+(x+19)+' '+(y-3),null,T[2],1.1)
+   text('MNase',315,198,13,color,'right')
+   path('M264 198 H250 L'+(ex+23)+' '+ey,null,color,1.1)
+   if(i){
+     line(121,261,121,269,G[2],1)
+     text(L('이웃 단백질','Neighboring protein'),123,279,12,G[2])
+   }
+   line(16,314,316,314,'#c1d0d0',1.3)
+   for(let j=0;j<n;j++){
+     if(i&&visits[j]<165)continue
+     const f=phase(elapsed,j+.57,j+.72)
+     if(f<=0)continue
+     const count=visits.slice(0,j).filter(x=>x===visits[j]).length
+     const u=visits[j]
+     line(u,311-8*count,u,311-8*count-2.2*f,color,4.1)
+   }
+   text(L('붉은 표시 하나에 접촉 한 번','One red mark per contact'),166,332,13,ink)
+ },L('모의 자료','Simulation'))
+
+}
+conceptAnimation({seconds:30, size:({narrow})=>narrow?[350,2*panel+32]:[722,panel+28], setup(){}, paint:stage,
+ caption:(t,{L})=>L(...cues[Math.min(5,Math.floor(t/5))]),
+ alt:({L})=>L(...["두 경우 모두 같은 Fab 끝이 단백질 P에 붙어 있다. 경첩과 연결 부위가 움직일 때 MNase가 드러난 DNA의 여러 곳에 닿는다. 붉은 표시 하나는 MNase와 DNA의 접촉 한 번을 뜻한다. 이웃 단백질이 DNA의 일부를 덮으면 가려지지 않은 위치에만 붉은 표시가 남는다.","An IgG arm stays bound to P in both models. As the hinge and linker flex, MNase touches more than one site. A neighboring protein shields one stretch and changes the distribution of contacts."])})
+})()
+</script>
+</body>
+</html>

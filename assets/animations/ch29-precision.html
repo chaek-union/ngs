@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반복 측정값과 평균, 기준값 사이의 차이</title>
+</head>
+<body>
+<noscript><img src="ch29-precision.png" alt="반복 측정값과 평균, 기준값 사이의 차이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [
+    [0, "농도가 100 ng/mL인 기준 시료를 세 번 측정했다. 첫 번째 형광값을 검량선으로 환산하니 119 ng/mL가 나왔다.", "Suppose a 100 ng/mL reference yields 119 ng/mL on the first measurement."],
+    [5, "같은 시료를 두 번 더 측정한 값은 각각 120 ng/mL와 121 ng/mL다.", "Two more measurements yield 120 and 121 ng/mL."],
+    [11, "세 값을 더해 3으로 나누면 평균은 120 ng/mL다. 각 측정값은 평균에서 얼마나 떨어져 있을까?", "Dividing their sum by three gives 120 ng/mL. How far is each observation from the mean?"],
+    [16, "각 값에서 평균을 빼면 −1, 0, 1 ng/mL다. 반복해서 잰 값이 평균에서 1 ng/mL 이내에 모여 있다.", "Subtracting the mean gives −1, 0 and 1 ng/mL. No measurement differs from the mean by more than 1 ng/mL."],
+    [23, "측정값은 모두 평균에서 1 ng/mL 이내에 있지만 평균은 기준값보다 20 ng/mL 높다.", "The measurements cluster tightly, but their mean is 20 ng/mL above the reference."]
+  ]
+  conceptAnimation({
+    seconds: 30,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => L("기준값이 100 ng/mL인 시료에서 119, 120, 121 ng/mL를 얻었다. 세 값은 평균에서 1 ng/mL 이내에 모여 있지만 평균은 기준값보다 20 ng/mL 높다.", cues.map(cue => cue[2]).join(" ")),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+      const v=[119,120,121],mean=v.reduce((a,b)=>a+b)/v.length,ref=100,active=p(11,14)
+      const bracket=(x,z,y,col)=>{
+        line(x,y,z,y,col,2); line(x,y-5,x,y+5,col,2);line(z,y-5,z,y+5,col,2)
+      }
+      panel(0,L('기준 시료의 반복 측정값 (ng/mL)','Repeated measurements (ng/mL)'),()=>{
+        const X=a=>45+10*(a-99)
+        ;[100,105,110,115,120,125].forEach(a=>{
+          line(X(a),60,X(a),177,pale);label(a,X(a),190,12,ink)
+        })
+        line(45,177,305,177,gray)
+        line(X(ref),62,X(ref),177,teal,2)
+        label(L('기준값 100','Reference 100'),X(ref)+11,48,13,teal)
+        v.forEach((a,k)=>{
+          part(p([0,5,8][k],[2,7,10][k]),()=>{
+            const y=81+34*k
+            label((k+1)+L('회',''),23,y,12,gray)
+            dot(X(a),y,6,blue)
+            label(a,X(a)+12,y,14,ink,'left')
+          })
+        })
+        part(active,()=>{
+          line(X(mean),59,X(mean),176,blue,1)
+          label(L('평균 120','Mean 120'),X(mean),48,13,blue)
+        })
+        part(p(21,23),()=>{
+          bracket(X(ref),X(mean),209,red)
+          label(L('평균 − 기준값 = ','Mean − reference = ')+(mean-ref),155,227,14,ink)
+        })
+        label(L('모의 데이터','Simulated data'),150,164,12,gray)
+      })
+      panel(1,L('평균 근처를 확대한 눈금 (ng/mL)','Close-up near the mean (ng/mL)'),()=>{
+        const X=a=>175+84*(a-mean)
+        v.forEach((a,k)=>{
+          line(X(a),61,X(a),177,k===1?blue:pale,k===1?1.5:1)
+          label(a,X(a),191,13,ink)
+          const y=81+k*34
+          label((k+1)+L('회',''),23,y,12,gray)
+          part(p([0,5,8][k],[2,7,10][k]),()=>dot(X(a),y,6,blue))
+          const q=p(15+k,17+k), end=mix(X(a),X(mean),q)
+          part(q,()=>{
+            if(k!==1) bracket(X(a),end,y,teal)
+            label(['−1','0','+1'][k],[133,200,217][k],k===1?y:y-14,14,teal)
+          })
+        })
+        line(64,177,286,177,gray)
+        part(active,()=>label(L('평균 120','Mean 120'),175,47,13,blue))
+        part(active,()=>label('(119 + 120 + 121) / 3 = '+mean,175,220,15,ink))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

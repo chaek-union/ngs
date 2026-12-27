@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>열린 DNA에 CUT&Tag 신호가 생기는 두 경로</title>
+</head>
+<body>
+<noscript><img src="ch25-cuttag.png" alt="항체를 통해 표적에 결합한 Tn5와 결합하지 않은 Tn5 모두 열린 DNA에 어댑터를 삽입할 수 있다. 두 경우 모두 ATAC-seq 신호와 겹칠 수 있다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const {phase, mix, clamp} = motion
+const ink='#26383a', teal='#2d6a6a', pale='#dce9e8', gray='#526769',
+      blue='#5c7eb2', mint='#3a8e80', red='#d66a54', plum='#9670a8', gold='#ffcd48'
+function paint(p, time, {L, font, narrow}) {
+  const step=(a,b)=>phase(time,a,b)
+  function local(x,y,draw,alpha=1,angle=0) {
+    if (alpha<=0) return
+    p.save()
+    p.translate(x,y)
+    p.rotate(angle)
+    p.globalAlpha*=alpha
+    draw()
+    p.restore()
+  }
+  const fade=(alpha,draw)=>local(0,0,draw,alpha)
+  function txt(s,x,y,n=14,c=ink,align='center',w=600) {
+    p.font=w+' '+n+'px '+font
+    p.textAlign=align
+    p.textBaseline='middle'
+    p.fillStyle=c
+    p.fillText(s,x,y)
+  }
+  function box(x,y,w,h,r,c) {
+    p.beginPath()
+    p.roundRect(x,y,w,h,r)
+    p.fillStyle=c
+    p.fill()
+  }
+  function line(x,y,u,v,c=teal,w=2) {
+    p.beginPath()
+    p.moveTo(x,y)
+    p.lineTo(u,v)
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  function oval(x,y,rx,ry,c,edge,angle=0) {
+    p.beginPath()
+    p.ellipse(x,y,rx,ry,angle,0,Math.PI*2)
+    p.fillStyle=c
+    p.fill()
+    if (edge) {p.strokeStyle=edge; p.lineWidth=1.3; p.stroke()}
+  }
+  function trace(sample,n,c,w,start=0,end=1) {
+    p.beginPath()
+    for(let i=0;i<=n;i++) {
+      const [x,y]=sample(mix(start,end,i/n))
+      if (i===0) p.moveTo(x,y)
+      else p.lineTo(x,y)
+    }
+    p.strokeStyle=c
+    p.lineWidth=w
+    p.stroke()
+  }
+  const [width,height]=narrow?[350,607]:[722,313]
+  p.fillStyle='#e9eeee'
+  p.fillRect(0,0,width,height)
+  p.lineJoin=p.lineCap='round'
+  function page(index,heading,draw,tag='') {
+    local(narrow?9:20+350*index,narrow?10+297*index:14,()=>{
+      p.save()
+      p.shadowColor='#1c45452e'
+      p.shadowBlur=7
+      p.shadowOffsetY=2
+      box(0,0,332,285,9,'#fff')
+      p.restore()
+      txt(heading,17,23,16,teal,'left')
+      if (tag) txt(tag,315,23,12,gray,'right',400)
+      line(17,42,315,42,pale,1.4)
+      draw()
+    })
+  }
+  const simulated=L('모의 자료','Simulated data')
+
+  // One arm of the antibody meets the epitope at (x,y).
+  function antibody(x,y,angle=0) {
+    local(x,y,()=>{
+      for(const [w,color] of [[9,'#724e86'],[6,plum]]) {
+        line(0,0,12,-17,color,w)
+        line(24,0,12,-17,color,w)
+        line(12,-17,12,-39,color,w)
+      }
+      line(0,0,3,-4,'#563a65',7)
+      line(24,0,21,-4,'#563a65',7)
+    },1,angle)
+  }
+
+  // A double strand follows the centreline. Orient each rung along the normal.
+  function dna(curve,n=42,c=teal) {
+    function rail(t,d) {
+      const [x,y]=curve(t)
+      const [u,v]=curve(Math.min(1,t+.001))
+      const [a,b]=curve(Math.max(0,t-.001))
+      const length=Math.hypot(u-a,v-b)||1
+      return [x-d*(v-b)/length,y+d*(u-a)/length]
+    }
+    for(let j=0;j<n;j++) line(...rail((j+.5)/n,-3),...rail((j+.5)/n,3),'#8fb6b5',1.5)
+    for(const d of [-3.5,3.5]) trace(t=>rail(t,d),100,c,1.8)
+  }
+
+  function histones(x,y) {
+    oval(x,y,43,34,'#e6edf7','#9eb4cf')
+    for (let i=0;i<8;i++) {
+      const a=i*Math.PI/4
+      oval(x+27*Math.cos(a),y+19*Math.sin(a),12,10, i%2?blue:'#8ea8cd','#fcfdff',a)
+    }
+  }
+
+  function tn5(x,y,flip=1) {
+    local(x,y,()=>{
+      for(const side of [-1,1]) {
+        oval(side*10,-12*flip,13,20,'#f6d8d2',red,side*flip*.4)
+        line(side*5,-2*flip,side*7,-24*flip,red,4)
+      }
+      oval(0,-19*flip,19,11,'#fff3ee',red)
+      txt('Tn5',0,-19*flip,13,'#973d2b')
+    })
+  }
+  function adapter(x,y) {
+    line(x,y-14,x,y+8,red,5)
+    line(x+5,y-14,x+5,y-5,red,2)
+  }
+
+  function drawCase(free) {
+    const x=227,y=147
+    dna(t=>[18+t*296,y],49)
+    histones(96,y)
+    dna(t=>[96-47*Math.cos(2*Math.PI*t),y+34*Math.sin(2*Math.PI*t)],44)
+    if (!free) {
+      trace(t=>[118+28*t,y-12-21*t-6*Math.sin(t*Math.PI)],20,blue,3)
+      oval(146,114,5,5,plum)
+      txt('H3K27me3',22,76,13,'#694879','left')
+      line(99,80,139,109,plum,1.4)
+      const f=step(1,5)
+      antibody(146+16*(1-f),109-21*(1-f),.4)
+    } else {
+      txt(L('노출된 DNA','Exposed DNA'),79,74,14,teal)
+      line(115,84,176,136,teal,1.3)
+    }
+    const start=free?11:5
+    const f=step(start,start+4), tag=step(start+4,start+5.4)
+    const tx=free?mix(282,x,f):mix(201,x,f)
+    const ty=mix(91,142,f)
+    fade(free?step(10,11):step(4,5),()=>{
+      if(!free) trace(t=>[mix(172,tx-13,t),mix(78,ty-24,t)-8*Math.sin(t*Math.PI)],24,plum,2.4)
+      tn5(tx,ty)
+    })
+    fade(tag,()=>adapter(x,147))
+    const overlap=step(17,22)
+    fade(overlap,()=>{
+      txt('CUT&Tag',22,211,13,ink,'left')
+      txt('ATAC-seq',22,249,13,ink,'left')
+      for (const [i,v] of [218,256].entries()) {
+        line(106,v,308,v,gray,1.2)
+        const curve=t=>{
+          const xx=106+t*202
+          return [xx,v-overlap*28*Math.exp(-.5*((xx-x)/(i?20:15))**2)]
+        }
+        p.beginPath()
+        p.moveTo(106,v)
+        for(let n=0;n<=150;n++) p.lineTo(...curve(n/150))
+        p.closePath()
+        p.fillStyle=i?'#cad9ee':'#b0d7cb'
+        p.fill()
+        trace(curve,150,i?blue:teal,2.3)
+      }
+      p.setLineDash([3,4])
+      line(x,161,x,mix(161,258,overlap),red,1.5)
+      p.setLineDash([])
+      const emphasis=step(22,24)*(1-step(25,27))
+      fade(.27*emphasis,()=>box(x-18,177,36,80,4,gold))
+    })
+  }
+  page(0,L('항체에 붙잡힌 Tn5','Antibody-tethered Tn5'),()=>drawCase(false),'CUT&Tag')
+  page(1,L('표적에 붙잡히지 않은 Tn5','Untethered Tn5'),()=>drawCase(true),L('가능한 경우','Possible case'))
+
+}
+const cues = [
+  [0,"열린 DNA 가까이에 H3K27me3 표지가 있는 뉴클레오솜이 있다.","Suppose a nucleosome bearing H3K27me3 lies next to accessible DNA."],
+  [5,"항체가 표지를 인식하면 Tn5가 그 근처에 머물면서 DNA에 어댑터를 삽입할 수 있다.","An antibody recognizes the mark and tethers Tn5 nearby. Tn5 can tag the exposed DNA."],
+  [11,"다른 경우에는 표적에 붙잡히지 않은 Tn5가 열린 구간에 접근해 어댑터를 삽입할 수 있다.","Alternatively, untethered Tn5 can reach and tag the same open region."],
+  [17,"두 경우 모두 ATAC-seq에서 접근하기 쉽다고 본 구간에 CUT&Tag 신호가 나타난다.","Either route can produce CUT&Tag signal in a region accessible by ATAC-seq."],
+  [23,"ATAC-seq와 겹친다는 이유로 이 구간을 제외하면 표적과 관련된 신호도 함께 놓칠 수 있다.","Discarding all regions that overlap ATAC-seq can remove genuine target-associated signals."]
+]
+conceptAnimation({
+  seconds:30,
+  size:({narrow})=>narrow?[350,607]:[722,313],
+  setup(){},
+  paint,
+  caption(time,{L}) {
+    const [,ko,en]=cues.slice().reverse().find(([t])=>time>=t)
+    return L(ko,en)
+  },
+  alt:({L})=>L(...["항체를 통해 표적에 결합한 Tn5와 결합하지 않은 Tn5 모두 열린 DNA에 어댑터를 삽입할 수 있다. 두 경우 모두 ATAC-seq 신호와 겹칠 수 있다.","Either antibody-tethered Tn5 or untethered Tn5 can tag open DNA, giving overlap with ATAC-seq in both cases."])
+})
+})()
+</script>
+</body>
+</html>

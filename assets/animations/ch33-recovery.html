@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가 유형의 비율이 25%가 되는 두 가지 이유</title>
+</head>
+<body>
+<noscript><img src="ch33-recovery.png" alt="모의 자료에서 나 유형이 50개에서 150개로 늘면 가 유형은 전체의 50/200을 차지한다. 두 유형이 75개씩 있는 조직에서 가 유형을 25개만 회수하면 25/100이 된다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const size=({narrow})=>narrow?[350,702]:[722,366]
+const cues=[
+  [0,"가와 나 두 유형의 세포가 50개씩 있는 조직을 생각해 보자. 기호 하나가 세포 하나다.","Consider tissue containing 50 cells of each type. One symbol represents one cell."],
+  [4,"가 유형은 그대로 두고 나 유형만 150개까지 늘려 보자.","Keep type A at 50 cells while type B increases to 150."],
+  [10,"가 유형은 한 개도 줄지 않았지만 전체 200개 중 50개이므로 비율은 25%다.","No type A cells disappeared. They now make up 50 of 200 cells, or 25%."],
+  [14,"다른 조직에서는 가와 나 유형의 세포가 75개씩 있었다고 하자.","Now suppose a different tissue starts with 75 cells of each type."],
+  [18,"나 유형은 모두 회수했지만 가 유형은 25개만 회수했다. 회색 위치는 회수하지 못한 세포다.","All type B cells but only 25 type A cells were recovered. Gray outlines mark missing cells."],
+  [24,"두 경우 모두 가 유형이 25%다. 두 번째 경우에는 조직 안에서 가 유형의 비율이 50%였다.","Both samples end at 25% type A. In the second case, type A made up 50% of the original tissue."]
+]
+function paint(c,t,{narrow:n,L,font}){
+  const {phase,mix,clamp,seeded}=motion
+  const ink='#26383a',teal='#2d6a6a',gray='#53696a',mint='#3a8e80',blue='#5c7eb2',plum='#9670a8',coral='#d66a54',gold='#ffcd48',rule='#dbe8e6'
+  const dimMint='#276e62',dimBlue='#436092'
+  const k=(a,b)=>phase(t,a,b),each=(n,f)=>{for(let i=0;i<n;i++)f(i)}
+  const move=(x,y,f,a=1)=>{
+    if(a<=0)return
+    c.save(); c.globalAlpha*=clamp(a); c.translate(x,y); f(); c.restore()
+  }
+  const fade=(a,f)=>move(0,0,f,a)
+  function path(fill,stroke,w=1){
+    if(fill){c.fillStyle=fill;c.fill()}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+  }
+  function box(x,y,w,h,r,fill,stroke,l){
+    if(!w||!h)return
+    c.beginPath();c.roundRect(x,y,w,h,r);path(fill,stroke,l)
+  }
+  function oval(x,y,rx,ry,fill,stroke,l,angle=0){
+    c.beginPath(); c.ellipse(x,y,rx,ry,angle,0,Math.PI*2); path(fill,stroke,l)
+  }
+  function line(x,y,u,v,color=rule,w=1){
+    c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(null,color,w)
+  }
+  function text(s,x,y,sz=14,color=ink,align='center',weight=600){
+    c.fillStyle=color;c.font=weight+' '+sz+'px '+font;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y+.5)
+  }
+  function sheet(x,y,w,h,f){
+    move(x,y,()=>{
+      c.save(); c.shadowBlur=8;c.shadowColor='#22434622';c.shadowOffsetY=2
+      box(0,0,w,h,10,'#fff');c.restore()
+      f()
+    })
+  }
+  const [W,H]=size({narrow:n})
+  c.save();c.lineJoin=c.lineCap='round';c.fillStyle='#e9eeee';c.fillRect(0,0,W,H)
+  // Each mark in a count grid represents one recovered cell.
+  function cell(x,y,r,a,alpha=1){
+    if(alpha<=0)return
+    const color=a?mint:blue
+    const prev=c.globalAlpha
+    c.globalAlpha*=clamp(alpha)
+    oval(x,y,r,r*(a?.98:.69),a?'#c6e8df':'#d4e1f4',color,.8,a?0:-.64)
+    oval(x-r*.09,y+r*.04,.47*r,(a?.47:.32)*r,color,null,0,a?0:-.64)
+    c.globalAlpha=prev
+  }
+  const growth=k(4,10),loss=k(17,23)
+  each(2,i=>{
+    const initial=i?75:50
+    const na=initial-(i?Math.round(50*loss):0)
+    const nb=initial+(i?0:Math.round(100*growth))
+    const total=na+nb,percent=100*na/total
+    const visible=i?.50+.50*k(13,15):1
+    const completed=i?k(23,24):k(10,11)
+    sheet(n?8:18+352*i,n?9+348*i:15,334,336,()=>{
+      text(i?L('가 유형의 회수 손실','Loss of type A'):L('나 유형의 증가','More type B cells'),15,22,16,teal,'left')
+      text(L('모의 자료','Simulated data'),319,22,12,gray,'right',500)
+      line(15,42,319,42)
+      cell(20,62,6,true);text(L('가 유형','Type A'),33,62,13,dimMint,'left')
+      cell(104,62,6,false);text(L('나 유형','Type B'),117,62,13,dimBlue,'left')
+      text(L('기호 하나가 세포 하나','One symbol per cell'),318,62,12,gray,'right')
+      text(i?L('조직 속 세포','In tissue'):L('처음','Start'),15,95,14,gray,'left')
+      fade(i?k(17,17.7):k(3,3.7),()=>text(i?L('회수한 세포','Recovered'):L('나 유형의 증가','Growth'),15,200,14,gray,'left'))
+      line(15,175,319,175)
+      fade(visible,()=>{
+        const pos=(j,N)=>[167+(Math.floor(j/5)-(N/5-1)*.5)*(N>150?7.55:9.9),123+j%5*9.6]
+        each(2*initial,j=>cell(...pos(j,initial*2),4.2,j<initial))
+        text(initial+' + '+initial+' = '+initial*2,318,95,15,gray,'right')
+        const q=i?loss:growth
+        const cols=i?30:20+20*q
+        const step=i?9.9:mix(9.9,7.55,q)
+        const y0=224
+        const start=i?15:1
+        each(i?initial*2:total,j=>{
+          const a=j<initial
+          const x=167+(Math.floor(j/5)-(cols-1)/2)*step
+          const y=y0+(j%5)*9.6
+          const r=i?4.2:mix(4.2,3.4,q)
+          const [ox,oy]=pos(j,initial*2)
+          const slide=k(start+j*.004,start+1.5+j*.004)
+          if(a&&j>=na){
+            oval(x,y,r,r,'#f8fafa','#c4cecf',1)
+            return
+          }
+          const settle=i||j<2*initial?1:mix(.35,1,clamp((100*growth-(j-100))*.5))
+          cell(mix(ox,x,slide),mix(oy,y,slide),r,a,slide*settle)
+        })
+        fade(k(start+2,start+2.7),()=>{
+          text(na+' + '+nb+' = '+total,318,200,15,ink,'right')
+          text(L('가 유형의 비율','Type A share'),15,303,14,dimMint,'left')
+          fade(completed,()=>box(252,288,67,30,5,gold))
+          text(na+' / '+total+(Number.isInteger(percent)?'  =':'  ≈'),240,303,15,ink,'right')
+          text(Math.round(percent)+'%',285,303,18,ink,'center',700)
+        })
+      })
+    })
+  })
+  c.restore()
+}
+conceptAnimation({
+  seconds:30, size, setup(){}, paint,
+  alt:({L})=>L(...["모의 자료에서 나 유형이 50개에서 150개로 늘면 가 유형은 전체의 50/200을 차지한다. 두 유형이 75개씩 있는 조직에서 가 유형을 25개만 회수하면 25/100이 된다.","In simulated data, an increase in type B leaves type A at 50 of 200 cells. Incomplete recovery of type A in a different sample leaves 25 of 100. Both fractions are 25%."]),
+  caption:(t,{L})=>{
+    const [,ko,en]=cues.filter(([start])=>start<=t).pop()
+    return L(ko,en)
+  }
+})
+})()
+</script>
+</body>
+</html>

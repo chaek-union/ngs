@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항원 농도에 따라 달라지는 결합 부위의 점유율</title>
+</head>
+<body>
+<noscript><img src="ch23-affinity.png" alt="항원 농도에 따라 달라지는 결합 부위의 점유율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const cues = [
+  [
+    0,
+    "원 하나는 항체의 한쪽 팔 끝에 있는 결합 부위다. 그림에는 같은 항체의 결합 부위를 100개 그렸다.",
+    "Assume 100 independent sites. Each circle represents one binding site."
+  ],
+  [
+    6,
+    "항체에 붙지 않은 항원의 농도가 Kd이면 평형에서 평균 50곳에 항원이 붙어 있다.",
+    "On the left, free antigen is at Kd. Per-site arrival and departure rates are equal."
+  ],
+  [
+    12,
+    "유리 항원의 농도를 9배로 높이면 비어 있는 결합 부위 한 곳에 항원이 붙는 빈도도 9배가 된다.",
+    "At nine times Kd, the arrival rate per empty site is nine times greater."
+  ],
+  [
+    19,
+    "평형에서는 비어 있는 10곳에 새로 붙는 항원 수와 나머지 90곳에서 떨어지는 항원 수가 평균적으로 같다.",
+    "Arrivals at ten empty sites now balance departures from ninety occupied sites on average."
+  ],
+  [
+    24,
+    "항원이 차지하는 비율은 유리 항원 농도가 Kd일 때 평균 50%, Kd의 9배일 때 평균 90%다.",
+    "Individual contacts exchange while average occupancy is 50% on the left and 90% on the right."
+  ]
+]
+
+  conceptAnimation({
+    seconds: 30,
+    size: ({narrow}) => narrow ? [350, 574] : [722, 292],
+    setup(){},
+    alt: ({L})=>cues.map(([,ko,en])=>L(ko,en)).join(' '),
+    caption(t,{L}){
+      const [,ko,en]=cues.filter(([at])=>t>=at).pop()
+      return L(ko,en)
+    },
+    paint(c,t,{narrow,L,font}){
+      const ink='#26383a', dim='#496467', tint='#e9eeee', teal='#2d6a6a', sky='#5c7eb2',
+        leaf='#3a8e80', rust='#bd4d39', amber='#f0a65f', plum='#9670a8', gold='#ffcd48'
+      const {mix,clamp}=motion, p=(u,v)=>motion.phase(t,u,v)
+      const state=(fn)=>{c.save();fn();c.restore()}
+      const fade=(z,fn)=>{if(z>0)state(()=>{c.globalAlpha*=z;fn()})}
+      const move=(x,y,r,fn)=>state(()=>{c.translate(x,y);c.rotate(r);fn()})
+      function shape(path,fill,edge,w=1.4){
+        const q=typeof path==='string'?new Path2D(path):path
+        if(fill){c.fillStyle=fill;c.fill(q)}
+        if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke(q)}
+      }
+      function dot(x,y,r,fill,edge,w){const q=new Path2D();q.arc(x,y,r,0,2*Math.PI);shape(q,fill,edge,w)}
+      function box(x,y,w,h,r,col,border){const q=new Path2D();q.roundRect(x,y,w,h,r);shape(q,col,border,1)}
+      function line(x,y,u,v,col=ink,w=1.4,dash=[]){
+        state(()=>{c.setLineDash(dash);const q=new Path2D();q.moveTo(x,y);q.lineTo(u,v);shape(q,null,col,w)})
+      }
+      function txt(x,y,str,sz=14,col=ink,weight=550,align='center'){
+        c.font=weight+' '+sz+'px '+font;c.textBaseline='middle';c.textAlign=align;c.fillStyle=col;c.fillText(str,x,y)
+      }
+      const tag=(x,y,str,col=ink)=>txt(x,y,str,13,col,650)
+      const mark=(x,y,z=1)=>fade(z,()=>dot(x,y,12,gold))
+      const page=(side,name,fn)=>state(()=>{
+        c.translate(narrow?8:10+356*side,narrow?10+282*side:10)
+        state(()=>{c.shadowBlur=6;c.shadowColor='#123e4020';c.shadowOffsetY=2;box(0,0,334,272,11,'white')})
+        txt(167,22,name,16,teal,700)
+        line(16,40,318,40,'#dbe7e5',1)
+        fn()
+      })
+      c.lineJoin=c.lineCap='round'
+      c.fillStyle=tint;c.fillRect(0,0,722,574)
+
+      for(const side of [0,1])page(side,L('유리 항원의 농도는 ','Free antigen  ·  ')+(side&&t>=11?'9 × Kd':'Kd'),()=>{
+        const r=side?9:1, target=Math.round(100*r/(1+r))
+        const count=Math.round(50*p(1,10)+(target-50)*p(11,19))
+        const epoch=Math.max(0,(t-20)/2),turn=Math.floor(epoch),frac=epoch-turn
+        const unit=clamp((frac-.18)/.45)
+        for(let j=0;j<100;j++){
+          const x=25+(j%10)*17,y=65+Math.floor(j/10)*17
+          const order=(j*37+17+turn)%100
+          const arriving=order>=count&&((order+1)%100<count)
+          const departing=order<count&&((order+1)%100>=count)
+          dot(x,y,6.6,'#f1f5f4',teal,1.1)
+          const fill=arriving?unit:departing?1-unit:order<count?1:0
+          if(fill>0)dot(x,y-8*(1-fill),5.25*fill,leaf)
+          if(t>20&&(arriving||departing))fade(Math.sin(frac*Math.PI),()=>dot(x,y,7.8,null,'#de9500',2))
+        }
+        txt(256,85,L('항원이 붙은 곳','Bound'),13,teal,650)
+        txt(256,113,count+' / 100',22,teal,700)
+        txt(256,154,L('비어 있는 곳','Free'),13,dim,650)
+        txt(256,181,100-count,22,ink,700)
+        line(202,209,309,209,'#b9ceca',1)
+        tag(256,226,L('모의 자료','Model'),dim)
+        fade(p(19,21),()=>tag(107,249,L('평균 점유율 ','Mean occupancy ')+target+'%',teal))
+      })
+
+    }
+  })
+})()
+</script>
+</body></html>

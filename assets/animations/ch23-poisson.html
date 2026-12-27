@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배경 평균에 따라 조각을 여덟 개 이상 얻을 확률</title>
+</head>
+<body>
+<noscript><img src="ch23-poisson.png" alt="배경 평균에 따라 조각을 여덟 개 이상 얻을 확률" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues = [
+    [0, "두 구간에서 조각을 8개씩 얻었다고 하자. P가 결합하지 않으면 평균 2개와 6개를 기대한다."],
+    [5, "가로축에서 조각 수를 찾으면 그 위에 그린 막대의 높이가 그만큼 얻을 확률이다."],
+    [11, "조각을 0개부터 7개까지 얻을 확률을 왼쪽 막대부터 차례로 더한다."],
+    [17, "전체 확률 1에서 이 합을 빼면 조각을 8개 이상 얻을 확률이 남는다."],
+    [22, "평균이 2개일 때 8개 이상 얻을 확률은 약 0.0011이다. 평균이 6개일 때는 약 0.256이다."],
+    [26, "똑같이 8개를 얻어도 평균이 2개인 구간에서는 배경만으로 설명하기가 훨씬 어렵다."]
+  ]
+  conceptAnimation({
+    seconds: 30,
+    size: ({narrow}) => narrow ? [350, 565] : [722, 365],
+    setup() {},
+    alt: () => "포아송 분포에서 8개부터 오른쪽 끝까지 막대 높이를 모두 더하면 조각을 8개 이상 얻을 확률이 나온다. 평균이 2개일 때 약 0.0011, 6개일 때 약 0.256이다.",
+    caption(t) {return cues.findLast(([at])=>at<=t)[1]},
+    paint(c,t,{narrow:n,font}) {
+      const H=n?565:365
+      const {mix,phase,clamp} = motion
+      const p=(a,b)=>phase(t,a,b)
+      const W=n?350:722, M=W/2
+      const ink='#26383a',moss='#2d6a6a',gray='#526769',faint='#d9e5e5',blue='#4270ad',sky='#aac5eb',sea='#3a8e80',rust='#b44933',coral='#d66a54',gold='#ffcd48',violet='#856099'
+      const fade=(a,fn)=>{if(a<=0)return;c.save();c.globalAlpha*=clamp(a);fn();c.restore()}
+      const R=(x,y,w,h,fill,r=0)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+      const L=(x,y,X,Y,col=ink,l=1,d=[])=>{c.setLineDash(d);c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=l;c.strokeStyle=col;c.stroke();c.setLineDash([])}
+      const T=(s,x,y,size=15,color=ink,align='center',weight=600,mono=false)=>{
+        c.font=weight+' '+size+'px '+(mono?'Menlo,monospace':font)
+        c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;c.fillText(s,x,y+.5)
+      }
+      const head=(name,hint)=>{
+        const a=n?19:31
+        T(name,a,32,n?16:18,ink,'left',700);T(hint,W-a,32,n?12:13,gray,'right',500)
+        L(a,52,W-a,52,faint)
+      }
+      c.save();c.lineJoin='round'
+      R(0,0,W,H,'#e9eeee')
+      c.save();c.shadowColor='#132c3824';c.shadowBlur=7;c.shadowOffsetY=2;R(7,7,W-14,H-15,'#fff',11);c.restore()
+
+      head('조각을 8개 이상 얻을 확률','포아송 분포   예시')
+      const limit=8,tailStart=15
+      const bins=mu=>{
+        const q=[Math.exp(-mu)]
+        for(let i=1;i<tailStart;i++)q.push(q[i-1]*mu/i)
+        q.push(1-q.reduce((a,b)=>a+b))
+        return q
+      }
+      for(const [j,mu] of [[0,2],[1,6]]){
+        const q=bins(mu),sum=q.slice(0,limit).reduce((a,b)=>a+b)
+        const dx=n?0:11+j*350,dy=n?57+j*230:62
+        c.save();c.translate(dx,dy)
+        const Y=n?143:167,k=n?305:360,w=16.8
+        const x=i=>47+i*w,axis=x(0)-w/2
+        T('배경 평균   '+mu+'개',23,20,16,moss,'left')
+        T('직접 센 수   '+limit+'개',320,20,14,rust,'right')
+        for(let m=0;m<=3;m++){
+          const u=Y-m*k/10
+          L(axis,u,x(15)+w/2,u,m?faint:gray)
+          T((m/10).toFixed(1),axis-5,u,12,gray,'right')
+        }
+        const s=t<10?0:Math.min(limit,1+Math.floor(7*p(10,16.5)))
+        for(const [i,v] of q.entries()){
+          const h=v*k*p(.8+i*.25,3.3+i*.25)
+          const a=x(i)-w/2
+          if(i>=limit)R(a,Y-.3*k,w,.3*k,'#fff4ef')
+          R(a+1.4,Y-h,w-2.8,h,i>=limit?coral:(i<s?sea:sky),1)
+          if(i===s-1&&t>=10&&t<17)R(a+1.4,Y-h,w-2.8,h,gold,1)
+          if(i%2===0&&i!==14||i===15)T(i===15?'15+':i,x(i),Y+14,13,i===8?rust:gray)
+        }
+        L(x(limit)-w/2,Y-.3*k-6,x(limit)-w/2,Y,rust,1.4,[3,3])
+        T('8개 이상',x(11.5),Y-.3*k+16,14,rust)
+        if(!j)fade(p(16.8,18),()=>{
+          const m=x(8), a=Y-.3*k+40
+          T('8개   '+q[8].toFixed(5),x(11.5),a,13,rust)
+          L(m+25,a+10,m,Y-q[8]*k-1,rust,1.2)
+          c.beginPath();c.arc(m,Y-q[8]*k,2.6,0,2*Math.PI);c.fillStyle=rust;c.fill()
+        })
+        const Y2=Y+44
+        if(t<10)T('조각 수',175,Y2,14,gray)
+        else if(t<17)T((s===1?'0개':'0~'+(s-1)+'개')+'   '+q.slice(0,s).reduce((a,b)=>a+b,0).toFixed(4),175,Y2,14,moss)
+        else{
+          const tail=1-sum
+          T('1 − '+sum.toFixed(4)+' ≈ '+tail.toFixed(4),175,Y2,15,ink)
+          fade(p(20,22),()=>T('8개 이상   '+(100*tail).toFixed(2)+'%',175,Y2+24,16,rust))
+        }
+        c.restore()
+      }
+      if(!n)L(M,70,M,H-37,faint)
+      T('가로축   조각 수     /     세로축   확률     /     15+는 15개 이상',M,H-26,n?12:13,gray)
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

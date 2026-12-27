@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNA 복제 뒤 히스톤 표지의 희석과 회복</title>
+</head>
+<body>
+<noscript><img src="ch25-inheritance.png" alt="기존 H3는 청록색, 새 H3는 보라색이다. H3 꼬리의 붉은 메틸기 세 개가 H3K27me3 표지 하나를 뜻한다. 모의 자료에서 표지가 있는 H3는 복제 전 8개 중 8개, 복제 직후 각 딸 DNA에서 8개 중 4개, 일부 회복 뒤 각각 8개 중 6개다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const {mix,phase}=motion
+// 기존 H3–H4 사량체 네 묶음의 행선지. 각 묶음은 H3 두 분자와 H4 두 분자를 함께 운반한다.
+const parent=[0,1,2,3].map(id=>({id,old:true,markAt:[0,0]}))
+const destination=[0,1,0,1]
+const daughters=[0,1].map(d=>parent.map((histone,i)=>{
+ if(destination[i]===d)return histone
+ const markTime=[21.1,23.2][d]
+ return {id:4+i,old:false,markAt:i===[1,2][d]?[markTime,markTime+.95]:[Infinity,Infinity]}
+}))
+function fraction(cores,t){
+ const tails=cores.flatMap(c=>c.markAt)
+ return tails.filter(start=>start<=t).length+' / '+tails.length
+}
+
+function stage(p,t,{narrow,L,font}){
+ const W=narrow?350:722,H=narrow?366:400
+ const paper=narrow?8:17,edge=narrow?20:38
+ const ink='#26383a',teal='#2d6a6a',plum='#9670a8',gray='#526769'
+ const oldDNA='#334e68',newDNA='#7398cd',gold='#ffcd48',red='#d66a54'
+ const s=narrow?.81:1.17
+ const start=narrow?63:125,end=W-edge,pitch=(end-start)/4
+ const x=i=>start+pitch*(i+.5)
+ const sig=(a,b)=>phase(t,a,b)
+ const center=narrow?186:199
+ const rows=narrow?[137,238]:[142,260]
+ const y0=H-97
+ const unwrap=sig(5.1,6.8),rewrap=sig(12.2,14.8)
+ const wrap=1-unwrap+rewrap
+ const zoom=1+(1-sig(3.5,5.8))*(narrow?.065:.39)
+ function place(x,y,scale,fn,opacity=1){
+  if(opacity<=0)return
+  p.save();p.globalAlpha*=opacity;p.translate(x,y);p.scale(scale,scale);fn();p.restore()
+ }
+ function fade(alpha,fn){place(0,0,1,fn,alpha)}
+ function label(text,x,y,size,color=ink,align='center',weight=600){
+  p.fillStyle=color;p.font=weight+' '+size+'px '+font
+  p.textAlign=align;p.textBaseline='middle';p.fillText(text,x,y)
+ }
+ function line(x,y,u,v,c,w=1){
+  p.beginPath();p.moveTo(x,y);p.lineTo(u,v);p.strokeStyle=c;p.lineWidth=w;p.stroke()
+ }
+ function lobe(x,y,rx,ry,c,border,ang=0){
+  p.beginPath();p.ellipse(x,y,rx,ry,ang,0,Math.PI*2);p.fillStyle=c;p.fill()
+  if(border){p.strokeStyle=border;p.lineWidth=.85;p.stroke()}
+ }
+ function tailColor(old){return old?teal:plum}
+ // 붉은 메틸기 세 개의 한 묶음이 꼬리 하나의 K27에 붙은 표지 하나다.
+ function me3(x,y,scale,side=1){
+  place(x,y,scale,()=>{
+   p.scale(side,1)
+   line(-5,4,0,0,'#994532',1.55)
+   for(const [a,b] of [[0,-3.75],[4.05,2.8],[-3.75,2.8]]){
+    lobe(a,b,3.55,3.55,red,'#fff')
+   }
+  })
+ }
+ function tail(side,old,onset,id){
+  const color=tailColor(old)
+  p.save();p.scale(side,1)
+  p.beginPath()
+  p.moveTo(7,-9);p.bezierCurveTo(8,-17,19,-17,13,-26)
+  p.bezierCurveTo(6,-37,20,-37,16,-46)
+  p.bezierCurveTo(14,-49,8,-46,8,-52)
+  p.strokeStyle=color;p.lineWidth=4.1;p.stroke()
+  if(Number.isFinite(onset)){
+   const light=.35+id*.86
+   const glow=old?sig(light,light+.23)-sig(light+.58,light+.96):sig(onset-1.0,onset-.54)-sig(onset,onset+.85)
+   fade(glow,()=>{
+    p.beginPath();p.arc(17.8,-31,10.2,0,2*Math.PI)
+    p.lineWidth=2.8;p.strokeStyle=gold;p.stroke()
+   })
+   if(old||t>onset-.38)me3(17.8,-31.4,old?1:sig(onset-.38,onset))
+  }
+  p.restore()
+ }
+ function octamer(histone,dimers){
+  // 위아래 한 쌍씩 보이는 회색 소단위는 양쪽 H2A–H2B 이량체다.
+  for(const side of [-1,1]){
+   fade(dimers,()=>{
+    lobe(18*side,-4.3,7.8,10,'#d8e4e4','#99afb1',-.44*side)
+    lobe(17.5*side,7.1,8.2,9.3,'#b8cecf','#91adae',.51*side)
+   })
+   lobe(7.3*side,5.7,9,11.6,'#a0bdc1','#7799a0',.27*side)
+   lobe(7.9*side,-6.3,7.9,11.8,tailColor(histone.old),'#ffffff',-.34*side)
+  }
+ }
+ function tails(histone){
+  histone.markAt.forEach((onset,i)=>tail(i?1:-1,histone.old,onset,histone.id))
+ }
+ // DNA 이중가닥을 히스톤 둘레에 1.65바퀴 감고 앞면과 뒷면을 나누어 그린다.
+ function chromatin(d,front){
+  const strand=parentStage?[oldDNA,oldDNA]:d===0?[oldDNA,newDNA]:[newDNA,oldDNA]
+  const y=parentStage?center:rows[d]
+  const z=zoom*s
+  const spacing=2.14*z
+  let path=[]
+  function draw(){
+   if(path.length<2)return
+   for(const strandIndex of [0,1]){
+    p.beginPath()
+    const shift=strandIndex?spacing:-spacing
+    path.forEach(({u,v},i)=>i?p.lineTo(u,v+shift):p.moveTo(u,v+shift))
+    p.lineWidth=2.18*z;p.strokeStyle=strand[strandIndex];p.stroke()
+   }
+   path=[]
+  }
+  let prev={u:start,v:y,visible:false}
+  function add(u,v,visible=false){
+   if(visible===front){
+    if(!path.length)path.push(prev)
+    path.push({u,v})
+   }else if(path.length)draw()
+   prev={u,v,visible}
+  }
+  for(let i=0;i<4;i++){
+   for(let j=0;j<=68;j++){
+    const a=1.65*Math.PI*(2*j/68-1)
+    const dx=mix((2*j/68-1)*29,-Math.sin(a)*28,wrap)
+    const dy=wrap*(7.5*a/Math.PI-4.2*Math.cos(a))
+    const u=x(i)+z*dx,v=y+z*dy
+    if(!j){
+     const l=prev
+     for(let k=1;k<12;k++){
+      const f=k/12
+      add(mix(l.u,u,f),mix(l.v,v,f*f*(3-2*f)))
+     }
+    }
+    add(u,v,-Math.cos(a)>=0)
+   }
+  }
+  add(end,y);draw()
+ }
+ // 왼쪽부터 한 가닥씩 갈라지면서 기존 가닥마다 새 상보 가닥 한 줄을 만든다.
+ function replication(){
+  const delta=2.14*s
+  for(const d of [0,1]){
+   const sign=d?1:-1
+   let oldPath=new Path2D(),newPath=new Path2D()
+   for(let j=0;j<=150;j++){
+    const k=j/150,px=mix(start,end,k)
+    const split=sig(7+2.25*k,8.65+2.25*k)
+    const py=mix(center,rows[d],split)
+    oldPath.lineTo(px,py+sign*delta)
+    if(t>=8.3+2.25*k)newPath.lineTo(px,py-sign*delta)
+   }
+   p.lineWidth=2.18*s
+   p.strokeStyle=oldDNA;p.stroke(oldPath)
+   p.strokeStyle=newDNA;p.stroke(newPath)
+  }
+ }
+ function corePosition(d,i,draw){
+  const h=daughters[d][i],sgn=d?1:-1
+  const transfer=sig(5.75+i*.21,8.7+i*.22)
+  const assembly=sig(10.75+i*.25,12.25+i*.25)
+  const waiting=rows[d]+sgn*(d?14:3)*s
+  const oldY=mix(mix(center,waiting,transfer),rows[d],assembly)
+  const newY=mix(rows[d]-sgn*35*s,rows[d],assembly)
+  const dimers=1-sig(5,6.1)+sig(11.8+i*.19,13.2+i*.19)
+  place(x(i),h.old?oldY:newY,s*zoom,()=>draw(h,dimers),h.old?1:assembly)
+ }
+ function histones(draw){
+  daughters.forEach((strand,d)=>strand.forEach((_,i)=>corePosition(d,i,draw)))
+ }
+ p.lineJoin='round';p.lineCap='round'
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W+1,H+1)
+ p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+ p.fillStyle='#fff';p.beginPath();p.roundRect(paper,9,W-2*paper,H-18,9);p.fill();p.restore()
+ // 범례에서 H3의 출처와 꼬리에 붙은 표지를 서로 다른 모양으로 구별한다.
+ for(const j of [0,1]){
+  const lx=edge+j*(narrow?99:169)
+  p.beginPath();p.moveTo(lx,32);p.bezierCurveTo(lx+7,13,lx+12,41,lx+18,24)
+  p.strokeStyle=tailColor(j===0);p.lineWidth=4;p.stroke()
+  label(j?L('새 H3','New H3'):L('기존 H3','Old H3'),lx+25,29,narrow?13:15,ink,'left')
+ }
+ const mx=edge+(narrow?212:346)
+ me3(mx,28,1.15);label('H3K27me3',mx+14,29,narrow?13:15,ink,'left')
+ for(const j of [0,1]){
+  const lx=edge+j*(narrow?106:169)
+  line(lx,52,lx+18,52,j?newDNA:oldDNA,2.75)
+  label(j?L('새 DNA 가닥','New strand'):L('기존 DNA 가닥','Old strand'),lx+25,53,narrow?11.5:13,gray,'left',500)
+ }
+ label(L('모의 자료','Simulated data'),end,53,narrow?11.5:13,gray,'right',500)
+ line(edge,69,end,69,'#dce7e6')
+ const parentStage=t<7
+ const replicating=t>=7&&t<11
+ fade(1-sig(6.65,7.4),()=>label('DNA',start-(narrow?11:20),center+1,narrow?13:16,teal,'right'))
+ rows.forEach((y,d)=>fade(sig(8.6,9.65),()=>{
+  if(narrow){
+   label('DNA',39,y-7,11.5,gray)
+   label(d?'B':'A',39,y+8,15,ink)
+  }else{
+   label(L('딸 DNA ','DNA ')+(d?'B':'A'),start-21,y+1,15,ink,'right')
+  }
+ }))
+ if(replicating)replication()
+ else for(const d of parentStage?[0]:[0,1])chromatin(d,false)
+ histones(octamer)
+ if(!replicating)for(const d of parentStage?[0]:[0,1])chromatin(d,true)
+ histones(tails)
+ line(edge,y0,end,y0,'#dce7e6')
+ label(L('DNA 한 분자당 표지가 있는 H3 / 전체 H3','Marked H3 / total H3 per DNA molecule'),
+       W/2,y0+17,narrow?13:15,ink)
+ const stages=[L('복제 전','Before replication'),L('복제 직후',narrow?'After replication':'Just after replication'),L('일부 회복','Partial recovery')]
+ const counts=[fraction(parent,0),fraction(daughters[0],16),fraction(daughters[0],t)]
+ const alpha=[1,sig(14.6,15.2),sig(24.3,25.1)]
+ stages.forEach((title,i)=>{
+  const cx=edge+(end-edge)*(i+.5)/3
+  const current=i===0?1-sig(5,6):i===1?sig(14,15)-sig(19,20):sig(24,25)
+  label(title,cx,y0+41,narrow?11.5:14,gray)
+  fade(current,()=>line(cx-23,y0+70,cx+23,y0+70,'#ffcd4880',7))
+  fade(1-alpha[i],()=>label('…',cx,y0+65,narrow?17:20,'#a7bcbc'))
+  fade(alpha[i],()=>label(counts[i],cx,y0+65,narrow?17:20,teal))
+ })
+}
+const cues=[
+[0,"뉴클레오솜 4개의 H3 꼬리에 모두 H3K27me3 표지가 있다고 해 보자. H3가 2개씩 있어 표지는 모두 8개다.","Suppose all H3 tails on four nucleosomes carry H3K27me3. Each nucleosome contains two copies of H3, giving eight marks in total."],
+[5,"DNA가 히스톤에서 풀릴 때 기존 H3에는 표지가 남아 있다. 한 꼬리의 붉은 메틸기 3개가 표지 하나다.","As DNA unwinds from the histones, the old H3 tails retain their marks. Three red methyl groups on one tail represent one mark."],
+[9,"기존 DNA 가닥은 두 딸 DNA에 하나씩 들어간다. 기존 H3와 H4가 이룬 네 묶음도 둘씩 나뉜다고 가정하자.","Each daughter DNA molecule retains one old strand. Assume each receives two of the four intact H3–H4 tetramers."],
+[14,"새 H3의 27번째 라이신에는 아무 변형도 없다고 하자. 각 딸 DNA에서 H3 8개 중 4개에 표지가 있다.","Assume lysine 27 on each new H3 is unmodified. On each daughter DNA molecule, four of eight H3 tails carry the mark."],
+[20,"각 딸 DNA에서 뉴클레오솜 하나씩을 보자. 효소가 새 H3 두 분자의 K27에 메틸기를 3개씩 붙였다고 하자.","Consider one nucleosome on each daughter DNA molecule. Suppose an enzyme adds three methyl groups to lysine 27 on both new H3 tails."],
+[25,"각 딸 DNA에서 H3 8개 중 6개에 표지가 있다. 이 비율이 복제 전 수준까지 회복될지는 알 수 없다.","Six of the eight H3 tails on each daughter DNA molecule now carry the mark. This example cannot tell us whether the original level will return."]
+]
+conceptAnimation({
+ seconds:30,size:({narrow})=>narrow?[350,366]:[722,400],setup(){},paint:stage,
+ caption:(time,{L})=>L(...cues.filter(([at])=>at<=time).at(-1).slice(1)),
+ alt:({L})=>L("기존 H3는 청록색, 새 H3는 보라색이다. H3 꼬리의 붉은 메틸기 세 개가 H3K27me3 표지 하나를 뜻한다. 모의 자료에서 표지가 있는 H3는 복제 전 8개 중 8개, 복제 직후 각 딸 DNA에서 8개 중 4개, 일부 회복 뒤 각각 8개 중 6개다.","Old H3 is teal and new H3 is purple. Three red methyl groups indicate one H3K27me3 mark. In this simulation all eight H3 tails are marked before replication. Each daughter initially has four marked H3 tails out of eight and later has six.")
+})
+})()
+</script>
+</body>
+</html>

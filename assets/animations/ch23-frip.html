@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피크에 포함한 구간의 길이와 두 표본의 FRiP</title>
+</head>
+<body>
+<noscript><img src="ch23-frip.png" alt="피크에 포함한 구간의 길이와 두 표본의 FRiP" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues = [
+  [0, "두 표본에서 read를 100만 개씩 얻었다. 그중 1번과 9번 염색체의 피크와 겹치는 read를 센다.", "Suppose each sample has a million reads, some of which overlap two peaks."],
+  [7, "첫 표본에서 두 피크의 앞뒤까지 포함해 다시 세면 read가 2만 개 늘어난다. FRiP은 10%에서 12%가 된다.", "Widening the peaks adds 20,000 overlapping reads without new sequencing."],
+  [14, "처음 정한 구간으로 계산하면 두 표본 모두 100만 개 중 10만 개가 피크와 겹친다.", "Apply the original intervals to both samples. Each has 100,000 overlapping reads."],
+  [22, "첫 표본에서는 1번 염색체의 피크에, 둘째 표본에서는 9번 염색체의 피크에 read 8만 개가 겹친다.", "FRiP is the same, but most reads in peaks lie on chromosome 1 or 9 depending on the sample."]
+]
+conceptAnimation({
+ seconds: 30,
+ size: ({narrow})=>narrow?[350,614]:[722,318],
+ setup(){},
+ alt: ({L})=>L(...["가로선 하나는 read 1만 개다. 두 피크의 앞뒤 구간까지 포함하면 첫 표본에서 피크에 겹치는 read의 비율이 10%에서 12%로 증가한다. 처음 정한 구간에서는 두 표본 모두 10%지만 첫 표본은 1번 염색체의 피크에, 둘째 표본은 9번 염색체의 피크에 더 많은 read가 겹친다.", "Each stroke represents 10,000 reads. Wider peaks raise FRiP from 10% to 12% in the first sample. Under the same boundaries both samples yield 10%, but most peak reads map to different chromosomes."]),
+ caption(t,{L}) {
+   const [,ko,en]=cues.filter(([s])=>s<=t).pop()
+   return L(ko,en)
+ },
+ paint(c,t,{narrow,L,font}){
+   const {phase,mix}=motion,k=(a,b)=>phase(t,a,b)
+   const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8'
+   const gold='#ffcd48',pale='#dce9e8',white='#fff',sim=L('모의 자료','Simulated data')
+   const range=n=>Array.from({length:n},(_,i)=>i)
+   function part(a,fn){if(a<=0)return;c.save();c.globalAlpha*=a;fn();c.restore()}
+   function label(s,x,y,size=14,col=ink,align='center',weight=600){
+     c.fillStyle=col;c.font=weight+' '+size+'px '+font
+     c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y+0.5)
+   }
+   function line(x,y,u,v,col=teal,w=1.5,dash=[]){
+     c.beginPath();c.setLineDash(dash);c.moveTo(x,y);c.lineTo(u,v)
+     c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=2){
+     if(w<=0||h<=0)return
+     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=col;c.fill()
+   }
+   function dot(x,y,r,col,outline=white){
+     c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()
+     c.lineWidth=1.5;c.strokeStyle=outline;c.stroke()
+   }
+   function panel(i,title,tag,fn){
+     c.save();c.translate(narrow?9:20+350*i,narrow?10+302*i:13)
+     c.save();c.shadowColor='#20404428';c.shadowBlur=8;c.shadowOffsetY=2
+     rect(0,0,332,292,white,9);c.restore()
+     label(title,16,24,16,teal,'left',700);label(tag,316,24,12,gray,'right',500)
+     line(16,43,316,43,pale,1.3)
+     fn()
+     c.restore()
+   }
+   c.save();c.lineJoin=c.lineCap='round'
+   c.fillStyle='#e9eeee';c.fillRect(0,0,722,614)
+
+   const expand=k(7,11)-k(14,17),show=k(2,5)
+   // Each visible segment represents 10,000 reads at a locus in this example.
+   for(const sample of [0,1])panel(sample,L('표본 '+(sample+1),'Sample '+(sample+1)),sim,()=>{
+     label(L('가로선 하나는 read 1만 개','One line per 10,000 reads'),16,62,13,gray,'left')
+     label(L('전체 read 100만 개','1 million total'),316,62,12,gray,'right')
+     let sum=0
+     for(const chr of [0,1]){
+       const cx=91+chr*150,n=sample===chr?8:2
+       const w=29+(sample?0:expand*24),level=170
+       const seg=range(n).map(i=>[cx-22+(i*13%25),cx+6+(i*13%25)])
+       seg.push(chr?[cx+44,cx+65]:[cx-65,cx-44])
+       const inside=([l,r])=>l<=cx+w && r>=cx-w
+       const hits=seg.filter(inside).length
+       sum+=hits
+       rect(cx-w,77,w*2,93,'#edf5f4',3)
+       for(const u of [cx-w,cx+w])line(u,78,u,170,teal,1.4,[3,3])
+       line(cx-63,level,cx+63,level,gray,1.5)
+       label(L((chr?9:1)+'번 염색체','Chr '+(chr?9:1)),cx,188,13)
+       const a=sample?show:k(.2,3.5)
+       part(a,()=>{
+         seg.forEach((pair,i)=>{
+           const [l,r]=pair,v=158-i*9+(1-a)*i*6
+           const col=inside(pair)?(i<n?(chr?plum:blue):red):'#b6c7c8'
+           line(l,v,r,v,col,5)
+         })
+         part(k(22,24)*(sample===chr),()=>rect(cx-36,201,72,24,gold,5))
+         label(L(hits+'만 개',hits*10+',000'),cx,213,15)
+       })
+     }
+     line(17,237,315,237,pale,1)
+     part(sample?show:k(3.6,5.5),()=>{
+       label('FRiP',19,262,15,teal,'left')
+       label(L(sum+'만 / 100만',sum+' / 100')+'  =  '+Math.round(100*sum/100)+'%',204,262,18,teal)
+     })
+     part((1-k(1.3,2.5))*sample,()=>label(L('첫 표본과 같은 두 구간에서 집계','Use matching peak boundaries'),166,261,14,gray))
+   })
+   c.restore()
+ }
+})
+})()
+</script>
+</body>
+</html>

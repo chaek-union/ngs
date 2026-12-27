@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이</title>
+</head>
+<body>
+<noscript><img src="ch23-p300.png" alt="36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues = [
+  [0, "두 조각에서 한쪽 끝을 36 bp씩 읽어 서로 반대 방향으로 정렬한 예다.", "Suppose two 36 bp reads map in opposite directions."],
+  [7, "각 read를 읽은 방향으로 300 bp까지 연장하면 1,051번부터 1,300번까지 250 bp가 겹친다.", "At an inferred length of 300 bp, the two fragments overlap for 250 bp, from 1,051 to 1,300."],
+  [14, "25 bp 간격으로 각 위치를 덮는 조각을 세면 두 조각이 겹치는 구간에서 피크의 높이가 2다.", "Counting at 25 bp intervals gives a maximum of two overlapping fragments."],
+  [22, "생쥐 앞뇌의 두 피크에 겹친 read는 각각 30개와 37개다. 각 피크의 최고점을 덮는 조각 수는 20개로 같다.", "Both mouse forebrain peaks had a maximum of 20 but differed in total read count."]
+]
+conceptAnimation({
+ seconds: 30,
+ size: ({narrow})=>narrow?[350,614]:[722,318],
+ setup(){},
+ alt: ({L})=>L(...["예시에서 36 bp씩 읽은 두 read를 각각 300 bp로 연장하면 두 조각이 250 bp에 걸쳐 겹친다. 생쥐 앞뇌의 14번과 9번 염색체에서 p300 피크와 겹친 read는 각각 30개와 37개였다. 두 피크 모두 한 위치에 가장 많이 겹친 조각 수는 20개였다.", "Extending each of two hypothetical reads from 36 bp to 300 bp produces a 250 bp overlap. For two mouse forebrain peaks, Visel and colleagues reported 30 and 37 reads in total and a maximum of 20 overlapping reads at one position in each peak."]),
+ caption(t,{L}) {
+   const [,ko,en]=cues.filter(([s])=>s<=t).pop()
+   return L(ko,en)
+ },
+ paint(c,t,{narrow,L,font}){
+   const {phase,mix}=motion,k=(a,b)=>phase(t,a,b)
+   const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80',red='#d66a54',plum='#9670a8'
+   const gold='#ffcd48',pale='#dce9e8',white='#fff',sim=L('모의 자료','Simulated data')
+   const range=n=>Array.from({length:n},(_,i)=>i)
+   function part(a,fn){if(a<=0)return;c.save();c.globalAlpha*=a;fn();c.restore()}
+   function label(s,x,y,size=14,col=ink,align='center',weight=600){
+     c.fillStyle=col;c.font=weight+' '+size+'px '+font
+     c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y+0.5)
+   }
+   function line(x,y,u,v,col=teal,w=1.5,dash=[]){
+     c.beginPath();c.setLineDash(dash);c.moveTo(x,y);c.lineTo(u,v)
+     c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([])
+   }
+   function rect(x,y,w,h,col,r=2){
+     if(w<=0||h<=0)return
+     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=col;c.fill()
+   }
+   function dot(x,y,r,col,outline=white){
+     c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()
+     c.lineWidth=1.5;c.strokeStyle=outline;c.stroke()
+   }
+   function panel(i,title,tag,fn){
+     c.save();c.translate(narrow?9:20+350*i,narrow?10+302*i:13)
+     c.save();c.shadowColor='#20404428';c.shadowBlur=8;c.shadowOffsetY=2
+     rect(0,0,332,292,white,9);c.restore()
+     label(title,16,24,16,teal,'left',700);label(tag,316,24,12,gray,'right',500)
+     line(16,43,316,43,pale,1.3)
+     fn()
+     c.restore()
+   }
+   c.save();c.lineJoin=c.lineCap='round'
+   c.fillStyle='#e9eeee';c.fillRect(0,0,722,614)
+
+   panel(0,L('한 위치를 덮는 조각 수','Depth at one position'),L('좌표 예시','Example'),()=>{
+     const read=36,size=300,x=q=>26+(q-1001)*.8
+     const len=read+Math.round((size-read)*k(6,11))
+     const left=1001,right=1350,end=left+len-1,start=right-len+1
+     const overlap=Math.max(0,end-start+1)
+     const pos=left+25*(Math.floor(k(13.7,19.5)*13)-Math.floor(k(19.8,21.6)*6))
+     const count=Number(pos<=end)+Number(pos>=start)
+     label(L('읽은 부분','Read'),47,63,12,gray,'left')
+     rect(22,59,19,8,teal)
+     label(L('분석할 때 연장한 부분','Extension'),210,63,12,gray,'left')
+     rect(185,59,19,8,'#a5c9c6')
+     part(k(8,10),()=>rect(x(start),79,.8*overlap,72,'#e7f0ed',0))
+     for(const i of [0,1]){
+       const dir=i?-1:1,y=95+i*42,u=x(i?right+1:left),v=u+dir*read*.8
+       const tip=u+dir*len*.8
+       rect(Math.min(v,tip),y-6,Math.abs(tip-v),12,'#a5c9c6',0)
+       rect(Math.min(u,v),y-6,Math.abs(u-v),12,teal,0)
+       line(v-dir*6,y-4,v-dir*1,y,white,1.7)
+       line(v-dir*6,y+4,v-dir*1,y,white,1.7)
+     }
+     line(26,159,306,159,gray)
+     for(const q of [1001,1051,1300,1350]){
+       line(x(q),159,x(q),165,gray,1)
+       label(q.toLocaleString('en-US'),x(q),178,12,ink)
+     }
+     part(k(11,12.5),()=>{
+       line(x(start),115,x(end+1),115,teal,1.2)
+       for(const q of [start,end+1])line(x(q),109,x(q),121,teal,1.2)
+       rect(133,105,66,20,white,3)
+       label(overlap+' bp',166,115,14,teal)
+     })
+     const finish=k(13,14)
+     part(finish,()=>{
+       for(let q=left;q<=right;q+=25){
+         line(x(q),208,x(q),208-8*((q<=end)+(q>=start)),q<=pos||t>=19.5?mint:pale,7)
+       }
+       line(x(pos),78,x(pos),103,'#d69614',2.3)
+       line(x(pos),127,x(pos),158,'#d69614',2.3)
+       line(x(pos),190,x(pos),212,'#d69614',2.3)
+       label(L('25 bp 간격','25 bp steps'),22,223,12,gray,'left')
+       label(L('겹친 조각 '+count+'개',count+' fragments'),308,223,13,teal,'right')
+     })
+     part(1-finish,()=>label(L('조각 하나의 길이','Fragment length'),166,217,14,gray))
+     label(read+' + '+(len-read)+'  =  '+len+' bp',166,262,18,teal)
+   })
+   panel(1,L('생쥐 앞뇌의 p300 피크','Forebrain p300'),L('Visel et al. 2009','Visel et al., 2009'),()=>{
+     const y=n=>222-3.45*n,peak=20,totals=[30,37]
+     for(const i of [0,1]){
+       const u=23+i*158,col=i?plum:blue
+       line(u,63,u+18,63,col,4)
+       label(i?L('최고점 밖의 조각','Other reads'):L('최고점을 덮은 조각','Reads at summit'),u+24,63,12,ink,'left')
+     }
+     for(const n of [0,10,20,30,40]){
+       label(n,33,y(n),12,gray,'right')
+       line(45,y(n),308,y(n),n===peak?teal:pale,1.2,n===peak?[4,4]:[])
+     }
+     for(const i of [0,1]){
+       const u=122+116*i,total=totals[i],remainder=total-peak
+       const rise=k(15.2,20),extra=k(22,26.5)
+       for(let j=0;j<total;j++){
+         const a=j<peak?rise*peak-j:extra*remainder-(j-peak)
+         const v=y(j+.5)
+         line(u-29,v,u+29,v,'#e5edef',2.3)
+         if(a>0)line(u-29,v,u-29+58*Math.min(a,1),v,j<peak?blue:plum,2.3)
+       }
+       part(rise,()=>{
+         rect(u-22,y(peak/2)-11,44,22,white,3)
+         label(peak,u,y(peak/2),15,ink)
+       })
+       part(extra,()=>{
+         rect(u-22,y(peak+remainder/2)-10,44,20,white,3)
+         label('+'+remainder,u,y(peak+remainder/2),14)
+       })
+       label(L((i?9:14)+'번 염색체','Chr '+(i?9:14)),u,239,14)
+       label(L('전체 '+total+'개',total+' total'),u,266,16,teal)
+     }
+   })
+   c.restore()
+ }
+})
+})()
+</script>
+</body>
+</html>

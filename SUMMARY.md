@@ -37,20 +37,21 @@
 ## Part 5. 염색질과 유전자 발현 조절
 
 * [21장. ATAC-seq와 열린 염색질](part5/chapter21.md)
-* [22장. ChIP-seq와 단백질에 결합한 DNA](part5/chapter22.md)
-* [23장. CUT&RUN과 표적 주변의 DNA 절단](part5/chapter23.md)
-* [24장. CUT&Tag와 항체로 지정한 표지 위치](part5/chapter24.md)
-* [25장. 단일세포 멀티오믹스와 RNA 발현](part5/chapter25.md)
-* [26장. Hi-C와 유전체의 공간 접촉](part5/chapter26.md)
+* [22장. Fiber-seq와 단일 분자 염색질 구조](part5/chapter22.md)
+* [23장. ChIP-seq와 단백질에 결합한 DNA](part5/chapter23.md)
+* [24장. CUT&RUN과 표적 주변의 DNA 절단](part5/chapter24.md)
+* [25장. CUT&Tag와 항체로 지정한 표지 위치](part5/chapter25.md)
+* [26장. 단일세포 멀티오믹스와 RNA 발현](part5/chapter26.md)
+* [27장. Hi-C와 유전체의 공간 접촉](part5/chapter27.md)
 
 ## Part 6. 단백질체 분석 기술
 
-* [27장. Olink와 근접 연장 분석법](part6/chapter27.md)
-* [28장. SomaScan과 SomaSeq의 DNA 압타머](part6/chapter28.md)
-* [29장. CITE-seq와 단일세포 단백질 측정](part6/chapter29.md)
+* [28장. Olink와 근접 연장 분석법](part6/chapter28.md)
+* [29장. SomaScan과 SomaSeq의 DNA 압타머](part6/chapter29.md)
+* [30장. CITE-seq와 단일세포 단백질 측정](part6/chapter30.md)
 
 ## Part 7. 유전자 발현 조절의 실험적 검증
 
-* [30장. MPRA의 원리와 실험 설계](part7/chapter30.md)
-* [31장. 배양 세포에서의 Perturb-seq](part7/chapter31.md)
-* [32장. 생체 내 Perturb-seq와 세포 유형별 반응](part7/chapter32.md)
+* [31장. MPRA의 원리와 실험 설계](part7/chapter31.md)
+* [32장. 배양 세포에서의 Perturb-seq](part7/chapter32.md)
+* [33장. 생체 내 Perturb-seq와 세포 유형별 반응](part7/chapter33.md)

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>항체와 항원결정기가 맞닿는 위치</title>
+</head>
+<body>
+<noscript><img src="ch24-epitope.png" alt="항체의 두 가변부가 단백질 P의 항원결정기에 닿으면 수소 결합과 반대 전하 사이의 인력이 함께 작용한다. 이웃 단백질이 같은 표면을 덮으면 두 가변부가 닿기 어렵다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+const cues=[
+ ["단백질 P에서 항체가 알아보는 부분이 항원결정기다. 같은 부분이 한쪽에서는 드러나고 다른 쪽에서는 가려져 있다고 하자.","An epitope is the part of P that an antibody recognizes. Suppose the same epitope is exposed in one case and hidden in the other."],
+ ["P 표면의 볼록한 부분이 항체의 오목한 부분에 들어가면 두 표면의 여러 원자가 가까워진다.","A bump on P fits into a depression in the antibody, bringing many atoms on the two surfaces close together."],
+ ["항체의 산소에 결합한 수소가 P의 산소를 향한다. 점선은 두 분자 사이의 수소 결합이다.","A hydrogen on an oxygen of the antibody points toward an oxygen on P. The dotted line shows a hydrogen bond between the molecules."],
+ ["다른 위치에서는 양전하를 띤 아미노기와 음전하를 띤 카복실기가 서로 끌어당긴다.","At another site, a positively charged amino group and a negatively charged carboxylate group attract each other."],
+ ["여러 곳에서 약한 비공유 상호작용이 동시에 일어나 항체가 P에 붙어 있을 수 있다.","Several weak noncovalent interactions act together to hold the antibody on P."],
+ ["이웃 단백질이 같은 항원결정기를 덮으면 P가 있어도 항체의 결합면이 그 위치에 닿기 어렵다.","When a neighboring protein covers the same epitope, the antibody has trouble reaching it even though P is present."]
+]
+const panel=342
+
+const {phase,mix}=motion
+const ink='#26383a',gray='#526769',teal='#2d6a6a',pale='#dce9e8',gold='#ffcd48'
+const H=['#c3a4d3','#9670a8','#66477a'], B=['#a8c7e6','#5c7eb2','#385888']
+const T=['#8bc5ba','#3a8e80','#225d57'], R=['#f5ae95','#d66a54','#a23e2a']
+const G=['#c5d2d5','#80969a','#50676b']
+const sin=Math.sin,cos=Math.cos,pi=Math.PI
+function stage(p,time,{narrow,L,font}){
+ const k=(a,b)=>phase(time,a,b)
+ const W=narrow?350:722, height=narrow?2*panel+32:panel+28
+ p.fillStyle='#e9eeee';p.fillRect(0,0,W,height);p.lineJoin=p.lineCap='round'
+ function at(x,y,fn,a=1,theta=0,zoom=1){
+   if(a<=0)return
+   p.save();p.translate(x,y);p.globalAlpha*=a;p.rotate(theta);p.scale(zoom,zoom);fn();p.restore()
+ }
+ const fade=(a,fn)=>at(0,0,fn,a)
+ function text(s,x,y,sz=14,c=ink,align='center',weight=600){
+   p.textBaseline='middle';p.font=weight+' '+sz+'px '+font;p.textAlign=align;p.fillStyle=c;p.fillText(s,x,y)
+ }
+ function path(d,fill,c,w=1.4){
+   const shape=new Path2D(d)
+   if(fill){p.fillStyle=fill;p.fill(shape)}
+   if(c){p.strokeStyle=c;p.lineWidth=w;p.stroke(shape)}
+ }
+ function line(x,y,u,v,c=gray,w=1.3){path('M'+x+' '+y+' L'+u+' '+v,null,c,w)}
+ function oval(x,y,rx,ry,fill,c,w=1.3){
+   p.beginPath();p.ellipse(x,y,rx,ry,0,0,pi*2)
+   if(fill){p.fillStyle=fill;p.fill()}
+   if(c){p.strokeStyle=c;p.lineWidth=w;p.stroke()}
+ }
+ function shade(col,x,y,r){
+   const g=p.createRadialGradient(x,y,1,x,y,r)
+   col.forEach((v,i)=>g.addColorStop([0,.55,1][i],v));return g
+ }
+ function paper(i,title,fn,tag=L('모식도','Schematic')){
+   at(narrow?9:20+350*i,narrow?10+i*(panel+12):14,()=>{
+     p.save();p.shadowColor='#20404429';p.shadowBlur=8;p.shadowOffsetY=2
+     p.beginPath();p.roundRect(0,0,332,panel,10);p.fillStyle='white';p.fill();p.restore()
+     text(title,16,23,16,teal,'left');text(tag,316,24,12,gray,'right',500)
+     line(16,43,316,43,pale)
+     fn()
+   })
+ }
+
+ // The antibody and the antigen are cross sections. The bonds shown in full are covalent.
+ const fit=k(4.1,8.3), near=k(23,26.5)
+ const ep='M-115 11 Q-100 -4 -82 0 Q-54 6 -49 -5 Q-36 -17 -25 -12 C-17 -11 -21 -45 -4 -44 Q10 -55 20 -29 Q24 -15 36 -19 Q54 -20 56 -6 Q74 -9 85 -4 Q98 -10 115 9'
+ function antigen(){
+   path(ep+' Q141 11 136 34 Q148 57 119 60 Q99 85 75 73 Q55 86 29 76 Q14 85 -6 72 Q-23 81 -42 74 Q-64 82 -85 71 Q-120 78 -121 55 Q-146 48 -134 27 Q-132 13 -115 11Z',shade(T,-12,2,149),T[2])
+   path('M-122 34 Q-118 16 -98 18 Q-74 12 -60 19 M48 60 Q71 52 83 56 Q99 63 108 48 M-14 -18 Q-7 -36 2 -31 Q7 -29 14 -17',null,'#ffffff60',4.5)
+   path(ep,null,T[2],3.5)
+   fade(1-k(4,5)+k(25,26),()=>path(ep,null,gold,2.7))
+   text(L('단백질 P','Protein P'),0,49,15,'#163f3c')
+ }
+ function face(){
+   path('M-128 5 Q-139 -14 -124 -24 Q-110 -41 -92 -35 Q-71 -46 -54 -35 Q-27 -44 -17 -23 Q6 -18 1 20 C-26 13 -21 64 -42 55 Q-57 58 -62 34 Q-79 29 -93 34 Q-122 44 -116 29 Q-134 26 -128 5Z',shade(H,-72,-24,96),H[2])
+   path('M1 20 Q-3 -20 21 -29 Q43 -43 63 -34 Q82 -48 107 -32 Q135 -30 128 -6 Q144 20 121 30 Q111 44 98 30 Q87 34 72 31 Q59 39 45 50 Q29 58 21 33 Q16 18 1 20Z',shade(B,60,-24,96),B[2])
+   path('M-116 -11 Q-102 -32 -83 -21 M86 -22 Q104 -15 113 -1 M-115 9 Q-111 28 -101 23 M106 11 Q106 24 94 18',null,'#ffffff55',5)
+   text('VH',-53,-10,17,'#3e2251')
+   text('VL',54,-10,17,'#203c64')
+ }
+ function atom(x,y,s,color=ink,sz=14){
+   oval(x,y,s.length>1?22:9.2,10,'#fff',color,1.3)
+   text(s,x,y,sz,color,'center',700)
+ }
+ function chemistry(dy){
+   // The donor is O–H, and the acceptor oxygen belongs to a carbonyl group on P.
+   const x=-81, y=145+dy
+   line(x-11,y-13,x,y,H[2],2);line(x,y,x,y+20,ink,2.3)
+   atom(x,y,'O',R[2]);atom(x,y+20,'H')
+   line(x-2.6,206,x-2.6,229,ink,1.9);line(x+2.6,206,x+2.6,229,ink,1.9)
+   line(x-15,241,x,229,ink,1.9);line(x,229,x+15,241,ink,1.9)
+   atom(x,206,'O',R[2]);atom(x,229,'C')
+   line(78,139+dy,78,162+dy,B[2],2.4)
+   atom(78,162+dy,'NH₃⁺',B[2],14)
+   line(78,218,78,203,T[2],2.4);atom(78,203,'COO⁻',R[2],14)
+   fade(k(8.2,8.5),()=>{
+     p.setLineDash([2,5]);line(x,y+31,x,195,H[2],2.4);p.setLineDash([])
+     for(const j of [-1,1])path('M'+(78+5*j)+' 175 q'+(8*j)+' 7 0 14',null,'#6d7c88',1.5)
+     const glow=k(10,11)*(1-k(14,15))+k(20,21)*(1-k(23,24))
+     fade(glow,()=>oval(x,185,19,37,null,gold,2.4))
+     fade(k(15,16)*(1-k(19,20))+k(20,21)*(1-k(23,24)),()=>oval(78,181,31,36,null,gold,2.4))
+   })
+ }
+ for(let i=0;i<2;i++)paper(i,i?L('가려진 항원결정기','Hidden epitope'):L('드러난 항원결정기','Exposed epitope'),()=>{
+   const dy=i?-55+4*near-5*k(27,29)-2*cos(.8*time):-40*(1-fit)+.7*fit*sin(1.8*time)
+   at(166,214,antigen)
+   at(166+(i?10*sin(.57*time):0),138+dy,()=>{if(i)p.scale(.75,.66);face()})
+   if(!i){
+     at(166,0,()=>chemistry(dy))
+     fade(k(5.7,7)*(1-k(9,10)),()=>oval(166,171,29,31,null,gold,2.6))
+     text(L('수소 결합','Hydrogen bond'),85,316,14,H[2])
+     text(L('전하 사이의 인력','Charge attraction'),244,316,14,B[2])
+     line(85,300,85,290,H[2],1.3);line(244,300,244,290,B[2],1.3)
+   }else{
+     at(166,153,()=>{
+       path('M-116 -7 Q-120 -21 -102 -21 Q-76 -33 -58 -22 Q-25 -35 -9 -22 Q24 -32 42 -23 Q68 -35 89 -18 Q113 -28 119 -13 Q140 -4 122 19 Q123 56 100 50 Q75 53 57 40 Q38 43 27 27 C10 5 -5 -1 -22 27 Q-31 45 -45 42 Q-61 62 -88 54 Q-116 65 -120 38 Q-139 12 -116 -7Z',shade(G,-22,-11,137),G[2])
+       path('M-106 18 Q-115 0 -95 -6 M59 -17 Q76 -24 86 -14 M74 36 Q103 46 105 20',null,'#ffffff6b',4.5)
+       text(L('이웃 단백질','Neighboring protein'),0,-7,14,ink)
+     })
+     text(L('P의 같은 표면','Same surface of P'),166,316,14,T[2])
+   }
+ },L('확대 모식도','Close-up'))
+
+}
+conceptAnimation({seconds:30, size:({narrow})=>narrow?[350,2*panel+32]:[722,panel+28], setup(){}, paint:stage,
+ caption:(t,{L})=>L(...cues[Math.min(5,Math.floor(t/5))]),
+ alt:({L})=>L(...["항체의 두 가변부가 단백질 P의 항원결정기에 닿으면 수소 결합과 반대 전하 사이의 인력이 함께 작용한다. 이웃 단백질이 같은 표면을 덮으면 두 가변부가 닿기 어렵다.","The two variable domains contact an exposed epitope on P through hydrogen bonding and charge attraction. A neighboring protein can hide the same epitope."])})
+})()
+</script>
+</body>
+</html>

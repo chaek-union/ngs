@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정</title>
+</head>
+<body>
+<noscript><img src="ch26-share-ligation-v2.png" alt="핵 1개가 7번, 18번, 42번 홈을 거치면 그 핵에 들어 있는 DNA와 cDNA에 같은 바코드 조합이 붙는다. DNA 연결효소가 이웃한 바코드의 두 끝을 잇는다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const cues = [
+    [0,5,"7번 홈에 핵 하나를 넣었다고 하자. 핵 안에는 유전체 DNA 조각과 cDNA가 있다.","Consider a genomic DNA fragment and a cDNA copied from RNA in the same nucleus."],
+    [5,12,"핵을 섞어 다시 나눴더니 이 핵은 18번 홈, 그다음에는 42번 홈에 들어갔다. 홈마다 두 분자에 같은 표지가 붙는다.","Suppose the nucleus passes through wells 7, 18 and 42. Both molecules receive the same tag in each well."],
+    [12,18,"7번과 18번 표지가 상보 가닥에 붙으면 두 끝이 맞닿는다. 아직 두 표지 사이에는 공유결합이 없다.","Complementary bases pair and align adjacent tags. A nick remains in the backbone between tags."],
+    [18,25,"DNA 연결효소가 18번 표지의 3′ 수산기와 7번 표지의 5′ 인산 사이에 인산다이에스터 결합을 만든다.","DNA ligase forms a phosphodiester bond between the 3′ hydroxyl of one tag and the 5′ phosphate of the next."],
+    [25,31,"유전체 DNA와 cDNA에 7번, 18번, 42번 표지가 같은 순서로 붙었다.","Both molecules now carry the same barcode combination. The numbers 7, 18 and 42 stand for the tags from the three wells."]
+  ]
+  const {phase, mix} = motion
+  const tags = [7,18,42]
+  conceptAnimation({
+    seconds:31,
+    size:({narrow})=>narrow?[350,626]:[722,324],
+    setup(){},
+    alt:({L})=>L("핵 1개가 7번, 18번, 42번 홈을 거치면 그 핵에 들어 있는 DNA와 cDNA에 같은 바코드 조합이 붙는다. DNA 연결효소가 이웃한 바코드의 두 끝을 잇는다.","Genomic DNA and cDNA from one nucleus carry tags 7, 18 and 42. Complementary base pairing aligns their ends, and DNA ligase seals the nicks."),
+    caption(t,{L}){const row=cues.find(r=>t<r[1])||cues[4];return L(row[2],row[3])},
+    paint(c,t,{narrow,L,font}){
+      const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',green='#3a8e80',plum='#9670a8',gold='#ffcd48',lineGray='#d6e4e3'
+      const P=(a,b)=>phase(t,a,b)
+      const fade=(a,draw)=>{if(a<=0)return;c.save();c.globalAlpha*=a;draw();c.restore()}
+      const text=(s,x,y,n=14,color=ink,anchor='center',weight=600)=>{
+        c.font=weight+' '+n+'px '+font;c.textBaseline='middle';c.textAlign=anchor;c.fillStyle=color;c.fillText(s,x,y)
+      }
+      const rect=(x,y,w,h,r,color)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+      const path=(pts,color,w=2)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+      const line=(x,y,u,v,col,w)=>path([[x,y],[u,v]],col,w)
+      const circle=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+      const card=(i,title,draw)=>{
+        c.save();c.translate(narrow?7:15+354*i,narrow?8+310*i:11)
+        c.save();c.shadowColor='#183b3922';c.shadowBlur=6;c.shadowOffsetY=2;rect(0,0,336,300,12,'white');c.restore()
+        text(title,18,24,16,teal,'left',700)
+        line(18,44,318,44,lineGray,1.1)
+        draw();c.restore()
+      }
+      // A double helix represents the genomic insert. The cDNA backbone is single.
+      function insert(y,cdna){
+        const color=cdna?plum:green
+        const point=(i,d)=>[23+i,y+(cdna?5:8)*Math.sin(i*Math.PI/29)*d]
+        if(!cdna){
+          for(let i=3;i<87;i+=5)path([point(i,-1),point(i,1)],'#7eb3ab',2)
+          path(Array.from({length:88},(_,i)=>point(i,-1)),'#94c8c0',3.8)
+        }else{
+          for(let i=3;i<86;i+=6){const [x,v]=point(i,1);line(x,v,x,v+7,plum+'99',2.3)}
+        }
+        path(Array.from({length:88},(_,i)=>point(i,1)),color,4.7)
+        line(110,y,137,y,color,4.7)
+        text(cdna?'cDNA':L('유전체 DNA','Genomic DNA'),22,y-27,14,cdna?'#77528b':teal,'left')
+      }
+      function tagsOn(y,cdna){
+        insert(y,cdna)
+        tags.forEach((num,i)=>{
+          const x=144+i*56,a=4.6+i*2.45,join=P(a,a+2.0),seal=P(19.6+i,21.1+i)
+          const dy=-33*(1-join),dx=(1-join)*11, color=blue
+          fade(P(a-.4,a+.25),()=>{
+            c.save();c.translate(dx,dy)
+            line(x,y,x+44,y,color,5.4)
+            text(String(num),x+22,y-16,16,ink,'center',700)
+            for(let q=0;q<4;q++)line(x+5+q*11,y,x+5+q*11,y+5,color,2.3)
+            c.restore()
+          })
+          fade(P(a+1.1,a+2.1),()=>{
+            line(x-21,y+18,x+15,y+18,'#759492',3)
+            for(let q=-2;q<2;q++){
+              const h=x+q*11+5
+              line(h,y+18,h,y+13,'#759492',2)
+              if(q<0)line(h,y,h,y+5,i===0?(cdna?plum:green):color,2.1)
+              line(h,y+8,h,y+10,'#799896',1.6)
+            }
+          })
+          const highlight=P(18.8+i,19.7+i)-P(22.3+i,23+i)
+          fade(highlight,()=>circle(x-6,y,10,gold))
+          fade(seal,()=>line(x-10,y,x-2,y,teal,5.4))
+          if(i===1){
+            fade(P(11.6,12.4)-P(24.6,25.6),()=>{
+              c.strokeStyle='#bb8216';c.lineWidth=1.6;c.beginPath();c.arc(x-6,y+2,13,0,2*Math.PI);c.stroke()
+            })
+          }
+        })
+      }
+      // The two views are of the same nick. Upper strand runs from 3′ to 5′.
+      function junction(y,progress,opacity){
+        fade(opacity,()=>{
+          const bright=P(19,20)-P(23,24)
+          const left=146,right=190
+          if(y>200){
+            const on=P(17.6,19.6),off=P(21.5,23.5)
+            fade(on-off,()=>{
+              c.save()
+              c.translate(168,y+10-20*(1-on)+15*off)
+              c.scale(.9+.1*on,.9+.1*on)
+              c.beginPath();c.moveTo(-48,-17)
+              c.bezierCurveTo(-35,-44,-20,-26,1,-31)
+              c.bezierCurveTo(30,-44,63,-24,51,-5)
+              c.bezierCurveTo(48,8,64,33,33,37)
+              c.bezierCurveTo(17,40,-1,27,-23,34)
+              c.bezierCurveTo(-53,42,-66,6,-48,-17)
+              c.fillStyle='#e2efeb';c.fill();c.strokeStyle='#98b9b2';c.lineWidth=1.5;c.stroke()
+              c.restore()
+            })
+          }
+          for(const x of [47,80,113,223,256,289]){
+            line(x,y+38,x,y+28,'#72918e',6)
+            line(x,y+1,x,y+12,blue,6)
+            line(x-2.1,y+17,x-2.1,y+23,'#8ca9a8',1.6)
+            line(x+2.1,y+17,x+2.1,y+23,'#8ca9a8',1.6)
+          }
+          line(28,y+40,308,y+40,'#72918e',4)
+          const px=mix(140,155,progress),ox=mix(198,181,progress)
+          line(28,y,px-10,y,blue,5)
+          line(ox+(progress<.45?11:7),y,308,y,blue,5)
+          if(progress>0)fade(bright,()=>rect(136,y-17,64,34,17,'#ffedb1'))
+          if(progress>0)line(ox+(progress<.45?11:7),y,208,y,blue,5)
+          fade(progress,()=>line(px+7,y,ox-6,y,teal,4))
+          circle(px,y,10,'#e6edf7');text('P',px,y+1,14,'#37577e')
+          text(progress<.45?'HO':'O',ox,y+1,14,teal)
+          fade(1-progress,()=>{
+            text('5′',left-27,y-15,12,gray)
+            text('3′',right+27,y-15,12,gray)
+          })
+          text('7',69,y-16,13,gray);text('18',265,y-16,13,gray)
+        })
+      }
+      c.save();c.lineCap=c.lineJoin='round';rect(0,0,722,626,0,'#e9eeee')
+      card(0,L('같은 핵의 두 분자','Two molecules in one nucleus'),()=>{
+        text(L('홈 번호의 예','Example well numbers'),313,66,12,gray,'right',500)
+        tagsOn(122,false);tagsOn(223,true)
+        line(18,261,318,261,lineGray,1)
+        fade(1-P(23.5,24),()=>text(L('유전체 DNA와 cDNA','Genomic DNA and cDNA'),168,280,14,teal))
+        fade(P(24,25),()=>{
+          rect(15,266,306,27,5,'#fff')
+          text(L('두 분자의 바코드','Tags on both molecules')+'   '+tags.join(', '),168,280,14,teal)
+        })
+      })
+      card(1,L('7번과 18번 표지의 연결','Where tags 7 and 18 meet'),()=>{
+        text(L('혼성화','Hybridization'),19,66,14,teal,'left')
+        fade(P(12,13),()=>text(L('연결 전의 두 끝','Nick in the backbone'),317,66,13,gray,'right'))
+        junction(105,0,0.22+.78*P(8,10))
+        fade(P(12,13.4),()=>text(L('상보적인 가닥','Complementary strand'),168,162,12,gray))
+        line(18,181,318,181,lineGray,1)
+        text(L('연결','Ligation'),19,201,14,teal,'left')
+        fade(P(17.6,18.5)-P(21.7,22.5),()=>text(L('DNA 연결효소','DNA ligase'),317,201,13,teal,'right'))
+        fade(P(22.5,23.1),()=>text(L('인산다이에스터 결합','Phosphodiester bond'),317,201,13,teal,'right'))
+        junction(238,P(19.7,21.7),.16+.84*P(17.8,18.9))
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>
