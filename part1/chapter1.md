@@ -24,9 +24,11 @@
 
 두 사람에게서 얻은 DNA를 섞어 한꺼번에 읽는 상황을 가정해 보자. 두 사람의 유전체에는 서열이 똑같은 구간이 많아 그중 같은 구간에서 양 끝까지 일치하는 조각이 하나씩 나올 수 있다. 이 두 조각은 250 bp를 한 염기도 틀리지 않고 읽어도 누구의 것인지 구별할 수 없다. 두 조각이 서로 다른 시험관에 들어 있을 때는 시험관에 적힌 이름을 보면 된다. 섞은 뒤에도 구별하려면 시험관마다 다른 짧은 염기서열을 정해 안에 든 DNA에 미리 붙여 두어야 한다. 표본의 이름 역할을 하는 이 서열을 인덱스(index)라고 한다. 어댑터에는 표본마다 다른 인덱스 외에 모든 표본에 공통으로 쓰는 서열도 들어 있다. 이 공통 서열 덕분에 서로 다른 사람의 DNA를 같은 표면에 고정하고 같은 프라이머로 읽을 수 있다.
 
-TruSeq 단일 인덱스 키트는 공통으로 쓰는 TruSeq Universal Adapter 하나와 번호를 매긴 여러 Index Adapter로 구성된다([TruSeq 단일 인덱스 어댑터 목록](https://support-docs.illumina.com/SHARE/AdapterSequences/Content/SingleIndexes.htm)). 어느 표본이든 첫 번째 올리고뉴클레오타이드를 공통으로 쓰고 그 짝으로는 표본마다 번호가 다른 것을 택한다. 여기서 universal은 이 키트에서 여러 표본이 공유한다는 뜻이며 다른 키트에는 그 키트에 맞는 공통 서열이 따로 있다. TruSeq 어댑터에서는 짧은 두 가닥이 일부만 짝을 이루고 나머지는 Y자 모양으로 벌어져 있다([TruSeq Stranded mRNA 참고서](https://support.illumina.com/content/dam/illumina-support/documents/documentation/chemistry_documentation/samplepreps_truseq/truseq-stranded-mrna-workflow/truseq-stranded-mrna-workflow-reference-1000000040498-00.pdf#page=6), 6쪽). 이것이 DNA에 처음 붙이는 어댑터의 모습이다. 복제를 마친 라이브러리 분자의 한 가닥을 따라가면 아래 순서로 각 서열이 나타난다(각 구간의 길이는 표시하지 않았다).
+TruSeq 단일 인덱스 키트는 공통으로 쓰는 TruSeq Universal Adapter 하나와 번호를 매긴 여러 Index Adapter로 구성된다([TruSeq 단일 인덱스 어댑터 목록](https://support-docs.illumina.com/SHARE/AdapterSequences/Content/SingleIndexes.htm)). 어느 표본이든 첫 번째 올리고뉴클레오타이드를 공통으로 쓰고 그 짝으로는 표본마다 번호가 다른 것을 택한다. 여기서 universal은 이 키트에서 여러 표본이 공유한다는 뜻이며 다른 키트에는 그 키트에 맞는 공통 서열이 따로 있다. TruSeq 어댑터에서는 짧은 두 가닥이 일부만 짝을 이루고 나머지는 Y자 모양으로 벌어져 있다([TruSeq Stranded mRNA 참고서](https://support.illumina.com/content/dam/illumina-support/documents/documentation/chemistry_documentation/samplepreps_truseq/truseq-stranded-mrna-workflow/truseq-stranded-mrna-workflow-reference-1000000040498-00.pdf#page=6), 6쪽). 이것이 DNA 조각 양 끝에 180도 회전 대칭으로 처음 붙이는 어댑터의 모습이다(**그림1-1a**). 복제를 마친 라이브러리 분자의 한 가닥을 5′에서 3′ 방향으로 따라가면 P5, Read 1 프라이머 결합 부위, 인서트, Read 2 프라이머 결합 부위, i7, P7 순서로 각 서열이 나타난다(**그림1-1b**).
 
-`P5 쪽 — Read 1 프라이머 결합 부위 — 인서트 — Read 2 프라이머 결합 부위 — i7 — P7 쪽`
+![TruSeq Y자형 어댑터와 일루미나 라이브러리 분자의 구간 순서](../assets/figures/ch01_fig01_library_structure.png)
+
+**그림 1-1. TruSeq Y자형 어댑터와 일루미나 라이브러리 분자의 구간 순서.** (a) 인서트 양 끝에 같은 TruSeq Y자형 어댑터를 180도 회전 대칭으로 붙인 단일 인덱스 예다. 공통 가닥(Universal Adapter, 바깥쪽 말단이 5′)과 표본별 가닥(Index Adapter, 바깥쪽 말단이 3′)은 인서트와 맞닿은 짧은 구간만 염기쌍을 이루고 바깥쪽은 단일가닥 팔로 벌어진다. 프라이머 결합 부위는 염기쌍을 이룬 줄기에서 벌어진 팔 안쪽까지 이어진다. (b) 복제를 마친 라이브러리 분자의 한 가닥을 5′에서 3′ 방향으로 펼친 구간 순서다. 단일 인덱스는 P7 쪽에 i7 하나를 두고 이중 인덱스는 P5 쪽에 i5를 하나 더 둔다. 각 구간의 길이는 실제 염기 수에 비례하지 않는다.
 
 양쪽 끝의 P5와 P7은 플로셀 표면에 있는 상보 서열과 결합하고 인서트 바로 옆에는 프라이머가 결합한다. 이 예에서 표본을 식별할 인덱스는 P7 쪽의 i7 하나다. [이중 인덱스 라이브러리](https://knowledge.illumina.com/library-preparation/general/library-preparation-general-faq-list/000005669)에서는 P5 쪽에 i5를 하나 더 넣어 두 인덱스의 조합으로 표본을 구별한다.
 
@@ -166,11 +168,11 @@ NovaSeq 6000에서는 두 채널이 다 밝을 때 A로 판정한다([일루미�
 
 같은 DNA 조각의 양 끝에서 각각 염기 150개를 읽었다고 해 보자. 길이가 400 bp인 인서트에서 왼쪽 끝부터 150 bp, 오른쪽 끝부터 150 bp를 읽으면 가운데 100 bp는 어느 쪽에서도 읽지 못한다. 이때 두 서열을 그대로 이어 쓰면 실제로는 100 bp를 사이에 둔 두 염기가 이웃한 것처럼 보인다. 같은 조각의 양 끝을 짝지어 읽는 방법을 [페어드엔드 시퀀싱](https://emea.illumina.com/science/technology/next-generation-sequencing/plan-experiments/paired-end-vs-single-read.html)(paired-end sequencing)이라고 하며 먼저 읽은 쪽이 R1이고 반대쪽이 R2다. 두 read의 길이가 같아도 인서트가 짧으면 공백이 사라지고 오히려 일부를 2번 읽게 된다. 전기영동에서 385 bp로 보였던 분자가 좋은 예로 어댑터를 제외하면 인서트는 250 bp였다.
 
-두 read를 대조할 때는 방향도 고려해야 한다. 페어드엔드 시퀀싱에서 R1을 다 읽고 나면 같은 클러스터에서 처음 주형에 상보적인 가닥을 새로 만든다([일루미나 단일 인덱스 시퀀싱 안내](https://support-docs.illumina.com/SHARE/IndexedSeq/Content/SHARE/IndexedSequencing/SingleIndexSeq.htm)). 원래 주형을 제거한 뒤 새 가닥에 R2 프라이머를 결합시키면 중합효소는 앞서와 마찬가지로 프라이머의 3′ 끝에 뉴클레오타이드를 붙인다. 그런데 두 주형의 방향이 반대이므로 R2는 인서트의 반대쪽 끝에서부터 읽게 된다. **그림1-1**의 왼쪽 끝을 1번으로 잡으면 R1은 150번에서 끝나고 R2의 첫 위치는 오른쪽 끝인 250번이다. 화살표를 따라 왼쪽으로 150개를 세면 101번에 닿으므로 101번부터 150번까지 모두 50개 위치가 두 화살표 아래에 놓인다.
+두 read를 대조할 때는 방향도 고려해야 한다. 페어드엔드 시퀀싱에서 R1을 다 읽고 나면 같은 클러스터에서 처음 주형에 상보적인 가닥을 새로 만든다([일루미나 단일 인덱스 시퀀싱 안내](https://support-docs.illumina.com/SHARE/IndexedSeq/Content/SHARE/IndexedSequencing/SingleIndexSeq.htm)). 원래 주형을 제거한 뒤 새 가닥에 R2 프라이머를 결합시키면 중합효소는 앞서와 마찬가지로 프라이머의 3′ 끝에 뉴클레오타이드를 붙인다. 그런데 두 주형의 방향이 반대이므로 R2는 인서트의 반대쪽 끝에서부터 읽게 된다. **그림1-2**의 왼쪽 끝을 1번으로 잡으면 R1은 150번에서 끝나고 R2의 첫 위치는 오른쪽 끝인 250번이다. 화살표를 따라 왼쪽으로 150개를 세면 101번에 닿으므로 101번부터 150번까지 모두 50개 위치가 두 화살표 아래에 놓인다.
 
-![두 read가 겹치는 범위](../assets/figures/ch01_fig01_overlap.png)
+![두 read가 겹치는 범위](../assets/figures/ch01_fig02_overlap.png)
 
-**그림 1-1. 두 read가 겹치는 범위.** 250 bp 조각에서 R1과 R2가 각각 150 bp를 덮는다. 101번부터 150번까지의 50 bp는 2번 읽힌다.
+**그림 1-2. 두 read가 겹치는 범위.** 250 bp 조각에서 R1과 R2가 각각 150 bp를 덮는다. 101번부터 150번까지의 50 bp는 2번 읽힌다.
 
 <iframe src="../assets/animations/ch01-paired-ends.html" title="인서트 길이에 따라 달라지는 R1과 R2의 겹침" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
@@ -178,7 +180,7 @@ NovaSeq 6000에서는 두 채널이 다 밝을 때 A로 판정한다([일루미�
 
 </iframe>
 
-**그림1-1**의 두 화살표는 서로 마주 보지만 파일에는 R1과 R2 모두 새 가닥이 합성된 순서대로 5′에서 3′ 방향으로 적혀 있다. 둘을 비교하려면 R2를 역상보 서열로 바꿔야 한다. 예를 들어 R2의 AGTC를 오른쪽부터 읽으면 CTGA이고 각 염기를 상보적인 염기로 바꾸면 GACT가 되며 이 서열을 R1의 해당 부분과 대조한다. R1에서 A로 읽은 염기를 R2에서 T로 읽었다면 두 결과는 일치한다. A를 정확히 읽었는지 확인하는 용도에서는 반대편에서 읽은 T가 좋은 증거이지만 시료에 A를 지닌 분자가 몇 개 있었는지 센다면 같은 분자에 대해 2번 얻은 정보를 하나로 세어야 한다. 또한 이 계산에는 두 read가 모두 인서트 안에서 끝난다는 전제가 깔려 있다.
+**그림1-2**의 두 화살표는 서로 마주 보지만 파일에는 R1과 R2 모두 새 가닥이 합성된 순서대로 5′에서 3′ 방향으로 적혀 있다. 둘을 비교하려면 R2를 역상보 서열로 바꿔야 한다. 예를 들어 R2의 AGTC를 오른쪽부터 읽으면 CTGA이고 각 염기를 상보적인 염기로 바꾸면 GACT가 되며 이 서열을 R1의 해당 부분과 대조한다. R1에서 A로 읽은 염기를 R2에서 T로 읽었다면 두 결과는 일치한다. A를 정확히 읽었는지 확인하는 용도에서는 반대편에서 읽은 T가 좋은 증거이지만 시료에 A를 지닌 분자가 몇 개 있었는지 센다면 같은 분자에 대해 2번 얻은 정보를 하나로 세어야 한다. 또한 이 계산에는 두 read가 모두 인서트 안에서 끝난다는 전제가 깔려 있다.
 
 ---
 
