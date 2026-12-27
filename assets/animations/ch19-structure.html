@@ -13,16 +13,16 @@
   const {phase, clamp, mix} = motion
   const cues = [
     [0,"서열이 같은 두 RNA가 있다고 하자. 한 RNA는 시험관에서 만들어 메틸기가 없고 다른 RNA는 세포에서 뽑은 것이다.","Suppose there are two RNAs with the same sequence. The first was made in vitro and has no methyl groups. The second came from cells."],
-    [6,"시약은 열린 자리의 아데노신에는 닿지만 단단한 이중가닥 안의 아데노신에는 닿지 못한다고 하자.","Suppose that the reagent reaches the adenosine in the open region but not the one inside a stable duplex."],
-    [13,"IVT RNA에서 열린 자리의 아데노신은 이노신이 되어 G로 읽힌다. 이중가닥 안의 아데노신은 A로 남는다.","In the IVT RNA, the open adenosine becomes inosine and reads as G. The adenosine in the duplex stays A."],
-    [18,"세포의 RNA에서는 두 자리가 모두 A로 읽힌다. 한쪽은 구조 때문이고 다른 쪽은 메틸기 때문이다.","In the cellular RNA, both sites read as A. One stays because of structure and the other because of the methyl group."],
-    [23,"IVT RNA에서도 A로 남은 자리는 메틸화 후보에서 뺀다.","A site that also stays A in the IVT RNA is dropped from the methylation candidates."]
+    [6,"시약은 열린 위치의 아데노신에는 닿지만 단단한 이중가닥 안의 아데노신에는 닿지 못한다고 하자.","Suppose that the reagent reaches the adenosine in the open region but not the one inside a stable duplex."],
+    [13,"IVT RNA에서 열린 위치의 아데노신은 이노신이 되어 G로 읽힌다. 이중가닥 안의 아데노신은 A로 남는다.","In the IVT RNA, the open adenosine becomes inosine and reads as G. The adenosine in the duplex stays A."],
+    [18,"세포의 RNA에서는 두 위치가 모두 A로 읽힌다. 한쪽은 구조 때문이고 다른 쪽은 메틸기 때문이다.","In the cellular RNA, both sites read as A. One stays because of structure and the other because of the methyl group."],
+    [23,"IVT RNA에서도 A로 남은 위치는 메틸화 후보에서 뺀다.","A site that also stays A in the IVT RNA is dropped from the methylation candidates."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350,614] : [722,316],
     setup() {},
-    alt: ({L}) => L("이중가닥에 묻힌 아데노신은 메틸기가 없는 IVT RNA와 세포의 RNA에서 모두 A로 남는다. 열린 자리의 아데노신은 IVT RNA에서는 G, 메틸기가 있는 세포의 RNA에서는 A로 읽힌다.", "An adenosine buried in a duplex stays A in both the unmodified IVT RNA and the cellular RNA. The adenosine in an open region reads as G in the IVT RNA and as A in the methylated cellular RNA."),
+    alt: ({L}) => L("이중가닥에 묻힌 아데노신은 메틸기가 없는 IVT RNA와 세포의 RNA에서 모두 A로 남는다. 열린 위치의 아데노신은 IVT RNA에서는 G, 메틸기가 있는 세포의 RNA에서는 A로 읽힌다.", "An adenosine buried in a duplex stays A in both the unmodified IVT RNA and the cellular RNA. The adenosine in an open region reads as G in the IVT RNA and as A in the methylated cellular RNA."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

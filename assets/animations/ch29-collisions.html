@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>두 자리 UMI가 세 분자에서 겹칠 확률</title>
+<title>두 염기 UMI가 세 분자에서 겹칠 확률</title>
 </head>
 <body>
-<noscript><img src="ch29-collisions.png" alt="두 자리 UMI 중 첫째와 겹치지 않는 서열은 15가지다. 두 UMI가 서로 다를 때 둘 다 피하는 서열은 14가지다." style="width:100%"></noscript>
+<noscript><img src="ch29-collisions.png" alt="두 염기 UMI 중 첫째와 겹치지 않는 서열은 15가지다. 두 UMI가 서로 다를 때 둘 다 피하는 서열은 14가지다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -46,7 +46,7 @@ function stage(p,time,{narrow,L,font}){
  const filled=+(time>=5)+ +(time>=11)
  function pair(s,x,y){base(s[0],x-9,y,16);base(s[1],x+9,y,16)}
  paper(0,L('가능한 UMI '+K+'가지',K+' possible UMIs'),()=>{
-  text(L('둘째 자리','Second base'),182,62,12,gray)
+  text(L('둘째 위치','Second base'),182,62,12,gray)
   text(L('첫째','First'),31,89,12,gray)
   ;[...nt].forEach((s,i)=>{base(s,86+i*64,88,15);base(s,31,120+i*36,15)})
   die.forEach((s,j)=>{
@@ -79,11 +79,11 @@ function stage(p,time,{narrow,L,font}){
  },sim)
 
 }
-const cues=[["같은 세포에서 CD3 표지 세 분자를 붙잡았다. 분자마다 두 자리 UMI 16가지 중 하나가 같은 확률로 독립적으로 나온다.", "Suppose three CD3 tags from a cell are captured. A two-base UMI has 16 possible sequences."], ["첫째 분자에서 AC가 나왔다. 둘째 분자를 구별하려면 나머지 15가지 중 하나가 나와야 한다.", "If the first molecule carries AC, 15 of 16 sequences distinguish the second from the first."], ["둘째 분자에서 GT가 나왔다. 셋째 분자를 구별할 수 있는 서열은 AC와 GT를 뺀 14가지다.", "If the second UMI is GT, 14 sequences differ from both AC and GT."], ["셋째 분자에서도 AC가 나오면 첫째와 구별할 수 없다. 세 분자에서 UMI는 두 종류만 읽힌다.", "A third molecule carrying AC is indistinguishable from the first. Three molecules give only two distinct UMIs."], ["세 UMI가 모두 다를 확률은 15/16 × 14/16 = 210/256이다. 1에서 이 값을 빼면 한 번이라도 겹칠 확률은 약 18%다.", "With independent, equally likely sequences, the probability of any collision among the three molecules is about 18%."]]
+const cues=[["같은 세포에서 CD3 표지 세 분자를 붙잡았다. 분자마다 두 염기 UMI 16가지 중 하나가 같은 확률로 독립적으로 나온다.", "Suppose three CD3 tags from a cell are captured. A two-base UMI has 16 possible sequences."], ["첫째 분자에서 AC가 나왔다. 둘째 분자를 구별하려면 나머지 15가지 중 하나가 나와야 한다.", "If the first molecule carries AC, 15 of 16 sequences distinguish the second from the first."], ["둘째 분자에서 GT가 나왔다. 셋째 분자를 구별할 수 있는 서열은 AC와 GT를 뺀 14가지다.", "If the second UMI is GT, 14 sequences differ from both AC and GT."], ["셋째 분자에서도 AC가 나오면 첫째와 구별할 수 없다. 세 분자에서 UMI는 두 종류만 읽힌다.", "A third molecule carrying AC is indistinguishable from the first. Three molecules give only two distinct UMIs."], ["세 UMI가 모두 다를 확률은 15/16 × 14/16 = 210/256이다. 1에서 이 값을 빼면 한 번이라도 겹칠 확률은 약 18%다.", "With independent, equally likely sequences, the probability of any collision among the three molecules is about 18%."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
- alt:({L})=>L(...["두 자리 UMI 중 첫째와 겹치지 않는 서열은 15가지다. 두 UMI가 서로 다를 때 둘 다 피하는 서열은 14가지다.", "There are 15 choices distinct from the first UMI and 14 distinct from two different UMIs."])
+ alt:({L})=>L(...["두 염기 UMI 중 첫째와 겹치지 않는 서열은 15가지다. 두 UMI가 서로 다를 때 둘 다 피하는 서열은 14가지다.", "There are 15 choices distinct from the first UMI and 14 distinct from two different UMIs."])
 })
 })()
 </script>

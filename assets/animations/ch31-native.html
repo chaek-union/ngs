@@ -6,7 +6,7 @@
 <title>나란히 놓은 E와 X, 염색체에서 만나는 E와 X</title>
 </head>
 <body>
-<noscript><img src="ch31-native.png" alt="리포터 자리에 X를 넣어도 E와 X 사이의 원래 DNA는 빠져 있다. 염색체에서는 이 DNA가 접혀 E와 X의 프로모터가 가까워질 수 있다." style="width:100%"></noscript>
+<noscript><img src="ch31-native.png" alt="리포터 위치에 X를 넣어도 E와 X 사이의 원래 DNA는 빠져 있다. 염색체에서는 이 DNA가 접혀 E와 X의 프로모터가 가까워질 수 있다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -134,7 +134,7 @@ function paint(c,time,{narrow,L,font}) {
 }
 const cues=[
   [0,"구간 E가 리포터 유전자 바로 앞에 있다고 하자. 여기서 읽는 것은 리포터 RNA다.","Suppose region E sits just upstream of a reporter gene. We measure reporter RNA."],
-  [6,"리포터 자리에 X가 있다면 X의 RNA를 읽을 수 있다. 그런데 E와 X는 여전히 나란히 있다.","With X in place of the reporter, we can measure RNA from X. E and X still sit side by side."],
+  [6,"리포터 위치에 X가 있다면 X의 RNA를 읽을 수 있다. 그런데 E와 X는 여전히 나란히 있다.","With X in place of the reporter, we can measure RNA from X. E and X still sit side by side."],
   [12,"염색체에는 E와 X 사이에 긴 DNA 구간이 있다고 해 보자.","Suppose a long stretch of DNA separates E and X on the chromosome."],
   [17,"염색체가 접히면 E와 X의 프로모터가 공간에서 가까워질 수 있다.","As the chromosome folds, E and the promoter of X can come close in space."],
   [23,"그 사이의 DNA는 그대로 남는다. 원래 위치의 E가 X에 미치는 영향을 알아보려면 여기서 나온 X의 RNA를 비교한다.","The intervening DNA is still there. To study E at its native position, compare RNA from X in this setting."]
@@ -145,7 +145,7 @@ conceptAnimation({
     const [,ko,en]=cues.filter(r=>time>=r[0]).pop()
     return L(ko,en)
   },
-  alt:({L})=>L(...["리포터 자리에 X를 넣어도 E와 X 사이의 원래 DNA는 빠져 있다. 염색체에서는 이 DNA가 접혀 E와 X의 프로모터가 가까워질 수 있다.","Putting X in place of the reporter leaves out the DNA between E and X. On the chromosome, this DNA can fold and bring E near the promoter of X."])
+  alt:({L})=>L(...["리포터 위치에 X를 넣어도 E와 X 사이의 원래 DNA는 빠져 있다. 염색체에서는 이 DNA가 접혀 E와 X의 프로모터가 가까워질 수 있다.","Putting X in place of the reporter leaves out the DNA between E and X. On the chromosome, this DNA can fold and bring E near the promoter of X."])
 })
 })()
 </script>

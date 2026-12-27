@@ -76,7 +76,7 @@ const paint=function paint(c,t,{narrow:n,L,font}){
 }
 conceptAnimation({
  seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
- alt:({L})=>L("두 줄의 첫 글자끼리 대조하면 A와 G가 만난다. 아래 줄의 끝을 위 줄의 처음으로 옮기고 짝이 되는 염기로 바꾸면 여섯 자리가 모두 일치한다.",cues.map(c=>c[1]).join(" ")),
+ alt:({L})=>L("두 줄의 첫 글자끼리 대조하면 A와 G가 만난다. 아래 줄의 끝을 위 줄의 처음으로 옮기고 짝이 되는 염기로 바꾸면 여섯 위치가 모두 일치한다.",cues.map(c=>c[1]).join(" ")),
  caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
 })
 </script></body></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>항체에서 DNA 표지가 떨어져 나오는 자리</title>
+<title>항체에서 DNA 표지가 떨어져 나오는 위치</title>
 </head>
 <body>
 <noscript><img src="ch29-linkage.png" alt="세포에 결합한 항체를 확대하면 비오틴과 DNA 사이의 이황화 결합이 보인다. 이 결합이 끊어지면 DNA 표지가 떨어진다." style="width:100%"></noscript>
@@ -104,7 +104,7 @@ function stage(p,time,{narrow,L,font}){
  })
 
 }
-const cues=[["초기 CITE-seq에 쓴 항체에는 세포 표면의 표적을 알아보는 자리와 DNA 표지를 매단 자리가 있다.", "An antibody binds a cell surface target in the original CITE-seq design."], ["항체 끝이 표적의 항원결정기와 맞닿는다. 항체의 다른 자리에는 스트렙타비딘이 달려 있다.", "The antibody tip meets the epitope. Streptavidin is attached elsewhere on the antibody."], ["스트렙타비딘에 결합한 비오틴과 DNA 사이에는 황 원자 두 개가 공유결합으로 이어져 있다.", "A pair of sulfur atoms links DNA to biotin, which binds streptavidin."], ["환원 반응으로 두 황 원자를 잇는 이황화 결합이 끊어진다.", "Reduction breaks the bond between the two sulfur atoms."], ["비오틴은 스트렙타비딘에 그대로 붙어 있다. DNA 표지만 항체에서 떨어져 나온다.", "Biotin remains bound to streptavidin as the DNA tag separates."]]
+const cues=[["초기 CITE-seq에 쓴 항체에는 세포 표면의 표적을 알아보는 위치와 DNA 표지를 매단 위치가 있다.", "An antibody binds a cell surface target in the original CITE-seq design."], ["항체 끝이 표적의 항원결정기와 맞닿는다. 항체의 다른 위치에는 스트렙타비딘이 달려 있다.", "The antibody tip meets the epitope. Streptavidin is attached elsewhere on the antibody."], ["스트렙타비딘에 결합한 비오틴과 DNA 사이에는 황 원자 두 개가 공유결합으로 이어져 있다.", "A pair of sulfur atoms links DNA to biotin, which binds streptavidin."], ["환원 반응으로 두 황 원자를 잇는 이황화 결합이 끊어진다.", "Reduction breaks the bond between the two sulfur atoms."], ["비오틴은 스트렙타비딘에 그대로 붙어 있다. DNA 표지만 항체에서 떨어져 나온다.", "Biotin remains bound to streptavidin as the DNA tag separates."]]
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,607]:[722,313], setup(){}, paint:stage,
  caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),

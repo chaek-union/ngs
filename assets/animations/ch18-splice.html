@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>빈자리의 길이와 깎이는 점수</title></head>
+<title>갭의 길이와 깎이는 점수</title></head>
 <body>
-<noscript><img src="ch18-splice.png" alt="빈자리의 길이와 깎이는 점수" style="width:100%"></noscript>
+<noscript><img src="ch18-splice.png" alt="갭의 길이와 깎이는 점수" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const {mix,phase,clamp} = motion
-  const name = ["빈자리의 길이와 깎이는 점수","Gap length and the points lost"]
+  const name = ["갭의 길이와 깎이는 점수","Gap length and the points lost"]
   const cues = [
     [0, "유전체에는 있지만 read에는 없는 염기가 3개다. 여는 값 2점에 3점을 더해 5점이 깎인다.", "Three genome bases are missing from the read. That costs 2 + 3 = 5 points."],
-    [8, "빈자리가 길어질수록 1점씩 더 깎이다가 30개 염기에서 32점에 이른다.", "Each further base costs one more point until the loss reaches 32 at 30 bases."],
+    [8, "갭이 길어질수록 1점씩 더 깎이다가 30개 염기에서 32점에 이른다.", "Each further base costs one more point until the loss reaches 32 at 30 bases."],
     [15, "그 뒤로는 더 깎이지 않는다. 인트론 5,000개 염기를 건너뛰어도 32점이다.", "It then stops growing. Skipping a 5,000-base intron also costs 32."],
     [22, "인트론 건너편 엑손에서 더 얻는 점수가 32점보다 많으면 인트론을 건너뛴 정렬이 이긴다.", "If the exon beyond the intron earns more than 32 points, skipping the intron wins."]
   ]
@@ -85,7 +85,7 @@
       path([[gx,gt-6],[gx,gb],[brk+4,gb]],line,1.4); path([[brk+14,gb],[gr,gb]],line,1.4)
       path([[brk+2,gb+4],[brk+7,gb-4]],line,1.4); path([[brk+11,gb+4],[brk+16,gb-4]],line,1.4)
       text(L('깎이는 점수','Points lost'),gx-(N?18:26),gt-18,11,grey,'left')
-      text(L('빈자리의 길이(염기)','Gap length (bases)'),(gx+gr)/2,gb+27,11,grey)
+      text(L('갭의 길이(염기)','Gap length (bases)'),(gx+gr)/2,gb+27,11,grey)
       ;[[3,'3'],[30,'30']].forEach(([l,s])=>{path([[X(l),gb],[X(l),gb+4]],line,1.3);text(s,X(l),gb+12,11,ink)})
       const xi=(brk+14+gr)/2+4; text('5,000',xi,gb+12,11,ink)
       const cost=l=>Math.min(2+l,32), len=t<8?3*p(3,5):mix(3,45,p(8,15.5)), pts=[]

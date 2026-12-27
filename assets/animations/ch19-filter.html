@@ -12,10 +12,10 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"참조 서열에서 A인 자리 8곳을 read 10개가 덮고 있다고 하자. 전환된 자리는 G, 전환되지 않은 자리는 A로 읽힌다.","Suppose that ten reads cover eight sites where the reference is A. Converted sites read as G and unconverted sites read as A."],
+    [0,"참조 서열에서 A인 위치 8곳을 read 10개가 덮고 있다고 하자. 전환된 위치는 G, 전환되지 않은 위치는 A로 읽힌다.","Suppose that ten reads cover eight sites where the reference is A. Converted sites read as G and unconverted sites read as A."],
     [7,"read마다 남은 A를 센다. 대부분은 0개나 1개인데 한 read에는 6개가 남아 있다.","Count the A bases left in each read. Most reads have none or one, but one read has six."],
     [13,"A가 3개보다 많이 남은 read는 반응하지 않은 조각에서 왔을 수 있으므로 계산에서 뺀다.","A read with more than three A bases may come from a fragment that did not react, so it is left out."],
-    [19,"메틸화되지 않은 자리의 A는 사라진다. 여러 read에서 A로 읽힌 5번째 자리는 9개 중 4개로 남는다.","The A bases at the unmethylated sites disappear. Site 5, read as A in several reads, remains at 4 of 9."]
+    [19,"메틸화되지 않은 위치의 A는 사라진다. 여러 read에서 A로 읽힌 5번째 위치는 9개 중 4개로 남는다.","The A bases at the unmethylated sites disappear. Site 5, read as A in several reads, remains at 4 of 9."]
   ]
   const bad = 6, limit = 3
   const reads = Array.from({length:10}, (_,r) => Array.from({length:8}, (_,s) =>
@@ -27,7 +27,7 @@
     seconds: 28,
     size: ({narrow}) => narrow ? [350,342] : [722,342],
     setup() {},
-    alt: ({L}) => L("read 10개 중 1개에는 A가 6개 남아 있다. 이 read를 빼면 A의 비율이 10%이던 자리들은 0%로 내려간다. 여러 read에서 A로 읽힌 5번째 자리는 9개 중 4개, 44%로 남는다.", "One of ten reads keeps six A bases. Without it, the sites with an A fraction of 10% fall to 0%. Site 5, read as A in several reads, remains at 4 of 9, or 44%."),
+    alt: ({L}) => L("read 10개 중 1개에는 A가 6개 남아 있다. 이 read를 빼면 A의 비율이 10%이던 위치들은 0%로 내려간다. 여러 read에서 A로 읽힌 5번째 위치는 9개 중 4개, 44%로 남는다.", "One of ten reads keeps six A bases. Without it, the sites with an A fraction of 10% fall to 0%. Site 5, read as A in several reads, remains at 4 of 9, or 44%."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)
@@ -76,7 +76,7 @@
       c.fillStyle='#e9eeee'; c.fillRect(0,0,722,1200)
       const sp=narrow?30:56, x0=narrow?52:160, x=i=>x0+sp*i, y=r=>66+20*r, cx=narrow?308:632
       card(5,5,narrow?340:712,332)
-      label(L('참조 서열이 A인 자리','Sites with A in the reference'),narrow?37:145,25,13,teal,'left')
+      label(L('참조 서열이 A인 위치','Sites with A in the reference'),narrow?37:145,25,13,teal,'left')
       label(L('남은 A','A left'),cx,25,13,teal)
       for(let i=0;i<8;i++)label(String(i+1),x(i),45,12,gray)
       const out=p(14,16.5), pct=v=>Math.round(100*v)+'%'

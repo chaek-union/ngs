@@ -6,7 +6,7 @@
 <title>비드 19개를 회수한 웰에 처음 들어 있던 세포 수</title>
 </head>
 <body>
-<noscript><img src="ch07-well-retrieval.png" width="100%" alt="회수하지 못한 비드의 자리에 세포가 하나였으면 다른 웰에는 21개, 둘이었으면 20개가 있었다."></noscript>
+<noscript><img src="ch07-well-retrieval.png" width="100%" alt="회수하지 못한 비드의 위치에 세포가 하나였으면 다른 웰에는 21개, 둘이었으면 20개가 있었다."></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -17,7 +17,7 @@
     [5,"세포가 터지면서 나온 RNA가 비드에 붙는다. 이제 웰을 다시 찍어도 처음에 세포가 몇 개였는지 보이지 않는다."],
     [9,"두 경우 모두 비드 한 개만 웰에 남고 나머지는 튜브에 들어간다고 해 보자."],
     [14,"비드를 19개씩 회수했다. 비드가 남은 웰을 찾아보자."],
-    [18,"비드가 남은 자리에 처음 찍은 사진을 겹친다. 노란 테두리 안에 있던 세포를 세어 보자."],
+    [18,"비드가 남은 위치에 처음 찍은 사진을 겹친다. 노란 테두리 안에 있던 세포를 세어 보자."],
     [23,"(가)에서는 세포가 한 개, (나)에서는 두 개였다. 이 세포들을 처음의 22개에서 뺀다."],
     [27,"비드는 19개씩 회수했다. 비드를 꺼낸 웰에 처음 있던 세포는 (가)에서 21개, (나)에서 20개다."]
   ]
@@ -106,7 +106,7 @@
       const before=ph(18,22.4)
       let count=0
       label(b?'(나)':'(가)',startX-13,small?18:24,small?16:18,teal,750,'left')
-      const head=t<8.9?'웰 20곳에 비드 20개':t<14?'비드를 튜브로 옮기는 중':t<22.4?'비드 한 개가 남은 자리':'비드가 남은 웰에 세포 '+n+'개'
+      const head=t<8.9?'웰 20곳에 비드 20개':t<14?'비드를 튜브로 옮기는 중':t<22.4?'비드 한 개가 남은 위치':'비드가 남은 웰에 세포 '+n+'개'
       label(head,small?53:57,small?18:24,small?14:16,ink,650,'left')
       // A scan reveals the earlier cell mask. The cells do not return to the wells.
       function contents(k,r,cells,hasBead,active){

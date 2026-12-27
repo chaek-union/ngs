@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>어댑터 자리에서 나뉜 HiFi read</title>
+<title>어댑터 위치에서 나뉜 HiFi read</title>
 </head>
 <body>
-<noscript><img src="ch17-skera.png" alt="어댑터 자리에서 나뉜 HiFi read" style="width:100%"></noscript>
+<noscript><img src="ch17-skera.png" alt="어댑터 위치에서 나뉜 HiFi read" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
@@ -15,14 +15,14 @@
     [0,"HiFi read 한 줄에 cDNA 8개가 이어져 있다.","One HiFi read holds eight cDNAs in a row."],
     [3,"read를 따라가며 정해진 서열의 어댑터를 차례로 찾는다.","Moving along the read, the program looks for the known adapter sequences."],
     [13,"A부터 Q까지 9개가 정해진 순서대로 나왔다.","All nine, from A to Q, appear in the expected order."],
-    [15,"어댑터 자리에서 자르면 S-read 8개가 된다.","Cutting at the adapters gives eight S-reads."],
+    [15,"어댑터 위치에서 자르면 S-read 8개가 된다.","Cutting at the adapters gives eight S-reads."],
     [22,"S-read의 양 끝에는 cDNA를 만들 때 붙인 프라이머 서열이 남아 있다.","Each S-read still has the primer sequences added when the cDNA was made."]
   ]
   conceptAnimation({
     seconds: 26,
     size: ({narrow}) => narrow ? [350, 328] : [722, 336],
     setup() {},
-    alt: ({L}) => L("HiFi read에서 어댑터 9개를 순서대로 찾아 그 자리에서 자르면 S-read 8개가 된다. S-read마다 양 끝에 프라이머 서열이 남아 있다.", "Finding nine adapters in order and cutting there turns one HiFi read into eight S-reads. Each keeps primer sequences at both ends."),
+    alt: ({L}) => L("HiFi read에서 어댑터 9개를 순서대로 찾아 그 위치에서 자르면 S-read 8개가 된다. S-read마다 양 끝에 프라이머 서열이 남아 있다.", "Finding nine adapters in order and cutting there turns one HiFi read into eight S-reads. Each keeps primer sequences at both ends."),
     caption(t, {L}) {
       const [, ko, en] = cues.filter(([start]) => start <= t).pop()
       return L(ko, en)

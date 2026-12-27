@@ -13,11 +13,11 @@
   const {phase,mix,clamp} = motion
   const cues = [
   [
-    "첫째 자리의 염기가 A 또는 G이고 둘째 자리의 서열은 같다고 하자.",
+    "첫째 위치의 염기가 A 또는 G이고 둘째 위치의 서열은 같다고 하자.",
     "Suppose the first site contains either A or G and the second site is identical in both versions."
   ],
   [
-    "첫째 자리만 포함한 짧은 조각끼리 먼저 비교해 보자.",
+    "첫째 위치만 포함한 짧은 조각끼리 먼저 비교해 보자.",
     "First compare the short fragments. Both contain only the first site."
   ],
   [
@@ -25,7 +25,7 @@
     "Suppose both short fragments yield little reporter RNA."
   ],
   [
-    "긴 조각에는 둘째 자리도 들어 있다. 이때는 A가 있는 쪽에서 RNA가 더 많이 만들어진다.",
+    "긴 조각에는 둘째 위치도 들어 있다. 이때는 A가 있는 쪽에서 RNA가 더 많이 만들어진다.",
     "The long fragments also include the second site. Here the fragment with A yields more RNA."
   ],
   [
@@ -85,8 +85,8 @@
       for(let j=0;j<2;j++){
         panel(j,j?L('긴 조각','Long fragments'):t<6?L('후보 DNA','Candidate DNA'):L('짧은 조각','Short fragments'),()=>{
           const shorten=j?0:k(4,8),end=mix(194,118,shorten)
-          txt(L('첫째 자리','Site 1'),74,68,13,teal)
-          at(0,0,1-shorten,()=>txt(L('둘째 자리','Site 2'),165,68,13,teal))
+          txt(L('첫째 위치','Site 1'),74,68,13,teal)
+          at(0,0,1-shorten,()=>txt(L('둘째 위치','Site 2'),165,68,13,teal))
           txt(L('리포터 RNA','Reporter RNA'),266,68,13,teal)
           line(211,59,211,228,pale,1.2)
           for(let row=0;row<2;row++){

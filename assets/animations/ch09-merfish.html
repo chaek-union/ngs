@@ -17,13 +17,13 @@
     [7,"두 번째부터 네 번째 사진에는 같은 위치에 형광이 보이지 않아 0을 기록한다.","At this position, the next three images show no signal. Each gives 0."],
     [15,"네 번의 기록을 합치면 1000이다. 두 후보가 이 기록과 몇 비트씩 다른지 센다.","The four records form 1000. Count the positions that disagree with each candidate."],
     [20,"1100까지 해밍 거리는 1이고 0011까지는 3이다.","The Hamming distance to 1100 is one. The distance to 0011 is three."],
-    [24,"오류가 한 자리에서만 생겼다면 첫 표적에 해당한다. 두 번째 신호를 놓친 셈이다.","With only one error, this is the first target with a missed second signal."]
+    [24,"오류가 한 위치에서만 생겼다면 첫 표적에 해당한다. 두 번째 신호를 놓친 셈이다.","With only one error, this is the first target with a missed second signal."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("같은 좌표를 네 번 촬영해 첫 영상에만 빛이 찍혔다면 관측 바코드는 1000이다. 1100과는 두 번째 자리만 다르고 0011과는 첫째, 셋째, 넷째 자리가 다르다. 오류가 한 자리에서만 생겼다고 가정하면 원래 바코드는 1100이다.", "Suppose two RNA targets carry codes 1100 and 0011. Four images sample the same position. The first image shows a signal, recorded as 1. At this position, the next three images show no signal. Each gives 0. The four records form 1000. Count the positions that disagree with each candidate. The Hamming distance to 1100 is one. The distance to 0011 is three. With only one error, this is the first target with a missed second signal."),
+    alt: ({L}) => L("같은 좌표를 네 번 촬영해 첫 영상에만 빛이 찍혔다면 관측 바코드는 1000이다. 1100과는 두 번째 위치만 다르고 0011과는 첫째, 셋째, 넷째 위치가 다르다. 오류가 한 위치에서만 생겼다고 가정하면 원래 바코드는 1100이다.", "Suppose two RNA targets carry codes 1100 and 0011. Four images sample the same position. The first image shows a signal, recorded as 1. At this position, the next three images show no signal. Each gives 0. The four records form 1000. Count the positions that disagree with each candidate. The Hamming distance to 1100 is one. The distance to 0011 is three. With only one error, this is the first target with a missed second signal."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

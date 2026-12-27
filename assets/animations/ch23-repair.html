@@ -11,7 +11,7 @@
 <script>
 (() => {
   const cues=[["MNase가 한 가닥만 끊었다고 하자. 3′ 끝에는 인산기가, 5′ 끝에는 수산기가 남는다.","In this example, MNase has nicked a DNA strand. The 3′ end bears a phosphate and the 5′ end bears a hydroxyl."],
-    ["인산기를 떼어 내는 효소가 3′ 끝에 작용하면 그 자리에 수산기가 남는다.","A phosphatase removes the phosphate from the 3′ end, leaving a hydroxyl."],
+    ["인산기를 떼어 내는 효소가 3′ 끝에 작용하면 그 위치에 수산기가 남는다.","A phosphatase removes the phosphate from the 3′ end, leaving a hydroxyl."],
     ["5′ 수산기에는 ATP에서 온 인산기가 붙는다. 이 인산기는 3′ 끝에서 떼어 낸 인산기와 다르다.","A kinase transfers a phosphate from ATP to the 5′ hydroxyl. It is distinct from the phosphate removed from the 3′ end."],
     ["이제 3′ 수산기와 5′ 인산기가 마주 본다. DNA 연결효소가 5′ 인산기에 AMP를 붙여 반응할 수 있게 한다.","The 3′ hydroxyl now faces the 5′ phosphate. DNA ligase activates the 5′ phosphate by attaching AMP."],
     ["3′ 수산기의 산소가 5′ 인산기의 인과 결합하면서 AMP가 떨어져 나온다.","The oxygen of the 3′ hydroxyl bonds to the phosphorus of the 5′ phosphate as AMP leaves."],
@@ -131,7 +131,7 @@
     }
     duplex(122+126*step(13,14.5),release)
     fade(1-step(12.3,13.05),()=>{
-      text(L('한 가닥이 끊긴 자리','Nick in one strand'),166,79,14,teal)
+      text(L('한 가닥이 끊긴 위치','Nick in one strand'),166,79,14,teal)
       line(166,94,166,111,teal,1.4)
       group(54,208,purple)
       text(L('처음부터 있던 인산기','Original phosphate'),79,208,14,purple,'left')

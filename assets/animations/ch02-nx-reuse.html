@@ -103,7 +103,7 @@ const paint=function paint(c,t,{narrow:n,L,font}){
 }
 conceptAnimation({
  seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
- alt:({L})=>L("칩 그림의 구멍은 같은 자리에 있다. 세척할 때마다 다음 시료의 분자가 그 자리에 들어오고 오른쪽에는 시료별로 기록이 하나씩 남는다. 첫 측정에서 센 다섯 패스는 A의 기록에만 속한다.",cues.map(c=>c[1]).join(" ")),
+ alt:({L})=>L("칩 그림의 구멍은 같은 위치에 있다. 세척할 때마다 다음 시료의 분자가 그 위치에 들어오고 오른쪽에는 시료별로 기록이 하나씩 남는다. 첫 측정에서 센 다섯 패스는 A의 기록에만 속한다.",cues.map(c=>c[1]).join(" ")),
  caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
 })
 </script></body></html>

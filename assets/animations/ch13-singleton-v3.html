@@ -195,7 +195,7 @@
           fade(end,()=>text('재판정    AG → '+(posterior>1?'AG':'AA'),mid,315,N?14:16,posterior>1?teal:violet,730))
         })
       }
-      fade(1-ph(3.6,4.2),()=>text('같은 자리에서 읽은 A와 G',C,223,N?14:16,gray,620))
+      fade(1-ph(3.6,4.2),()=>text('같은 위치에서 읽은 A와 G',C,223,N?14:16,gray,620))
       fade(showPrior,()=>{
         const math=showData<.5?'AG 대 AA의 사전 오즈     2q / (1 − q)':
           'AG 대 AA의 사전 오즈  ×  우도 비  =  사후 오즈'

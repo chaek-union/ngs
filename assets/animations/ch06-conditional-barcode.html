@@ -77,9 +77,9 @@
    const n=[900,100],rates=[.01,.03],cnt=n.map((v,i)=>Math.round(v*rates[i])),total=cnt[0]+cnt[1]
    const vals=['GA','AG'],colors=[teal,violet],a=M+D*.16,b=M+D*.55,step=N?21:26
    const column=M+D*.325
-   txt(L('실제 끝 두 자리','True suffix'),M+D*.135,69,12,gray,'center',D*.29)
+   txt(L('실제 끝 두 위치','True suffix'),M+D*.135,69,12,gray,'center',D*.29)
    txt(L('전체','Reads'),column,69,12,gray,'center',D*.13)
-   txt(L('잘못 읽은 자리','Error'),b,69,12,gray,'center',D*.295)
+   txt(L('잘못 읽은 위치','Error'),b,69,12,gray,'center',D*.295)
    txt(L('GG로 읽힌 비율','Fraction read as GG'),M+D*.85,69,12,gray,'center',D*.3)
    for(let i=0;i<2;i++){
     const y=104+52*i,col=colors[i],at=6+6*i,k=ph(at,at+2.5)
@@ -109,7 +109,7 @@
     bracket(split+2,R-6,244,L('나 '+cnt[1]+'건',cnt[1]+' from B'),1,violet)
    })
    fade(ph(24,26),()=>stroke(M+5,273,R-5,273,ink,1.3))
-   foot(t<6?L('첫 14염기는 같고 끝 두 자리만 다르다','The first 14 bases match'):
+   foot(t<6?L('첫 14염기는 같고 끝 두 위치만 다르다','The first 14 bases match'):
     t<12?L('가에서 GG로 읽힌 비율','Fraction of A read as GG'):
     t<18?L('나에서 GG로 읽힌 비율','Fraction of B read as GG'):
     t<24?L('GG로 읽힌 기록만 모은다','Group all the GG reads'):
@@ -117,6 +117,6 @@
    g.restore()
   }
  })
-})(["같은 아홉 건과 서로 다른 두 분모","Two denominators for nine reads"], [[0,"실제 바코드가 ‘가’인 기록이 900건, ‘나’인 기록이 100건이라고 하자. 두 바코드는 끝의 두 자리에서만 다르다.","There are 900 reads from one barcode and 100 from another. Only the last two bases differ."],[6,"‘가’의 끝 두 자리는 GA다. 마지막 A를 잘못 읽어 900건 중 9건이 GG로 남았다.","In 9 of 900 reads from GA, an error at the last base produced GG."],[12,"‘나’의 끝 두 자리는 AG다. 여기서는 끝에서 두 번째 자리를 잘못 읽어 100건 중 3건이 GG로 남았다.","In 3 of 100 reads from AG, an error at the penultimate base produced GG."],[18,"GG로 읽힌 기록만 모으면 ‘가’에서 온 아홉 건과 ‘나’에서 온 세 건이 남는다.","Among the GG reads, nine came from GA and three from AG."],[24,"‘가’에서 나온 900건 중 9건을 GG로 읽었으므로 1%다. GG로 읽은 12건 중 ‘가’에서 온 9건은 75%다.","Of all GA reads, 1% gave GG. Of all reads observed as GG, 75% came from GA."]])
+})(["같은 아홉 건과 서로 다른 두 분모","Two denominators for nine reads"], [[0,"실제 바코드가 ‘가’인 기록이 900건, ‘나’인 기록이 100건이라고 하자. 두 바코드는 끝의 두 위치에서만 다르다.","There are 900 reads from one barcode and 100 from another. Only the last two bases differ."],[6,"‘가’의 끝 두 위치는 GA다. 마지막 A를 잘못 읽어 900건 중 9건이 GG로 남았다.","In 9 of 900 reads from GA, an error at the last base produced GG."],[12,"‘나’의 끝 두 위치는 AG다. 여기서는 끝에서 두 번째 위치를 잘못 읽어 100건 중 3건이 GG로 남았다.","In 3 of 100 reads from AG, an error at the penultimate base produced GG."],[18,"GG로 읽힌 기록만 모으면 ‘가’에서 온 아홉 건과 ‘나’에서 온 세 건이 남는다.","Among the GG reads, nine came from GA and three from AG."],[24,"‘가’에서 나온 900건 중 9건을 GG로 읽었으므로 1%다. GG로 읽은 12건 중 ‘가’에서 온 9건은 75%다.","Of all GA reads, 1% gave GG. Of all reads observed as GG, 75% came from GA."]])
 </script>
 </body></html>

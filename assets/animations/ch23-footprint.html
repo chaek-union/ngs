@@ -10,8 +10,8 @@
 <script src="player.js"></script>
 <script>
 (() => {
-  const cues=[["같은 서열의 DNA 한 가닥을 DNase I으로 자른다고 해 보자. 단백질이 가운데를 가리면 그 자리는 잘리지 않는다.","Suppose DNase I cuts one strand of the same DNA sequence. In this example, a bound protein blocks a cut in the middle."],
-    ["이번에는 다른 분자의 왼쪽을 보자. 단백질이 가리지 않은 자리는 두 조건에서 모두 잘릴 수 있다.","Now consider another copy of the DNA. At exposed positions on either side, a cut is possible under both conditions."],
+  const cues=[["같은 서열의 DNA 한 가닥을 DNase I으로 자른다고 해 보자. 단백질이 가운데를 가리면 그 위치는 잘리지 않는다.","Suppose DNase I cuts one strand of the same DNA sequence. In this example, a bound protein blocks a cut in the middle."],
+    ["이번에는 다른 분자의 왼쪽을 보자. 단백질이 가리지 않은 위치는 두 조건에서 모두 잘릴 수 있다.","Now consider another copy of the DNA. At exposed positions on either side, a cut is possible under both conditions."],
     ["단백질을 넣어도 모든 DNA 분자에 결합하지는 않는다. 결합하지 않은 분자에서는 가운데도 잘릴 수 있다.","Even when the protein is present, some copies remain unbound. Their centers can still be cut."],
     ["위치마다 DNA 네 분자를 살핀다. 단백질을 넣은 쪽에서는 네 분자 중 세 분자에 단백질이 붙는다고 하자.","In this simulation each position is tested four times. Suppose three of every four copies in the second group are bound."],
     ["양옆에서는 네 번씩 잘렸다. 단백질을 넣은 쪽은 가운데에서 한 번씩만 잘렸다.","As cuts accumulate, counts on the flanks are similar. Fewer cuts occur in the center when the protein is present."],
@@ -151,7 +151,7 @@
           label('DNase I',xx+(xx<166?27:-27),Math.min(66,y-15),12,'#3f5d86',xx<166?'left':'right')
         },at(a-3,a-2.6)-at(a+0.45,a+1.29))
         local(0,0,()=>{
-          label(blocked?L('가려진 자리','Site covered'):L('절단','Cut'),blocked?166:xx<166?xx+37:xx-37,160,13,blocked?proteinColor:cutColor)
+          label(blocked?L('가려진 위치','Site covered'):L('절단','Cut'),blocked?166:xx<166?xx+37:xx-37,160,13,blocked?proteinColor:cutColor)
         },at(a-0.26,a+0.15)-at(a+0.9,a+1.55))
         local(0,0,()=>{
           label(i?L('단백질이 결합한 분자','Bound copy'):L('단백질이 없는 분자','Unbound copy'),166,66,13,gray)
@@ -186,7 +186,7 @@
           const center=tally.slice(start,end)
           const uniform=center.every(v=>v===center[0])
           if(uniform){
-            const field=L('자리마다 '+center[0]+'회',center[0]+' per site')
+            const field=L('위치마다 '+center[0]+'회',center[0]+' per site')
             label(i?L('풋프린트','Footprint')+'   '+field:field,166,281,13,proteinColor)
           }
         },at(24,25))

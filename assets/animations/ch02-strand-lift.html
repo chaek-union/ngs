@@ -90,7 +90,7 @@ const paint=function paint(c,t,{narrow:n,L,font}){
 }
 conceptAnimation({
  seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
- alt:({L})=>L("아래쪽 주형의 TGAC는 그대로다. 위로 밀려난 ACTG와 그 자리에 새로 생긴 ACTG는 같은 긴 합성 가닥의 서로 다른 부분이다. 밀려난 네 염기 사이의 골격도 이어져 있다.",cues.map(c=>c[1]).join(" ")),
+ alt:({L})=>L("아래쪽 주형의 TGAC는 그대로다. 위로 밀려난 ACTG와 그 위치에 새로 생긴 ACTG는 같은 긴 합성 가닥의 서로 다른 부분이다. 밀려난 네 염기 사이의 골격도 이어져 있다.",cues.map(c=>c[1]).join(" ")),
  caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
 })
 </script></body></html>

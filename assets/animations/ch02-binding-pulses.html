@@ -96,7 +96,7 @@ const paint=function paint(c,t,{narrow:n,L,font}){
 }
 conceptAnimation({
  seconds:28, size:({narrow})=>[narrow?350:722,324], setup(){}, paint,
- alt:({L})=>L("두 줄 모두 A에 해당하는 펄스가 두 번 보인다. 위에서는 두 자리를 지나며 A 두 개가 들어갔다. 아래에서는 첫 dATP가 반응 전에 떠나 두 번째 dATP만 첫 T 맞은편에 남았다.",cues.map(c=>c[1]).join(" ")),
+ alt:({L})=>L("두 줄 모두 A에 해당하는 펄스가 두 번 보인다. 위에서는 두 위치를 지나며 A 두 개가 들어갔다. 아래에서는 첫 dATP가 반응 전에 떠나 두 번째 dATP만 첫 T 맞은편에 남았다.",cues.map(c=>c[1]).join(" ")),
  caption:(t,{L})=>L(...cues[Math.min(4,Math.floor(t/6))])
 })
 </script></body></html>

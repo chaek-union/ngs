@@ -6,17 +6,17 @@
 <title>이웃 단백질에 따라 달라지는 MNase의 도달 범위</title>
 </head>
 <body>
-<noscript><img src="ch23-reach.png" alt="두 경우 모두 같은 Fab 끝이 단백질 P에 붙어 있다. 경첩과 연결 부위가 움직일 때 MNase가 드러난 DNA의 여러 곳에 닿는다. 붉은 표시 하나는 MNase와 DNA의 접촉 한 번을 뜻한다. 이웃 단백질이 DNA의 일부를 덮으면 가려지지 않은 자리에만 붉은 표시가 남는다." style="width:100%"></noscript>
+<noscript><img src="ch23-reach.png" alt="두 경우 모두 같은 Fab 끝이 단백질 P에 붙어 있다. 경첩과 연결 부위가 움직일 때 MNase가 드러난 DNA의 여러 곳에 닿는다. 붉은 표시 하나는 MNase와 DNA의 접촉 한 번을 뜻한다. 이웃 단백질이 DNA의 일부를 덮으면 가려지지 않은 위치에만 붉은 표시가 남는다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
 const cues=[
- ["두 경우 모두 항체의 한쪽 팔이 P의 같은 자리에 붙어 있다고 하자. 한쪽에서는 이웃 단백질이 DNA의 일부를 덮고 있다.","Suppose an antibody arm binds the same site on P in both cases. A second protein covers part of the DNA in one case."],
+ ["두 경우 모두 항체의 한쪽 팔이 P의 같은 위치에 붙어 있다고 하자. 한쪽에서는 이웃 단백질이 DNA의 일부를 덮고 있다.","Suppose an antibody arm binds the same site on P in both cases. A second protein covers part of the DNA in one case."],
  ["항체의 경첩이 휘면 Fc와 거기 붙은 단백질 A가 함께 움직인다.","When the antibody hinge bends, Fc and the protein A domain bound to it move together."],
  ["단백질 A와 MNase를 잇는 부분도 휜다. MNase가 DNA에 닿을 때마다 그 아래에 붉은 표시가 하나씩 남는다.","The linker between protein A and MNase can also bend. Each mark records where MNase touched the DNA."],
- ["가까운 DNA를 이웃 단백질이 덮으면 MNase가 그 자리에 닿기 어렵다.","A neighboring protein shields part of the DNA from MNase."],
- ["P가 같은 자리에 있어도 MNase가 자주 닿는 곳은 주변 단백질의 배치에 따라 달라질 수 있다.","Even when P stays in place, nearby proteins can change which sites MNase reaches most often."],
- ["잘린 자리에서 몇 염기 떨어진 곳에 P가 붙었는지, 항체의 길이만으로는 알 수 없다.","A fixed distance from a cut cannot locate the binding site of P."]
+ ["가까운 DNA를 이웃 단백질이 덮으면 MNase가 그 위치에 닿기 어렵다.","A neighboring protein shields part of the DNA from MNase."],
+ ["P가 같은 위치에 있어도 MNase가 자주 닿는 곳은 주변 단백질의 배치에 따라 달라질 수 있다.","Even when P stays in place, nearby proteins can change which sites MNase reaches most often."],
+ ["잘린 위치에서 몇 염기 떨어진 곳에 P가 붙었는지, 항체의 길이만으로는 알 수 없다.","A fixed distance from a cut cannot locate the binding site of P."]
 ]
 const panel=350
 
@@ -222,7 +222,7 @@ function stage(p,time,{narrow,L,font}){
 }
 conceptAnimation({seconds:30, size:({narrow})=>narrow?[350,2*panel+32]:[722,panel+28], setup(){}, paint:stage,
  caption:(t,{L})=>L(...cues[Math.min(5,Math.floor(t/5))]),
- alt:({L})=>L(...["두 경우 모두 같은 Fab 끝이 단백질 P에 붙어 있다. 경첩과 연결 부위가 움직일 때 MNase가 드러난 DNA의 여러 곳에 닿는다. 붉은 표시 하나는 MNase와 DNA의 접촉 한 번을 뜻한다. 이웃 단백질이 DNA의 일부를 덮으면 가려지지 않은 자리에만 붉은 표시가 남는다.","An IgG arm stays bound to P in both models. As the hinge and linker flex, MNase touches more than one site. A neighboring protein shields one stretch and changes the distribution of contacts."])})
+ alt:({L})=>L(...["두 경우 모두 같은 Fab 끝이 단백질 P에 붙어 있다. 경첩과 연결 부위가 움직일 때 MNase가 드러난 DNA의 여러 곳에 닿는다. 붉은 표시 하나는 MNase와 DNA의 접촉 한 번을 뜻한다. 이웃 단백질이 DNA의 일부를 덮으면 가려지지 않은 위치에만 붉은 표시가 남는다.","An IgG arm stays bound to P in both models. As the hinge and linker flex, MNase touches more than one site. A neighboring protein shields one stretch and changes the distribution of contacts."])})
 })()
 </script>
 </body>

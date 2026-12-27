@@ -6,16 +6,16 @@
 <title>같은 m⁶A를 포함한 조각들이 겹쳐 만든 피크</title>
 </head>
 <body>
-<noscript><img src="ch20-fragments.png" alt="m⁶A 하나를 포함한 조각들이 겹치면 그 자리가 가장 높고 양옆으로 갈수록 낮아진다. 조각이 100 nt이면 폭은 199 nt다. 200 nt이면 399 nt로 넓어진다." style="width:100%"></noscript>
+<noscript><img src="ch20-fragments.png" alt="m⁶A 하나를 포함한 조각들이 겹치면 그 위치가 가장 높고 양옆으로 갈수록 낮아진다. 조각이 100 nt이면 폭은 199 nt다. 200 nt이면 399 nt로 넓어진다." style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script>
 (() => {
 const cues=[
  [0, "여러 RNA 분자를 조각냈다. 이 가운데 m⁶A를 포함한 조각만 항체로 회수한다.", "Many RNA molecules are cut. The antibody recovers only fragments that contain the m⁶A."],
  [4, "조각마다 시작 위치는 다르지만 모두 같은 m⁶A를 덮는다.", "The fragments start at different positions, yet all of them cover the same m⁶A."],
- [10, "조각이 겹친 수를 자리마다 세면 m⁶A에서 가장 높고 양옆으로 갈수록 낮아진다.", "Counting overlaps at each position gives a profile that is highest at the m⁶A."],
+ [10, "조각이 겹친 수를 위치마다 세면 m⁶A에서 가장 높고 양옆으로 갈수록 낮아진다.", "Counting overlaps at each position gives a profile that is highest at the m⁶A."],
  [15, "이번에는 조각의 길이가 200 nt다.", "Now the fragments are 200 nt long."],
- [25, "m⁶A의 자리는 같지만 피크의 폭은 199 nt에서 399 nt로 넓어진다.", "The m⁶A has not moved, but the peak widens from 199 to 399 nt."],
+ [25, "m⁶A의 위치는 같지만 피크의 폭은 199 nt에서 399 nt로 넓어진다.", "The m⁶A has not moved, but the peak widens from 199 to 399 nt."],
 ]
 function stage(p,time,{narrow,L,font}){
  const {clamp,phase,mix}=motion
@@ -64,7 +64,7 @@ function stage(p,time,{narrow,L,font}){
 conceptAnimation({
  seconds:30, size:({narrow})=>narrow?[350,552]:[722,284], setup(){}, paint:stage,
  caption:(time,{L})=>{const [,ko,en]=cues.filter(([s])=>s<=time).pop();return L(ko,en)},
- alt:({L})=>L("m⁶A 하나를 포함한 조각들이 겹치면 그 자리가 가장 높고 양옆으로 갈수록 낮아진다. 조각이 100 nt이면 폭은 199 nt다. 200 nt이면 399 nt로 넓어진다.","Overlapping fragments that share one m⁶A form a profile that is highest at that site. The base is 199 nt wide with 100-nt fragments and 399 nt wide with 200-nt fragments.")
+ alt:({L})=>L("m⁶A 하나를 포함한 조각들이 겹치면 그 위치가 가장 높고 양옆으로 갈수록 낮아진다. 조각이 100 nt이면 폭은 199 nt다. 200 nt이면 399 nt로 넓어진다.","Overlapping fragments that share one m⁶A form a profile that is highest at that site. The base is 199 nt wide with 100-nt fragments and 399 nt wide with 200-nt fragments.")
 })
 })()
 </script>

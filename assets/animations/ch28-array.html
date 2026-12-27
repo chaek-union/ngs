@@ -14,15 +14,15 @@
   const cues = [
     [0, "형광 표지를 단 압타머에 TTAC라는 서열이 있다. 이 네 염기가 탐침의 어느 부분에 붙을까?", "Suppose an aptamer contains TTAC. A probe on the microarray can pair with this segment."],
     [5, "압타머를 5′에서 3′ 방향으로 읽으면 TTAC다. 맞은편 탐침을 3′에서 5′ 방향으로 읽으면 AATG다.", "Read from 3′ to 5′, the probe segment opposite TTAC is AATG."],
-    [10, "염기끼리 짝을 지으면 압타머에 달린 형광 표지도 탐침 자리에 남는다. 실제로는 염기 4개보다 긴 구간이 결합한다.", "The labeled aptamer binds to the probe. The actual binding region spans more than four bases."],
-    [16, "같은 탐침이 한 자리에 여러 개 있다. 압타머가 더 붙을 때마다 그 자리에 형광 표지가 하나씩 늘어난다.", "Each spot holds many copies of one probe. As more aptamers bind, more fluorescent labels collect there."],
-    [22, "가운데 자리가 밝아졌다. 여기에 어떤 탐침을 붙여 두었는지 알면 어느 압타머의 형광을 재고 있는지 알 수 있다.", "The instrument measures fluorescence at that spot. The position of the probe identifies the aptamer."]
+    [10, "염기끼리 짝을 지으면 압타머에 달린 형광 표지도 탐침 위치에 남는다. 실제로는 염기 4개보다 긴 구간이 결합한다.", "The labeled aptamer binds to the probe. The actual binding region spans more than four bases."],
+    [16, "같은 탐침이 한 위치에 여러 개 있다. 압타머가 더 붙을 때마다 그 위치에 형광 표지가 하나씩 늘어난다.", "Each spot holds many copies of one probe. As more aptamers bind, more fluorescent labels collect there."],
+    [22, "가운데 위치가 밝아졌다. 여기에 어떤 탐침을 붙여 두었는지 알면 어느 압타머의 형광을 재고 있는지 알 수 있다.", "The instrument measures fluorescence at that spot. The position of the probe identifies the aptamer."]
   ]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],
     setup() {},
-    alt: ({L}) => L("탐침의 위치를 알면 밝은 자리가 어느 압타머에 해당하는지 찾을 수 있다. 한 자리에는 같은 탐침이 여러 개 있어 그 자리에 모인 형광을 함께 측정한다. SomaScan에서는 이 세기를 상대 형광 단위(relative fluorescence unit, RFU)로 나타낸다.", cues.map(cue => cue[2]).join(" ")),
+    alt: ({L}) => L("탐침의 위치를 알면 밝은 곳이 어느 압타머에 해당하는지 찾을 수 있다. 한 위치에는 같은 탐침이 여러 개 있어 그 위치에 모인 형광을 함께 측정한다. SomaScan에서는 이 세기를 상대 형광 단위(relative fluorescence unit, RFU)로 나타낸다.", cues.map(cue => cue[2]).join(" ")),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)

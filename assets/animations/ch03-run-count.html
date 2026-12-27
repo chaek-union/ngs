@@ -114,7 +114,7 @@
           line(x0,sy+11,x0,sy+16,col,1.6);line(x0,sy+16,x1,sy+16,col,1.6);line(x1,sy+11,x1,sy+16,col,1.6)
           text('AAA',(x0+x1)/2,sy+29,U,col)
         }
-        text(now===ticks?L(count+'자리 × '+dwell+'회 = '+ticks+'회',count+' positions × '+dwell+' samples = '+ticks):
+        text(now===ticks?L(count+'개 위치 × '+dwell+'회 = '+ticks+'회',count+' positions × '+dwell+' samples = '+ticks):
           L('전류 측정  '+Math.floor(now+.5)+'회','Samples  '+Math.floor(now+.5)),M,y+164,U+2,ink,750)
       }
 

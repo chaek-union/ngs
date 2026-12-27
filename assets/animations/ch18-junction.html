@@ -11,7 +11,7 @@
   const name = ["길이가 10개 염기인 엑손이 정렬에서 사라지는 계산","How a 10-base exon drops out of an alignment"]
   const cues = [
     [0, "두 인트론 사이에 길이가 10개 염기인 엑손이 있다고 하자. read에는 이 엑손의 염기 10개가 들어 있다.", "Suppose a 10-base exon lies between two introns. The read contains its ten bases."],
-    [7, "엑손의 제자리에 놓으면 염기 10개가 맞아 10점을 얻고 인트론이 하나 늘어 32점이 깎인다.", "Placed in the exon, the ten bases earn 10 points, but one extra intron costs 32."],
+    [7, "엑손의 원래 위치에 놓으면 염기 10개가 맞아 10점을 얻고 인트론이 하나 늘어 32점이 깎인다.", "Placed in the exon, the ten bases earn 10 points, but one extra intron costs 32."],
     [15, "엑손을 건너뛰면 염기 10개는 read에 끼어든 것으로 처리되어 12점이 깎인다.", "If the exon is skipped, the ten bases are treated as an insertion that costs 12."],
     [22, "손해가 작은 쪽은 엑손을 건너뛴 정렬이다. 실제로 있던 엑손이 결과에서 사라진다.", "Skipping loses fewer points, so an exon that really exists disappears from the result."]
   ]
@@ -69,7 +69,7 @@
         exon(a,y,e,teal); exon(b-e,y,e,blue)
       })
       const y1=172, y2=N?262:262
-      row(y1,p(7,8.5),L('제자리에 놓은 정렬','Placed in the exon'),false)
+      row(y1,p(7,8.5),L('원래 위치에 놓은 정렬','Placed in the exon'),false)
       fade(p(8,9.5),()=>{
         const v=p(8,10); small(mx,mix(y1-40,y1,v))
         path([[a+e,y1],[mx-2,y1]],grey,1.8,[4,4]); path([[mx+mw+2,y1],[b-e,y1]],grey,1.8,[4,4])
@@ -86,7 +86,7 @@
       fade(p(18.5,20),()=>text(L('−(2 + 10)  =  −12점','−(2 + 10)  =  −12'),b,y2-29,13,coral,'right',700))
       fade(p(21.5,23),()=>{
         const y=N?326:326, q=(b-a-(N?86:120))/24, x=a+(N?86:120)
-        text(L('제자리','In place'),a,y-3,11,ink,'left'); rect(x,y-9,22*q*p(22,24),11,line,3); fade(p(24,25),()=>text('−22',x+22*q-8,y-3.5,11,ink,'right'))
+        text(L('원래 위치','In place'),a,y-3,11,ink,'left'); rect(x,y-9,22*q*p(22,24),11,line,3); fade(p(24,25),()=>text('−22',x+22*q-8,y-3.5,11,ink,'right'))
         text(L('건너뜀','Skipped'),a,y+18,11,coral,'left'); rect(x,y+12,12*q*p(22,24),11,coral,3); fade(p(24,25),()=>text('−12',x+12*q-8,y+17.5,11,white,'right'))
       })
       g.restore()

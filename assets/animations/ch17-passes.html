@@ -64,7 +64,7 @@
           const px=x+w*(forward?f:1-f), py=forward?yb-h/2:yb+h/2
           c.beginPath(); c.arc(px,py,narrow?6:8,0,2*Math.PI); c.fillStyle=gold; c.fill(); c.strokeStyle='#8a6200'; c.lineWidth=1.3; c.stroke()
         }
-        // 지나간 자리마다 한 줄
+        // 지나간 위치마다 한 줄
         for(let k=0;k<Math.ceil(passes-1e-6);k++){
           const done=Math.min(1,passes-k), back=k%2===1
           for(let i=0;i<n;i++){

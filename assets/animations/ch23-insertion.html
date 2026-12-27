@@ -13,7 +13,7 @@
  const {phase,mix}=motion
  const cues=[
  ["길이가 40 bp인 DNA 조각이 참조의 101번부터 140번까지 이어진다고 하자. 양쪽에서 30개씩 읽으면 두 정렬 모두 30M이다.","Suppose a 40 bp fragment spans reference positions 101 to 140. Reading 30 bases at each end gives 30M for both reads."],
- ["길이가 같은 다른 조각에는 120번과 121번 사이에 A와 G가 끼어 있다고 하자. 참조에서 이 두 염기에 해당하는 자리는 없다.","Consider a second fragment of the same length with A and G inserted between positions 120 and 121. Neither base has a reference position."],
+ ["길이가 같은 다른 조각에는 120번과 121번 사이에 A와 G가 끼어 있다고 하자. 참조에서 이 두 염기에 해당하는 위치는 없다.","Consider a second fragment of the same length with A and G inserted between positions 120 and 121. Neither base has a reference position."],
  ["R1은 101번부터 120번까지 20개 염기와 삽입된 2개를 읽는다. 나머지 8개를 읽으면 128번에 닿는다.","R1 covers 20 bases from 101 to 120 and both inserted bases. Its last eight bases take it to position 128."],
  ["R2는 138번에서 왼쪽으로 읽는다. 18개를 읽은 뒤 삽입된 두 염기의 맞은편에서 C와 T를 차례로 읽는다.","R2 starts at 138 and reads to the left. After 18 bases it reads C and then T on the strand opposite the inserted bases."],
  ["R2의 CIGAR를 적을 때는 왼쪽의 111번부터 센다. 삽입 앞에 10개, 뒤에 18개가 있어 10M2I18M이다.","The CIGAR for R2 starts at the leftmost position, 111. Ten bases precede the insertion and 18 follow it, giving 10M2I18M."],

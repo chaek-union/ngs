@@ -11,7 +11,7 @@
 <script>
 (() => {
   const {phase, clamp, mix} = motion
-  const cues = [[0, "두 변이 사이의 거리는 8 kb다.", "Two sites lie 8 kb apart."], [5, "A를 읽은 뒤에도 같은 DNA를 계속 읽는다.", "Reading continues on the same molecule beyond A."], [10, "12 kb를 읽는 동안 두 번째 변이인 G도 나왔다.", "The same read reaches G."], [15, "두 분자에서 6 kb씩 읽으면 A와 G가 서로 다른 줄에 놓인다.", "Now each 6 kb read reports one site."], [20, "A와 G가 한 분자에 함께 있다는 증거는 두 자리를 모두 지난 위쪽 read에 있다.", "Both cases yield 12 kb. Only the single long read directly connects A and G."]]
+  const cues = [[0, "두 변이 사이의 거리는 8 kb다.", "Two sites lie 8 kb apart."], [5, "A를 읽은 뒤에도 같은 DNA를 계속 읽는다.", "Reading continues on the same molecule beyond A."], [10, "12 kb를 읽는 동안 두 번째 변이인 G도 나왔다.", "The same read reaches G."], [15, "두 분자에서 6 kb씩 읽으면 A와 G가 서로 다른 줄에 놓인다.", "Now each 6 kb read reports one site."], [20, "A와 G가 한 분자에 함께 있다는 증거는 두 위치를 모두 지난 위쪽 read에 있다.", "Both cases yield 12 kb. Only the single long read directly connects A and G."]]
   conceptAnimation({
     seconds: 28,
     size: ({narrow}) => narrow ? [350, 511] : [722, 266],

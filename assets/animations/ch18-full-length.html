@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3′ 끝에서 출발한 read 100개가 멈춘 자리</title></head>
+<title>3′ 끝에서 출발한 read 100개가 멈춘 위치</title></head>
 <body>
-<noscript><img src="ch18-full-length.png" alt="3′ 끝에서 출발한 read 100개가 멈춘 자리" style="width:100%"></noscript>
+<noscript><img src="ch18-full-length.png" alt="3′ 끝에서 출발한 read 100개가 멈춘 위치" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const {mix,phase,clamp} = motion
-  const name = ["3′ 끝에서 출발한 read 100개가 멈춘 자리","Where 100 reads from the 3′ end stop"]
+  const name = ["3′ 끝에서 출발한 read 100개가 멈춘 위치","Where 100 reads from the 3′ end stop"]
   const cues = [
     [0, "길이가 4,000개 염기인 전사산물 100분자를 읽는다고 하자. 모든 read가 오른쪽의 3′ 끝에서 출발한다.", "Suppose 100 molecules of a 4,000-base transcript are read. Every read starts at the 3′ end on the right."],
     [5, "염기 1,000개를 무사히 지나는 비율이 80%라면 첫 1,000개를 지난 read는 80개다.", "If 80% survive each 1,000 bases, 80 reads pass the first 1,000."],
     [12, "멀어질수록 남은 read가 줄어 3,000번째 염기를 지난 read는 51개다.", "Fewer reads remain with distance. Only 51 pass base 3,000."],
-    [20, "41개만 5′ 끝에 닿는다. 이 자리의 엑손은 3′ 쪽 엑손보다 적게 관측된다.", "Only 41 reach the 5′ end, so exons there are seen less often than exons near the 3′ end."]
+    [20, "41개만 5′ 끝에 닿는다. 이 위치의 엑손은 3′ 쪽 엑손보다 적게 관측된다.", "Only 41 reach the 5′ end, so exons there are seen less often than exons near the 3′ end."]
   ]
   const ink='#26383a', teal='#2d6a6a', pale='#e9eeee', coral='#d66a54', green='#3a8e80',
     blue='#5c7eb2', ochre='#d69614', violet='#9670a8', gold='#ffcd48', line='#b5c8c7',

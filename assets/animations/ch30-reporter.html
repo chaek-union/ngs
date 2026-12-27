@@ -6,14 +6,14 @@
 <title>후보 서열과 리포터 RNA의 바코드</title>
 </head>
 <body>
-<noscript><img src="ch30-reporter.png" alt="A와 G가 다른 자리는 전사가 시작되는 곳보다 앞에 있다. 리포터 RNA에는 바코드 P와 Q가 각각 남는다." style="width:100%"></noscript>
+<noscript><img src="ch30-reporter.png" alt="A와 G가 다른 위치는 전사가 시작되는 곳보다 앞에 있다. 리포터 RNA에는 바코드 P와 Q가 각각 남는다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
   const {phase,mix,clamp} = motion
   const cues = [
   [
-    "구간 E의 한 자리에 A가 있는 DNA와 G가 있는 DNA가 있다고 하자.",
+    "구간 E의 한 위치에 A가 있는 DNA와 G가 있는 DNA가 있다고 하자.",
     "Suppose two copies of region E differ at one position, with A in one and G in the other."
   ],
   [
@@ -38,7 +38,7 @@
     size:({narrow})=>narrow?[350,608]:[722,316],
     setup(){},
     caption:(time,{L})=>L(...cues[Math.min(4,Math.floor(time/6))]),
-    alt:({L})=>L(...["A와 G가 다른 자리는 전사가 시작되는 곳보다 앞에 있다. 리포터 RNA에는 바코드 P와 Q가 각각 남는다.","The variable base lies upstream of transcription. Each reporter RNA carries its own barcode, P or Q."]),
+    alt:({L})=>L(...["A와 G가 다른 위치는 전사가 시작되는 곳보다 앞에 있다. 리포터 RNA에는 바코드 P와 Q가 각각 남는다.","The variable base lies upstream of transcription. Each reporter RNA carries its own barcode, P or Q."]),
     paint(p,t,{narrow,L,font}){
       const ink='#26383a',teal='#2d6a6a',gray='#526769',blue='#5c7eb2',mint='#3a8e80'
       const red='#d66a54',plum='#9670a8',gold='#ffcd48',pale='#dce9e8',white='#fff'

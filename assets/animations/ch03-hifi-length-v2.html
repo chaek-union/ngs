@@ -34,7 +34,7 @@
   ]
   conceptAnimation({
     seconds:34, size:({narrow})=>narrow?[350,488]:[722,495],setup(){},
-    alt:({L})=>L('팩바이오에서 총 150 kb를 합성하면 15, 30, 150 kb에서 10, 5, 1패스가 된다. 나노포어는 한 가닥의 같은 자리를 한 번 읽는다. HG002에서는 HiFi의 품질만 길이에 따라 낮아지는 경향이 있었다.',
+    alt:({L})=>L('팩바이오에서 총 150 kb를 합성하면 15, 30, 150 kb에서 10, 5, 1패스가 된다. 나노포어는 한 가닥의 같은 위치를 한 번 읽는다. HG002에서는 HiFi의 품질만 길이에 따라 낮아지는 경향이 있었다.',
       'At 150 kb of synthesis, 15, 30 and 150 kb inserts yield ten, five and one passes. A nanopore reads each site once per strand. Only HiFi showed declining quality with length in the HG002 comparison.'),
     caption(t,{L}){const a=captions.filter(v=>v[0]<=t).pop();return L(a[1],a[2])},
     paint(c,t,{L,font,narrow:N}){
@@ -140,7 +140,7 @@
       }
       sheet(margin,strip,W-2*margin,H-strip-margin)
       if(t<21){
-        label(L('같은 자리에서 읽은 염기','Bases read at the marked site'),mid,strip+23,N?14:16,ink,700)
+        label(L('같은 위치에서 읽은 염기','Bases read at the marked site'),mid,strip+23,N?14:16,ink,700)
         const sx=margin+(N?78:190), dx=N?21:(W-2*sx)/9
         for(const [i,n] of [times,onetime].entries()){
           const yy=strip+60+38*i
@@ -151,7 +151,7 @@
             else line(px-5,yy+8,px+5,yy+8,'#c5d4d6',2)
           }
         }
-        label(j===2 ? L('한 패스로는 같은 자리를 다시 볼 수 없다.','A single pass cannot revisit the site.') :
+        label(j===2 ? L('한 패스로는 같은 위치를 다시 볼 수 없다.','A single pass cannot revisit the site.') :
           L('중합효소가 두 가닥을 차례로 복사하면 T와 A가 번갈아 붙는다.','Copying opposite strands gives T and A in turn.'),mid,strip+138,N?11:14,grey)
       }else{
         label(L('관측 경향 모식도','Trends (schematic)')+'   ·   HG002 X   ·   Koren et al. 2024',mid,strip+19,N?11:14,ink,700)

@@ -2,7 +2,7 @@
 
 핵 100개에서 DNA와 RNA를 조사한 결과를 종이 2장에 적었다고 해 보자. 2장 모두 1줄에 핵 1개씩 기록했다. 첫 장에는 효소 Tn5가 DNA를 자른 위치를, 둘째 장에는 RNA를 검출한 유전자의 이름을 적었다. DNA 구간 E 안에 절단점이 있는 핵에 동그라미를 쳤더니 50개였다. 다른 종이에서 유전자 X의 RNA를 검출한 핵에 동그라미를 쳤더니 역시 50개였다. E 안에 절단점이 있으면서 X의 RNA도 검출된 핵은 몇 개일까? 각 종이에서 동그라미를 친 줄을 위로 모은 뒤 종이 2장을 포개면 동그라미 50개가 모두 겹친다. 1장에서만 줄 순서를 거꾸로 바꾸면 하나도 겹치지 않는다. 핵마다 번호를 매겨 두었다면 종이 2장에서 같은 번호끼리 줄을 맞춘 뒤 동그라미가 겹치는 줄을 세면 된다. 번호를 지우고 줄을 섞었다면 각 종이에서 센 동그라미 수만으로는 답을 구할 수 없다.
 
-한 세포에서 여러 종류의 분자 정보를 함께 조사하는 방법을 단일세포 멀티오믹스(single-cell multiomics)라고 한다. 세포에서 핵을 분리해 DNA와 RNA를 함께 조사할 때는 각 핵에서 얻은 분자에 짧은 염기서열을 붙인다. 핵 번호에 해당하는 이 서열을 세포 바코드(cell barcode)라고 한다. 10x Genomics의 Multiome [바코드별 집계 파일](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/per-barcode-qc-metrics)의 세 번째 자료 행에 나란히 실린 2개 바코드를 옮겼다.
+한 세포에서 여러 종류의 분자 정보를 함께 조사하는 방법을 단일세포 멀티오믹스(single-cell multiomics)라고 한다. 세포에서 핵을 분리해 DNA와 RNA를 함께 조사할 때는 각 핵에서 얻은 분자에 짧은 염기서열을 붙인다. 핵 번호에 해당하는 이 서열을 세포 바코드(cell barcode)라고 한다. 10x Genomics Multiome의 바코드별 집계 파일에서 세 번째 자료 행에 나란히 실린 2개 바코드를 옮겼다([바코드별 집계 파일 명세](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/per-barcode-qc-metrics)).
 
 `ACAGCGGGTTGTGACT`
 
@@ -30,7 +30,7 @@ DNA 한 가닥의 골격은 당과 인산이 번갈아 연결된 구조다. 이�
 
 </iframe>
 
-반응 전후에 이 인산과 5′ 산소로 연결된 당은 같다. 3′ 산소로 연결된 당은 표적 DNA의 당에서 어댑터 끝의 당으로 바뀐다. 1번의 가닥 전달(strand transfer) 반응으로 표적 가닥이 끊어지면서 어댑터 가닥이 이어진다. 표적 DNA의 다른 가닥에서도 같은 반응이 일어난다. 두 가닥은 5′에서 3′으로 향하는 방향이 서로 반대여서 어댑터도 서로 반대 방향으로 연결된다. 이때 [두 가닥의 삽입 위치](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/fragments-file)는 9 bp 어긋나 있다. 이 9 bp는 Tn5가 1번 삽입될 때 생기는 간격이다. DNA 조각 1개의 길이를 구할 때는 조각 양 끝에 각각 어댑터가 삽입된 두 위치 사이의 거리를 잰다. 이처럼 DNA를 조각내면서 어댑터를 붙이는 반응을 tagmentation이라고 한다. 어댑터 바로 옆의 DNA 서열을 읽으면 삽입 위치를 찾을 수 있다. 여러 핵에 똑같은 어댑터를 썼다면 이 서열만으로는 DNA 조각이 어느 핵에서 나왔는지 알 수 없다.
+반응 전후에 이 인산과 5′ 산소로 연결된 당은 같다. 3′ 산소로 연결된 당은 표적 DNA의 당에서 어댑터 끝의 당으로 바뀐다. 1번의 가닥 전달(strand transfer) 반응으로 표적 가닥이 끊어지면서 어댑터 가닥이 이어진다. 표적 DNA의 다른 가닥에서도 같은 반응이 일어난다. 두 가닥은 5′에서 3′으로 향하는 방향이 서로 반대여서 어댑터도 서로 반대 방향으로 연결된다. 이때 두 가닥의 삽입 위치는 9 bp 어긋나 있다([10x Genomics의 조각 파일 설명](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/fragments-file)). 이 9 bp는 Tn5가 1번 삽입될 때 생기는 간격이다. DNA 조각 1개의 길이를 구할 때는 조각 양 끝에 각각 어댑터가 삽입된 두 위치 사이의 거리를 잰다. 이처럼 DNA를 조각내면서 어댑터를 붙이는 반응을 tagmentation이라고 한다. 어댑터 바로 옆의 DNA 서열을 읽으면 삽입 위치를 찾을 수 있다. 여러 핵에 똑같은 어댑터를 썼다면 이 서열만으로는 DNA 조각이 어느 핵에서 나왔는지 알 수 없다.
 
 ---
 
@@ -44,9 +44,9 @@ DNA 한 가닥의 골격은 당과 인산이 번갈아 연결된 구조다. 이�
 
 </iframe>
 
-주형 RNA의 G와 새로 들어온 C 사이에는 수소결합이 생긴다. 이 수소결합은 서로 다른 두 가닥을 잇는다. 한편 같은 DNA 가닥에 나란히 놓인 T와 C의 당은 인산 1개를 사이에 두고 공유결합으로 이어진다. 새로 들어온 dCTP에는 당의 5′ 탄소에 인산 3개가 차례로 연결되어 있다. 당에 가까운 인산부터 α, β, γ 인산이라고 한다. 프라이머의 3′ 산소가 α 인산의 인 원자와 결합하면 β와 γ 인산은 서로 연결된 채 피로인산(pyrophosphate)으로 떨어져 나간다. 이제 α 인산은 T가 달린 당과 C가 달린 당을 잇는다. [DNA 중합 반응](https://www.ncbi.nlm.nih.gov/books/NBK9940/)이 1번 일어날 때마다 DNA 가닥은 뉴클레오타이드 1개만큼 길어진다.
+주형 RNA의 G와 새로 들어온 C 사이에는 수소결합이 생긴다. 이 수소결합은 서로 다른 두 가닥을 잇는다. 한편 같은 DNA 가닥에 나란히 놓인 T와 C의 당은 인산 1개를 사이에 두고 공유결합으로 이어진다. 새로 들어온 dCTP에는 당의 5′ 탄소에 인산 3개가 차례로 연결되어 있다. 당에 가까운 인산부터 α, β, γ 인산이라고 한다. 프라이머의 3′ 산소가 α 인산의 인 원자와 결합하면 β와 γ 인산은 서로 연결된 채 피로인산(pyrophosphate)으로 떨어져 나간다. 이제 α 인산은 T가 달린 당과 C가 달린 당을 잇는다. DNA 중합 반응이 1번 일어날 때마다 DNA 가닥은 뉴클레오타이드 1개만큼 길어진다([세포생물학 교재의 DNA 복제 설명](https://www.ncbi.nlm.nih.gov/books/NBK9940/)).
 
-α 인산과 결합한 3′ 산소는 T가 달린 당의 산소다. C가 달린 당의 3′ 수산기는 이 결합에 쓰이지 않았다. [역전사효소](https://www.ncbi.nlm.nih.gov/books/NBK19435/)는 이 수산기에 다음 뉴클레오타이드를 연결한다. 가닥이 5′에서 3′으로 길어져도 프라이머의 5′ 끝은 변하지 않는다. 따라서 프라이머의 5′ 끝 가까이에 바코드 서열을 미리 넣어 두면 합성한 DNA의 길이와 관계없이 그 가닥에서 바코드를 읽을 수 있다.
+α 인산과 결합한 3′ 산소는 T가 달린 당의 산소다. C가 달린 당의 3′ 수산기는 이 결합에 쓰이지 않았다. 역전사효소는 이 수산기에 다음 뉴클레오타이드를 연결한다([레트로바이러스 교재의 역전사효소 설명](https://www.ncbi.nlm.nih.gov/books/NBK19435/)). 가닥이 5′에서 3′으로 길어져도 프라이머의 5′ 끝은 변하지 않는다. 따라서 프라이머의 5′ 끝 가까이에 바코드 서열을 미리 넣어 두면 합성한 DNA의 길이와 관계없이 그 가닥에서 바코드를 읽을 수 있다.
 
 ---
 
@@ -62,7 +62,7 @@ DNA 한 가닥의 골격은 당과 인산이 번갈아 연결된 구조다. 이�
 
 RNA용 프라이머에는 T가 30개 이어진 poly(dT) 서열이 있다. 각각의 T는 RNA의 poly(A) 꼬리에 있는 A와 염기쌍을 이룬다. 유전체 DNA 조각에 연결되는 가닥에는 스페이서(spacer)라는 짧은 서열이 있다. 스페이서는 바코드가 달린 가닥을 DNA 조각의 어댑터에 연결하는 데 쓰인다. 모식에서는 스페이서와 염기쌍을 이루는 부분을 상보 가닥으로 표시했다. 두 가닥의 길이는 줄여 그렸고 RNA용 프라이머의 3′ 끝에 있는 2개 염기는 생략했다.
 
-[비드에서 나온 두 가닥의 구조](https://cdn.10xgenomics.com/image/upload/v1728078404/support-documents/CG000338_ChromiumNextGEM_Multiome_ATAC_GEX_User_Guide_RevG.pdf.pdf#page=18)를 보면 RNA용 프라이머의 바코드는 poly(dT)보다 5′ 끝에 가깝다. 유전체 DNA용 가닥에서도 바코드가 스페이서보다 5′ 끝에 가깝다. 두 바코드는 모두 염기 16개로 이루어진다. 같은 비드에서 나온 RNA용 프라이머끼리는 바코드 서열이 같고 유전체 DNA용 가닥끼리도 바코드 서열이 같다. 그러나 RNA용 프라이머와 유전체 DNA용 가닥의 바코드 서열은 서로 다르다. 집계 파일에서 두 번째 염기가 C와 A로 달랐던 2개 바코드도 한 비드에서 나왔다. C가 있던 바코드는 유전체 DNA 조각에 연결되는 가닥에, A가 있던 바코드는 RNA의 꼬리에 결합하는 프라이머에 들어 있었다. 이 2개 바코드가 서로 염기쌍을 이루지는 않지만 [비드별 바코드 대응표](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/atac-barcoded-bam)에서 한 비드에 있던 두 서열을 찾아 집계 파일의 같은 행에 적을 수 있다.
+RNA용 프라이머에서 바코드는 poly(dT)보다 5′ 끝에 가깝다([비드에서 나온 두 가닥의 구조](https://cdn.10xgenomics.com/image/upload/v1728078404/support-documents/CG000338_ChromiumNextGEM_Multiome_ATAC_GEX_User_Guide_RevG.pdf.pdf#page=18)). 유전체 DNA용 가닥에서도 바코드가 스페이서보다 5′ 끝에 가깝다. 두 바코드는 모두 염기 16개로 이루어진다. 같은 비드에서 나온 RNA용 프라이머끼리는 바코드 서열이 같고 유전체 DNA용 가닥끼리도 바코드 서열이 같다. 그러나 RNA용 프라이머와 유전체 DNA용 가닥의 바코드 서열은 서로 다르다. 집계 파일에서 두 번째 염기가 C와 A로 달랐던 2개 바코드도 한 비드에서 나왔다. C가 있던 바코드는 유전체 DNA 조각에 연결되는 가닥에, A가 있던 바코드는 RNA의 꼬리에 결합하는 프라이머에 들어 있었다. 이 2개 바코드가 서로 염기쌍을 이루지는 않지만 비드별 바코드 대응표에서 한 비드에 있던 두 서열을 찾아 집계 파일의 같은 행에 적을 수 있다([ATAC BAM 바코드 안내](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/atac-barcoded-bam)).
 
 ---
 
@@ -154,7 +154,7 @@ ISSAAC-seq에서는 2종류의 분자에 어댑터를 붙인 뒤 핵을 1개씩 
 
 ## GEX의 Read 1과 ATAC의 i5에 들어 있는 세포 바코드
 
-10x Multiome의 두 라이브러리에서 Read 1의 처음 16개 염기만 따로 읽어 보자. GEX에서는 이 16개 염기가 세포 바코드다. ATAC에서는 유전체에 정렬할 DNA 조각의 한쪽 끝을 읽은 셈이다. 일루미나 장비는 한 클러스터에서 Read 1, i7, i5, Read 2의 순서로 서열을 읽는다. 여러 사람의 라이브러리를 함께 읽었다면 GEX에서는 i7과 i5의 조합으로 표본을 구분한다. ATAC에서는 i7만으로 표본을 구분하고 세포 바코드는 i5에서 읽는다. **표25-2**의 숫자는 [10x Genomics의 시퀀싱 명세](https://www.10xgenomics.com/support/epi-multiome/documentation/steps/sequencing/sequencing-requirements-for-single-cell-multiome-atac-plus-gene-expression)에 따라 각 단계에서 읽는 염기 수다.
+10x Multiome의 두 라이브러리에서 Read 1의 처음 16개 염기만 따로 읽어 보자. GEX에서는 이 16개 염기가 세포 바코드다. ATAC에서는 유전체에 정렬할 DNA 조각의 한쪽 끝을 읽은 셈이다. 일루미나 장비는 한 클러스터에서 Read 1, i7, i5, Read 2의 순서로 서열을 읽는다. 여러 사람의 라이브러리를 함께 읽었다면 GEX에서는 i7과 i5의 조합으로 표본을 구분한다. ATAC에서는 i7만으로 표본을 구분하고 세포 바코드는 i5에서 읽는다. **표25-2**는 두 라이브러리에서 각 단계마다 읽는 염기 수를 정리한 것이다([10x Genomics의 시퀀싱 명세](https://www.10xgenomics.com/support/epi-multiome/documentation/steps/sequencing/sequencing-requirements-for-single-cell-multiome-atac-plus-gene-expression)).
 
 **표 25-2. GEX와 ATAC 라이브러리의 판독 순서와 염기 수.**
 
@@ -171,9 +171,9 @@ ISSAAC-seq에서는 2종류의 분자에 어댑터를 붙인 뒤 핵을 1개씩 
 
 ## 바코드의 염기 오류 교정과 비드별 바코드 대응표
 
-ATAC의 i5에서 읽은 바코드가 `ACAGCGGGTTGTGACT`라고 해 보자. 같은 read의 정렬 결과를 저장한 BAM 파일에는 세포 바코드가 `AAACAGCCAAATATCC-1`로 적혀 있을 수 있다. 이 두 서열은 염기가 여러 개 다르지만 모두 한 비드에서 나온 바코드다. [Cell Ranger ARC 2.2의 바코드 처리 과정](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)에서는 먼저 여러 read를 이용해 i5에서 ATAC 바코드의 위치와 방향을 알아낸다. 장비가 서열을 읽은 방향에 따라 처음 16개 염기 또는 마지막 16개 염기가 바코드일 수 있다. 위치와 방향을 달리해 가며 ATAC 바코드 목록에 있는 서열과 일치하는 비율을 비교한다. 위치와 방향을 정한 뒤에도 목록에 없는 서열이 나오면 어느 염기를 잘못 읽었을 가능성이 큰지 따져 본다.
+ATAC의 i5에서 읽은 바코드가 `ACAGCGGGTTGTGACT`라고 해 보자. 같은 read의 정렬 결과를 저장한 BAM 파일에는 세포 바코드가 `AAACAGCCAAATATCC-1`로 적혀 있을 수 있다. 이 두 서열은 염기가 여러 개 다르지만 모두 한 비드에서 나온 바코드다. Cell Ranger ARC 2.2는 먼저 여러 read를 이용해 i5에서 ATAC 바코드의 위치와 방향을 알아낸다([Cell Ranger ARC 2.2의 바코드 처리 과정](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)). 장비가 서열을 읽은 방향에 따라 처음 16개 염기 또는 마지막 16개 염기가 바코드일 수 있다. 위치와 방향을 달리해 가며 ATAC 바코드 목록에 있는 서열과 일치하는 비율을 비교한다. 위치와 방향을 정한 뒤에도 목록에 없는 서열이 나오면 어느 염기를 잘못 읽었을 가능성이 큰지 따져 본다.
 
-예를 들어 목록에서 장비가 읽은 서열과 염기 1개만 다른 바코드를 2개 찾았다고 가정해 보자. 첫째 후보와 다른 염기는 품질 점수가 낮고 둘째 후보와 다른 염기는 품질 점수가 높다. 염기 품질만 보면 첫째 후보의 염기를 잘못 읽었을 가능성이 더 크다. 프로그램은 염기 품질과 각 후보 바코드가 자료에 나타난 빈도를 함께 고려해 한 후보가 맞을 확률이 90%를 넘어야 그 후보로 교정한다. 교정을 마치면 비드별 대응표에서 ATAC 바코드와 짝을 이루는 GEX 바코드를 찾는다. [ATAC BAM의 두 항목](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/atac-barcoded-bam) 가운데 `CR`에는 장비가 읽은 ATAC 바코드가, `CB`에는 교정한 ATAC 바코드에 대응하는 GEX 바코드가 들어 있다. 서열 뒤의 `-1`은 방울을 만든 묶음을 구분하려고 프로그램이 덧붙인 표시다. [바코드별 집계 파일](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/per-barcode-qc-metrics) `per_barcode_metrics.csv`에서 `atac_barcode`가 `ACAGCGGGTTGTGACT-1`인 행을 찾으면 `gex_barcode`와 `barcode`가 모두 `AAACAGCCAAATATCC-1`이다. DNA 조각과 RNA를 셀 때 공통으로 쓰는 이 바코드를 B라고 불러 보자.
+예를 들어 목록에서 장비가 읽은 서열과 염기 1개만 다른 바코드를 2개 찾았다고 가정해 보자. 첫째 후보와 다른 염기는 품질 점수가 낮고 둘째 후보와 다른 염기는 품질 점수가 높다. 염기 품질만 보면 첫째 후보의 염기를 잘못 읽었을 가능성이 더 크다. 프로그램은 염기 품질과 각 후보 바코드가 자료에 나타난 빈도를 함께 고려해 한 후보가 맞을 확률이 90%를 넘어야 그 후보로 교정한다. 교정을 마치면 비드별 대응표에서 ATAC 바코드와 짝을 이루는 GEX 바코드를 찾는다. ATAC BAM 파일의 두 항목 가운데 `CR`에는 장비가 읽은 ATAC 바코드가, `CB`에는 교정한 ATAC 바코드에 대응하는 GEX 바코드가 들어 있다([ATAC BAM의 항목 정의](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/atac-barcoded-bam)). 서열 뒤의 `-1`은 방울을 만든 묶음을 구분하려고 프로그램이 덧붙인 표시다. 바코드별 집계 파일 `per_barcode_metrics.csv`에서 `atac_barcode`가 `ACAGCGGGTTGTGACT-1`인 행을 찾으면 `gex_barcode`와 `barcode`가 모두 `AAACAGCCAAATATCC-1`이다([바코드별 집계 파일 명세](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/per-barcode-qc-metrics)). DNA 조각과 RNA를 셀 때 공통으로 쓰는 이 바코드를 B라고 불러 보자.
 
 ---
 
@@ -189,7 +189,7 @@ ATAC의 i5에서 읽은 바코드가 `ACAGCGGGTTGTGACT`라고 해 보자. 같은
 | `AACTGATCCTGT` | 1 | `AACTGATCCTGA` |
 | `CGGATCCAGTAC` | 2 | `CGGATCCAGTAC` |
 
-같은 cDNA의 복제물을 5번 읽으면서 마지막 A를 1번만 T로 잘못 읽어도 이런 결과가 나온다. 서로 다른 RNA 2분자에 우연히 마지막 염기만 다른 UMI가 붙었을 때도 마찬가지다. 무작위로 합성한 UMI는 세포 바코드처럼 정해진 서열 목록과 대조할 수 없다. [Cell Ranger ARC의 UMI 교정 규칙](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)에 따르면 세포 바코드와 유전자가 같고 UMI가 1개 염기만 다를 때는 적게 읽힌 UMI를 많이 읽힌 UMI로 고친다. 둘째 행의 UMI에서 마지막 T를 A로 고치면 첫째 행의 UMI와 같아져 5번 읽은 UMI가 1개, 2번 읽은 UMI가 1개가 된다. 바코드 B에서 검출한 유전자 X의 RNA는 2분자로 추정한다. 분자 수를 셀 때는 세포 바코드, 교정한 UMI, 유전자의 조합을 쓰므로 다른 핵에서 첫째 행과 똑같은 UMI가 나와도 B에서 읽은 5개와 합치지 않는다. 다만 B에서 유전자 X의 RNA 2분자에 우연히 같은 UMI가 붙었다면 이 방법으로는 두 분자를 구별할 수 없다.
+같은 cDNA의 복제물을 5번 읽으면서 마지막 A를 1번만 T로 잘못 읽어도 이런 결과가 나온다. 서로 다른 RNA 2분자에 우연히 마지막 염기만 다른 UMI가 붙었을 때도 마찬가지다. 무작위로 합성한 UMI는 세포 바코드처럼 정해진 서열 목록과 대조할 수 없다. Cell Ranger ARC에서는 세포 바코드와 유전자가 같고 UMI가 1개 염기만 다를 때 적게 읽힌 UMI를 많이 읽힌 UMI로 고친다([Cell Ranger ARC의 UMI 교정 규칙](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)). 둘째 행의 UMI에서 마지막 T를 A로 고치면 첫째 행의 UMI와 같아져 5번 읽은 UMI가 1개, 2번 읽은 UMI가 1개가 된다. 바코드 B에서 검출한 유전자 X의 RNA는 2분자로 추정한다. 분자 수를 셀 때는 세포 바코드, 교정한 UMI, 유전자의 조합을 쓰므로 다른 핵에서 첫째 행과 똑같은 UMI가 나와도 B에서 읽은 5개와 합치지 않는다. 다만 B에서 유전자 X의 RNA 2분자에 우연히 같은 UMI가 붙었다면 이 방법으로는 두 분자를 구별할 수 없다.
 
 ---
 
@@ -197,7 +197,7 @@ ATAC의 i5에서 읽은 바코드가 `ACAGCGGGTTGTGACT`라고 해 보자. 같은
 
 바코드 B에서 첫째 UMI에 해당하는 read 5개는 유전자 X의 엑손에, 둘째 UMI에 해당하는 2개는 모두 두 엑손 사이의 인트론에 정렬됐다고 가정해 보자. 성숙한 RNA의 서열만 모은 파일에서는 이 2개와 일치하는 서열을 찾을 수 없다. 그런데 핵에서 RNA를 얻으면 인트론에 해당하는 서열도 읽을 수 있다. 긴 유전자의 양 끝에 엑손이 1개씩 있다고 생각해 보자. RNA 중합효소는 첫째 엑손부터 둘째 엑손까지 전사하면서 그 사이의 DNA도 RNA로 복사한다. 두 엑손 사이의 인트론은 스플라이싱(splicing) 과정에서 제거되지만 RNA에 poly(A) 꼬리가 붙은 뒤에도 일부 인트론이 남아 있을 수 있다. 이 RNA를 역전사하면 cDNA에도 인트론에 해당하는 서열이 들어간다.
 
-[Cell Ranger ARC의 유전자 배정 기준](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)에 따라 유전체에 정렬된 read를 유전자 주석과 대조한다. 주석에는 엑손과 인트론의 위치, 각 유전자의 전사 방향이 적혀 있다. 기본 설정에서는 인트론에만 정렬된 read도 전사 방향과 일치하고 1개 유전자에만 배정할 수 있으면 집계에 포함한다. 이때 바코드 B에서 X의 UMI 수는 2다. 주석에 있는 엑손에 정렬된 read만 세면 둘째 UMI가 빠져 1이 된다. 같은 핵을 같은 깊이로 읽고도 인트론을 포함하느냐에 따라 UMI 수가 달라진다. 첫째 UMI를 1개로 센 근거는 엑손 안에서 읽은 서열 5개다. 인트론이 남은 RNA에도 같은 엑손이 있으므로 이 5개만으로는 인트론이 제거됐는지 알 수 없다. Read 1개에서 첫째 엑손의 끝과 둘째 엑손의 시작이 이어져 있으면 적어도 그 사이의 인트론은 제거됐다고 볼 수 있다.
+유전체에 정렬된 read는 유전자 주석과 대조해 어느 유전자에서 왔는지 배정한다([Cell Ranger ARC의 유전자 배정 기준](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)). 주석에는 엑손과 인트론의 위치, 각 유전자의 전사 방향이 적혀 있다. 기본 설정에서는 인트론에만 정렬된 read도 전사 방향과 일치하고 1개 유전자에만 배정할 수 있으면 집계에 포함한다. 이때 바코드 B에서 X의 UMI 수는 2다. 주석에 있는 엑손에 정렬된 read만 세면 둘째 UMI가 빠져 1이 된다. 같은 핵을 같은 깊이로 읽고도 인트론을 포함하느냐에 따라 UMI 수가 달라진다. 첫째 UMI를 1개로 센 근거는 엑손 안에서 읽은 서열 5개다. 인트론이 남은 RNA에도 같은 엑손이 있으므로 이 5개만으로는 인트론이 제거됐는지 알 수 없다. Read 1개에서 첫째 엑손의 끝과 둘째 엑손의 시작이 이어져 있으면 적어도 그 사이의 인트론은 제거됐다고 볼 수 있다.
 
 ---
 
@@ -205,7 +205,7 @@ ATAC의 i5에서 읽은 바코드가 `ACAGCGGGTTGTGACT`라고 해 보자. 같은
 
 이번에는 바코드 B가 붙은 ATAC 자료에서 Read 1과 Read 2가 같은 염색체에 서로 마주 보는 방향으로 정렬된 경우를 살펴보자. 두 read 사이에 읽지 않은 염기가 있어도 정렬 결과에서 DNA 조각이 차지하는 구간을 추정할 수 있다. 1번 염색체의 첫 염기를 0번으로 세고 두 read가 정렬된 구간의 맨 처음과 마지막 염기가 각각 100번과 199번이라고 해 보자. 이 구간은 `[100, 200)`으로 쓴다. 시작 좌표 100은 첫 염기의 번호이고 끝 좌표 200은 마지막 염기 바로 다음 번호다. 조각의 길이는 두 좌표의 차이로 구하므로 200에서 100을 빼면 100 bp다.
 
-Tn5가 DNA 두 가닥에 어댑터를 붙이는 위치는 서로 9 bp 어긋나 있다. 그래서 같은 삽입으로 생긴 이웃한 2개 조각을 정렬하면 한 조각이 끝나는 위치와 다른 조각이 시작하는 위치가 다르다. [조각 파일의 좌표 규칙](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/fragments-file)에 따라 시작 좌표에 4를 더하고 끝 좌표에서 5를 빼면 두 좌표는 각각 Tn5가 삽입된 구간의 가운데를 가리킨다. 이 예에서 바코드 B가 붙은 read 4쌍의 양 끝 좌표가 모두 같았다고 가정해 보자. [중복 판정](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)에는 양 끝의 좌표와 세포 바코드를 함께 쓴다. 이 4쌍을 대표하는 1쌍이 품질 기준을 통과하면 [분석 결과](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/tutorials/running-pipelines/single-library-analysis) 파일 `atac_fragments.tsv.gz`에 1줄만 쓴다.
+Tn5가 DNA 두 가닥에 어댑터를 붙이는 위치는 서로 9 bp 어긋나 있다. 그래서 같은 삽입으로 생긴 이웃한 2개 조각을 정렬하면 한 조각이 끝나는 위치와 다른 조각이 시작하는 위치가 다르다. 시작 좌표에 4를 더하고 끝 좌표에서 5를 빼면 두 좌표는 각각 Tn5가 삽입된 구간의 가운데를 가리킨다([조각 파일의 좌표 규칙](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/fragments-file)). 이 예에서 바코드 B가 붙은 read 4쌍의 양 끝 좌표가 모두 같았다고 가정해 보자. 중복을 판정할 때는 양 끝의 좌표와 세포 바코드를 함께 쓴다([Cell Ranger ARC의 중복 판정](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/algorithms-overview)). 이 4쌍을 대표하는 1쌍이 품질 기준을 통과하면 분석 결과 파일 `atac_fragments.tsv.gz`에 1줄만 쓴다([Cell Ranger ARC 단일 라이브러리 분석 안내](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/tutorials/running-pipelines/single-library-analysis)).
 
 ```text
 chr1  104  195  AAACAGCCAAATATCC-1  4  +
@@ -217,7 +217,7 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 
 ## 피크 E에 포함된 절단점 수와 DNA 조각 수
 
-여러 핵에서 얻은 Tn5 삽입 위치를 염색체별로 모아 보면 특정 구간에 삽입이 몰려 있다. 주변의 삽입 빈도로부터 예상한 횟수보다 삽입이 많이 일어난 구간을 피크(peak)라고 한다. 여러 핵의 자료를 합쳐 피크를 정해 두면 핵마다 같은 구간에서 절단점 수를 비교할 수 있으며 절단점이 피크 안에 있는지는 조각의 두 좌표로 판단한다. 피크 E가 `[100, 200)`이라고 해 보자. 바코드 B에서 얻은 DNA 조각의 시작 좌표는 104이고 끝 좌표는 195다. 두 절단점이 모두 E 안에 있으므로 [Cell Ranger ARC의 피크 행렬](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/feature-barcode-matrices)에서 이 조각 1개로 E의 값이 2가 된다. **표25-4**에 있는 조각들의 좌표는 모두 Tn5 삽입 위치에 맞춰 보정한 값이다.
+여러 핵에서 얻은 Tn5 삽입 위치를 염색체별로 모아 보면 특정 구간에 삽입이 몰려 있다. 주변의 삽입 빈도로부터 예상한 횟수보다 삽입이 많이 일어난 구간을 피크(peak)라고 한다. 여러 핵의 자료를 합쳐 피크를 정해 두면 핵마다 같은 구간에서 절단점 수를 비교할 수 있으며 절단점이 피크 안에 있는지는 조각의 두 좌표로 판단한다. 피크 E가 `[100, 200)`이라고 해 보자. 바코드 B에서 얻은 DNA 조각의 시작 좌표는 104이고 끝 좌표는 195다. 두 절단점이 모두 E 안에 있으므로 Cell Ranger ARC의 피크 행렬에서는 이 조각 1개로 E의 값이 2가 된다([Cell Ranger ARC의 피크 행렬](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/feature-barcode-matrices)). **표25-4**에 있는 조각들의 좌표는 모두 Tn5 삽입 위치에 맞춰 보정한 값이다.
 
 **표 25-4. 피크 E와 겹치는 DNA 조각별 절단점 수.**
 
@@ -240,7 +240,7 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 
 ## 희소 행렬에서 바코드 B에 해당하는 열
 
-유전자와 피크를 합쳐 행이 10만 개이고 바코드가 1만 개라면 행렬의 칸은 10억 개다. 한 핵에서 검출되는 유전자와 피크는 그중 일부여서 각 열의 값은 대부분 0이다. 이처럼 원소의 대부분이 0인 행렬을 희소 행렬(sparse matrix)이라고 하며 값이 0이 아닌 칸의 행 번호, 열 번호, 값만 저장하면 파일 크기가 작아진다. [Cell Ranger ARC의 행렬 파일 묶음](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/feature-barcode-matrices) 가운데 `features.tsv.gz`에는 행 번호순으로 유전자와 피크의 이름이 들어 있다. 1줄이 1개 행에 해당하며 첫 항목은 식별자, 둘째 항목은 이름이다. 셋째 항목이 `Gene Expression`이면 그 행의 값은 UMI 수이고 `Peaks`이면 절단점 수다. 열 번호에 해당하는 바코드는 `barcodes.tsv.gz`에 1줄에 1개씩 들어 있다. 가령 행은 유전자 X와 Y, 피크 E의 순서로 3개, 열은 바코드 A, B, C의 순서로 3개인 행렬이 있다고 가정해 보자. 이 행렬의 `matrix.mtx.gz`에서 형식 이름과 주석을 빼면 다음과 같은 숫자만 보인다.
+유전자와 피크를 합쳐 행이 10만 개이고 바코드가 1만 개라면 행렬의 칸은 10억 개다. 한 핵에서 검출되는 유전자와 피크는 그중 일부여서 각 열의 값은 대부분 0이다. 이처럼 원소의 대부분이 0인 행렬을 희소 행렬(sparse matrix)이라고 하며 값이 0이 아닌 칸의 행 번호, 열 번호, 값만 저장하면 파일 크기가 작아진다. Cell Ranger ARC가 출력하는 행렬 파일 묶음 가운데 `features.tsv.gz`에는 행 번호순으로 유전자와 피크의 이름이 들어 있다([Cell Ranger ARC의 행렬 파일 묶음](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/feature-barcode-matrices)). 1줄이 1개 행에 해당하며 첫 항목은 식별자, 둘째 항목은 이름이다. 셋째 항목이 `Gene Expression`이면 그 행의 값은 UMI 수이고 `Peaks`이면 절단점 수다. 열 번호에 해당하는 바코드는 `barcodes.tsv.gz`에 1줄에 1개씩 들어 있다. 가령 행은 유전자 X와 Y, 피크 E의 순서로 3개, 열은 바코드 A, B, C의 순서로 3개인 행렬이 있다고 가정해 보자. 이 행렬의 `matrix.mtx.gz`에서 형식 이름과 주석을 빼면 다음과 같은 숫자만 보인다.
 
 ```text
 3 3 5
@@ -251,13 +251,13 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 2 3 6
 ```
 
-첫 줄의 3, 3, 5는 행이 3개, 열이 3개이고 값이 0이 아닌 칸이 5개라는 뜻이다. 나머지 5줄에는 1줄에 1칸씩 행 번호, 열 번호, 값이 적혀 있다. [Matrix Market 좌표 형식](https://math.nist.gov/MatrixMarket/formats.html)에서는 행과 열의 번호를 1부터 센다. DNA 조각 파일에서 염기 번호를 매길 때처럼 0부터 세면 B에 해당하는 열 번호 2를 C로 잘못 읽게 된다. 가운데 숫자가 2인 줄을 찾으면 `1 2 2`와 `3 2 2`가 나와 바코드 B에서 유전자 X의 UMI가 2개, 피크 E의 절단점이 2개임을 알 수 있다. 바코드 C에 해당하는 셋째 열에는 `2 3 6` 1줄만 있다. 유전자 Y에서 UMI를 6개 얻었고 X와 E의 값은 모두 0이다. 처음에 쓴 종이 2장에서 바코드 C에 해당하는 줄에는 동그라미가 하나도 없지만 C에서 유전자 Y의 RNA는 검출됐다.
+첫 줄의 3, 3, 5는 행이 3개, 열이 3개이고 값이 0이 아닌 칸이 5개라는 뜻이다. 나머지 5줄에는 1줄에 1칸씩 행 번호, 열 번호, 값이 적혀 있다. Matrix Market 좌표 형식에서는 행과 열의 번호를 1부터 센다([Matrix Market 좌표 형식 명세](https://math.nist.gov/MatrixMarket/formats.html)). DNA 조각 파일에서 염기 번호를 매길 때처럼 0부터 세면 B에 해당하는 열 번호 2를 C로 잘못 읽게 된다. 가운데 숫자가 2인 줄을 찾으면 `1 2 2`와 `3 2 2`가 나와 바코드 B에서 유전자 X의 UMI가 2개, 피크 E의 절단점이 2개임을 알 수 있다. 바코드 C에 해당하는 셋째 열에는 `2 3 6` 1줄만 있다. 유전자 Y에서 UMI를 6개 얻었고 X와 E의 값은 모두 0이다. 처음에 쓴 종이 2장에서 바코드 C에 해당하는 줄에는 동그라미가 하나도 없지만 C에서 유전자 Y의 RNA는 검출됐다.
 
 ---
 
 ## UMI 수와 절단점 수로 핵이 든 방울을 판별하는 방법
 
-바코드 C에서는 유전자 X의 RNA도, 피크 E의 절단점도 검출하지 못했다. 핵이 들어 있는 방울에서도 이 두 값은 모두 0일 수 있다. 조직을 풀 때 세포에서 RNA가 흘러나오기도 하며 이 RNA는 핵이 없는 방울의 비드에도 붙을 수 있다. 핵의 유무를 판정할 때는 바코드별로 전체 유전자에서 얻은 UMI 수와 전체 피크에서 얻은 절단점 수를 함께 본다. 지금까지 바코드 B에서 계산한 X와 E의 값은 가정한 수치다. **표25-5**에는 B의 서열을 가져온 [10x Genomics의 집계 예제](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/per-barcode-qc-metrics)에서 실제로 관측한 값을 옮겨 첫 번째 자료 행과 B가 있는 세 번째 자료 행을 지표별로 비교했다.
+바코드 C에서는 유전자 X의 RNA도, 피크 E의 절단점도 검출하지 못했다. 핵이 들어 있는 방울에서도 이 두 값은 모두 0일 수 있다. 조직을 풀 때 세포에서 RNA가 흘러나오기도 하며 이 RNA는 핵이 없는 방울의 비드에도 붙을 수 있다. 핵의 유무를 판정할 때는 바코드별로 전체 유전자에서 얻은 UMI 수와 전체 피크에서 얻은 절단점 수를 함께 본다. 지금까지 바코드 B에서 계산한 X와 E의 값은 가정한 수치다. **표25-5**에는 B의 서열을 가져온 실제 Multiome 집계 자료에서 첫 번째 자료 행과 B가 있는 세 번째 자료 행의 관측값을 지표별로 비교했다([10x Genomics의 집계 예제](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/per-barcode-qc-metrics)).
 
 **표 25-5. 10x Genomics의 집계 예제에 수록된 바코드 2개의 측정값.**
 
@@ -274,7 +274,7 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 
 바코드 B에서 엑손과 인트론에 배정된 UMI를 더하면 3,431 + 1,316 = 4,747이다. 이 수는 2,272개 유전자에서 얻은 UMI의 합이므로 유전자 X에서 얻은 UMI만 따로 보려면 행렬의 X 행과 B 열이 만나는 칸을 찾아야 한다. 피크와 겹친 DNA 조각은 7,074개여서 양 끝을 모두 세면 14,148개다. 이 중 13,986개가 피크 안에 있으므로 나머지 162개는 피크 밖에 있다. 가령 조각 162개에서 한 끝씩만 피크 밖에 있으면 된다. 양 끝이 모두 피크 밖에 있는 조각이 1개라면 한 끝만 밖에 있는 조각은 160개여도 합이 162개여서 어느 경우인지는 두 집계값만으로 구분할 수 없다.
 
-첫째 행에서는 분석에 쓴 DNA 조각 6개가 모두 피크와 겹친다. 피크와 겹친 조각의 비율은 B보다 높은데도 핵이 있는 방울로 판정한 바코드는 B뿐이다. [Cell Ranger ARC의 판정 과정](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/calling-cell-barcodes)에서는 피크 안에 절단점이 충분히 모이지 않는 바코드 등을 먼저 제외한다. 그다음 바코드마다 RNA의 UMI 수와 피크 안의 절단점 수를 구해 이 두 값을 함께 비교하며 같은 자료의 바코드들이 어떻게 분포하는지 조사한다. 그 결과 핵이 든 방울로 판정한 바코드는 `is_cell`이 1이고 나머지는 0이다. 필터를 거친 행렬에는 `is_cell`이 1인 바코드만 남으며 이 행렬에서 핵 수를 셀 때는 X와 E의 값이 모두 0인 열도 포함한다.
+첫째 행에서는 분석에 쓴 DNA 조각 6개가 모두 피크와 겹친다. 피크와 겹친 조각의 비율은 B보다 높은데도 핵이 있는 방울로 판정한 바코드는 B뿐이다. Cell Ranger ARC는 먼저 피크 안에 절단점이 충분히 모이지 않는 바코드 등을 제외한다([Cell Ranger ARC의 세포 바코드 판정 과정](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/algorithms-overview/calling-cell-barcodes)). 그다음 바코드마다 RNA의 UMI 수와 피크 안의 절단점 수를 구해 이 두 값을 함께 비교하며 같은 자료의 바코드들이 어떻게 분포하는지 조사한다. 그 결과 핵이 든 방울로 판정한 바코드는 `is_cell`이 1이고 나머지는 0이다. 필터를 거친 행렬에는 `is_cell`이 1인 바코드만 남으며 이 행렬에서 핵 수를 셀 때는 X와 E의 값이 모두 0인 열도 포함한다.
 
 ---
 

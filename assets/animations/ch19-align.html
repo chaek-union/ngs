@@ -12,11 +12,11 @@
 (() => {
   const {phase, clamp, mix} = motion
   const cues = [
-    [0,"같은 자리에서 나온 read 2개가 있다. 6번째 아데노신이 메틸화된 분자의 read는 참조 서열과 2글자, 메틸화되지 않은 분자의 read는 3글자가 다르다.","Two reads came from the same place. The read from the methylated molecule differs from the reference at two bases, and the other read differs at three."],
+    [0,"같은 위치에서 나온 read 2개가 있다. 6번째 아데노신이 메틸화된 분자의 read는 참조 서열과 2글자, 메틸화되지 않은 분자의 read는 3글자가 다르다.","Two reads came from the same place. The read from the methylated molecule differs from the reference at two bases, and the other read differs at three."],
     [7,"참조 서열과 read에 있는 A를 모두 G로 바꾼다.","Every A in the reference and in the reads is changed to G."],
-    [13,"세 서열이 완전히 같아져 두 read가 모두 같은 자리에 정렬된다.","The three sequences are now identical, so both reads align to the same place."],
-    [18,"정렬한 자리는 그대로 두고 염기를 원래대로 되돌린다.","The alignment is kept and the original bases are restored."],
-    [23,"참조 서열이 A인 6번째 자리에서 한 read는 A, 다른 read는 G다. 이 자리의 A와 G를 센다.","At position 6, where the reference is A, one read has A and the other has G. These are the bases that are counted."]
+    [13,"세 서열이 완전히 같아져 두 read가 모두 같은 위치에 정렬된다.","The three sequences are now identical, so both reads align to the same place."],
+    [18,"정렬한 위치는 그대로 두고 염기를 원래대로 되돌린다.","The alignment is kept and the original bases are restored."],
+    [23,"참조 서열이 A인 6번째 위치에서 한 read는 A, 다른 read는 G다. 이 위치의 A와 G를 센다.","At position 6, where the reference is A, one read has A and the other has G. These are the bases that are counted."]
   ]
   // 1에서 12번까지의 RNA 조각. 6번째 아데노신에 메틸기가 있다.
   const rna = [...'UCAGGACUGAUC'], methyl = 5
@@ -29,7 +29,7 @@
     seconds: 29,
     size: ({narrow}) => narrow ? [350,338] : [722,312],
     setup() {},
-    alt: ({L}) => L("참조 서열과 두 read의 A를 모두 G로 바꾸면 세 서열이 같아져 같은 자리에 정렬된다. 원래 염기로 되돌리면 6번째 자리에서 한 read는 A, 다른 read는 G다.", "When every A in the reference and in two reads is changed to G, the three sequences match and align. After the original bases are restored, one read has A and the other has G at position 6."),
+    alt: ({L}) => L("참조 서열과 두 read의 A를 모두 G로 바꾸면 세 서열이 같아져 같은 위치에 정렬된다. 원래 염기로 되돌리면 6번째 위치에서 한 read는 A, 다른 read는 G다.", "When every A in the reference and in two reads is changed to G, the three sequences match and align. After the original bases are restored, one read has A and the other has G at position 6."),
     caption(t, {L}) {
       const [,ko,en] = cues.filter(([start]) => start <= t).pop()
       return L(ko,en)
@@ -111,7 +111,7 @@
         rect(xx-s/2-4,ys[1]-s/2-4,s+8,s+8,8,gold,3); rect(xx-s/2-4,ys[2]-s/2-4,s+8,s+8,8,gold,3)
         rect(xx-s/2-4,ys[0]-s/2-4,s+8,s+8,8,teal,2)
         const a=reads.filter(r=>r[methyl]==='A').length
-        const text=L('6번째 자리: A '+a+'개, G '+(reads.length-a)+'개','Position 6: A '+a+', G '+(reads.length-a))
+        const text=L('6번째 위치: A '+a+'개, G '+(reads.length-a)+'개','Position 6: A '+a+', G '+(reads.length-a))
         label(text,narrow?175:x(5.5),narrow?278:246,15,ink)
       })
     }
