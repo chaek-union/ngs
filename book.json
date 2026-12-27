@@ -2,7 +2,7 @@
     "title": "오믹스 기술의 원리와 응용",
     "root": ".",
     "language": "ko",
-    "draft": true,
+    "draft": false,
     "hidden": false,
     "cover": "assets/ngs-cover.png"
 }
