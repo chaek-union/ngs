@@ -44,14 +44,22 @@
 * [26장. 단일세포 멀티오믹스와 RNA 발현](part5/chapter26.md)
 * [27장. Hi-C와 유전체의 공간 접촉](part5/chapter27.md)
 
-## Part 6. 단백질체 분석 기술
+## Part 6. 단백질체와 대사체 분석 기술
 
 * [28장. Olink와 근접 연장 분석법](part6/chapter28.md)
 * [29장. SomaScan과 SomaSeq의 DNA 압타머](part6/chapter29.md)
 * [30장. CITE-seq와 단일세포 단백질 측정](part6/chapter30.md)
+* [31장. LC-MS/MS로 알아낸 펩타이드와 단백질군](part6/chapter31.md)
+* [32장. 탠덤 질량 태그(TMT)와 시료별 정량](part6/chapter32.md)
+* [33장. DDA와 DIA에서 전구체를 고르는 방법](part6/chapter33.md)
+* [34장. Orbitrap Astral과 두 질량분석기의 측정 주기](part6/chapter34.md)
+* [35장. Orbitrap Astral에서 좁은 창 DIA와 TMTpro의 결합](part6/chapter35.md)
+* [36장. 인산화 단백질체와 인산기의 위치 판정](part6/chapter36.md)
+* [37장. 라이신 아세틸화 단백질체와 자리별 점유율](part6/chapter37.md)
+* [38장. 질량분석을 이용한 대사체 분석과 안정 동위원소 추적](part6/chapter38.md)
 
 ## Part 7. 유전자 발현 조절의 실험적 검증
 
-* [31장. MPRA의 원리와 실험 설계](part7/chapter31.md)
-* [32장. 배양 세포에서의 Perturb-seq](part7/chapter32.md)
-* [33장. 생체 내 Perturb-seq와 세포 유형별 반응](part7/chapter33.md)
+* [39장. MPRA의 원리와 실험 설계](part7/chapter39.md)
+* [40장. 배양 세포에서의 Perturb-seq](part7/chapter40.md)
+* [41장. 생체 내 Perturb-seq와 세포 유형별 반응](part7/chapter41.md)

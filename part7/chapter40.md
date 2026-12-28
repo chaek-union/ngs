@@ -1,4 +1,4 @@
-# 32장. 배양 세포에서의 Perturb-seq
+# 40장. 배양 세포에서의 Perturb-seq
 
 유전자 X의 발현에 구간 E가 필요한지 알아보기 위해 배양한 세포 일부에서 E의 작용을 억제했다고 해 보자. 그중 세포 1개에서 X의 RNA를 1분자도 읽지 못했고 대조군의 세포 1개에서는 X의 RNA를 5분자 읽었다. X의 발현을 낮추는 데 성공한 것일까? 대조군의 세포에서 얻은 5라는 수는 첫 세포에서 사라진 분자 수를 알려 주지 않는다. 두 세포는 실험 전부터 서로 다른 양의 RNA를 가지고 있었을 수 있으며 RNA를 가진 세포에서도 그 분자를 읽지 못하는 일이 생긴다. 무엇보다 두 세포를 깨뜨려 RNA를 읽은 뒤에는 같은 세포를 실험 전으로 되돌려 다시 읽을 수 없다. 세포가 많아지면 물음을 바꿀 수 있다. 같은 배양에서 E를 억제하려고 한 세포를 구별할 수 있다면 그 집단과 대조군에서 X의 RNA가 얼마나 자주, 얼마나 많이 검출됐는지 비교할 수 있다. X 외에 다른 유전자도 같은 방법으로 조사할 수 있다.
 
@@ -8,9 +8,9 @@
 
 구간 E의 한 위치에서 염기가 A일 때와 G일 때 리포터의 상대 활성이 3배 차이 났다고 해 보자. 이 실험에서 E 옆에 붙였던 리포터를 떼어 내고 X를 대신 놓으면 E가 세포 안에서 X에 미치는 영향을 알 수 있을까? E와 X가 염색체에서 멀리 떨어져 있다면 두 부분을 나란히 놓는 순간 그 거리가 사라지고 E가 여러 프로모터와 접촉하던 환경도 달라진다. 그래서 배양 세포의 염색체에 있는 E와 X를 그대로 두고 E의 작용을 억제한 뒤 X에서 나온 RNA를 읽는다고 가정해 보자.
 
-<iframe src="../assets/animations/ch32-native.html" title="나란히 놓은 E와 X, 염색체에서 만나는 E와 X" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-native.html" title="나란히 놓은 E와 X, 염색체에서 만나는 E와 X" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
-![나란히 놓은 E와 X, 염색체에서 만나는 E와 X](../assets/animations/ch32-native.png)
+![나란히 놓은 E와 X, 염색체에서 만나는 E와 X](../assets/animations/ch40-native.png)
 
 </iframe>
 
@@ -20,11 +20,11 @@
 
 ## 가이드 RNA가 가리키는 곳
 
-가이드 RNA(guide RNA, gRNA)의 일부는 DNA의 특정 구간과 상보적인 염기쌍을 이룬다. 이 RNA와 결합한 Cas9 단백질은 가이드에 따라 서로 다른 DNA 구간을 찾아간다. DNA를 자르는 기능을 없앤 Cas9도 표적에 결합할 수 있으며 이 단백질을 dCas9(dead Cas9)이라고 한다. 절단 기능을 없앤 dCas9에는 KRAB 도메인처럼 전사를 억제하는 단백질 부분을 붙여 dCas9-KRAB으로 쓸 수 있다. 이 단백질이 결합하면 표적 주변의 염색질 상태가 달라져 그곳에서 일어나던 전사 조절이 약해진다. 이렇게 DNA를 자르지 않고 유전자 발현을 억제하는 방법을 CRISPR 간섭(CRISPR interference, CRISPRi)이라고 한다. 유전자 자체의 프로모터와 멀리 있는 인핸서 후보 모두를 조사할 수 있다([Gasperini et al. 2019](https://doi.org/10.1016/j.cell.2018.11.029)). E에 결합하는 가이드를 gE, X의 프로모터에 결합하는 가이드를 gX라고 해 보자. 가이드 gE가 있는 세포에서 X의 발현이 낮아졌다면 E 주변의 조절 기능이 X의 발현에 기여한다는 설명과 맞는다. 가이드 gX가 있는 세포에서도 X의 발현이 낮아질 수 있지만 두 가이드가 가리키는 위치가 다르다. **그림32-1**에서 E와 X를 나란히 비교하면 대조 가이드 g0, 가이드 gE, 가이드 gX에 따라 dCas9이 결합하는 위치가 서로 다르게 나타난다.
+가이드 RNA(guide RNA, gRNA)의 일부는 DNA의 특정 구간과 상보적인 염기쌍을 이룬다. 이 RNA와 결합한 Cas9 단백질은 가이드에 따라 서로 다른 DNA 구간을 찾아간다. DNA를 자르는 기능을 없앤 Cas9도 표적에 결합할 수 있으며 이 단백질을 dCas9(dead Cas9)이라고 한다. 절단 기능을 없앤 dCas9에는 KRAB 도메인처럼 전사를 억제하는 단백질 부분을 붙여 dCas9-KRAB으로 쓸 수 있다. 이 단백질이 결합하면 표적 주변의 염색질 상태가 달라져 그곳에서 일어나던 전사 조절이 약해진다. 이렇게 DNA를 자르지 않고 유전자 발현을 억제하는 방법을 CRISPR 간섭(CRISPR interference, CRISPRi)이라고 한다. 유전자 자체의 프로모터와 멀리 있는 인핸서 후보 모두를 조사할 수 있다([Gasperini et al. 2019](https://doi.org/10.1016/j.cell.2018.11.029)). E에 결합하는 가이드를 gE, X의 프로모터에 결합하는 가이드를 gX라고 해 보자. 가이드 gE가 있는 세포에서 X의 발현이 낮아졌다면 E 주변의 조절 기능이 X의 발현에 기여한다는 설명과 맞는다. 가이드 gX가 있는 세포에서도 X의 발현이 낮아질 수 있지만 두 가이드가 가리키는 위치가 다르다. **그림40-1**에서 E와 X를 나란히 비교하면 대조 가이드 g0, 가이드 gE, 가이드 gX에 따라 dCas9이 결합하는 위치가 서로 다르게 나타난다.
 
-![대조 가이드 g0, 구간 E 표적 가이드 gE, 유전자 X 프로모터 표적 가이드 gX의 결합 위치 비교](../assets/figures/ch32_fig01_targets.png)
+![대조 가이드 g0, 구간 E 표적 가이드 gE, 유전자 X 프로모터 표적 가이드 gX의 결합 위치 비교](../assets/figures/ch40_fig01_targets.png)
 
-**그림 32-1. 구간 E와 유전자 X의 프로모터를 구별하는 가이드.** (a) 대조 가이드 g0은 실험 대상 유전체에 정해 둔 표적이 없다. 억제 기능을 갖춘 dCas9은 (b) gE를 따라 구간 E에, (c) gX를 따라 X의 프로모터에 결합한다. 그림은 결합 위치를 보여 준다. 억제 효과는 이웃한 구간까지 퍼질 수 있다.
+**그림 40-1. 구간 E와 유전자 X의 프로모터를 구별하는 가이드.** (a) 대조 가이드 g0은 실험 대상 유전체에 정해 둔 표적이 없다. 억제 기능을 갖춘 dCas9은 (b) gE를 따라 구간 E에, (c) gX를 따라 X의 프로모터에 결합한다. 그림은 결합 위치를 보여 준다. 억제 효과는 이웃한 구간까지 퍼질 수 있다.
 
 E 주변을 억제하는 동안 A가 G로 바뀐 것은 아니다. 억제가 주변으로 퍼지면 이웃한 다른 조절 서열에도 영향이 미칠 수 있다. 그래서 E를 억제한 효과의 크기와 리포터에서 A와 G를 비교해 얻은 3배가 일치할 이유는 없다.
 
@@ -34,9 +34,9 @@ E 주변을 억제하는 동안 A가 G로 바뀐 것은 아니다. 억제가 주
 
 가이드는 X의 RNA와 떨어져 있고 X의 RNA에 가이드 이름이 적혀 있지도 않다. 여러 세포를 섞은 뒤에도 가이드와 X RNA의 출처를 짝지으려면 세포를 나눠 둔 동안 공통 표지를 남겨야 한다. 세포 1개와 비드 1개가 액적(droplet)에 들어갔다고 해 보자. 세포가 깨지면 수많은 전령 RNA(messenger RNA, mRNA)가 풀려 나온다. 이 RNA들로부터 상보적 DNA(cDNA)를 만드는 동안 같은 비드에서 온 세포 바코드(cell barcode)가 기록된다. 어느 유전자에서 온 RNA인지는 각 분자에서 복사한 서열로 구별한다. 가이드 RNA에는 보통 mRNA를 붙잡을 때 쓰는 긴 poly(A) 꼬리가 없다. 초기 Perturb-seq에서는 가이드를 구별하는 바코드를 다른 전사산물에 남기고 그 전사산물을 읽었다([Dixit et al. 2016](https://doi.org/10.1016/j.cell.2016.11.038), 원논문 그림 1B). 이때는 어떤 바코드가 어느 가이드와 연결돼 있는지를 미리 알아야 했다. 가이드 RNA를 직접 포획(direct capture)하는 방식에서는 가이드에 결합하는 짧은 핵산을 이용해 가이드의 서열 자체를 복사한다. 이때도 같은 액적에서 복사한 mRNA와 가이드에 공통의 세포 바코드가 남는다([Replogle et al. 2020](https://doi.org/10.1038/s41587-020-0470-y), 원논문 그림 1). 두 방식 모두 세포 바코드로 자료를 연결하지만 한쪽에서는 가이드를 대신하는 표지를, 다른 쪽에서는 가이드 자체를 읽는다.
 
-<iframe src="../assets/animations/ch32-barcodes.html" title="세포 바코드로 짝지은 가이드와 X의 RNA" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-barcodes.html" title="세포 바코드로 짝지은 가이드와 X의 RNA" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
-![세포 바코드로 짝지은 가이드와 X의 RNA](../assets/animations/ch32-barcodes.png)
+![세포 바코드로 짝지은 가이드와 X의 RNA](../assets/animations/ch40-barcodes.png)
 
 </iframe>
 
@@ -46,15 +46,15 @@ E 주변을 억제하는 동안 A가 G로 바뀐 것은 아니다. 억제가 주
 
 ## 같은 세포 바코드의 가이드와 유전자 집계
 
-가이드를 직접 읽은 자료에서 세포 바코드 M이 붙은 gE의 read가 4개였다고 해 보자. 각 분자를 처음 복사할 때 붙은 고유 분자 식별자(unique molecular identifier, UMI)는 차례로 P, P, Q, P다. 같은 세포에서 같은 가이드를 읽었고 P가 3번 나왔으므로 이 3개를 1분자에서 온 것으로 묶는다. 그러면 M에서 검출한 gE의 UMI 수는 2다. 유전자 발현 자료에도 M이 있으며 X에서 나온 read의 UMI가 P, P라면 X에 1개를 센다. 가이드의 P와 X의 P가 우연히 같아도 가이드와 X RNA의 서열이 다르므로 서로 합치지 않는다. 세포 바코드는 두 자료에서 같은 세포를 찾아 주고 UMI는 각 자료 안에서 1분자를 거듭 센 횟수를 줄여 준다. **그림32-2**에서 세포 바코드가 M인 6줄은 출처에 따라 가이드와 유전자 2묶음으로 나뉜다.
+가이드를 직접 읽은 자료에서 세포 바코드 M이 붙은 gE의 read가 4개였다고 해 보자. 각 분자를 처음 복사할 때 붙은 고유 분자 식별자(unique molecular identifier, UMI)는 차례로 P, P, Q, P다. 같은 세포에서 같은 가이드를 읽었고 P가 3번 나왔으므로 이 3개를 1분자에서 온 것으로 묶는다. 그러면 M에서 검출한 gE의 UMI 수는 2다. 유전자 발현 자료에도 M이 있으며 X에서 나온 read의 UMI가 P, P라면 X에 1개를 센다. 가이드의 P와 X의 P가 우연히 같아도 가이드와 X RNA의 서열이 다르므로 서로 합치지 않는다. 세포 바코드는 두 자료에서 같은 세포를 찾아 주고 UMI는 각 자료 안에서 1분자를 거듭 센 횟수를 줄여 준다. **그림40-2**에서 세포 바코드가 M인 6줄은 출처에 따라 가이드와 유전자 2묶음으로 나뉜다.
 
-![같은 세포 바코드 M에서 가이드 gE와 유전자 X의 UMI를 따로 집계하는 구조](../assets/figures/ch32_fig02_umi.png)
+![같은 세포 바코드 M에서 가이드 gE와 유전자 X의 UMI를 따로 집계하는 구조](../assets/figures/ch40_fig02_umi.png)
 
-**그림 32-2. 한 세포에서 나온 가이드와 유전자 기록.** 한 액적에서 가이드 RNA와 X의 RNA를 복사할 때 두 기록에 같은 세포 바코드 M이 붙는다. 가이드 gE를 읽은 4줄에서 서로 다른 UMI는 P와 Q 2가지다. X를 읽은 2줄에서는 P 1가지만 나온다. 이 예에서 gE는 2분자, X의 RNA는 1분자로 센다.
+**그림 40-2. 한 세포에서 나온 가이드와 유전자 기록.** 한 액적에서 가이드 RNA와 X의 RNA를 복사할 때 두 기록에 같은 세포 바코드 M이 붙는다. 가이드 gE를 읽은 4줄에서 서로 다른 UMI는 P와 Q 2가지다. X를 읽은 2줄에서는 P 1가지만 나온다. 이 예에서 gE는 2분자, X의 RNA는 1분자로 센다.
 
-**표32-1**에는 두 자료를 세포 바코드로 연결한 예를 실었다. 대조 가이드 g0은 실험 대상 유전체에서 표적을 정하지 않은 가이드다. 각 값은 UMI 수이며 여기에는 X 외에 다른 유전자 Y의 기록도 포함했다.
+**표40-1**에는 두 자료를 세포 바코드로 연결한 예를 실었다. 대조 가이드 g0은 실험 대상 유전체에서 표적을 정하지 않은 가이드다. 각 값은 UMI 수이며 여기에는 X 외에 다른 유전자 Y의 기록도 포함했다.
 
-**표 32-1. 가이드와 유전자를 세포별로 짝지은 기록.**
+**표 40-1. 가이드와 유전자를 세포별로 짝지은 기록.**
 
 | 세포 바코드 | gE | g0 | X | Y |
 |---|---:|---:|---:|---:|
@@ -65,11 +65,11 @@ E 주변을 억제하는 동안 A가 G로 바뀐 것은 아니다. 억제가 주
 
 M에 있는 2와 1을 나눠서 가이드 1분자당 X가 몇 분자 생겼는지 계산할 수는 없다. 가이드와 mRNA의 포획 효율도 다르고 가이드를 주형으로 X의 RNA가 만들어지는 것도 아니다. 여기서 gE의 수는 M이 어느 집단에 속하는지 판단하는 데 쓰인다.
 
-<iframe src="../assets/animations/ch32-umi.html" title="같은 세포에서 읽은 P를 따로 세는 이유" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-umi.html" title="같은 세포에서 읽은 P를 따로 세는 이유" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![같은 세포에서 읽은 P를 따로 세는 이유](../assets/animations/ch32-umi.png)
+![같은 세포에서 읽은 P를 따로 세는 이유](../assets/animations/ch40-umi.png)
 
 </iframe>
 
@@ -81,9 +81,9 @@ M에 있는 2와 1을 나눠서 가이드 1분자당 X가 몇 분자 생겼는�
 
 N에서는 대조 가이드 g0을 읽었고 O에서는 어떤 가이드도 읽지 못했다. 가이드가 있던 세포에서도 그 RNA가 복사되지 않거나 복사1분자를 시퀀싱하지 못할 수 있다. O를 N과 같은 대조군에 넣으면 실제로는 gE를 가진 세포가 대조군에 섞일 수 있다. T에서는 gE와 g0을 모두 읽었다. 서로 다른 가이드를 가진 세포가 한 액적에 함께 들어갔을 수도 있고(doublet) 한 세포에 가이드가 2종류 있었을 수도 있다. 액적 밖에 떠다니던 RNA(ambient RNA)가 함께 들어온 경우도 고려해야 한다. 가이드 2종류가 함께 검출됐다는 사실만으로 어느 경우였는지 정할 수 없다([Dixit et al. 2016](https://doi.org/10.1016/j.cell.2016.11.038)).
 
-<iframe src="../assets/animations/ch32-assignment.html" title="가이드가 검출되지 않은 O와 2종류가 검출된 T" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-assignment.html" title="가이드가 검출되지 않은 O와 2종류가 검출된 T" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
-![가이드가 검출되지 않은 O와 2종류가 검출된 T](../assets/animations/ch32-assignment.png)
+![가이드가 검출되지 않은 O와 2종류가 검출된 T](../assets/animations/ch40-assignment.png)
 
 </iframe>
 
@@ -99,9 +99,9 @@ O를 대조군에 넣어도 될까? N과 O에서는 모두 gE를 읽지 못했�
 
 ## 평균이 같은 두 세포 집단
 
-한 배양에서 두 집단을 비슷한 깊이로 읽었다고 해 보자. 대조군에서 세포 100개가 각각 X의 UMI를 4개씩 가졌다. 가이드 gE가 있는 세포 100개에서는 평균이 2개였다. **표32-2**는 이 평균을 낼 수 있는 2가지 경우다.
+한 배양에서 두 집단을 비슷한 깊이로 읽었다고 해 보자. 대조군에서 세포 100개가 각각 X의 UMI를 4개씩 가졌다. 가이드 gE가 있는 세포 100개에서는 평균이 2개였다. **표40-2**는 이 평균을 낼 수 있는 2가지 경우다.
 
-**표 32-2. 같은 평균을 내는 서로 다른 X의 UMI 분포.**
+**표 40-2. 같은 평균을 내는 서로 다른 X의 UMI 분포.**
 
 | 집단 | 0개인 세포 | 2개인 세포 | 4개인 세포 | 평균 |
 |---|---:|---:|---:|---:|
@@ -111,11 +111,11 @@ O를 대조군에 넣어도 될까? N과 O에서는 모두 gE를 읽지 못했�
 
 경우 1에서는 모든 세포에서 X를 검출했다. 경우 2에서는 절반에서만 검출했다. 경우 2에서 X를 1개 이상 읽은 세포만 남기면 평균은 200/50으로 4가 된다. 대조군과의 차이가 사라진다. X의 발현이 줄어드는지를 조사하면서 X가 검출되는 세포만 고른 결과다.
 
-<iframe src="../assets/animations/ch32-distribution.html" title="평균은 2개지만 X를 검출한 세포 수가 다른 두 경우" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-distribution.html" title="평균은 2개지만 X를 검출한 세포 수가 다른 두 경우" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![평균은 2개지만 X를 검출한 세포 수가 다른 두 경우](../assets/animations/ch32-distribution.png)
+![평균은 2개지만 X를 검출한 세포 수가 다른 두 경우](../assets/animations/ch40-distribution.png)
 
 </iframe>
 
