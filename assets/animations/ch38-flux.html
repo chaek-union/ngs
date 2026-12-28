@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 1분 동안 들어왔다가 빠져나간 양</title>
+</head>
+<body>
+<noscript><img src="ch38-flux.png" alt="1분 뒤 표지된 X는 40 nmol이지만 구간을 잘게 나눌수록 교체량이 커져 흐름은 약 51.1 nmol/분에 이른다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["X가 100 nmol로 일정하고 새 분자는 즉시 모두 표지된다고 가정해 보자.","Suppose X stays at 100 nmol and new molecules are labeled instantly."],
+    ["1분 뒤 처음 분자의 60%가 남아 표지된 X는 40 nmol이다.","After 1 minute, 60 percent remain, so labeled X is 40 nmol."],
+    ["30초씩 나누면 각 구간에서 22.54 nmol이 바뀐 것으로 보인다. 두 번을 더하면 45.08 nmol이다.","Two intervals of 30 s give an estimated 22.54 nmol replaced per interval, or 45.08 nmol in all."],
+    ["간격을 좁히면 중간에 들어왔다가 나간 양을 덜 놓친다.","Shorter intervals miss less of the material that enters and leaves within an interval."],
+    ["구간을 한없이 잘게 나누면 흐름은 약 51.1 nmol/분이다.","With infinitely fine intervals, the flux is about 51.1 nmol/min."]
+  ], altText = ["1분 뒤 표지된 X는 40 nmol이지만 구간을 잘게 나눌수록 교체량이 커져 흐름은 약 51.1 nmol/분에 이른다.","Labeled X after 1 minute is 40 nmol, but the continuous flux is about 51.1 nmol/min."]
+  const SIZE = {wide:[722,335], narrow:[350,627]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function arrow(x,y,u,v,color=TEAL,width=1.6,head=7){
+        const length=Math.hypot(u-x,v-y)
+        if(!length)return
+        const dx=(u-x)/length,dy=(v-y)/length,size=Math.min(head,length)
+        const bx=u-dx*size,by=v-dy*size
+        p.save();p.lineCap=p.lineJoin='round'
+        p.beginPath();p.moveTo(x,y);p.lineTo(bx,by)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.beginPath();p.moveTo(u,v)
+        p.lineTo(bx-dy*size*.5,by+dx*size*.5)
+        p.lineTo(bx+dy*size*.5,by-dx*size*.5)
+        p.closePath();p.fillStyle=color;p.fill()
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      function twin(x,y,w,txt,color=TEAL){
+        line(x,y,x+w,y,color,1.2)
+        for(const a of [x,x+w])line(a,y-4,a,y+4,color,1.2)
+        label(txt,x+w/2,y-12,13,color,'center',650)
+      }
+      const pool=100,retain=.6,rem=Math.sqrt(retain)
+      const estimate=n=>pool*n*(-Math.expm1(Math.log(retain)/n))
+      const limit=-pool*Math.log(retain),half=estimate(2)/2,loss=half*(1-rem),a='#526d9a',b=TEAL
+      duo(0,()=>{
+        label(L('처음과 1분 뒤','Start and end of one minute'),154,12,16,INK,'center',710)
+        const x=59,w=2.33
+        function row(y,seconds,old,early,late){
+          label(seconds+' s',46,y,13,INK,'right',650)
+          box(x,y-13,w*pool,26,PALE,3,SUB,1)
+          box(x+w*old,y-13,w*early,26,a,2)
+          box(x+w*(old+early),y-13,w*late,26,b,2)
+          label(String(+old.toFixed(2)),x+w*old/2,y,12,INK,'center',680)
+          if(early)label(early.toFixed(2),x+w*(old+early/2),y,12,WHITE,'center',680)
+          if(late)label(late.toFixed(2),x+w*(old+early+late/2),y,12,WHITE,'center',680)
+        }
+        row(53,0,pool,0,0)
+        const first=step(3,8),split=step(11,14)
+        alpha(first*(1-split),()=>{
+          const v=estimate(1)*first
+          box(x,147,w*pool,26,PALE,3,SUB)
+          box(x+w*(pool-v),147,w*v,26,b,2)
+          alpha(phase(first,.6,1),()=>{
+            label('60',x+w*30,160,13,INK)
+            label('40',x+w*80,160,13,WHITE)
+          })
+          label('60 s',46,160,13,INK,'right')
+        })
+        alpha(split,()=>{
+          row(106,30,pool*rem,half,0)
+          row(160,60,pool*retain,half*rem,half)
+          arrow(x+w*(pool-half/2),123,x+w*(pool*retain+half*rem/2),143,a,1.7)
+        })
+        alpha(step(7.5,9),()=>twin(x+w*pool*retain,204,w*estimate(1),estimate(1).toFixed(0)+' nmol'))
+        alpha(step(14.5,16.5),()=>{
+          label(L('30초씩 두 번','Two 30 s intervals'),154,226,13,INK)
+          label(half.toFixed(2)+' × 2 ≈ '+estimate(2).toFixed(2)+' nmol',154,248,16,INK,'center',720)
+          label(L('첫 30초 몫에서 빠진 양  ','Lost from first 30 s cohort  ')+loss.toFixed(2)+' nmol',154,280,13,a,'center',650)
+        })
+      })
+      duo(1,()=>{
+        label(L('1분 유입량의 추정값','Estimated input in one minute'),154,12,16,INK,'center',710)
+        const ns=[1,2,4,16,60],x=v=>56+3.69*v
+        label(L('구간 수','Intervals'),31,47,12,SUB)
+        label('nmol',273,47,12,SUB)
+        for(let [i,n] of ns.entries()){
+          const t0=[5,11.5,16.7,18.8,20.9][i], y=73+35*i,v=estimate(n),u=step(t0,t0+2.3)
+          alpha(u,()=>{
+            label(n,34,y,13,INK,'right',630)
+            line(56,y+11,x(limit)+2,y+11,GRID,1)
+            box(56,y-9,x(v*u)-56,18,i===0?a:b,2.4)
+            label(v.toFixed(2),273,y,13,INK,'center',650)
+          })
+        }
+        alpha(step(22.6,25.1),()=>{
+          line(x(limit),58,x(limit),228,'#a34636',1.7,[3,4])
+          label('−100 × ln(0.6)',154,247,15,INK,'center',660)
+          label('≈ '+limit.toFixed(1)+' nmol/min',154,277,18,'#a34636','center',730)
+        })
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

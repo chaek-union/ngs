@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 수의 세포에서 얻은 총단백질량을 맞추는 과정</title>
+</head>
+<body>
+<noscript><img src="ch32-aliquot.png" alt="총단백질량이 100 μg과 50 μg인 두 시료에서 50 μg씩 취하면 표적은 1 μg과 2 μg이 되어 비중 2%와 4%로 읽힌다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["총단백질량이 100 μg과 50 μg인 두 시료에 표적이 2 μg씩 있다고 해 보자.","Suppose two samples with 100 μg and 50 μg of total protein each hold 2 μg of target."],
+    ["두 시료에서 총단백질을 50 μg씩 취한다.","Equal amounts of 50 μg of total protein are taken from each sample."],
+    ["100 μg 시료는 절반을 취해 표적이 1 μg만 남는다.","Half of the 100 μg sample is taken, so only 1 μg of target remains."],
+    ["50 μg 시료는 전부 취하므로 표적 2 μg이 그대로 남는다.","The whole 50 μg sample is taken, so its 2 μg of target remains."],
+    ["비중은 1/50인 2%와 2/50인 4%로 읽힌다.","The target shares are 1/50, which is 2%, and 2/50, which is 4%."]
+  ], altText = ["총단백질량이 100 μg과 50 μg인 두 시료에서 50 μg씩 취하면 표적은 1 μg과 2 μg이 되어 비중 2%와 4%로 읽힌다.","Two samples with 100 μg and 50 μg of total protein each hold 2 μg of target, and equal aliquots give 2% and 4%."]
+  const SIZE = {wide:[722,307], narrow:[350,563]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function oval(x,y,rx,ry,fill=TEAL,stroke=null,width=1.3,angle=0){
+        if(rx<=0||ry<=0)return
+        p.save()
+        p.beginPath();p.ellipse(x,y,rx,ry,angle,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function arrow(x,y,u,v,color=TEAL,width=1.6,head=7){
+        const length=Math.hypot(u-x,v-y)
+        if(!length)return
+        const dx=(u-x)/length,dy=(v-y)/length,size=Math.min(head,length)
+        const bx=u-dx*size,by=v-dy*size
+        p.save();p.lineCap=p.lineJoin='round'
+        p.beginPath();p.moveTo(x,y);p.lineTo(bx,by)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.beginPath();p.moveTo(u,v)
+        p.lineTo(bx-dy*size*.5,by+dx*size*.5)
+        p.lineTo(bx+dy*size*.5,by-dx*size*.5)
+        p.closePath();p.fillStyle=color;p.fill()
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const total=[100,50], target=[2,2], take=50, l=[L('가','A'),L('나','B')]
+      function vial(x,y,mass,red){
+        const height=mass*.88
+        box(x-25,y-99,50,105,PALE,9,GRID,1.6)
+        if(height>0.25){
+          box(x-21,y-height,42,height,'#aed1d9',Math.min(5,height*.5))
+          oval(x,y-height,21,3,'#76b9c4',TEAL,1)
+          for(let i=0;i<red;i++){
+            const cy=y-height*(i+.5)/red
+            if(cy<y-height+5)continue
+            path([[x-11,cy+3],[x-4,cy-4],[x+1,cy+4],[x+7,cy-5],[x+12,cy]],RED,3)
+          }
+        }
+        for(let i=1;i<=4;i++)line(x+17,y-i*22,x+24,y-i*22,SUB,1)
+        box(x-29,y-102,58,8,WHITE,3,SUB)
+      }
+      for(let j=0;j<2;j++)duo(j,()=>{
+        const start=total[j], end=take/start, protein=target[j]*end, fraction=100*protein/take
+        const a=step(6.5+6*j,11.9+6*j), b=step(11.9+6*j,15+6*j)
+        label(l[j]+'   '+L('같은 수의 세포','Equal cell count'),155,12,15,INK,'center',690)
+        vial(63,150,start,2)
+        label(start+' μg',63,176,15,INK,'center',700)
+        label(L('표적 ','Target ')+target[j]+' μg',63,201,13,'#a74938')
+        arrow(103,106,208,106,TEAL,1.6)
+        label('50 μg',156,81,15,TEAL,'center',680)
+        label(j?L('전부','All'):L('절반','Half'),156,128,13,SUB)
+        alpha(a*(1-b),()=>{
+          const x=mix(78,230,a), y=60-25*Math.sin(Math.PI*a)
+          path([[x,y-11],[x-4,y-1],[x-4,y+4],[x,y+7],[x+4,y+4],[x+4,y-1]],TEAL,1,MINT,true)
+        })
+        vial(246,150,a*take,0)
+        alpha(b,()=>{
+          for(let k=0;k<protein;k++){
+            const y=130+14*(k-.5*(protein-1))
+            path([[236,y+3],[242,y-4],[247,y+3],[252,y-4],[257,y]],RED,3)
+          }
+          label(take+' μg',246,176,15,INK,'center',700)
+          label(L('표적 ','Target ')+protein+' μg',246,201,13,'#a74938')
+        })
+        alpha(step(23,25),()=>{
+          box(66,220,177,30,'#fff1bb',6)
+          label(protein+' ÷ '+take+' = '+fraction+'%',154,235,16,INK,'center',720)
+        })
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

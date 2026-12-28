@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 긴 펩타이드만 셌을 때 빠지는 분자</title>
+</head>
+<body>
+<noscript><img src="ch37-lost-cuts.png" alt="K 뒤에서 잘린 980개를 분모에 다시 넣으면 아세틸화 점유율이 50%에서 1%로 낮아진다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["AGKSLR 분자 1,000개 중 10개가 아세틸화되었다고 가정해 보자.","Suppose 1,000 AGKSLR molecules contain 10 acetylated ones."],
+    ["K 뒤가 끊기지 않은 긴 사슬은 아세틸화 10개와 변형 없는 10개다.","Only 10 acetylated and 10 unmodified long chains remain uncut after K."],
+    ["두 종류의 긴 사슬만 세면 아세틸화된 분자는 20개 중 10개로 50%다.","Of the 20 molecules that stayed intact, 10 are acetylated. That gives 50%."],
+    ["K 뒤가 잘려 AGK와 SLR로 나뉜 분자 980개도 분모에 넣는다.","Include the 980 original molecules that split into AGK and SLR in the denominator."],
+    ["분모가 1,000이 되어 원래 점유율은 10을 1,000으로 나눈 1%다.","With 1,000 in the denominator, the original occupancy is 10 divided by 1,000, or 1%."]
+  ], altText = ["K 뒤에서 잘린 980개를 분모에 다시 넣으면 아세틸화 점유율이 50%에서 1%로 낮아진다.","Counting only long peptides omits 980 original molecules and inflates occupancy from 1% to 50%."]
+  const SIZE = {wide:[722,326], narrow:[350,604]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      function chain(seq,x,y,gap=25,c=TEAL,r=10) {
+        if (seq.length>1) line(x,y,x+gap*(seq.length-1),y,SUB,2)
+        ;[...seq].forEach((s,i)=>{
+          const col=typeof c==='function'?c(s,i):c
+          dot(x+gap*i,y,r,col,INK,1)
+          label(s,x+gap*i,y,Math.max(11,r*1.23),[GOLD,PALE,WHITE].includes(col)?INK:WHITE,'center',700)
+        })
+      }
+      const total=1000, ac=10, missed=10, cut=total-ac-missed, split=step(4.7,8.9)
+      const only=step(9.5,11.1)*(1-step(17.7,21.1)), restore=step(17.7,21.1)
+      const acC='#9d4432', un='#546fa0'
+      duo(0,()=>{
+        label(L('절단 뒤의 펩타이드','Peptides after digestion'),154,12,16,INK,'center',710)
+        for(let i=0;i<3;i++){
+          const y=78+72*i, offset=i===2?30*split:0, c=i===0?acC:i===1?un:TEAL
+          const start=34-offset/2
+          alpha(1-(i===2?.58:0)*only,()=>{
+            if(i===0){
+              line(start+58,y-11,start+58,y-23,acC)
+              box(start+43,y-40,30,21,acC,7)
+              label('Ac',start+58,y-29,12,WHITE,'center',720)
+            }
+            if(i!==2)chain('AGKSLR',start,y,29,c,11)
+            else{
+              if(split<1)alpha(1-split,()=>line(start+58,y,start+87+offset,y,SUB,2))
+              chain('AGK',start,y,29,c,11)
+              chain('SLR',start+87+offset,y,29,c,11)
+              line(106.5,y-23,106.5,y+23,SUB,1.1,[3,4])
+            }
+            label('× '+[ac,missed,cut][i],252,y,16,c,'center',710)
+          })
+          if(i<2)alpha(only,()=>box(12,y-19,190,38,null,6,c,1.6))
+        }
+        label(L('원래 분자 수로 표시','Counts refer to the original molecules'),154,271,13,SUB)
+      })
+      duo(1,()=>{
+        label(L('분모에 들어간 분자','Molecules counted'),154,12,16,INK,'center',710)
+        for(let i=0;i<100;i++){
+          const x=73+17.8*(i%10),y=45+15*Math.floor(i/10)
+          alpha(1-(i>=2?.9:0)*only,()=>{
+            box(x-8.15,y-7,16.3,14,PALE,1.6)
+            if(i<2)dot(x,y,5.8,i?un:acC)
+            else{
+              const d=(1+split)*1.94
+              line(x-d-1.45,y,x-d+1.45,y,TEAL,3.1)
+              line(x+d-1.45,y,x+d+1.45,y,TEAL,3.1)
+            }
+          })
+        }
+        label(L('한 칸은 원래 분자 10개','One cell represents 10 molecules'),154,205,12,SUB)
+        alpha(step(11.4,13.2),()=>label(ac+' / '+(ac+missed)+' = '+(100*ac/(ac+missed))+'%',154,237,17,restore>.6?SUB:acC,'center',690))
+        alpha(restore,()=>label(ac+' / '+(ac+missed+cut).toLocaleString('en-US')+' = '+(100*ac/total)+'%',154,269,19,TEAL,'center',740))
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

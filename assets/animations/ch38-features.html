@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여러 이온의 질량과 피크가 나온 시각을 맞춰 보는 과정</title>
+</head>
+<body>
+<noscript><img src="ch38-features.png" alt="m/z가 같은 이온 A와 D는 시간축에서 갈라지고, 312초에 나온 A, B, C는 면적이 함께 변한다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["이온 A와 D의 m/z가 모두 181.0707이라고 해 보자.","Suppose ions A and D share an m/z of 181.0707."],
+    ["그러나 A는 312초, D는 354초에 따로 나왔다.","A eluted at 312 s and D at 354 s."],
+    ["312초에는 B와 C도 나왔고 A와의 m/z 차이는 약 1.0033과 21.9819다.","B and C also eluted at 312 s, with m/z differences from A of about 1.0033 and 21.9819."],
+    ["시료 가에 비해 시료 나에서 A, B, C의 면적은 모두 두 배가 됐다. D는 3분의 1로 줄었다.","In the second sample, the areas of A, B and C doubled. The area of D fell to one third."],
+    ["같은 시각에 나오고 면적도 함께 변한 A, B, C는 한 물질에서 왔을 수 있다.","The common elution time and changes in area suggest A, B and C may come from one compound."]
+  ], altText = ["m/z가 같은 이온 A와 D는 시간축에서 갈라지고, 312초에 나온 A, B, C는 면적이 함께 변한다.","Ions A and D share an m/z but elute at different times, while A, B and C elute together and double in area in the second sample."]
+  const SIZE = {wide:[722,340], narrow:[350,633]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const gauss=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)
+      function curve(count,xy,u=1){
+        const n=Math.ceil(count*u)
+        return Array.from({length:n+1},(_,i)=>xy(Math.min(i/count,u)))
+      }
+      const records=[
+        ['A',181.0707,312,1000,2000],
+        ['B',182.0740,312,66,132],
+        ['C',203.0526,312,400,800],
+        ['D',181.0707,354,900,300]
+      ]
+      const cs=[TEAL,TEAL,TEAL,'#a54834']
+      const nf=n=>n.toLocaleString('en-US')
+      const x=v=>98+2.45*(v-294)
+      duo(0,()=>{
+        label(L('이온이 나온 시각','Elution time'),154,12,16,INK,'center',710)
+        label('m/z',48,42,13,SUB)
+        for(let rt of [312,354]){
+          line(x(rt),56,x(rt),206,GRID,1.1,[4,4])
+          label(rt+' s',x(rt),42,13,SUB,'center',670)
+        }
+        const rows=[[0,3],[1],[2]]
+        for(let r=0;r<3;r++){
+          const y=105+50*r, show=(r?step(10.4+r,12+r):step(.3,1.9))
+          alpha(show,()=>{
+            label(records[rows[r][0]][1].toFixed(4),48,y-16,13,INK,'center',635)
+            line(x(294),y,x(371),y,SUB,1)
+            for(let i of rows[r]){
+              const [id,mass,rt]=records[i], cx=x(rt)
+              const draw=step([3.8,11.7,12.8,6.6][i],[6.3,13.6,14.7,9.5][i])
+              alpha(.25+.75*draw,()=>label(id,cx,y-39,14,cs[i],'center',725))
+              path(curve(110,q=>[x(rt-14+28*q),y-26*gauss(28*q,14,3.7)],draw),cs[i],2.3)
+            }
+          })
+        }
+        for(let i=1;i<3;i++){
+          const d=(records[i][1]-records[0][1]).toFixed(4)
+          alpha(step(12.8+i,14.9+i),()=>label(records[i][0]+' − A    '+d,153,228+i*23-18,14,TEAL,'center',670))
+        }
+        label(L('각 선은 높이를 맞춰 그림','Traces scaled to equal height'),154,284,12,SUB)
+      })
+      duo(1,()=>{
+        label(L('시료별 피크 면적','Peak area by sample'),154,12,16,INK,'center',710)
+        for(let k=0;k<2;k++){
+          const x0=61+k*120
+          box(x0,34,15,9,k?TEAL:BLUE,2)
+          label(L(k?'시료 나':'시료 가',k?'Sample B':'Sample A'),x0+21,38,13,INK,'left',650)
+        }
+        for(let [i,[id,mass,rt,a,b]] of records.entries()){
+          const y=75+i*54, x0=36
+          label(id,15,y+6,15,cs[i],'center',730)
+          for(let j=0;j<2;j++){
+            const v=j?b:a, span=.076*v, py=y+16*j, u=step(15.6+i*1.18+j,17.3+i*1.18+j)
+            box(x0,py-6,span*u,12,j?TEAL:BLUE,1.6)
+            alpha(u,()=>label(nf(v),x0+span+6,py,12,INK,'left',650))
+          }
+          alpha(step(21.5+i*.55,23+i*.55),()=>{
+            label(b===2*a?'× 2':'÷ 3',271,y+6,16,cs[i],'center',725)
+          })
+        }
+        alpha(step(24,26),()=>box(2,56,295,161,null,5,TEAL,1.8))
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

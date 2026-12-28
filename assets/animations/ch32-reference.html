@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공통 시료가 연결하는 두 실험 묶음</title>
+</head>
+<body>
+<noscript><img src="ch32-reference.png" alt="공통 시료의 신호로 나누면 가 시료는 2배, 나 시료는 3배다. 나 시료의 값은 가 시료의 1.5배다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["같은 공통 시료를 두 묶음에 나누고 감도가 한 묶음의 모든 채널에 같은 배율로 작용한다고 가정해 보자.","Suppose one common sample is split across two batches and sensitivity scales all channels in a batch equally."],
+    ["한 묶음에서 가의 신호는 300이고 그날의 공통 시료는 150이다.","In one batch, A has a signal of 300 and that day's common sample is 150."],
+    ["다른 묶음에서 나의 신호는 180이고 그날의 공통 시료는 60이다.","In the other batch, B has a signal of 180 and that day's common sample is 60."],
+    ["공통 시료의 신호로 나누면 가 시료는 300 ÷ 150 = 2배, 나 시료는 180 ÷ 60 = 3배다.","Dividing by each reference gives 300 ÷ 150 = 2 for A and 180 ÷ 60 = 3 for B."],
+    ["처음에는 가 시료의 신호가 더 컸다. 공통 시료를 기준으로 하면 나 시료의 값이 가 시료의 1.5배다.","A had the larger raw signal. Relative to the common sample, B is 1.5 times A."]
+  ], altText = ["공통 시료의 신호로 나누면 가 시료는 2배, 나 시료는 3배다. 나 시료의 값은 가 시료의 1.5배다.","Dividing by the common sample of each day gives A twice and B three times the common sample, so B is 1.5 times A."]
+  const SIZE = {wide:[722,318], narrow:[350,592]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const raw=[300,180], shared=[150,60], col=[TEAL,BLUE], lab=[L('가','A'),L('나','B')]
+      const rel=raw.map((v,i)=>v/shared[i])
+      function tube(x,y){
+        path([[x-12,y-16],[x+12,y-16],[x+12,y+3],[x+3,y+18],[x-3,y+18],[x-12,y+3]],SUB,1.4,WHITE,true)
+        path([[x-9,y-3],[x+9,y-3],[x+9,y+2],[x+2,y+15],[x-2,y+15],[x-9,y+2]],null,0,'#ad94bb',true)
+        box(x-15,y-18,30,5,PALE,2,SUB,1.1)
+      }
+      duo(0,()=>{
+        const u=step(.8,5)
+        label(L('공통 시료','Shared reference'),155,12,15,PURPLE,'center',720)
+        for(let i=0;i<2;i++){
+          const x=81+148*i, b=step(6+6*i,10+6*i), y=209
+          tube(mix(155,x,u),49)
+          alpha(step(3.5,5),()=>label(L('묶음 ','Batch ')+(i+1),x,83,13,SUB))
+          for(let j=0;j<2;j++){
+            const a=x+(j?25:-25), peak=(j?shared:raw)[i], c=j?PURPLE:col[i]
+            line(a,y,a,y-.306*peak*b,c,5)
+            alpha(b,()=>label(peak,a,y-.306*peak*b-12,14,c,'center',715))
+            label(j?L('공통','Ref.'):lab[i],a,y+16,13,INK,'center',660)
+          }
+          line(x-53,y,x+53,y,SUB,1.3)
+        }
+        alpha(step(15,16),()=>label('300 > 180',154,251,14,SUB,'center',690))
+      })
+      duo(1,()=>{
+        label(L('공통 시료에 대한 배수','Relative to each reference'),154,12,15,INK,'center',700)
+        const bottom=209
+        for(let n=0;n<4;n++){
+          const y=bottom-40*n
+          line(35,y,282,y,n===1?PURPLE:GRID,n===1?1.5:1,n?[4,4]:[])
+          label(n+'×',24,y,12,SUB,'right')
+        }
+        for(let i=0;i<2;i++){
+          const u=step(17.4+i*2.6,20.6+i*2.6)
+          const x=96+126*i
+          alpha(u,()=>{
+            label(raw[i]+' ÷ '+shared[i],x,51,14,col[i],'center',690)
+            box(x-18,bottom-40*rel[i]*u,36,40*rel[i]*u,col[i],2)
+            label(rel[i]+'×',x,bottom-40*rel[i]*u-13,16,col[i],'center',720)
+          })
+          label(lab[i],x,bottom+16,14,col[i],'center',720)
+        }
+        alpha(step(24,26),()=>{
+          box(65,237,188,29,'#fff1bd',6)
+          label(lab[1]+' ÷ '+lab[0]+'   =   '+rel[1]+' ÷ '+rel[0]+'   =   '+rel[1]/rel[0],159,251,15,INK,'center',700)
+        })
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

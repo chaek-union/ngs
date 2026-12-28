@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스펙트럼 1,200개 중 한 창에 돌아온 네 번</title>
+</head>
+<body>
+<noscript><img src="ch34-revisit.png" alt="초당 200개씩 300개 창을 도는 6초 동안 한 창은 0.5초, 2초, 3.5초, 5초에 네 번 측정된다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["한 창이 2 Th이고 300개가 600 Th를 덮으며 지연이 없다고 가정해 보자.","Assume each window spans 2 Th, 300 windows cover 600 Th, and there is no extra delay."],
+    ["초당 200개씩 300개 창을 돌면 한 바퀴에 1.5초가 걸린다.","At 200 spectra per second, one pass over 300 windows takes 1.5 s."],
+    ["이 창은 0.5초에 처음 측정된다.","The window is first measured at 0.5 s."],
+    ["같은 창을 2초, 3.5초, 5초에 다시 지나 네 번 측정한다.","It is passed again at 2 s, 3.5 s, and 5 s, giving four measurements."],
+    ["6초 동안의 1,200개 중 이 창은 4개이고 1,196개는 다른 창이다.","Of 1,200 spectra in 6 s, four are from this window and 1,196 are from others."]
+  ], altText = ["초당 200개씩 300개 창을 도는 6초 동안 한 창은 0.5초, 2초, 3.5초, 5초에 네 번 측정된다.","Over 6 s at 200 spectra per second across 300 windows, one window is measured at 0.5, 2, 3.5, and 5 s."]
+  const SIZE = {wide:[722,377], narrow:[350,377]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      const width=2, rate=200, n=(980-380)/width, period=n/rate, first=.5
+      const seconds=6, all=seconds*rate, sample=Math.round(first*rate)
+      const start=N?60:98, right=W-(N?32:74), dx=(right-start)/n
+      const elapsed=period*step(3.4,9.3)
+      const back=first*step(10.3,13.2)+(seconds-first)*ramp(15.6,24.4)
+      const tone=TEAL
+      label('380 – 980 m/z',W/2,33,15,INK,'center',710)
+      label('380',start,57,12,SUB)
+      label('980',right,57,12,SUB)
+      for(let i=0;i<n;i++){
+        const m=start+i*dx
+        box(m,71,dx+.15,24,i<rate*elapsed?tone:PALE,0)
+        if(i%10===0)line(m,71,m,95,WHITE,.6)
+      }
+      const sx=start+sample*dx
+      box(sx-1.8,67,3.6,32,GOLD,1,INK,.8)
+      label(n+' × '+width+' Th',W/2,115,14,INK,'center',680)
+      alpha(step(7,9),()=>label(n+' ÷ '+rate+' = '+period+' s',W/2,140,15,tone,'center',690))
+      const times=Array.from({length:seconds/period},(_,j)=>first+j*period)
+      for(let j=0;j<times.length;j++){
+        const y=174+j*35, a=j*period, m=times[j]
+        label((j+1)+L('회',''),start-15,y,12,SUB,'right')
+        box(start,y-4,n*dx,8,PALE,3)
+        box(start,y-4,n*dx*clamp((back-a)/period),8,BLUE,3)
+        for(let k=1;k<30;k++)line(start+k*dx*10,y-3,start+k*dx*10,y+3,WHITE,.7)
+        alpha(phase(back,m-.12,m),()=>{
+          dot(sx,y,6,GOLD,INK,1)
+          box(sx+14,y-12,65,24,WHITE,6,GRID,.8)
+          label(m+' s',sx+46,y,14,INK,'center',680)
+        })
+      }
+      line(sx,161,sx,293,SUB,1,[3,4])
+      alpha(step(24,26),()=>{
+        label(L('이 창','This window')+'   '+times.length,W/2-63,315,14,TEAL,'center',720)
+        label(L('다른 창','Others')+'   '+(all-times.length).toLocaleString('en-US'),W/2+68,315,14,BLUE,'center',720)
+        label(seconds+' s × '+rate+' = '+all.toLocaleString('en-US'),W/2,343,15,INK,'center',700)
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

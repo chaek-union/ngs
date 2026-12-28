@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 시각의 스펙트럼과 한 이온의 시간별 신호</title>
+</head>
+<body>
+<noscript><img src="ch31-two-axes.png" alt="12초의 스펙트럼에서 세기는 m/z 601.007에서 60이고, 같은 이온을 10초부터 14초까지 이은 곡선 아래 넓이는 120이다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["12초에 세 신호의 세기가 60, 20, 5이고 m/z 601.007의 세기가 60이라고 해 보자.","Suppose the intensities at 12 s are 60, 20 and 5. The peak at m/z 601.007 accounts for 60."],
+    ["602.300의 신호는 뒤늦게 커지므로 601.007만 따라간다.","The 602.300 signal grows later, so only the 601.007 curve is followed."],
+    ["10초부터 14초까지 601.007의 세기는 0, 30, 60, 30, 0이다.","From 10 s to 14 s, the 601.007 intensity is 0, 30, 60, 30, 0."],
+    ["곡선 아래 넓이는 15+45+45+15로 120이다.","The area under the curve is 15+45+45+15, which is 120."],
+    ["12초의 세기는 60이다. 넓이 120의 단위는 세기의 단위에 초를 곱한 것이다.","The intensity at 12 s is 60. The area is 120 in units of intensity times seconds."]
+  ], altText = ["12초의 스펙트럼에서 세기는 m/z 601.007에서 60이고, 같은 이온을 10초부터 14초까지 이은 곡선 아래 넓이는 120이다.","At 12 s, the signal at m/z 601.007 is 60. The area under that ion's curve from 10 s to 14 s is 120."]
+  const SIZE = {wide:[722,300], narrow:[350,562]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const mz=[601.007,601.509,602.300], values=[[0,30,60,30,0],[0,10,20,10,0],[0,0,5,25,40]]
+      const colors=[TEAL,BLUE,RED], x0=36, y0=174, fy=v=>y0-1.88*v, sx=m=>x0+22+(m-mz[0])*158
+      const tx=i=>x0+61*i, chosen=step(9.6,11.8)
+      const areas=values[0].slice(1).map((v,i)=>(v+values[0][i])/2)
+      const sum=areas.reduce((a,b)=>a+b,0)
+      function axes(){
+        for(let v of [0,30,60]){
+          line(x0,fy(v),292,fy(v),v?GRID:SUB,v?1:1.4,v?[3,4]:[])
+          label(v,x0-9,fy(v),12,SUB,'right')
+        }
+        line(x0,40,x0,y0,SUB,1.4)
+      }
+      duo(0,()=>{
+        axes()
+        label(L('12초의 질량 스펙트럼','Mass spectrum at 12 s'),154,13,16,INK,'center',700)
+        for(let k=0;k<3;k++){
+          const x=sx(mz[k]), value=values[k][2], top=fy(value*step(k*.55,k*.55+2.3))
+          alpha(k===0?1:1-.2*chosen,()=>{
+            line(x,y0-1,x,top,colors[k],4)
+            dot(x,top,3,colors[k])
+            label(mz[k].toFixed(3),x,y0+16,12,colors[k],'center',700)
+            alpha(step(2,3.5),()=>label(value,x,top-12,14,colors[k],'center',720))
+          })
+
+        }
+        label('m/z',290,207,13,SUB)
+        label(L('세기','Intensity')+'  '+values[0][2],151,232,17,TEAL,'center',700)
+      })
+      duo(1,()=>{
+        axes()
+        label('m/z 601.007',154,13,16,TEAL,'center',700)
+        const progress=step(5.9,11), areasIn=4*ramp(18,23.5)
+        for(let i=0;i<4;i++){
+          const amt=clamp(areasIn-i), hi=mix(values[0][i],values[0][i+1],amt)
+          if(amt>0)path([[tx(i),y0],[tx(i),fy(values[0][i])],[tx(i+amt),fy(hi)],[tx(i+amt),y0]],WHITE,1.3,i%2?'#8dc7c2':'#b9ded9',true)
+          alpha(phase(amt,.64,1),()=>label(areas[i],tx(i+.5),fy(i===0||i===3?6:14),12,INK,'center',700))
+        }
+        for(let k of [2,1,0]){
+          alpha(k?1-.95*chosen:1,()=>{
+            const points=values[k].map((v,i)=>[tx(i),fy(v)])
+            p.save();p.beginPath();p.rect(tx(0)-4,28,8+244*progress,152);p.clip()
+            path(points,colors[k],k?1.6:2.7,null,false,k?[4,4]:[])
+            points.forEach(([x,y],i)=>{dot(x,y,k?2.8:4,colors[k]);if(!k)alpha(step(11+i*.61,12+i*.61),()=>label(values[0][i],x,y-12,12,TEAL))})
+            p.restore()
+          })
+        }
+        for(let i=0;i<5;i++) label(i+10,tx(i),y0+16,12,SUB)
+        label('s',298,y0+16,13,SUB)
+        alpha(step(6,10)*(1-step(14,16)),()=>label('602.300',255,74,12,RED))
+        alpha(step(23,24.5),()=>{
+          box(48,215,215,31,'#fff1bd',6)
+          label(L('넓이  ','Area  ')+areas.join(' + ')+' = '+sum,155,231,14,INK,'center',720,204)
+        })
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

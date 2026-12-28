@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서로 가까운 진동수의 두 전류를 오래 기록하는 이유</title>
+</head>
+<body>
+<noscript><img src="ch34-phase.png" alt="진폭이 같고 진동수가 각각 1,000 Hz와 1,010 Hz인 두 전류가 같은 위상으로 출발하면 0.05초에 상쇄되고 0.1초에 다시 같은 방향이 된다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["진폭이 같은 두 전류가 1,000 Hz와 1,010 Hz로 같은 위상에서 출발한다고 해 보자.","Suppose two currents of equal amplitude at 1,000 and 1,010 Hz start in phase."],
+    ["0.01초가 지나면 두 전류는 0.1주기만큼 어긋난다.","After 0.01 s the two currents are 0.1 cycle out of step."],
+    ["0.05초에는 반 주기가 어긋나 진폭이 같은 두 신호가 상쇄된다.","At 0.05 s they differ by half a cycle, and equal amplitudes cancel."],
+    ["0.1초에는 한 주기 차이가 나서 다시 같은 방향으로 흐른다.","At 0.1 s they differ by one full cycle and flow the same way again."],
+    ["위상이 어긋나는 구간까지 기록하면 가까운 두 진동수를 구별하기 쉽다.","A longer recording captures the phase difference, making the two frequencies easier to distinguish."]
+  ], altText = ["진폭이 같고 진동수가 각각 1,000 Hz와 1,010 Hz인 두 전류가 같은 위상으로 출발하면 0.05초에 상쇄되고 0.1초에 다시 같은 방향이 된다.","Two currents at 1,000 Hz and 1,010 Hz cancel at 0.05 s and align again at 0.1 s."]
+  const SIZE = {wide:[722,329], narrow:[350,611]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function arrow(x,y,u,v,color=TEAL,width=1.6,head=7){
+        const length=Math.hypot(u-x,v-y)
+        if(!length)return
+        const dx=(u-x)/length,dy=(v-y)/length,size=Math.min(head,length)
+        const bx=u-dx*size,by=v-dy*size
+        p.save();p.lineCap=p.lineJoin='round'
+        p.beginPath();p.moveTo(x,y);p.lineTo(bx,by)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.beginPath();p.moveTo(u,v)
+        p.lineTo(bx-dy*size*.5,by+dx*size*.5)
+        p.lineTo(bx+dy*size*.5,by-dx*size*.5)
+        p.closePath();p.fillStyle=color;p.fill()
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      function curve(count,xy,u=1){
+        const n=Math.ceil(count*u)
+        return Array.from({length:n+1},(_,i)=>xy(Math.min(i/count,u)))
+      }
+      const f1=1000,f2=1010,diff=f2-f1,pi=Math.PI
+      const elapsed=.01*step(1.8,6.4)+.04*step(8.7,12.8)+.05*step(15.7,20.3)
+      const delta=diff*elapsed
+      duo(0,()=>{
+        label(L('위상 차이','Phase difference'),154,12,16,INK,'center',710)
+        const cx=153,cy=125,r=66
+        dot(cx,cy,r,PALE,GRID,1.4)
+        line(cx-r-10,cy,cx+r+10,cy,GRID)
+        line(cx,cy-r-10,cx,cy+r+10,GRID)
+        for(let k=0;k<10;k++){
+          const angle=.2*pi*k
+          line(cx+60*Math.cos(angle),cy+60*Math.sin(angle),cx+67*Math.cos(angle),cy+67*Math.sin(angle),SUB,1.1)
+        }
+        const pointer=(d,l)=>[cx+l*Math.cos(2*pi*d),cy-l*Math.sin(2*pi*d)]
+        path(curve(120,q=>pointer(q,74),delta),RED,2.4)
+        arrow(cx,cy,...pointer(0,63),TEAL,3.1,9)
+        arrow(cx,cy,...pointer(delta,49),RED,2.55,8)
+        dot(cx,cy,3.4,INK)
+        label('1,000 Hz',65,223,14,TEAL,'center',690)
+        label('1,010 Hz',236,223,14,'#aa4835','center',690)
+        label(elapsed.toFixed(3)+' s  ×  '+diff+' Hz  =  '+delta.toFixed(2)+L('주기',' cycles'),154,254,15,INK,'center',680)
+      })
+      duo(1,()=>{
+        label(L('두 전류와 합','Two currents and their sum'),155,12,16,INK,'center',710)
+        for(let i=0;i<3;i++){
+          const stamp=[.01,.05,.10][i], a=step(i*6+3.6,i*6+6.3), y=74+76*i
+          const u=(q,f)=>Math.cos(2*pi*f*(stamp+(q-.5)*.002))
+          const x=q=>76+218*q
+          alpha(.12+.88*a,()=>{
+            label(stamp.toFixed(2)+' s',31,y,13,INK,'center',660)
+            line(x(0),y,x(1),y,GRID)
+            line(x(.5),y-30,x(.5),y+30,SUB,1,[3,3])
+            for(let [f,c] of [[f1,TEAL],[f2,RED]])path(curve(128,q=>[x(q),y-u(q,f)*13]),c,1.75,null,false,f===f2?[4,3]:[])
+            const sum=q=>y-13*(u(q,f1)+u(q,f2))
+            path(curve(128,q=>[x(q),sum(q)]),INK,1.8)
+            dot(x(.5),sum(.5),3.6,INK)
+          })
+        }
+        label(L('검정선은 합','Black curve = sum'),160,274,12,SUB)
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

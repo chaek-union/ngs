@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 서열을 가리키는 일치쌍을 한 번만 세면</title>
+</head>
+<body>
+<noscript><img src="ch31-psm-collapse.png" alt="옳은 일치쌍 990건을 서열별로 10건씩 모으면 99종이 되어, 틀린 비율이 일치쌍 단위로는 1%, 서열 단위로는 약 9.2%가 된다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["일치쌍 1,000건 중 옳은 것이 990건, 틀린 것이 10건이라고 가정해 보자.","Suppose 1,000 matches include 990 correct ones and 10 wrong ones."],
+    ["옳은 일치쌍은 서열별로 10건씩 모여 99종이 된다.","The correct matches group into 10 per sequence, giving 99 sequences."],
+    ["서로 다른 오답 10건은 서열 하나씩 그대로 남는다.","The 10 different wrong matches each remain as one sequence."],
+    ["일치쌍 단위에서 틀린 비율은 10/1,000으로 1%다.","Per match, the wrong fraction is 10/1,000, which is 1%."],
+    ["서열 단위에서는 10/109로 약 9.2%가 된다.","Per sequence, it is 10/109, which is about 9.2%."]
+  ], altText = ["옳은 일치쌍 990건을 서열별로 10건씩 모으면 99종이 되어, 틀린 비율이 일치쌍 단위로는 1%, 서열 단위로는 약 9.2%가 된다.","Assuming we know right from wrong, 990 correct matches collapse into 99 sequences. The error rate is 1% per match and about 9.2% per sequence."]
+  const SIZE = {wide:[722,307], narrow:[350,564]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const correct=990, wrong=10, copies=10, count=correct/copies
+      const collapse=step(6,11.6), error=step(12,15.5)
+      duo(0,()=>{
+        label(L('옳은 일치쌍','Correct matches')+'   '+correct,157,12,16,TEAL,'center',710)
+        for(let n=0;n<count;n++){
+          const i=n%11,j=Math.floor(n/11), x=19+i*27,y=41+j*19
+          const u=step(6+i*.18,9.2+i*.18)
+          for(let c=0;c<copies;c++){
+            const xx=x+(c%5-2)*4.1*(1-u),yy=y+(Math.floor(c/5)-.5)*7.1*(1-u)
+            box(xx-1.47-u*3,yy-2.9,2.95+u*6,5.8,TEAL,1.15)
+          }
+        }
+        alpha(1-collapse,()=>{
+          label(L('한 묶음에 일치쌍 10건','10 matches per group'),154,225,14,SUB)
+        })
+        alpha(collapse,()=>{
+          label(L('서열','Sequences')+'     '+correct+' ÷ '+copies+' = '+count,154,225,16,TEAL,'center',670)
+        })
+      })
+      duo(1,()=>{
+        label(L('서로 다른 오답','Distinct wrong matches')+'   '+wrong,154,12,16,RED,'center',710)
+        for(let i=0;i<wrong;i++){
+          const x=29+28*i,y=44,u=step(12+i*.21,13.7+i*.21)
+          box(x-1.5-u*3,y-3,3+6*u,6,RED,1.2)
+          alpha(u,()=>label(i+1,x,65,11,INK))
+        }
+        alpha(error,()=>label(L('틀린 서열 10종','10 incorrect sequences'),154,91,14,RED,'center',680))
+        for(let i=0;i<2;i++){
+          const y=136+72*i, total=i?count+wrong:correct+wrong, frac=wrong/total
+          const u=step(17.8+6*i,20.5+6*i)
+          alpha(u,()=>{
+            const caption=i?L('서열','Sequences'):L('일치쌍','Matches')
+            label(caption,13,y,14,INK,'left',650)
+            label(wrong+' / '+total.toLocaleString('en-US')+' = '+(100*frac).toFixed(i?1:0)+'%',298,y,16,INK,'right',700)
+            box(13,y+16,285,14,TEAL,2)
+            box(13+285*(1-frac*u),y+16,285*frac*u,14,RED,1)
+          })
+        }
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

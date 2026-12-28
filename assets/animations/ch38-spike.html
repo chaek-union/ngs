@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 양의 포도당을 보태 비교한 두 추출물</title>
+</head>
+<body>
+<noscript><img src="ch38-spike.png" alt="같은 양의 표준을 보탠 두 추출물에서 더해진 면적이 원래 면적의 절반이다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["부피가 같은 두 추출물에 같은 양의 포도당 표준을 보탰다고 가정해 보자.","Suppose we add the same amount of glucose standard to equal volumes of two extracts."],
+    ["추출물 가에서는 면적이 1,000에서 1,500으로 500 늘었다.","The peak area in extract A rose from 1,000 to 1,500, a gain of 500."],
+    ["추출물 나에서는 면적이 2,000에서 3,000으로 1,000 늘었다.","The peak area in extract B rose from 2,000 to 3,000, a gain of 1,000."],
+    ["원래 면적을 더해진 면적으로 나누면 두 추출물 모두 2다.","Dividing each original area by the added area gives 2 for both extracts."],
+    ["각 추출물에서 면적이 포도당의 양에 비례하면 처음 양은 둘 다 보탠 양의 두 배다.","If peak area is proportional to glucose content in each extract, each initially held twice the amount added."]
+  ], altText = ["같은 양의 표준을 보탠 두 추출물에서 더해진 면적이 원래 면적의 절반이다.","Equal additions raise the peak area by 500 in extract A and by 1,000 in B. Each increase is half the original area."]
+  const SIZE = {wide:[722,313], narrow:[350,590]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function arrow(x,y,u,v,color=TEAL,width=1.6,head=7){
+        const length=Math.hypot(u-x,v-y)
+        if(!length)return
+        const dx=(u-x)/length,dy=(v-y)/length,size=Math.min(head,length)
+        const bx=u-dx*size,by=v-dy*size
+        p.save();p.lineCap=p.lineJoin='round'
+        p.beginPath();p.moveTo(x,y);p.lineTo(bx,by)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.beginPath();p.moveTo(u,v)
+        p.lineTo(bx-dy*size*.5,by+dx*size*.5)
+        p.lineTo(bx+dy*size*.5,by-dx*size*.5)
+        p.closePath();p.fillStyle=color;p.fill()
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const gauss=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)
+      function curve(count,xy,u=1){
+        const n=Math.ceil(count*u)
+        return Array.from({length:n+1},(_,i)=>xy(Math.min(i/count,u)))
+      }
+      const fmt=n=>n.toLocaleString('en-US')
+      for(let k=0;k<2;k++)duo(k,()=>{
+        const original=1000*(1+k), increase=original/2
+        const u=step(k?10.4:4.7,k?14.2:8.5), fitted=step(16.7,19)
+        label(L('추출물 '+['가','나'][k],'Extract '+['A','B'][k]),154,12,16,INK,'center',700)
+        const peak=(amount,q)=>158-.039*amount*gauss(q,.5,.127)
+        const X=q=>21+266*q
+        const outer=curve(132,q=>[X(q),peak(original+increase*u,q)])
+        const inner=curve(132,q=>[X(q),peak(original,q)])
+        alpha(.24,()=>path(inner,null,0,BLUE,true))
+        alpha(.36,()=>path([...outer,...inner.slice().reverse()],null,0,TEAL,true))
+        path(inner,BLUE,2.25)
+        if(u>0)path(outer,TEAL,2.25)
+        arrow(17,158,297,158,SUB,1.4)
+        label(L('시간','Time'),288,172,12,SUB)
+        label(fmt(original),154,142,14,INK,'center',700)
+        alpha(u,()=>{
+          const h=peak(original+increase*.5,.5)
+          path([[154,h],[202,h-30],[223,h-30]],TEAL,1.1)
+          dot(154,h,2.6,TEAL)
+          label('+ '+fmt(increase),232,h-30,14,TEAL,'left',720)
+        })
+        const x0=66,w=original*.064
+        for(let i=0;i<2;i++){
+          const y=194+i*29,col=i?TEAL:'#526e9d'
+          label(i?L('증가분','Added'):L('원래','Initial'),x0-8,y,12,INK,'right',660)
+          const size=i?w*.5*u:w
+          box(x0,y-8,size,16,col,2)
+          alpha(i?u:1,()=>label(fmt(i?increase:original),x0+size+7,y,13,col,'left',690))
+        }
+        alpha(fitted,()=>label(fmt(original)+' / '+fmt(increase)+' = '+(original/increase),154,262,18,INK,'center',725))
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

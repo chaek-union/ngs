@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 분리 창에서 네 조각의 신호를 잇는 과정</title>
+</head>
+<body>
+<noscript><img src="ch33-fragment-traces.png" alt="같은 분리 창에서 11초와 13초의 A와 B는 같은 값이지만 C는 달라서 C 전체를 P의 몫으로 볼 수 없다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["같은 분리 창에서 네 조각 A, B, C, D를 10초부터 15초까지 기록했다고 해 보자.","Suppose we follow fragments A, B, C and D from 10 to 15 s in the same isolation window."],
+    ["11초와 13초에 A는 모두 20이고 B는 모두 12다.","At both 11 s and 13 s, A is 20 and B is 12."],
+    ["같은 두 시각에 C는 11초에 8이고 13초에 20이다.","C is 8 at 11 s and 20 at 13 s."],
+    ["A, B, C의 신호는 모두 12초에 가장 크다.","A, B, and C all peak at 12 s."],
+    ["A와 B가 사라진 14초에 C는 6, D는 10이 남는다.","At 14 s, A and B are gone, yet C is 6 and D is 10."]
+  ], altText = ["같은 분리 창에서 11초와 13초의 A와 B는 같은 값이지만 C는 달라서 C 전체를 P의 몫으로 볼 수 없다.","A and B repeat their intensities at 11 and 13 s, but C does not. C may include a second contribution."]
+  const SIZE = {wide:[722,325], narrow:[350,607]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const signals=[[0,20,50,20,0,0],[0,12,30,12,0,0],[0,8,23,20,6,0],[0,0,5,20,10,0]], colors=[TEAL,BLUE,PURPLE,RED]
+      const draw=step(.3,5.7), a=step(5.8,7), b=step(11.7,13.4), c=step(18,19.5), d=step(23.6,25)
+      for(let i=0;i<4;i++)duo(Math.floor(i/2),()=>at(0,i%2*145,()=>{
+        const vals=signals[i], x=j=>41+46*j, y=v=>103-1.52*v, col=colors[i]
+        label('ABCD'[i],15,14,16,col,'center',750)
+        for(let j of [1,3])alpha(.48*(i<2?a:b)*(1-c),()=>box(x(j)-12,8,24,101,GOLD,4))
+        if(i<3)alpha(c*(1-d),()=>box(x(2)-13,6,26,103,'#fff0b0',4))
+        alpha(d,()=>box(x(4)-13,7,26,102,'#fff0b0',4))
+        for(let v of [0,25,50]){
+          label(v,30,y(v),11,SUB,'right')
+          line(x(0),y(v),x(5),y(v),v?GRID:SUB,1,v?[3,4]:[])
+        }
+        const pts=vals.map((v,k)=>[x(k),y(v)])
+        p.save();p.beginPath();p.rect(x(0)-4,3,8+230*draw,110);p.clip()
+        alpha(.12,()=>path(pts,null,0,col,true))
+        path(pts,col,2.2)
+        pts.forEach(v=>dot(...v,3.6,col))
+        p.restore()
+        vals.forEach((v,j)=>{
+          label(j+10,x(j),120,12,SUB)
+          const op=j===1||j===3?(i<2?a:b):j===2?c:j===4?d:0
+          alpha(op,()=>label(v,x(j),y(v)-13,13,col,'center',720))
+        })
+        label('s',296,120,12,SUB)
+      }))
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

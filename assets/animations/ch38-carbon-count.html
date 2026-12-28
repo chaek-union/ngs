@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표지 분자를 셀 때와 표지 탄소를 셀 때의 차이</title>
+</head>
+<body>
+<noscript><img src="ch38-carbon-count.png" alt="같은 세린 분포를 분자 기준으로 세면 40%이고 탄소 기준으로 세면 약 36.7%다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["자연 동위원소의 영향을 보정한 세린 분포를 분자 100개로 나타낸다고 해 보자.","Suppose we use 100 molecules to represent serine after correction for natural isotope abundance."],
+    ["M이 60개, M+2가 10개, M+3이 30개이고 M+1은 0개다.","They comprise 60 M, 0 M+1, 10 M+2 and 30 M+3."],
+    ["표지를 받은 분자는 10 + 30으로 40개, 분자 기준 40%다.","Molecules with any label number 10 plus 30, which is 40 percent."],
+    ["탄소 원자는 모두 300개다. 이 가운데 ¹³C는 20개와 90개를 더해 110개다.","There are 300 carbon atoms. Of these, 20 from M+2 and 90 from M+3 give 110 labeled atoms."],
+    ["탄소 기준은 약 36.7%로 분자 기준 40%와 값이 다르다.","By carbon, the labeled fraction is about 36.7 percent, compared with 40 percent by molecule."]
+  ], altText = ["같은 세린 분포를 분자 기준으로 세면 40%이고 탄소 기준으로 세면 약 36.7%다.","Counting labeled molecules gives 40 percent, while counting labeled carbons gives about 36.7 percent for the same serine."]
+  const SIZE = {wide:[722,315], narrow:[350,585]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const amounts=[60,0,10,30], isotope='#a34634'
+      const count=amounts.reduce((s,n)=>s+n), mol=count-amounts[0]
+      const tagged=amounts.reduce((s,n,i)=>s+n*i,0), nC=3*count
+      const forms=amounts.flatMap((n,i)=>Array(n).fill(i))
+      duo(0,()=>{
+        label(L('세린 100개','100 serine molecules'),154,12,16,INK,'center',710)
+        for(let i=0;i<100;i++){
+          const u=phase(t,.075*i,1.4+.075*i),x=72+23.4*(i%10),y=49+16.5*Math.floor(i/10)
+          alpha(u,()=>{
+            if(forms[i])alpha(step(11,13),()=>box(x-10.6,y-6.5,21.2,13,'#f9e3dd',3))
+            line(x-6.5,y,x+6.5,y,SUB,1.1)
+            for(let j=0;j<3;j++){
+              const v=j<forms[i]
+              dot(x+(j-1)*6.6,y,2.9,v?isotope:WHITE,v?isotope:SUB,.9)
+            }
+          })
+        }
+        for(let [v,i1,i2] of [[0,0,5],[2,6,6],[3,7,9]]){
+          const y1=43+16.5*i1,y2=55+16.5*i2
+          line(54,y1,54,y2,SUB,1.3)
+          label(v?'M+'+v:'M',47,(y1+y2)/2,12,SUB,'right',650)
+        }
+        alpha(step(6.7,8.5),()=>label('M   60        M+1   0        M+2   10        M+3   30',154,226,12,INK,'center',620))
+        alpha(step(12,14.7),()=>label(mol+' / '+count+' = '+(mol/count*100)+'%',154,261,19,TEAL,'center',740))
+      })
+      duo(1,()=>{
+        label(L('탄소 300개','300 carbon atoms'),154,12,16,INK,'center',710)
+        let nHeavy=0, nLight=0
+        for(let i=0;i<100;i++)for(let j=0;j<3;j++){
+          const heavy=j<forms[i]
+          const order=heavy?nHeavy++:tagged+nLight++
+          const u=phase(t,15+.032*i,19+.032*i)
+          if(!u)continue
+          const sx=40+24.6*(i%10)+6.5*(j-1),sy=49+16.5*Math.floor(i/10)
+          const dx=39+12.3*(order%20),dy=46+11.5*Math.floor(order/20)
+          alpha(phase(u,0,.3),()=>dot(mix(sx,dx,u),mix(sy,dy,u),mix(2.7,3.65,u),heavy?isotope:WHITE,heavy?isotope:SUB,1))
+        }
+        dot(77,228,4.2,isotope)
+        label('¹³C   '+tagged,91,228,14,isotope,'left',700)
+        dot(194,228,4.2,WHITE,SUB,1)
+        label('¹²C   '+(nC-tagged),208,228,14,INK,'left',670)
+        alpha(step(22.7,25),()=>label(tagged+' / '+nC+' ≈ '+(100*tagged/nC).toFixed(1)+'%',154,261,19,isotope,'center',740))
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

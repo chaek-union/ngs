@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드</title>
+</head>
+<body>
+<noscript><img src="ch36-imac.png" alt="시료 일부는 따로 보관한다. 잘 붙지 않은 펩타이드는 세척액에 섞여 나오고 철 이온에 붙잡힌 인산화 펩타이드는 조건을 바꾸면 떨어져 나온다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["펩타이드 혼합물의 일부를 미리 떼어 둔다고 해 보자.","Suppose we set aside a portion of the peptide mixture."],
+    ["나머지 시료에 있는 인산기의 산소가 입자에 고정된 철 이온에 결합한다.","In the rest of the sample, phosphate oxygen binds to iron ions on the particles."],
+    ["잘 붙지 않은 펩타이드는 세척액에 섞여 나온다.","Weakly bound peptides leave in the wash."],
+    ["조건을 바꾸면 철 이온에 붙잡힌 인산화 펩타이드가 떨어져 나온다.","A change in conditions releases the phosphopeptides bound to iron."],
+    ["전체 단백질량을 추정할 때는 씻어 내기 전에 떼어 둔 시료를 쓴다.","Use the saved portion to estimate the total amount of the protein before enrichment."]
+  ], altText = ["시료 일부는 따로 보관한다. 잘 붙지 않은 펩타이드는 세척액에 섞여 나오고 철 이온에 붙잡힌 인산화 펩타이드는 조건을 바꾸면 떨어져 나온다.","An aliquot is saved. Weakly bound peptides wash away, and a change in conditions releases the phosphopeptides bound to iron."]
+  const SIZE = {wide:[722,331], narrow:[350,618]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const split=step(1.4,5.5),bind=step(5.5,9.7),wash=step(12,16.5),release=step(18.4,23.8)
+      const pc='#98422f', un='#5875a0'
+      function peptide(x,y,phospho,zoom=false){
+        const u=zoom?14:10
+        const c=phospho?TEAL:un
+        for(let j=-2;j<3;j++){
+          const ry=y+(j%2?3:0)
+          if(j<2)line(x+j*u,ry,x+(j+1)*u,y+(j%2?0:3),c,2.5)
+          dot(x+j*u,ry,u*.38,c,INK,.8)
+        }
+        if(phospho){
+          line(x,y,x,y-19,TEAL)
+          dot(x,y-19,8.7,pc)
+          label('P',x,y-19,11,WHITE,'center',720)
+          if(zoom){
+            line(x,y-28,x,y-34,pc,1.3)
+            label('O',x,y-40,13,pc,'center',720)
+          }
+        }
+      }
+      duo(0,()=>{
+        label(L('농축 전','Before enrichment'),154,13,16,INK,'center',710)
+        for(let k=0;k<2;k++){
+          const cx=154+(k?1:-1)*(49+27*split), y=103+27*split
+          box(cx-58,y-70,116,140,PALE,16)
+        }
+        for(let k=0;k<2;k++){
+          const x=154+(k?1:-1)*(49+27*split), y=103+27*split
+          const gap=49+9*split
+          alpha(k?1-.69*bind:1,()=>{
+            for(let i=0;i<4;i++)peptide(x+(i%2?1:-1)*27,y+(i<2?-1:1)*gap*.5,i===2)
+          })
+          if(split)path([[x-59,y-69],[x-55,y+47],[x-40,y+70],[x+40,y+70],[x+55,y+47],[x+59,y-69]],k?TEAL:un,1.8)
+          alpha(split,()=>label(k?'IMAC':L('따로 보관','Set aside'),x,221,14,k?TEAL:un,'center',700))
+        }
+        alpha(step(23.5,25.5),()=>{
+          box(11,58,133,176,null,10,un,2)
+          label(L('전체 단백질량 추정','Estimate protein abundance'),153,258,14,un,'center',670)
+        })
+      })
+      duo(1,()=>{
+        label('IMAC',154,13,16,INK,'center',710)
+        const x=122
+        path([[50,40],[194,40],[194,53],[168,63],[76,63],[50,53]],SUB,1.4,'#dfe9eb',true)
+        label(L('입자','Particle'),122,51,12,INK)
+        line(x-13,63,x-6,75,SUB,2)
+        line(x+13,63,x+6,75,SUB,2)
+        dot(x,80,13,'#6c526f',INK,1)
+        label('Fe',x,80,12,WHITE,'center',720)
+        const y=170-20*bind+78*release, px=210-88*bind+95*release
+        alpha(bind*(1-phase(release,0,.2)),()=>line(x,94,x,103,pc,2,[2,3]))
+        label(L('용출액','Eluate'),226,260,13,TEAL,'center',690)
+        label(L('세척액','Wash'),65,260,13,un,'center',690)
+        for(let xx of [65,226])path([[xx-56,184],[xx-51,241],[xx+51,241],[xx+56,184]],SUB,1.5,PALE)
+        alpha(step(4.7,5.8),()=>{
+          peptide(px,y,true,true)
+          for(let i=0;i<3;i++){
+            const q=phase(wash,.08*i,.74+.12*i)
+            peptide(mix([45,240,266][i],[42,89,62][i],q),mix([132,112,158][i],[205,218,232][i],q),false)
+          }
+        })
+        alpha(step(24,26),()=>line(197,272,255,272,TEAL,2.3))
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단편 이온 C에 섞여 들어온 신호의 추정</title>
+</head>
+<body>
+<noscript><img src="ch33-residual.png" alt="A의 2/5를 C에서 빼면 남는 3, 12, 6이 D의 3/5와 같은 값이 된다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["순수한 P의 조각 A와 C의 비가 5 대 2로 일정하고 A와 D에 간섭이 없다고 가정해 보자.","Assume the pure P fragments A and C keep a 5 to 2 ratio, with no interference in A or D."],
+    ["12초에 A는 50이므로 C에서 뺄 P의 몫은 20이다.","At 12 s, A is 50, so the P share in C is 20."],
+    ["C가 23이므로 남는 값은 3이고 D는 5다.","C is 23, so the remainder is 3, and D is 5."],
+    ["13초와 14초에 남는 12와 6도 D의 3/5와 같다.","At 13 s and 14 s, the remainders 12 and 6 also equal 3/5 of D."],
+    ["남은 3, 12, 6이 D의 3/5와 맞는다. 다른 분자의 신호가 C에 섞였을 수 있다.","The remainder matches 3/5 of D. Another molecule may have contributed to C."]
+  ], altText = ["A의 2/5를 C에서 빼면 남는 3, 12, 6이 D의 3/5와 같은 값이 된다.","Subtracting 2/5 of A from C leaves 3, 12, and 6, matching 3/5 of D."]
+  const SIZE = {wide:[722,310], narrow:[350,580]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const A=[0,20,50,20,0,0], C=[0,8,23,20,6,0], D=[0,0,5,20,10,0]
+      const part=A.map(v=>v*2/5), rem=C.map((v,i)=>v-part[i]), matched=D.map(v=>v*3/5)
+      const f=step(2,7), cut=step(10,14.9), ref=step(16,23), x=i=>40+i*47
+      function plotAxes(max){
+        const y=v=>194-v*130/max
+        for(const v of [0,max/2,max]){
+          line(39,y(v),281,y(v),v?GRID:SUB,1,v?[3,5]:[])
+          label(v,29,y(v),11,SUB,'right')
+        }
+        for(let i=0;i<6;i++)label(10+i,x(i),210,12,SUB)
+        label('s',298,210,12,SUB)
+        return y
+      }
+      duo(0,()=>{
+        const y=plotAxes(50)
+        label(L('C에서 P의 몫 빼기','Subtract the share from P'),155,11,16,INK,'center',710)
+        label('C',79,40,14,PURPLE,'center',710)
+        label(f<.995?'A':'A × 2/5',218,40,14,TEAL,'center',710)
+        for(let i=1;i<=4;i++){
+          const a=x(i)
+          alpha(cut,()=>line(a,y(C[i]),a,y(part[i]),RED,5.4))
+        }
+        for(let [vals,c] of [[C,PURPLE],[A.map((v,i)=>mix(v,part[i],f)),TEAL]]){
+          const pts=vals.map((v,i)=>[x(i),y(v)])
+          path(pts,c,2.3)
+          pts.forEach(v=>dot(...v,3.5,c))
+        }
+        alpha(step(7,9),()=>{
+          label(C[2],x(2),y(C[2])-16,14,PURPLE,'center',710)
+          label(part[2],x(2),y(part[2])+17,14,TEAL,'center',710)
+          label('12 s      '+A[2]+' × 2/5 = '+part[2],155,242,15,TEAL,'center',700)
+        })
+      })
+      duo(1,()=>{
+        const y=plotAxes(20)
+        label(L('남은 신호와 D의 비교','Remainder compared with D'),155,11,16,INK,'center',710)
+        alpha(cut,()=>{
+          label('C − A × 2/5',86,40,13,RED,'center',710)
+          const pts=rem.map((v,k)=>[x(k),y(v*cut)])
+          path(pts,RED,2.8)
+          pts.forEach(([u,v],k)=>{
+            dot(u,v,4.1,RED)
+            if(rem[k])alpha(step(14.2,15),()=>label(rem[k],u,v+17,13,'#9f3f2c','center',740))
+          })
+        })
+        alpha(step(13.5,15.1),()=>{
+          label(ref<.99?'D':'D × 3/5',234,40,14,BLUE,'center',710)
+          const pts=D.map((v,i)=>[x(i),y(mix(v,matched[i],ref))])
+          path(pts,BLUE,1.8,null,false,[5,4])
+          pts.forEach(v=>dot(...v,6.5,null,BLUE,1.7))
+          alpha(1-step(16,18),()=>label('12–14 s     D = 5, 20, 10',155,238,13,BLUE,'center',680))
+        })
+        alpha(step(23.6,25),()=>{
+          box(41,226,225,30,'#fff1bb',6)
+          label('D × 3/5   →   '+rem.slice(2,5).join(', '),154,241,15,INK,'center',710)
+        })
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

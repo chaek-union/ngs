@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컬럼에서 나온 펩타이드가 만드는 피크</title>
+</head>
+<body>
+<noscript><img src="ch31-elution.png" alt="컬럼에서 나온 두 종류의 펩타이드가 시간에 따라 폭이 있는 피크를 하나씩 만들고, 꼭대기의 시간이 RT다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["충전 입자 사이를 흐르는 두 종류의 펩타이드가 서로 다른 시간 동안 붙는다.","Two kinds of peptide chains move between packed particles and stick for different lengths of time."],
+    ["먼저 나온 분자들이 검출되면서 첫 피크가 자란다.","The first peak grows as the earlier molecules reach the detector."],
+    ["같은 종류의 분자도 나오는 시각이 조금씩 달라 피크에 폭이 생긴다.","Molecules of one kind leave at slightly different times, so each peak has a width."],
+    ["나중에 나온 분자들이 지나가면서 둘째 피크가 자란다.","Later molecules pass and the second peak grows at a later time."],
+    ["한 종류의 신호가 가장 커지는 꼭대기까지의 시간이 RT다.","The time to the highest signal of one peptide type is its RT."]
+  ], altText = ["컬럼에서 나온 두 종류의 펩타이드가 시간에 따라 폭이 있는 피크를 하나씩 만들고, 꼭대기의 시간이 RT다.","Two peptide types leave the column at different times and form two peaks with widths. Each peak top marks that peptide's RT."]
+  const SIZE = {wide:[722,343], narrow:[350,354]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function path(points,stroke=INK,width=1.6,fill=null,close=false,dash=[]){
+        if(points.length<2)return
+        p.save();p.lineCap=p.lineJoin='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(points[0][0],points[0][1])
+        for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1])
+        if(close)p.closePath()
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function arrow(x,y,u,v,color=TEAL,width=1.6,head=7){
+        const length=Math.hypot(u-x,v-y)
+        if(!length)return
+        const dx=(u-x)/length,dy=(v-y)/length,size=Math.min(head,length)
+        const bx=u-dx*size,by=v-dy*size
+        p.save();p.lineCap=p.lineJoin='round'
+        p.beginPath();p.moveTo(x,y);p.lineTo(bx,by)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.beginPath();p.moveTo(u,v)
+        p.lineTo(bx-dy*size*.5,by+dx*size*.5)
+        p.lineTo(bx+dy*size*.5,by-dx*size*.5)
+        p.closePath();p.fillStyle=color;p.fill()
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      const gauss=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)
+      function curve(count,xy,u=1){
+        const n=Math.ceil(count*u)
+        return Array.from({length:n+1},(_,i)=>xy(Math.min(i/count,u)))
+      }
+      const left=N?42:76, right=W-(N?49:74), span=right-left, mid=87, base=H-52
+      const tones=[BLUE,RED], mu=[9.7,20], spread=[1.48,1.85]
+      function peptide(x,y,k,sz=1){
+        const c=tones[k]
+        const pts=[[-8,2],[-3,-2],[3,2],[8,-2]].map(([a,b])=>[x+sz*a,y+b*sz])
+        path(pts,c,2*sz)
+        for (const [a,b] of pts) dot(a,b,2.4*sz,c,INK,.55)
+      }
+      for(let k=0;k<2;k++){
+        const x=W/2+(k?1:-1)*(N?73:137)
+        peptide(x-(N?41:56),29,k,1.3)
+        label(L('펩타이드 ','Peptide ')+'AB'[k],x+13,29,14,tones[k],'center',690)
+      }
+      box(left,mid-36,span,72,'#eaf5f6',6,SUB,1.4)
+      for(let end of [left,right])box(end-4,mid-38,8,76,'#dbe8ea',2,SUB,1)
+      const cols=N?8:17
+      for(let i=0;i<cols;i++)for(let j=0;j<3;j++){
+        const x=left+span*(i+.5)/cols+(j===1?3:0), y=mid+(j-1)*24
+        dot(x,y,9.1,'#c8d9db','#91aaad',1);dot(x-2.6,y-3,3,'#edf5f5')
+      }
+      arrow(left-21,mid,left-6,mid,TEAL,2)
+      arrow(right+7,mid,right+27,mid,TEAL,2)
+      label(L('충전 입자','Packing'),left+span*.65,143,12,SUB)
+      line(left+span*.65,135,left+span*(Math.floor(cols*.63)+.5)/cols,mid+31,SUB,1)
+      for(let k=1;k>=0;k--){
+        const shifts=[-1.94,-1.32,-.96,-.57,-.29,0,.15,.39,.63,1.02,1.45,1.91]
+        for(let i=0;i<shifts.length;i++){
+          const arrival=mu[k]+spread[k]*shifts[i], start=(i%4)*.29
+          const pause=(k?.46:.25)+.062*(i%4), stop=2.6+(.25*i)
+          const u=t<stop?pause*clamp((t-start)/(stop-start)):pause+(1-pause)*clamp((t-Math.max(stop,arrival-3.5))/Math.min(3.5,arrival-stop))
+          const x=left+span*u, y=mid+((i%2?1:-1)*(12+2.5*Math.sin(i+x*.12)))
+          alpha((1-phase(t,arrival,arrival+.45))*.93,()=>peptide(x,y,k,.84))
+        }
+      }
+      const end=26, progress=ramp(0,end), xx=s=>left+span*s/end
+      const peak=(d,k)=>gauss(d,mu[k],spread[k])*(k?77:84)
+      line(left,base-102,left,base,SUB);arrow(left,base,right+17,base,SUB)
+      label(L('신호','Signal'),left,base-116,13,SUB)
+      label(L('시간','Time'),right+6,base+23,13,SUB)
+      for(let k=0;k<2;k++){
+        const pts=curve(200,u=>[xx(u*end),base-peak(u*end,k)],progress)
+        alpha(.13,()=>path([[left,base],...pts,[xx(progress*end),base]],null,0,tones[k],true))
+        path(pts,tones[k],2.6)
+        if(t<end)dot(xx(t),base-peak(t,k),3.1,tones[k])
+        alpha(step(mu[k],mu[k]+.7),()=>{
+          const x=xx(mu[k]), y=base-peak(mu[k],k)
+          line(x,y,x,base+5,tones[k],1.2,[4,4])
+          label('AB'[k],x,y-15,15,tones[k],'center',750)
+          alpha(step(23,25),()=>{
+            box(x-21,base+11,42,22,GOLD,6)
+            label('RT '+ 'AB'[k],x,base+22,13,INK,'center',700)
+          })
+        })
+      }
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전하량과 주입 시간 중 먼저 닿는 한계</title>
+</head>
+<body>
+<noscript><img src="ch34-charge-limit.png" alt="목표 전하가 1만 개일 때 빠른 유입은 2 ms에 목표에 닿고 느린 유입은 3 ms 한계에서 3천 개만 모은다." style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+(() => {
+  const {clamp,phase,mix,flash,seeded} = motion
+  const captions = [
+    ["목표 전하를 1만 개, 최대 주입 시간을 3 ms로 두었다고 가정해 보자.","Assume a target of 10,000 charges and a maximum injection time of 3 ms."],
+    ["빠른 쪽은 1 ms에 5천 개씩 들어온다.","On the fast side, 5,000 charges enter every 1 ms."],
+    ["2 ms 만에 1만 개에 닿아 주입이 멈춘다.","It reaches 10,000 after 2 ms, and injection stops."],
+    ["느린 쪽은 1 ms에 1천 개씩 들어와 목표까지 10 ms가 필요하다.","On the slow side, 1,000 charges enter per 1 ms, so the target needs 10 ms."],
+    ["3 ms에 주입이 끝나 3천 개, 곧 목표의 30%만 모인다.","Injection ends at 3 ms with 3,000 charges, only 30% of the target."]
+  ], altText = ["목표 전하가 1만 개일 때 빠른 유입은 2 ms에 목표에 닿고 느린 유입은 3 ms 한계에서 3천 개만 모은다.","With a target of 10,000 charges, the fast inflow stops at 2 ms and the slow one stops at 3 ms with 3,000."]
+  const SIZE = {wide:[722,329], narrow:[350,609]}
+  const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
+  const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
+  conceptAnimation({
+    seconds:30,
+    size:({narrow})=>narrow?SIZE.narrow:SIZE.wide,
+    setup(){
+      // 첫 자막도 높이를 다시 잰다.
+      const caption=document.querySelector('figure > .caption')
+      if(caption)caption.textContent=''
+    },
+    caption:(time,{L})=>L(...captions[Math.min(4,Math.floor(time/6))]),
+    alt:({L})=>L(...altText),
+    paint(p,t,{narrow,L,font}){
+      const [W,H] = narrow?SIZE.narrow:SIZE.wide
+      const step=(a,b)=>phase(t,a,b),ramp=(a,b)=>clamp((t-a)/(b-a))
+      function alpha(opacity,fn){
+        p.save();p.globalAlpha*=clamp(opacity)
+        fn();p.restore()
+      }
+      function at(x,y,fn){
+        p.save();p.translate(x,y)
+        fn();p.restore()
+      }
+      function label(str,x,y,size=14,color=INK,align='center',weight=550,max=Infinity){
+        p.save()
+        p.font=weight+' '+size+'px '+font
+        const width=p.measureText(str).width
+        if(width>max)size=Math.max(11,size*max/width)
+        p.font=weight+' '+size+'px '+font
+        p.fillStyle=color;p.textAlign=align;p.textBaseline='middle'
+        p.fillText(str,x,y+.5)
+        p.restore()
+      }
+      function line(x,y,u,v,color=INK,width=1.6,dash=[]){
+        p.save();p.lineCap='round';p.setLineDash(dash)
+        p.beginPath();p.moveTo(x,y);p.lineTo(u,v)
+        p.strokeStyle=color;p.lineWidth=width;p.stroke()
+        p.restore()
+      }
+      function box(x,y,w,h,fill=PALE,radius=5,stroke=null,width=1.3){
+        if(w<=0||h<=0)return
+        p.save();p.lineJoin='round'
+        p.beginPath();p.roundRect(x,y,w,h,radius)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      function dot(x,y,r,fill=TEAL,stroke=null,width=1.3){
+        if(r<=0)return
+        p.save()
+        p.beginPath();p.arc(x,y,r,0,Math.PI*2)
+        if(fill){p.fillStyle=fill;p.fill()}
+        if(stroke){p.strokeStyle=stroke;p.lineWidth=width;p.stroke()}
+        p.restore()
+      }
+      p.save();p.lineJoin=p.lineCap='round'
+      p.save();p.resetTransform()
+      p.fillStyle='#e9eeee';p.fillRect(0,0,p.canvas.width,p.canvas.height)
+      p.restore()
+      p.save();p.shadowColor='#2040442b';p.shadowBlur=8;p.shadowOffsetY=2
+      box(10,10,W-20,H-20,WHITE,8);p.restore()
+      const N=narrow
+      function duo(side,fn) {
+        at(N?21:30+side*354,N?22+side*(H-32)/2:22,fn)
+      }
+      const goal=10000, limit=3, rates=[5000,1000]
+      const clock=step(5.9,9.8)+step(9.8,14.6)+step(18,22.8)
+      const number=x=>x.toLocaleString('en-US')
+      for(let j=0;j<2;j++)duo(j,()=>{
+        const rate=rates[j], need=goal/rate, stop=Math.min(need,limit)
+        const c=j?PURPLE:TEAL
+        const dt=Math.min(clock,stop), amount=Math.min(rate*dt,goal), rounded=100*Math.floor(amount/100+.00001)
+        label(L('전하 ','')+number(rate)+L('개 / ms',' charges / ms'),154,11,16,c,'center',700)
+        label(L('목표 ','Target ')+number(goal),154,43,13,SUB)
+        for(const v of [55,145]){
+          box(29,v,253,8,'#c2d4d5',2,SUB,1)
+          for(let k=0;k<16;k++)line(40+15*k,v+1,40+15*k,v+7,WHITE,.9)
+        }
+        for(let i=0;i<100;i++){
+          const x=41+12*(i%20),y=76+14*Math.floor(i/20)
+          dot(x,y,4.15,PALE,GRID,1)
+          const d=clamp(amount/100-i)
+          if(d>0)dot(mix(20,x,d),y,4.15,c)
+        }
+        label(L('원 하나 = 전하 100개','One circle = 100 charges'),154,169,12,SUB)
+        label(dt.toFixed(2)+' ms',56,198,14,INK,'center',670)
+        label(number(rounded)+' / '+number(goal),211,198,15,c,'center',700)
+        const x=m=>31+m*81, filled=dt/limit
+        box(x(0),218,243,7,PALE,3)
+        box(x(0),218,243*filled,7,c,3)
+        for(let i=0;i<=3;i++){
+          line(x(i),215,x(i),228,SUB,1)
+          label(i,x(i),241,11,SUB)
+        }
+        label('ms',294,240,11,SUB)
+        alpha(step(j?22.8:14.7,j?24.5:16.6),()=>{
+          const pct=100*rate*stop/goal
+          box(49,257,209,26,j?'#f0e6f4':'#deeeea',5)
+          label((j?L('시간 한계','Time limit'):L('목표 도달','Target reached'))+'   '+pct+'%',153,270,15,INK,'center',710)
+        })
+      })
+      p.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>
