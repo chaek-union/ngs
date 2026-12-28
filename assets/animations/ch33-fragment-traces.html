@@ -98,7 +98,7 @@
       const draw=step(.3,5.7), a=step(5.8,7), b=step(11.7,13.4), c=step(18,19.5), d=step(23.6,25)
       for(let i=0;i<4;i++)duo(Math.floor(i/2),()=>at(0,i%2*145,()=>{
         const vals=signals[i], x=j=>41+46*j, y=v=>103-1.52*v, col=colors[i]
-        label('ABCD'[i],15,14,16,col,'center',750)
+        label('ABCD'[i],41,10,16,col,'left',750)
         for(let j of [1,3])alpha(.48*(i<2?a:b)*(1-c),()=>box(x(j)-12,8,24,101,GOLD,4))
         if(i<3)alpha(c*(1-d),()=>box(x(2)-13,6,26,103,'#fff0b0',4))
         alpha(d,()=>box(x(4)-13,7,26,102,'#fff0b0',4))
@@ -115,7 +115,9 @@
         vals.forEach((v,j)=>{
           label(j+10,x(j),120,12,SUB)
           const op=j===1||j===3?(i<2?a:b):j===2?c:j===4?d:0
-          alpha(op,()=>label(v,x(j),y(v)-13,13,col,'center',720))
+          const dx=i===0&&j===1?-12:i===0&&j===3?12:0
+          const dy=v>=50?-13:-15
+          alpha(op,()=>label(v,x(j)+dx,y(v)+dy,13,col,'center',720))
         })
         label('s',296,120,12,SUB)
       }))

@@ -97,8 +97,10 @@
           line(off,y-36,off,y+20,SUB,1.1,[3,4])
           if(u<1)alpha(1-u,()=>line(xp(cut-1),y,xp(cut),y,SUB,2))
           if(u>0&&u<1)line(off,y-31,off,y-31+51*u,GOLD,2.8)
+          for(let i=1;i<6;i++){
+            if(i!==cut)line(xp(i-1),y,xp(i),y,SUB,2)
+          }
           for(let i=0;i<6;i++){
-            if(i>0&&i!==cut)line(xp(i-1),y,xp(i),y,SUB,2)
             const has=i+1===pos, c=i<cut?TEAL:'#506fa0'
             if(has){
               line(xp(i),y-12,xp(i),y-25,phosphate,1.5)

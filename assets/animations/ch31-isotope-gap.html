@@ -6,7 +6,7 @@
 <title>전하 수에 따라 달라지는 동위원소 피크 간격</title>
 </head>
 <body>
-<noscript><img src="ch31-isotope-gap.png" alt="전하 수가 2이면 이웃 동위원소 피크의 m/z 간격이 약 0.502, 3이면 약 0.334이고, 첫 피크를 잘못 고르면 중성 분자의 질량에 약 1 Da의 오차가 생긴다." style="width:100%"></noscript>
+<noscript><img src="ch31-isotope-gap.png" alt="전하 수가 2이면 이웃 동위원소 피크의 m/z 간격이 약 0.502, 3이면 약 0.334이고 첫 피크를 잘못 고르면 중성 분자의 질량에 약 1 Da의 오차가 생긴다." style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 (() => {
@@ -17,7 +17,7 @@
     ["전하 수가 3이면 m/z 차이는 약 0.334로 좁아진다.","With a charge of 3, the m/z difference narrows to about 0.334."],
     ["전하 수가 2인 이온에서 시작 피크를 한 칸 잘못 고른다.","On the charge 2 ion, the starting peak is chosen one step too late."],
     ["두 번째 피크를 첫 피크로 고르면 중성 분자의 질량을 약 1 Da 크게 잡는다.","Choosing the second peak as the first overestimates the neutral mass by about 1 Da."]
-  ], altText = ["전하 수가 2이면 이웃 동위원소 피크의 m/z 간격이 약 0.502, 3이면 약 0.334이고, 첫 피크를 잘못 고르면 중성 분자의 질량에 약 1 Da의 오차가 생긴다.","If the ¹²C to ¹³C change gives a mass difference of about 1.0034 Da, the m/z gap depends on charge. Charge 2 gives about 0.502, charge 3 about 0.334, and a wrong first peak shifts neutral mass by about 1 Da."]
+  ], altText = ["전하 수가 2이면 이웃 동위원소 피크의 m/z 간격이 약 0.502, 3이면 약 0.334이고 첫 피크를 잘못 고르면 중성 분자의 질량에 약 1 Da의 오차가 생긴다.","If the ¹²C to ¹³C change gives a mass difference of about 1.0034 Da, the m/z gap depends on charge. Charge 2 gives about 0.502, charge 3 about 0.334, and a wrong first peak shifts neutral mass by about 1 Da."]
   const SIZE = {wide:[722,358], narrow:[350,358]}
   const INK='#26383a',TEAL='#2d6a6a',BLUE='#5c7eb2',RED='#d66a54',MINT='#3a8e80',PURPLE='#9670a8'
   const GOLD='#ffcd48',GRID='#c6d7d8',SUB='#516a70',PALE='#edf4f3',WHITE='#fff'
@@ -140,7 +140,7 @@
       }
       alpha(focus,()=>{
         const err=2*dx/2
-        label(L('중성 분자의 질량 오차','Neutral mass error'),W/2-(N?83:125),H-36,13,INK)
+        label(L('중성 분자 질량 차이','Neutral mass shift'),W/2-(N?83:125),H-36,13,INK)
         box(W/2-(N?18:36),H-50,157,28,'#fff1b7',6)
         label('2 × '+(err/2).toFixed(3)+' ≈ 1 Da',W/2+(N?61:42),H-36,15,INK,'center',730)
       })

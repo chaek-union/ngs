@@ -105,16 +105,10 @@
         label(L('용출 구간','Elution interval'),6,41,12,SUB,'left')
         label(Math.floor(tm)+L('분',' min'),300,41,13,INK,'right',700)
         for(let i=0;i<12;i++){
-          const x=sx(i),k=pick(i),col=colour[k], y=199-25*rank(i), swept=clamp(tm-i)
+          const x=sx(i),k=pick(i),col=colour[k], swept=clamp(tm-i)
           box(x-10.7,55,21.4,23,PALE,3)
           alpha(swept*(1-(k?.64:0)*hot),()=>box(x-10.7,55,21.4,23,col,3))
           label(i+1,x,66,12,swept>.65&&(!k||hot<.65)?WHITE:INK,'center',680)
-          if(swept>0&&swept<1){
-            const q=phase(swept,.06,.92),u=mix(x,cx(k),q),v=mix(82,y,q)
-            path([[x,80],[cx(k),y]],GRID,1.2,null,false,[3,4])
-            dot(u,v,5.4,col,INK,1)
-            if(q<.78)dot(u,v,8,null,GOLD,2.3)
-          }
         }
         for(let k=0;k<4;k++){
           const x=cx(k), group=Array.from({length:12},(_,i)=>i).filter(i=>pick(i)===k)
@@ -137,9 +131,18 @@
             for(let i of group)line(sx(i),84,sx(i),89,TEAL,3)
           })
         }
+        for(let i=0;i<12;i++){
+          const x=sx(i),k=pick(i),col=colour[k], y=199-25*rank(i), swept=clamp(tm-i)
+          if(swept>0&&swept<1){
+            const q=phase(swept,.06,.92),u=mix(x,cx(k),q),v=mix(82,y,q)
+            path([[x,80],[cx(k),y]],GRID,1.2,null,false,[3,4])
+            dot(u,v,5.4,col,INK,1)
+            if(q<.78)dot(u,v,8,null,GOLD,2.3)
+          }
+        }
         alpha(step(j?21.6:9.3,j?22.7:10.7),()=>{
           const ids=[0,1,2].map(i=>1+i*(j?4:1))
-          label(L('가 통  ','Tube A  ')+ids.join(' · '),154,263,16,TEAL,'center',720)
+          label(L('가 통  ','Tube A  ')+ids.join(', '),154,263,16,TEAL,'center',720)
         })
       })
       p.restore()

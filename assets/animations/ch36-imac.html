@@ -115,14 +115,11 @@
         }
       }
       duo(0,()=>{
-        label(L('농축 전','Before enrichment'),154,13,16,INK,'center',710)
-        for(let k=0;k<2;k++){
-          const cx=154+(k?1:-1)*(49+27*split), y=103+27*split
-          box(cx-58,y-70,116,140,PALE,16)
-        }
+        label(L('IMAC 전','Before IMAC'),154,13,16,INK,'center',710)
         for(let k=0;k<2;k++){
           const x=154+(k?1:-1)*(49+27*split), y=103+27*split
           const gap=49+9*split
+          path([[x-59,y-69],[x-55,y+47],[x-40,y+70],[x+40,y+70],[x+55,y+47],[x+59,y-69]],null,0,PALE,true)
           alpha(k?1-.69*bind:1,()=>{
             for(let i=0;i<4;i++)peptide(x+(i%2?1:-1)*27,y+(i<2?-1:1)*gap*.5,i===2)
           })
@@ -130,24 +127,28 @@
           alpha(split,()=>label(k?'IMAC':L('따로 보관','Set aside'),x,221,14,k?TEAL:un,'center',700))
         }
         alpha(step(23.5,25.5),()=>{
-          box(11,58,133,176,null,10,un,2)
-          label(L('전체 단백질량 추정','Estimate protein abundance'),153,258,14,un,'center',670)
+          box(10,50,136,188,null,10,un,2)
+          label(L('전체 단백질량 추정','Estimate protein abundance'),78,258,13,un,'center',670,150)
         })
       })
       duo(1,()=>{
         label('IMAC',154,13,16,INK,'center',710)
-        const x=122
-        path([[50,40],[194,40],[194,53],[168,63],[76,63],[50,53]],SUB,1.4,'#dfe9eb',true)
-        label(L('입자','Particle'),122,51,12,INK)
+        const x=146
+        path([[x-72,40],[x+72,40],[x+72,53],[x+46,63],[x-46,63],[x-72,53]],SUB,1.4,'#dfe9eb',true)
+        label(L('입자','Particle'),x,51,12,INK)
         line(x-13,63,x-6,75,SUB,2)
         line(x+13,63,x+6,75,SUB,2)
         dot(x,80,13,'#6c526f',INK,1)
         label('Fe',x,80,12,WHITE,'center',720)
-        const y=170-20*bind+78*release, px=210-88*bind+95*release
+        const y=170-20*bind+82*release, px=226-(226-x)*bind+(226-x)*release
         alpha(bind*(1-phase(release,0,.2)),()=>line(x,94,x,103,pc,2,[2,3]))
+        alpha(step(23.5,25.5),()=>{
+          line(x+10,95,212,167,TEAL,1.4,[3,4])
+          path([[205,166],[214,169],[211,160]],TEAL,1.4,TEAL,true)
+        })
         label(L('용출액','Eluate'),226,260,13,TEAL,'center',690)
         label(L('세척액','Wash'),65,260,13,un,'center',690)
-        for(let xx of [65,226])path([[xx-56,184],[xx-51,241],[xx+51,241],[xx+56,184]],SUB,1.5,PALE)
+        for(let xx of [65,226])path([[xx-56,176],[xx-51,241],[xx+51,241],[xx+56,176]],SUB,1.5,PALE)
         alpha(step(4.7,5.8),()=>{
           peptide(px,y,true,true)
           for(let i=0;i<3;i++){

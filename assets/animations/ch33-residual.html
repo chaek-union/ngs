@@ -113,6 +113,7 @@
         label('C',79,40,14,PURPLE,'center',710)
         label(f<.995?'A':'A × 2/5',218,40,14,TEAL,'center',710)
         for(let i=1;i<=4;i++){
+          if(Math.abs(C[i]-part[i])<1e-6)continue
           const a=x(i)
           alpha(cut,()=>line(a,y(C[i]),a,y(part[i]),RED,5.4))
         }
@@ -136,7 +137,11 @@
           path(pts,RED,2.8)
           pts.forEach(([u,v],k)=>{
             dot(u,v,4.1,RED)
-            if(rem[k])alpha(step(14.2,15),()=>label(rem[k],u,v+17,13,'#9f3f2c','center',740))
+            if(rem[k])alpha(step(14.2,15),()=>{
+              if(k===2)label(rem[k],u+13,v+5,13,'#9f3f2c','left',740)
+              else if(k===3)label(rem[k],u,v+24,13,'#9f3f2c','center',740)
+              else label(rem[k],u,v+18,13,'#9f3f2c','center',740)
+            })
           })
         })
         alpha(step(13.5,15.1),()=>{
@@ -144,7 +149,7 @@
           const pts=D.map((v,i)=>[x(i),y(mix(v,matched[i],ref))])
           path(pts,BLUE,1.8,null,false,[5,4])
           pts.forEach(v=>dot(...v,6.5,null,BLUE,1.7))
-          alpha(1-step(16,18),()=>label('12–14 s     D = 5, 20, 10',155,238,13,BLUE,'center',680))
+          alpha(1-step(16,18),()=>label(L('12~14 s     D = 5, 20, 10','12–14 s     D = 5, 20, 10'),155,238,13,BLUE,'center',680))
         })
         alpha(step(23.6,25),()=>{
           box(41,226,225,30,'#fff1bb',6)
