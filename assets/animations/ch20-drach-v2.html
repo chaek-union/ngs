@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피크 안의 DRACH 네 곳</title>
+</head>
+<body>
+<noscript><img src="ch20-drach-v2.png" alt="피크 안의 DRACH 네 곳" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SITES = [[-71, 'GAACU', '71 nt'], [-14, 'GGACU', '14 nt'], [22, 'AAACA', '22 nt'], [83, 'UGACC', '83 nt']]
+  const r0 = seeded(5), FR = Array.from({ length: 18 }, (_, i) => [((i * 7) % 18 + 0.5) / 18, r0()])
+  const cues = [
+    [0, 'RNA 조각이 겹쳐 200 nt 폭의 피크가 생겼다.', 'Overlapping RNA fragments have made a peak 200 nt wide.'],
+    [7, '이 구간의 서열에는 DRACH에 맞는 위치가 네 곳 있다. 가운데 A가 메틸화될 수 있는 자리다.', 'This stretch has four places that fit DRACH. The middle A is the base that can be methylated.'],
+    [14, '피크의 꼭대기에서 네 위치까지 거리를 잰다.', 'The distance from the summit to each place is measured.'],
+    [20, '가까운 II와 III이 유력하지만 어느 쪽이 메틸화되었는지, 둘 다인지는 정할 수 없다.', 'II and III are closest and most likely, but the peak cannot say which one is methylated, or whether both are.'],
+  ]
+  function paint(c, t, view) {
+    const k = meripParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 408] : [8, 8, 706, 414], false, (W, H) => {
+      const x0 = narrow ? 12 : 34, x1 = W - x0, cx = W / 2, u = (x1 - x0) / 200, yb = narrow ? 178 : 182, ph = narrow ? 70 : 76, yr = yb + (narrow ? 26 : 30), rh = narrow ? 4.2 : 4.6
+      // 조각이 쌓여 피크가 된다
+      FR.forEach(([o, z], i) => { const g = p(0.1 + i * 0.2, 1.6 + i * 0.2); if (g <= 0) return; k.shown(clamp(g * 2), () => k.bit(cx - 100 * u * o, 14 + i * rh + (1 - g) * -20, 100 * u, k.TEAL, { h: rh - 1.2 })) })
+      const d = p(4, 6.4); k.pile(x0, x1, yb, ph, (q) => 1 - Math.abs(q - 0.5) * 2, [224, 172, 60], { on: d }); k.line([[x0, yb], [x1, yb]], '#6b7f86', 1.2)
+      k.shown(p(6, 7), () => { k.dash([[cx, yb - ph], [cx, yr + 8]], '#8a5a00', 1.6) ; k.extent(x0, x1, yb + 10, '', { size: 1 }) })
+      k.rna(x0, yr, [[[92, 132, 200], x1 - x0]], { w: 8, teeth: 7, amp: 0.6 }); k.shown(p(6, 7), () => k.text('200 nt', x1, yb - 34, 13.5, '#8a5a00', 'right', 800))
+      // 네 자리
+      const s = narrow ? 14 : 24, dx = narrow ? 15 : 27, cen = narrow ? [46, 126, 206, 286] : [100, 270, 438, 606], ys = yr + (narrow ? 66 : 72)
+      SITES.forEach(([at, seq, w], j) => { const g = p(7.4 + j * 1.3, 8.8 + j * 1.3), ax = cx + at * u, X = cen[j] + (narrow ? 0 : 0), near = j === 1 || j === 2, dim = near ? 1 : 1 - 0.55 * p(20.4, 21.6); k.shown(g * dim, () => { k.line([[ax, yr + 4], [ax, yr + 14], [X, ys - s * 0.5 - 12], [X, ys - s * 0.5 - 4]], '#a03468', 1.6); k.disc(ax, yr, 5); k.fill('#fff'); k.stroke('#a03468', 2.2); [...seq].forEach((b, q) => k.nt(b, X + (q - 2) * dx, ys, s)); k.line([[X - s / 2, ys + s / 2 + 4], [X + s / 2, ys + s / 2 + 4]], '#a03468', 3); k.text(['I', 'II', 'III', 'IV'][j], X, ys + s / 2 + 20, 16, '#6d4c91', 'center', 800) })
+        const m = p(14.4 + j * 1.2, 15.8 + j * 1.2); k.shown(m * dim, () => { const yy = ys + s / 2 + (narrow ? 42 : 46); k.text(w, X, yy, narrow ? 14 : 15.5, '#33484f', 'center', 800); const by = yb - 6 - (near ? 12 : 0); k.line([[cx, by], [mix(cx, ax, m), by]], '#33484f', 2); k.line([[ax, by - 4], [ax, by + 4]], '#33484f', 1.6) }) })
+      const f = p(21, 22.4); [1, 2].forEach((j) => { k.shown(f, () => { k.mark(cen[j] - dx * 2.5 - 1, ys - s / 2 - 4, dx * 5 + 2, s + 12, 1, 6); k.text('?', cen[j], ys + s / 2 + (narrow ? 68 : 74), 21, '#a03468', 'center', 800) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 420] : [722, 430]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

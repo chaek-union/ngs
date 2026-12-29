@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이가 다른 전사산물을 한 축에 맞추기</title>
+</head>
+<body>
+<noscript><img src="ch20-metagene-v2.png" alt="길이가 다른 전사산물을 한 축에 맞추기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const U5 = [150, 178, 214], CD = [104, 146, 196], U3 = [226, 172, 96]
+  const TR = [[180, 1500, 1000, [[2, 0.10], [1, 0.55]]], [90, 760, 300, [[2, 0.10]]], [260, 1000, 720, [[2, 0.06], [0, 0.45]]], [120, 1820, 420, [[2, 0.17], [1, 0.95]]], [210, 540, 1240, [[2, 0.04], [2, 0.62]]]]
+  const cues = [
+    [0, '전사산물 다섯 개를 나타낸 모의 자료다. 5′ UTR, CDS, 3′ UTR의 길이가 저마다 다르고 분홍색 표시는 피크다.', 'Simulated data for five transcripts. The 5′ UTR, CDS and 3′ UTR differ in length, and pink marks are peaks.'],
+    [7, '구간마다 처음을 0, 끝을 1로 두고 같은 폭으로 맞춘다. 피크도 함께 옮겨 간다.', 'Each section is stretched to the same width, from 0 at its start to 1 at its end. The peaks move with it.'],
+    [15, '구간을 10칸으로 나누고 칸마다 피크를 센다.', 'Each section is split into 10 bins, and the peaks in each bin are counted.'],
+    [22, '이 다섯 전사산물에서는 종결 코돈 바로 뒤에 피크가 모인다.', 'In these five transcripts the peaks gather just after the stop codon.'],
+  ]
+  function paint(c, t, view) {
+    const k = meripParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 408] : [8, 8, 706, 414], false, (W, H) => {
+      const x0 = narrow ? 14 : 30, x1 = W - x0, sw = (x1 - x0) / 3, bw = sw / 10, nt = (x1 - x0) / 2700, y0 = narrow ? 56 : 58, dy = narrow ? 36 : 38, yb = narrow ? 366 : 368, bh = narrow ? 20 : 21, seen = Array(30).fill(0)
+      const names = [[L('5′ UTR', '5′ UTR'), U5], ['CDS', CD], ['3′ UTR', U3]], done = p(7.2, 13)
+      names.forEach(([n, hue], j) => k.shown(narrow ? 1 : 1, () => { const a = mix(x0 + [0, 96, 170][j] * (narrow ? 0.9 : 1), x0 + sw * (j + 0.5) - 30, done); k.round(a, 18, 14, 10, 3); k.fill(rgb(hue)); k.text(n, a + 19, 23, 13.5, '#33484f', 'left', 800) }))
+      TR.forEach(([a, b, d, pk], i) => { const g = p(0.1 + i * 0.35, 1.8 + i * 0.35), m = p(7.4 + i * 0.7, 10 + i * 0.7), y = y0 + i * dy, ws = [a, b, d].map((v) => mix(v * nt, sw, m)), xs = [x0, x0 + ws[0], x0 + ws[0] + ws[1]], tot = ws[0] + ws[1] + ws[2]
+        c.save(); c.beginPath(); c.rect(x0 - 8, y - 24, (tot + 24) * g + 8, 48); c.clip(); k.rna(x0, y, [[U5, ws[0]], [CD, ws[1]], [U3, ws[2]]], { w: 9, teeth: 6, amp: 0.5 }); c.restore()
+        const stop = xs[2]; k.shown(p(2.6, 3.4), () => k.line([[stop, y - 9], [stop, y + 9]], '#7a4a1c', 2.2))
+        pk.forEach(([s, f], j) => { const px = xs[s] + ws[s] * f, bin = s * 10 + Math.min(9, Math.floor(f * 10)), o = i * 0.7 + j * 0.35, l = p(15.4 + o, 17 + o), lv = seen[bin]++; k.shown(p(2.6 + i * 0.3, 3.6 + i * 0.3), () => { k.fill('#d0568f'); c.beginPath(); c.moveTo(px, y - 6); c.lineTo(px - 6, y - 17); c.lineTo(px + 6, y - 17); c.closePath(); c.fillStyle = '#d0568f'; c.fill(); c.strokeStyle = '#8a2b5b'; c.lineWidth = 1; c.stroke() }); if (l > 0) { const X = x0 + bin * bw, Y = mix(y - 14, yb - (lv + 1) * bh, l); k.round(mix(px - bw / 2, X, l) + 1, Y + 1, bw - 2, bh - 2, 2.5); k.fill('#d0568f'); k.stroke('#8a2b5b', 0.9) } }) })
+      const q = p(13.6, 15); k.shown(q, () => { names.forEach(([n, hue], j) => { k.round(x0 + j * sw, yb + 3, sw, 7, 0); k.fill(rgb(hue)) }); for (let i = 0; i <= 30; i++) k.line([[x0 + i * bw, yb], [x0 + i * bw, yb - (i % 10 ? 5 : 10)]], '#8b9aa0', 1); k.line([[x0, yb], [x1, yb]], '#4b6164', 1.4); k.text(L('5′ 끝', '5′ end'), x0, yb + 24, 13, '#4b6164', 'left', 700); k.text(L('3′ 끝', '3′ end'), x1, yb + 24, 13, '#4b6164', 'right', 700); k.text(L('종결 코돈', 'Stop codon'), x0 + 2 * sw, yb + 24, 13.5, '#7a4a1c', 'center', 800) })
+      k.shown(p(22, 23), () => k.mark(x0 + 20 * bw - 2, yb - 3 * bh - 3, bw * 2 + 4, 3 * bh + 4, 1, 4))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 420] : [722, 430]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -2,9 +2,9 @@
 
 아데노신이 3개인 RNA 조각에서 첫 번째 아데노신에만 메틸기가 붙어 N⁶-메틸아데노신(m⁶A)이 되었다고 해 보자. m⁶A를 인식하는 항체로 RNA를 분리하면 메틸기가 없는 나머지 아데노신 2개도 함께 분리된다. 아데노신 3개가 한 가닥으로 이어져 있기 때문이다. 같은 서열에서 마지막 아데노신에만 메틸기가 붙은 RNA 조각도 같은 항체로 분리할 수 있다. 두 조각의 시작점과 종점이 같으면 시퀀싱으로 얻은 염기서열은 완전히 일치한다(**그림16-1a**). 항체로 분리한 조각의 길이만큼 m⁶A의 위치를 좁힐 수 있지만 어느 아데노신에 항체가 결합했는지는 알 수 없다. 이처럼 항체에 붙은 RNA 조각을 모아 서열을 읽는 방법을 MeRIP-seq(methylated RNA immunoprecipitation sequencing, [Meyer et al. 2012](https://doi.org/10.1016/j.cell.2012.05.003)) 또는 m⁶A-seq([Dominissini et al. 2012](https://doi.org/10.1038/nature11112))라고 한다. 첫 번째 아데노신 뒤에서 시작하는 조각이 있다면 그 조각이 항체에 붙은 이유를 첫 번째 아데노신의 m⁶A로 설명할 수는 없다. 전사산물을 따라 염기마다 겹치는 조각 수를 그래프로 그리면 조각이 집중된 구간이 주변보다 높이 솟는다. 이렇게 관측이 집중된 곳을 피크(peak)라고 한다(**그림16-1b**).
 
-<iframe src="../assets/animations/ch20-merip.html" title="MeRIP-seq에서 메틸화 위치가 다른 두 RNA 조각" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-merip-v2.html" title="MeRIP-seq에서 메틸화 위치가 다른 두 RNA 조각" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![MeRIP-seq에서 메틸화 위치가 다른 두 RNA 조각](../assets/animations/ch20-merip.png)
+![MeRIP-seq에서 메틸화 위치가 다른 두 RNA 조각](../assets/animations/ch20-merip-v2.png)
 
 </iframe>
 
@@ -42,9 +42,9 @@ RNA 중합효소는 A, C, G, U를 이어 RNA를 만들며 m⁶A는 전사가 진
 
 여기서 C는 결합하지 않고 남은 항체의 농도이고 K는 조각의 절반이 항체에 붙는 농도인 해리상수(dissociation constant)다. C에 K를 넣어 보면 비율이 1/2이 된다. K가 작을수록 적은 항체로도 절반이 붙으므로 결합이 강하다. m⁶A가 있는 조각의 K가 10 nM, 메틸기가 없는 조각의 K가 10,000 nM이라고 가정해 보자. 항체의 농도가 90 nM이면 m⁶A 조각은 90/100, 곧 90%가 붙는다. 메틸기가 없는 조각은 90/10,090으로 약 0.9%가 붙어 100배 차이다(**그림16-3b**). 항체를 990 nM으로 늘리면 어떻게 될까? m⁶A 조각은 99%가 붙어 이미 대부분 붙어 있던 상태에서 1.1배가 되는 데 그쳤다. 반면 메틸기가 없는 조각은 약 9%가 붙어 전의 10배가 되면서 두 비율의 차이는 100배에서 11배로 줄었다.
 
-<iframe src="../assets/animations/ch20-binding.html" title="항체의 농도에 따라 결합하는 두 종류의 조각" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-binding-v2.html" title="항체의 농도에 따라 결합하는 두 종류의 조각" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![항체의 농도에 따라 결합하는 두 종류의 조각](../assets/animations/ch20-binding.png)
+![항체의 농도에 따라 결합하는 두 종류의 조각](../assets/animations/ch20-binding-v2.png)
 
 </iframe>
 
@@ -76,9 +76,9 @@ RNA 중합효소는 A, C, G, U를 이어 RNA를 만들며 m⁶A는 전사가 진
 
 모든 조각이 정확히 100 nt라고 가정해 보자. 1,000번 위치를 포함하는 조각은 901번에서 시작해 1,000번에서 끝나는 것부터 1,000번에서 시작해 1,099번에서 끝나는 것까지 100가지다. 이 100가지를 하나씩 겹쳐 놓으면 1,000번 위치에는 조각 100개가 모두 쌓인다. 950번 위치를 덮는 조각은 901번부터 950번 사이에서 시작한 50개다. 900번과 1,100번에는 하나도 없다.
 
-<iframe src="../assets/animations/ch20-fragments.html" title="같은 m⁶A를 포함한 조각들이 겹쳐 만든 피크" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-fragments-v2.html" title="같은 m⁶A를 포함한 조각들이 겹쳐 만든 피크" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![같은 m⁶A를 포함한 조각들이 겹쳐 만든 피크](../assets/animations/ch20-fragments.png)
+![같은 m⁶A를 포함한 조각들이 겹쳐 만든 피크](../assets/animations/ch20-fragments-v2.png)
 
 </iframe>
 
@@ -125,9 +125,9 @@ NEB의 짧은 절차에서는 RNA를 넣기 전에 비드와 항체를 씻고 RN
 
 얼마나 많이 넣어야 할까? 경쟁 용출 조건을 비교한 실험에서 경쟁 용출액 225 µl에는 20 mM m⁶A가 75 µl 들어 있었다([Zeng et al. 2018](https://doi.org/10.1371/journal.pbio.2006092)). 농도로는 약 6.7 mM이고 1회에 100 µl를 쓰므로 m⁶A 분자는 약 670 nmol이다. RNA는 mRNA 5 µg을 넣었다고 해 보자. 뉴클레오타이드 1개의 평균 질량을 320 g/mol, 그중 아데노신을 1/4, 메틸화 비율을 0.4%로 잡자. 뉴클레오타이드는 약 15.6 nmol, 아데노신은 약 3.9 nmol이고 m⁶A는 약 16 pmol이다. 용액에 넣은 m⁶A가 RNA의 m⁶A보다 4만 배 넘게 많다(**그림16-7b**).
 
-<iframe src="../assets/animations/ch20-elution.html" title="항체에 붙은 RNA의 세척과 경쟁 용출" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-elution-v2.html" title="항체에 붙은 RNA의 세척과 경쟁 용출" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![항체에 붙은 RNA의 세척과 경쟁 용출](../assets/animations/ch20-elution.png)
+![항체에 붙은 RNA의 세척과 경쟁 용출](../assets/animations/ch20-elution-v2.png)
 
 </iframe>
 
@@ -213,9 +213,9 @@ IP 자료의 두 파일에 유전자 X를 덮은 read가 각각 80개씩 있다�
 
 인서트가 120 bp라고 가정해 보자. R1은 120번째 염기를 읽자마자 맞은편 어댑터에 이르므로 150번까지 읽으면 마지막 30개는 어댑터의 염기다. R2도 반대편 어댑터를 30개 읽는다. 이처럼 인서트가 read보다 짧아 인서트를 지나 어댑터까지 이어 읽는 현상을 리드스루(read-through)라고 한다([일루미나 리드스루 안내](https://knowledge.illumina.com/library-preparation/general/library-preparation-general-reference_material-list/000003874)). 두 파일에 기록된 염기 300개 중 60개가 양쪽 어댑터에서 왔고 나머지 240개는 같은 120개 위치를 2번씩 읽은 것이다(**그림16-12b**). MeRIP-seq에서 흔히 쓰는 100 nt 안팎의 조각도 이 조건으로 읽으면 전체가 2번씩 읽힌다. 서로 맞는 두 기록은 서열을 확인하는 데 도움이 되지만 항체에 붙었다는 관측은 여전히 1번이다. 80쌍의 양 끝을 짝지어 1조각씩 세면 처음의 80개가 나온다. 이 계산에서는 각 쌍이 서로 다른 원래 조각에서 왔다고 가정했다.
 
-<iframe src="../assets/animations/ch20-inserts.html" title="MeRIP-seq에서 겹쳐 읽은 인서트와 어댑터" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-inserts-v2.html" title="MeRIP-seq에서 겹쳐 읽은 인서트와 어댑터" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![MeRIP-seq에서 겹쳐 읽은 인서트와 어댑터](../assets/animations/ch20-inserts.png)
+![MeRIP-seq에서 겹쳐 읽은 인서트와 어댑터](../assets/animations/ch20-inserts-v2.png)
 
 </iframe>
 
@@ -247,9 +247,9 @@ Input도 충분히 읽어야 한다. IP에 비용을 몰아주고 input을 얕�
 
 Read가 조각보다 짧으면 조각이 접합부를 건넜는지 알 수 없는 경우가 있다. 초기 m⁶A-seq 실험에서 사용한 read 길이는 36 nt였다([Dominissini et al. 2012](https://doi.org/10.1038/nature11112)). 이 read가 앞 엑손 안에서 끝나면 조각이 다음 엑손까지 이어졌다는 흔적이 남지 않으므로 read를 5′에서 3′ 방향으로 100 nt까지 늘려 원래 조각이 덮던 범위를 어림했다. 이때 유전체 좌표에서 그대로 늘리면 접합부를 지나는 부분이 인트론에 놓이고 엑손을 이어 붙인 전사체 좌표에서 늘려야 다음 엑손에 놓인다(**그림16-14b**).
 
-<iframe src="../assets/animations/ch20-junction.html?v=2" title="스플라이싱 접합부에 걸친 RNA 조각의 유전체 좌표와 전사체 좌표" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-junction-v2.html" title="스플라이싱 접합부에 걸친 RNA 조각의 유전체 좌표와 전사체 좌표" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![스플라이싱 접합부에 걸친 RNA 조각의 유전체 좌표와 전사체 좌표](../assets/animations/ch20-junction.png)
+![스플라이싱 접합부에 걸친 RNA 조각의 유전체 좌표와 전사체 좌표](../assets/animations/ch20-junction-v2.png)
 
 </iframe>
 
@@ -283,9 +283,9 @@ MACS 계열을 RNA에 쓸 때는 몇 가지 값을 바꾸어 준다. 재분석 �
 
 이 값에 밑이 2인 로그를 취한 것을 창 점수(winscore)라고 하며 log₂ 6은 약 2.6이다. 분석에서는 점수가 2, 곧 4배를 넘고 IP의 평균 깊이가 20을 넘는 창을 골랐다. 같은 유전자의 다른 창에서 IP 평균이 40이고 input이 똑같이 30이라면 4를 1.5로 나눈 약 2.7배, 점수로는 1.4다. IP의 깊이가 유전자의 중앙값보다 4배 높은데도 기준에 미치지 못한다(**그림16-16b**).
 
-<iframe src="../assets/animations/ch20-winscore.html" title="전사산물을 따라 옮겨 가는 창과 창별 점수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-winscore-v2.html" title="전사산물을 따라 옮겨 가는 창과 창별 점수" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
 
-![전사산물을 따라 옮겨 가는 창과 창별 점수](../assets/animations/ch20-winscore.png)
+![전사산물을 따라 옮겨 가는 창과 창별 점수](../assets/animations/ch20-winscore-v2.png)
 
 </iframe>
 
@@ -332,9 +332,9 @@ m⁶A는 대개 DRACH에 맞는 서열의 가운데 A에 생긴다. 그렇다면
 
 그래서 DRACH가 피크 안의 어디에 놓였는지를 본다. 조각이 겹쳐 만든 피크는 m⁶A가 있는 위치에서 가장 높으므로 진짜 피크라면 꼭대기 가까이에 DRACH가 있어야 한다. 피크의 가운데로 정한 위치부터 가장 가까운 RRACU까지의 거리는 실제 피크에서 중앙값이 24 nt였다([Dominissini et al. 2012](https://doi.org/10.1038/nature11112)). RRACU는 DRACH 중에서도 해당 피크에서 두드러졌던 서열이다. IP보다 input이 높은 구간에서 골라 비교한 대조 피크에서는 중앙값이 117 nt였다(**그림16-18c**).
 
-<iframe src="../assets/animations/ch20-drach.html" title="피크 안의 여러 DRACH motif와 꼭대기 사이의 거리" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-drach-v2.html" title="피크 안의 여러 DRACH motif와 꼭대기 사이의 거리" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![피크 안의 여러 DRACH motif와 꼭대기 사이의 거리](../assets/animations/ch20-drach.png)
+![피크 안의 여러 DRACH motif와 꼭대기 사이의 거리](../assets/animations/ch20-drach-v2.png)
 
 </iframe>
 
@@ -352,9 +352,9 @@ m⁶A는 대개 DRACH에 맞는 서열의 가운데 A에 생긴다. 그렇다면
 
 피크의 위치를 여러 전사산물에서 모으려면 전사산물을 먼저 구간으로 나눈다. 전사산물에서 번역이 시작되기 전 구간을 5′ 비번역 영역(5′ untranslated region, 5′ UTR), 단백질의 아미노산 서열을 지정하는 구간을 단백질 코딩 서열(coding sequence, CDS), 종결 코돈을 지나 이어지는 구간을 3′ 비번역 영역(3′ UTR)이라고 한다. 세 구간의 길이는 전사산물마다 다르다. 전사산물 A의 3′ UTR은 1,000 nt이고 종결 코돈에서 100 nt 떨어진 곳에 피크가 있으며 전사산물 B의 3′ UTR은 300 nt이고 피크는 30 nt 떨어진 곳에 있다고 가정해 보자. 거리는 다르지만 두 피크 모두 3′ UTR의 앞쪽 10% 지점에 있다(**그림16-19a**). 이렇게 구간마다 처음을 0, 끝을 1로 두고 위치를 비율로 바꾸면 길이가 다른 전사산물을 한 축에 겹칠 수 있으며 수천 개의 전사산물에서 피크의 위치를 모아 그린 이 그래프를 metagene이라고 한다.
 
-<iframe src="../assets/animations/ch20-metagene.html" title="길이가 다른 전사산물을 한 축에 맞추어 모은 피크의 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-metagene-v2.html" title="길이가 다른 전사산물을 한 축에 맞추어 모은 피크의 위치" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![길이가 다른 전사산물을 한 축에 맞추어 모은 피크의 위치](../assets/animations/ch20-metagene.png)
+![길이가 다른 전사산물을 한 축에 맞추어 모은 피크의 위치](../assets/animations/ch20-metagene-v2.png)
 
 </iframe>
 
@@ -378,9 +378,9 @@ m⁶A는 대개 DRACH에 맞는 서열의 가운데 A에 생긴다. 그렇다면
 
 메틸화 효소 METTL3를 없앤 세포를 대조로 쓸 수도 있다. 원래 세포에 있던 피크가 녹아웃(knockout) 세포에서 사라지면 METTL3가 붙인 m⁶A로 설명할 수 있다. 두 대조가 걸러 내는 대상은 조금 다르다. m⁶Am은 다른 효소가 붙이므로 METTL3가 없는 세포에도 남아 있지만 IVT RNA에는 없고 변형 없는 서열에 붙은 피크는 두 대조에 모두 남는다(**그림16-20a**).
 
-<iframe src="../assets/animations/ch20-controls.html" title="METTL3 녹아웃과 IVT RNA 대조에서 남는 피크" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-controls-v2.html" title="METTL3 녹아웃과 IVT RNA 대조에서 남는 피크" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![METTL3 녹아웃과 IVT RNA 대조에서 남는 피크](../assets/animations/ch20-controls.png)
+![METTL3 녹아웃과 IVT RNA 대조에서 남는 피크](../assets/animations/ch20-controls-v2.png)
 
 </iframe>
 
@@ -416,9 +416,9 @@ m⁶A는 대개 DRACH에 맞는 서열의 가운데 A에 생긴다. 그렇다면
 
 첫 조직에서만 X의 피크를 검출했다면 어떨까? 둘째 조직의 피크 목록에는 X가 없더라도 같은 구간의 조각을 세어 보면 input 2개, IP 8개가 있었다고 가정해 보자. 비는 첫 조직과 똑같은 4로 조각이 모자라 문턱을 넘지 못했을 뿐인데 목록에 없다고 0을 적어 넣으면 관측한 조각 10개를 버리게 된다. 두 조직을 비교할 때는 그래서 피크 목록을 먼저 합친다. 어느 한쪽에서라도 나온 구간을 모아 겹치는 것끼리 이어 붙이고 이렇게 정한 구간에서 표본마다 IP와 input 조각을 다시 센다. 이때 꼭대기의 좌표를 그대로 비교하지는 않는다. TRESS의 결과표에는 피크의 시작과 끝, 꼭대기(`summit`)가 함께 나오지만 조각의 끝이 조금만 달라져도 가장 많이 겹치는 위치가 옮겨 가므로 꼭대기가 30 nt 어긋났다고 다른 아데노신이 메틸화되었다고 보기는 어렵다([TRESS 설명서](https://bioconductor.org/packages/release/bioc/manuals/TRESS/man/TRESS.pdf)). 이렇게 센 비 역시 조각 수에 따라 믿을 만한 정도가 다르다.
 
-<iframe src="../assets/animations/ch20-contrast.html" title="Input 조각 수에 따른 IP와 input 비의 변동" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-contrast-v2.html" title="Input 조각 수에 따른 IP와 input 비의 변동" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![Input 조각 수에 따른 IP와 input 비의 변동](../assets/animations/ch20-contrast.png)
+![Input 조각 수에 따른 IP와 input 비의 변동](../assets/animations/ch20-contrast-v2.png)
 
 </iframe>
 
@@ -478,9 +478,9 @@ GLORI는 메틸기가 없는 아데노신을 이노신으로 바꾸는 방법이
 
 그다음 단백질 분해효소로 항체를 잘게 자르면 교차결합한 위치의 아미노산 몇 개가 RNA에 그대로 매달려 남는다(**그림16-26a**). 역전사효소는 RNA를 따라 cDNA를 합성하다가 이 위치에 이르면 그대로 멈추기도 하고 지나가면서 맞지 않는 염기를 넣기도 한다. 멈춘 분자에서는 cDNA의 끝이 항체가 붙었던 위치 근처에 모이고 지나간 분자에서는 read에 원래 서열과 다른 염기가 남는다(**그림16-26b**). 어느 흔적이 두드러지는지는 항체에 따라 달라 1가지 항체에서는 m⁶A 바로 다음의 C가 T로 읽히는 경우가 많았고 다른 항체에서는 합성이 멈춘 위치가 더 쓸모 있는 단서였다([Linder et al. 2015](https://doi.org/10.1038/nmeth.3453), 원논문 그림 1). DRACH에서는 메틸화되는 A 다음이 늘 C이므로 치환된 C를 찾으면 바로 앞의 A가 후보가 된다.
 
-<iframe src="../assets/animations/ch20-clip.html" title="교차결합 기법인 miCLIP에서 m⁶A 다음 염기의 치환" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-clip-v2.html" title="교차결합 기법인 miCLIP에서 m⁶A 다음 염기의 치환" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![교차결합 기법인 miCLIP에서 m⁶A 다음 염기의 치환](../assets/animations/ch20-clip.png)
+![교차결합 기법인 miCLIP에서 m⁶A 다음 염기의 치환](../assets/animations/ch20-clip-v2.png)
 
 </iframe>
 

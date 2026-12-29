@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항체로 모은 RNA 조각과 조각 수의 비</title>
+</head>
+<body>
+<noscript><img src="ch20-merip-v2.png" alt="항체로 모은 RNA 조각과 조각 수의 비" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQ = 'GGACUGGACUAGACUC', AP = [2, 7, 12]
+  const cues = [
+    [0, '서열이 같은 두 RNA 조각이 있다. I은 첫 번째 A에, II는 마지막 A에 메틸기가 붙었다.', 'Two RNA fragments have the same sequence. In I the first A is methylated, in II the last.'],
+    [6, '항체가 m⁶A에 붙으면 그 A가 든 조각 전체가 회수된다.', 'When an antibody binds m⁶A, the whole fragment that holds it is recovered.'],
+    [12, '두 조각을 읽은 서열은 똑같다. 항체가 어느 A에 붙었는지는 알 수 없다.', 'The two fragments read the same. There is no telling which A the antibody bound.'],
+    [18, '항체로 모은 조각(IP)이 유전자 X와 Y에서 80개씩이라고 하자. 항체를 넣기 전(input)에는 X가 20개, Y가 80개였다.', 'Say the antibody gathered 80 fragments (IP) from each of genes X and Y. Before that (input), X had 20 and Y had 80.'],
+    [25, 'X는 4배로 늘었고 Y는 그대로다. 이 비로 메틸화된 분자의 비율을 바로 알 수는 없다.', 'X rose fourfold and Y stayed the same. This ratio does not directly give the share of methylated molecules.'],
+  ]
+  function paint(c, t, view) {
+    const k = meripParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 486] : [8, 8, 706, 410], false, (W, H) => {
+      const dx = narrow ? 17.6 : 25.4, s = narrow ? 15.5 : 22, X = narrow ? 34 : 52, ys = narrow ? [74, 196] : [112, 286], lift = p(8.4, 11), al = p(12.4, 14.6)
+      ;[0, 1].forEach((j) => { const yy = ys[j], ap = AP[j ? 2 : 0], g = p(0.1 + j * 0.8, 1.8 + j * 0.8), x = X + 40 * (1 - g); k.shown(g, () => { k.text(j ? 'II' : 'I', x - (narrow ? 22 : 34), yy, 17, '#6d4c91', 'left', 800); k.seqline(SEQ, x, yy, dx, { s, side: 1, over: 5, w: 5, hue: k.TEAL }); const mx = x + (ap + 0.5) * dx; k.me(mx, yy, s, { r: 5 })
+          const b = p(6.2 + j * 0.7, 8.4 + j * 0.7); k.shown(b * (1 - p(11.2, 12.2)), () => { const z = narrow ? 0.62 : 0.8, ax = mx + 22 * z + (1 - b) * 50, ay = yy - s / 2 - 11 - 24 * z - (1 - b) * 40; k.antibody(ax, ay, z, Math.PI) }); k.shown(p(13 + j * 0.4, 14 + j * 0.4), () => { k.sread(x - 4, x + 16 * dx + 6, yy + s / 2 + 18, { w: 8, hue: READ }); for (const q of AP) k.text('A', x + (q + 0.5) * dx, yy + s / 2 + 34, 13.5, '#1f6f62', 'center', 800) }) }) })
+      k.shown(p(15, 16), () => { for (const q of AP) { const x = X + (q + 0.5) * dx; k.mark(x - s / 2 - 3, ys[0] - s / 2 - 3, s + 6, s + 6, 1, 5); k.mark(x - s / 2 - 3, ys[1] - s / 2 - 3, s + 6, s + 6, 1, 5) } })
+      // 유전자 X와 Y의 조각 수
+      if (!narrow) k.line([[476, 14], [476, H - 14]], '#d5dde0', 1.2); else k.line([[10, 262], [W - 10, 262]], '#d5dde0', 1.2)
+      ;[['X', 80, 20, 4], ['Y', 80, 80, 1]].forEach(([name, ip, inp, r], j) => { const bx = narrow ? 16 + j * 164 : 496, by = narrow ? 290 : 34 + j * 196, col = narrow ? 14 : 16, uw = narrow ? 10 : 11.4, rh = narrow ? 9 : 9.6, ga = p(18.2 + j * 0.8, 20.6 + j * 0.8), gb = p(20 + j * 0.8, 22.4 + j * 0.8); k.shown(p(17.8, 18.6), () => { k.text(L(`유전자 ${name}`, `Gene ${name}`), bx, by - 8, 14.5, '#33484f', 'left', 800)
+          const grid = (n, y, g, hue) => { for (let i = 0; i < n * g; i++) k.bit(bx + (i % col) * uw, y + Math.floor(i / col) * rh, uw - 2.6, hue, { h: narrow ? 5 : 5.6 }) }; k.text(`IP ${Math.round(80 * ga)}`, bx, by + 14, 13.5, '#1f6f62', 'left', 800); grid(ip, by + 28, ga, k.TEAL); k.text(`Input ${Math.round(inp * gb)}`, bx, by + 28 + 6 * rh + 10, 13.5, '#3f5f9c', 'left', 800); grid(inp, by + 28 + 6 * rh + 24, gb, [112, 144, 200]) })
+        k.shown(p(25.2 + j * 0.8, 26.2 + j * 0.8), () => { k.text(L(`${r}배`, `${r}×`), narrow ? bx + 140 : W - 14, by - 8, 20, j ? '#4b6164' : '#a03468', 'right', 800) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 498] : [722, 426]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세척과 m⁶A를 이용한 용출</title>
+</head>
+<body>
+<noscript><img src="ch20-elution-v2.png" alt="세척과 m⁶A를 이용한 용출" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '비드에 매단 항체가 m⁶A가 있는 RNA 조각을 붙잡는다. 메틸기가 없는 조각도 주변에 남아 있다.', 'Antibodies on a bead hold RNA fragments with m⁶A. Fragments without a methyl group are still around.'],
+    [7, '용액을 갈아 가며 씻으면 약하게 붙은 조각이 먼저 빠진다.', 'Washing with fresh solution removes the weakly bound fragments first.'],
+    [13, 'RNA에 이어지지 않은 m⁶A를 많이 넣는다.', 'A large amount of m⁶A that is not part of RNA is added.'],
+    [18, '항체의 결합 자리를 작은 m⁶A가 차지하고 RNA 조각은 용액으로 나온다.', 'The small m⁶A takes over the binding sites, and the RNA fragments come off into solution.'],
+    [24, '비드 표면에 직접 들러붙은 조각은 비드에 남기 쉽다.', 'A fragment stuck to the bead itself tends to stay behind.'],
+  ]
+  function paint(c, t, view) {
+    const k = meripParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 376] : [8, 8, 706, 384], false, (W, H) => {
+      const cx = W / 2, cy = narrow ? 192 : 196, r = narrow ? 42 : 54, z = narrow ? 0.72 : 0.94, arms = narrow ? [0, 1.12, 2.2, 4.05, 5.17] : [0, 1.1, 2.1, 4.1, 5.2]
+      const tips = arms.map((a) => { const d = r + 27 * z, px = cx + Math.sin(a) * d, py = cy - Math.cos(a) * d; return [-1, 1].map((s) => { const q = a + s * 0.72; return [px + Math.sin(q) * 31 * z, py - Math.cos(q) * 31 * z, q] }) })
+      // 비드 표면에 붙은 조각
+      const sx = cx + Math.sin(3.1) * r, sy = cy - Math.cos(3.1) * r; k.probe(cx, cy, r, arms, z); k.frag(sx + 6, sy + 4, narrow ? 62 : 84, { hue: k.GREY, amp: 3.4, turn: -0.05, seed: 2 })
+      // m⁶A가 있는 조각: 붙었다가 용액으로 나온다
+      const rd = seeded(12), out = [[-0.36, -0.36], [0.35, -0.37], [0.36, 0.33], [-0.36, 0.38], [-0.37, 0.24]]; tips.forEach((two, i) => { const [tx, ty, q] = two[i % 2], b = p(0.4 + i * 0.7, 3 + i * 0.7), off = p(18.4 + i * 0.7, 21.6 + i * 0.7), [ox, oy] = out[i], fx = cx + Math.sin(q) * (narrow ? 220 : 320), fy = cy - Math.cos(q) * 250, len = narrow ? 56 : 76, hold = [tx + Math.sin(q) * 9, ty - Math.cos(q) * 9], ex = cx + ox * W + 4 * Math.sin(t + i), ey = cy + oy * H + 4 * Math.cos(t * 0.9 + i), x = off > 0 ? mix(hold[0], ex, off) : mix(fx, hold[0], b), y = off > 0 ? mix(hold[1], ey, off) : mix(fy, hold[1], b); k.frag(x, y, len, { me: [0.5], turn: off > 0 ? mix(q > Math.PI ? q - 2 * Math.PI : q, 0.1 * (i - 2), off) : q > Math.PI ? q - 2 * Math.PI : q, seed: i, side: Math.cos(q) > 0 ? -1 : -1, amp: 2, r: 4.6 }) })
+      // 메틸기가 없는 조각: 씻겨 나간다
+      const wash = p(7.4, 11.4); if (wash < 1) for (let i = 0; i < 8; i++) { const a = rd(), b = rd(), side = i % 2 ? 1 : -1, x = cx + side * (narrow ? 96 + 40 * a : 170 + 150 * a), y = 34 + b * (H - 68), go = clamp(wash * 1.5 - 0.06 * i); k.frag(x + go * (W * 0.9) + 5 * Math.sin(t + i), y + 5 * Math.cos(t * 1.1 + i), narrow ? 40 : 54, { hue: k.GREY, seed: i * 2, turn: (a - 0.5) * 1.6, alpha: p(0.1, 1) * (1 - go * 0.4) }) }
+      // 작은 m⁶A
+      const add = p(13.2, 17); if (add > 0) { for (let i = 0; i < 46; i++) { const a = rd(), b = rd(), x0 = 14 + a * (W - 28), y0 = 14 + b * (H - 28), dd = Math.hypot(x0 - cx, y0 - cy), y = y0 - (1 - clamp(add * 1.6 - i / 76)) * (H + 40); if (dd < r + 14) continue; k.shown(0.92, () => k.methyl(x0 + 5 * Math.sin(t * 1.4 + i), y + 5 * Math.cos(t * 1.2 + i * 2), narrow ? 3.6 : 4.4)) } tips.forEach((two, i) => two.forEach(([tx, ty, q], s) => { const g = p(17.6 + i * 0.6 + s * 0.4, 19 + i * 0.6 + s * 0.4); if (g > 0) k.methyl(mix(tx + 60 * Math.sin(q), tx + 1 * Math.sin(q), g), mix(ty - 60 * Math.cos(q), ty - 1 * Math.cos(q), g), narrow ? 4 : 5) })) }
+      const tag = (s, x, y, col, al, on) => k.shown(on, () => { c.font = '800 14px Pretendard, sans-serif'; const w = c.measureText(s).width + 12, x0 = al === 'left' ? x : al === 'right' ? x - w : x - w / 2; k.round(x0, y - 12, w, 24, 6); k.fill('rgba(250,252,252,.92)'); k.text(s, x0 + 6, y, 14, col, 'left', 800) })
+      tag(L('m⁶A가 없는 조각', 'No m⁶A'), W - 10, H - 20, '#5d6b71', 'right', p(1, 2) * (1 - p(8, 9))); tag(L('RNA에 이어지지 않은 m⁶A', narrow ? 'Free m⁶A' : 'Free m⁶A'), W - 10, 20, '#a03468', 'right', p(14, 15)); tag(L('비드에 들러붙은 조각', 'Stuck to the bead'), sx + 6, sy + 30, '#5d6b71', 'center', p(24.2, 25.2)); tag(L('용액으로 나온 조각', 'Released'), 10, 20, '#1f6f62', 'left', p(22, 23))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 388] : [722, 400]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
