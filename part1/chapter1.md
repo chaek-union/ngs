@@ -92,9 +92,9 @@ DNA 한 가닥에서 나오는 형광은 약하지만 한 클러스터에 모인
 
 **그림 1-4. 염기를 하나씩 붙이고 멈춰 찍는 합성 주기.** (a) 가역적 종결자의 구조를 간추렸다. 염기에는 형광체가, 3′ 산소에는 차단기가 붙어 있다. 촬영한 뒤 둘을 떼어 내면 3′-OH가 드러난다. (b) 한 주기의 세 단계다. 글자가 없는 칸은 프라이머와 짝을 이룬 부분이고 회색 덩어리는 중합효소다. 3′ 끝이 막힌 A가 붙으면 합성이 멎고 그 사이에 사진을 찍는다. 형광체와 차단기를 떼어 내면 다음 주기에 염기가 하나 더 붙을 수 있다. (c) 주형 TTTG의 처음 3염기를 읽는 동안 같은 곳을 3번 찍은 사진이다. 원으로 표시한 클러스터는 매번 A의 색으로 빛나므로 사진의 순서를 함께 보아야 AAA가 된다. 둘레의 점은 다른 클러스터다. 형광의 색은 실제 장비의 색이 아니다.
 
-<iframe src="../assets/animations/ch01-sbs.html" title="형광 신호 3번으로 읽은 AAA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-sbs-v2.html" title="형광 신호 3번으로 읽은 AAA" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
 
-![형광 신호 3번으로 읽은 AAA](../assets/animations/ch01-sbs.png)
+![형광 신호 3번으로 읽은 AAA](../assets/animations/ch01-sbs-v2.png)
 
 </iframe>
 
