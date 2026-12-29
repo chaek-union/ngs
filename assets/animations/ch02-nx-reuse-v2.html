@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>씻은 칩의 같은 구멍에서 읽는 시료 A, B, C</title>
+</head>
+<body>
+<noscript><img src="ch02-nx-reuse-v2.png" alt="씻은 칩의 같은 구멍에서 읽는 시료 A, B, C" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const HUES = [[70, 160, 140], [96, 132, 206], [160, 104, 176]], NAMES = 'ABC', PASS = [5, 4, 5], IN = [0.2, 10.6, 20.4], WASH = [7.4, 17.2]
+  const cues = [
+    [0, '317번 구멍에 시료 A의 분자가 들어왔다. 중합효소가 인서트를 5번 읽는다.', 'A molecule from sample A settles in well 317. The polymerase reads the insert five times.'],
+    [7.2, '측정이 끝나면 장비가 칩을 씻는다. A의 기록은 파일에 남는다.', 'After the run, the instrument washes the chip. The record of A stays in its file.'],
+    [10.4, '같은 구멍에 시료 B의 분자가 들어온다. 두 번째 측정에서는 패스를 처음부터 센다.', 'A molecule from sample B enters the same well. The pass count starts over in the second run.'],
+    [17, '한 번 더 씻고 시료 C를 읽는다. 칩 한 장으로 3번까지 측정할 수 있다.', 'One more wash, then sample C. A chip can be run up to three times.'],
+    [26, '파일 세 개에 모두 317번이 적혀 있어도 읽은 분자는 서로 다르다.', 'All three files say well 317, yet each molecule is a different one.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { WHITE } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 214], [6, 228, 338, 234]] : [[8, 8, 330, 330], [346, 8, 368, 330]]
+    k.panel(boxes[0], false, (W, H) => {
+      const x = W / 2, y = H - (narrow ? 44 : 56), h = narrow ? 92 : 130, w = narrow ? 92 : 104
+      const water = c.createLinearGradient(0, 24, 0, y - h); water.addColorStop(0, '#d7ebf300'); water.addColorStop(1, '#cfe7f1'); c.fillStyle = water; c.fillRect(0, 24, W, y - h - 24)
+      const reading = [0, 1, 2].findIndex((i) => t > IN[i] + 2 && t < IN[i] + 7), light = reading < 0 ? 0.35 : 1
+      k.zmw(x, y, w, h, { side: (W - w) / 2, glass: 14, light, arrows: !narrow })
+      for (let i = 0; i < 3; i++) {
+        const a = p(IN[i], IN[i] + 1.8), out = i < 2 ? p(WASH[i] + 0.8, WASH[i] + 2.2) : 0; if (a <= 0 || out >= 1) continue
+        const lift = (1 - a) * (y - 60), X = x + 26 * Math.sin(a * 6) * (1 - a) + out * 210, Y = mix(y - 15, 10, 1 - a) - Math.sin(out * 2.4) * (narrow ? 70 : 110)
+        k.mini(X, Y, narrow ? 1.5 : 1.9, (1 - a) * 0.5 + out * 1.4 + 0.05 * Math.sin(2 * t), { top: k.tint(HUES[i], WHITE, 0.45), low: HUES[i] })
+        if (reading === i) { const s = Math.floor(t * 4.2), b = 'ACGT'[(s * 7 + i) % 4], f = (t * 4.2) % 1; k.star(x + 22, y - 18, b, f < 0.55 ? 1 : 0, 6) }
+        k.shown(a * (1 - out), () => k.note(L(`시료 ${NAMES[i]}`, `Sample ${NAMES[i]}`), x + (narrow ? 88 : 96), y - h - 18, 15, k.rgb(k.tint(HUES[i], k.INK, 0.25))))
+      }
+      // 세척액
+      for (const s of WASH) { const q = clamp((t - s) / 3); if (q <= 0 || q >= 1) continue; k.shown(Math.min(1, 5 * q, 5 * (1 - q)), () => { const f = c.createLinearGradient(0, 24, 0, y); f.addColorStop(0, '#8fd0ec66'); f.addColorStop(1, '#8fd0ec22'); c.fillStyle = f; c.fillRect(0, 26, W, y - h - 26); c.fillRect(x - w / 2, y - h, w, h); for (let j = 0; j < 7; j++) { const Y = 40 + ((y - h - 48) * j) / 6, X = ((j * 97 + t * 210) % (W + 60)) - 60; k.arrow(X, Y, X + 46, Y, '#3c93b8', 2.2) } k.note(L('세척', 'Wash'), W - 40, 40, 16, '#17688c') }) }
+      k.text(L('317번 구멍', 'Well 317'), 14, 16, 14.5, '#2d6a6a', 'left', 700)
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const h = (H - 16) / 3
+      for (let i = 0; i < 3; i++) {
+        const y = 8 + h * i, on = p(IN[i] + 1.4, IN[i] + 2), q = clamp((t - IN[i] - 2) / 4.8) * PASS[i]
+        k.shown(0.25 + 0.75 * on, () => {
+          k.round(10, y + 4, W - 20, h - 8, 8); k.fill(k.rgb(k.tint(HUES[i], WHITE, 0.86))); k.stroke(k.rgb(k.tint(HUES[i], WHITE, 0.35)), 1.6)
+          k.text(L(`${i + 1}차 측정`, `Run ${i + 1}`), 22, y + 21, 13.5, '#26383a', 'left', 700); k.text(L(`시료 ${NAMES[i]}`, `Sample ${NAMES[i]}`), 22, y + (narrow ? 41 : 44), 14, k.rgb(k.tint(HUES[i], k.INK, 0.35)), 'left', 700)
+          k.text('zm:i:317', 22, y + (narrow ? 60 : 68), 13, '#55706e', 'left', 700)
+        })
+        const a = narrow ? 112 : 124, b = W - (narrow ? 100 : 92), y0 = y + (narrow ? 17 : 24), dy = narrow ? 10.5 : 13.5
+        for (let j = 0; j < q; j++) { const f = clamp((q - j) / 0.9), d = j % 2 ? -1 : 1, s = d > 0 ? a : b; if ((b - a) * f > 6) k.ribbon([[s, y0 + dy * j], [s + d * (b - a) * f, y0 + dy * j]], j % 2 ? HUES[i] : k.tint(HUES[i], WHITE, 0.35), false, narrow ? 4 : 5) }
+        if (q >= 1) k.text(L(`${Math.floor(q)}패스`, `${Math.floor(q)} pass${Math.floor(q) > 1 ? 'es' : ''}`), W - 20, y + h / 2, 14.5, '#26383a', 'right', 700)
+      }
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 346]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

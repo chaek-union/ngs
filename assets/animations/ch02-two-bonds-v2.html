@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 번의 합성에서 산소와 인산의 출처</title>
+</head>
+<body>
+<noscript><img src="ch02-two-bonds-v2.png" alt="두 번의 합성에서 산소와 인산의 출처" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const cues = [
+    [0, '새 가닥의 끝에 T가 있다. 산소와 인산에는 그 원자를 가져온 뉴클레오타이드의 색을 칠했다.', 'The new strand ends in T. Oxygens and phosphates are colored by the nucleotide that brought them.'],
+    [3, '인산 3개를 단 A가 들어온다. T의 3′ 산소가 A의 α 인산과 결합하고 나머지 두 인산은 표지와 함께 떠난다.', 'A arrives with three phosphates. The 3′ oxygen of T bonds to its α phosphate, and the other two leave with the dye.'],
+    [11, 'A의 3′ 수산기는 아직 쓰이지 않았다. 다음으로 C가 들어온다.', 'The 3′ hydroxyl of A has not been used yet. Next comes C.'],
+    [14.4, '이번에는 A의 3′ 산소가 C의 α 인산과 결합한다.', 'This time the 3′ oxygen of A bonds to the α phosphate of C.'],
+    [20.4, '들어온 인산 6개 가운데 2개가 DNA에 남았다. A의 왼쪽 인산은 A가, 오른쪽 인산은 C가 가져왔다.', 'Two of the six phosphates stay in the DNA. The one left of A came with A, the one on its right came with C.'],
+  ]
+  const STEPS = [{ b: 'A', come: 3, bond: 6.2, off: 8.4 }, { b: 'C', come: 11.6, bond: 14.8, off: 17 }]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { HUE } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 268] : [8, 8, 706, 284], false, (W, H) => {
+      const X = narrow ? [58, 160, 262] : [160, 340, 520], y = narrow ? 164 : 162, r = narrow ? 18 : 26, P = narrow ? 11.5 : 15.5, z = narrow ? 0.82 : 1.06, half = k.HALF * z, cy = y - r - half - 4
+      const gap = X[1] - X[0], O = gap * (narrow ? 0.36 : 0.36), A = gap * (narrow ? 0.64 : 0.62)
+      const wire = (a, b, color = '#40525b', w = 2.2) => k.line([a, b], color, w)
+      const hue = { T: HUE.T, A: HUE.A, C: HUE.C }
+      const unit = (b, x) => {
+        wire([x, y - r], [x, y - r - 6]); wire([x + r * 0.95, y - 6], [x + O, y])
+        k.sugar(x, y, r, hue[b], L('당', '')); c.save(); c.translate(x, cy); c.scale(z, z); k.base(b, 0, 0, false); c.restore()
+      }
+      const oxygen = (b, x, free) => { k.shown(free, () => { wire([x + O, y], [x + O + (narrow ? 17 : 24), y]); k.text('H', x + O + (narrow ? 23 : 32), y, narrow ? 12.5 : 14, undefined, 'center', 700) }); k.atom('O', x + O, y, P - 2, hue[b]) }
+      // 이미 있던 가닥
+      wire([narrow ? 10 : 60, y], [X[0] - r, y]); k.text('5′', narrow ? 12 : 48, y - 14, 13, '#8d4d75', 'center', 700); unit('T', X[0])
+      STEPS.forEach((s, i) => {
+        const x = X[i + 1], q = p(s.come, s.come + 2.8), bond = p(s.bond, s.bond + 1.4), off = p(s.off, s.off + 2.4), prev = X[i], pb = i ? 'A' : 'T'
+        const dx = (narrow ? 90 : 170) * (1 - q), dy = (narrow ? 60 : 70) * (1 - q)
+        if (t > s.come) {
+          c.save(); c.translate(dx, dy)
+          k.shown(clamp(q * 5), () => {
+            const al = [prev + A, y], be = [prev + A + (narrow ? -4 : -4), y + (narrow ? 32 : 40)], ga = [be[0] + (narrow ? 27 : 38), be[1] + (narrow ? 8 : 10)], dy2 = [ga[0] + (narrow ? 38 : 58), ga[1] + 2]
+            wire(al, [x - r * 0.95, y - 4]); unit(s.b, x)
+            k.shown(1 - p(s.bond + 1, s.bond + 1.8), () => wire(al, be))
+            const ly = off * (narrow ? 26 : 30), lx = off * (narrow ? 8 : 20)
+            c.save(); c.translate(lx, ly); k.linker(ga[0], ga[1], dy2[0], dy2[1]); wire(be, ga); k.atom('β', ...be, P, hue[s.b]); k.atom('γ', ...ga, P, hue[s.b]); k.star(dy2[0], dy2[1], s.b, q * (1 - off), narrow ? 9 : 12); c.restore()
+            if (bond > 0) wire([prev + O - dx, y - dy], [mix(prev + O, al[0], bond), al[1]], '#cf3f78', 4.4)
+            k.atom('α', ...al, P, hue[s.b]); oxygen(s.b, x, i ? 1 : 1 - p(STEPS[1].bond - 0.4, STEPS[1].bond + 0.4))
+          })
+          c.restore()
+        }
+        if (i === 0) oxygen('T', X[0], 1 - p(STEPS[0].bond - 0.4, STEPS[0].bond + 0.4)); else if (t > s.bond) k.atom('O', prev + O, y, P - 2, hue.A)
+      })
+      if (t <= STEPS[0].come) oxygen('T', X[0], 1)
+      const lab = narrow ? 13 : 14
+      k.shown(p(9, 9.8) * (1 - p(14, 14.6)), () => k.mark(X[1] + O - P - 2, y - P - 2, (narrow ? 30 : 42) + P + 6, 2 * P + 4, 1))
+      k.shown(p(20.4, 21.2), () => {
+        for (let i = 0; i < 2; i++) k.mark(X[i] + A - P - 4, y - P - 4, 2 * P + 8, 2 * P + 8, 1, 20)
+        k.text(L('DNA에 남은 인산 2개', '2 phosphates in the DNA'), narrow ? W / 2 : W - 16, 24, lab, '#7a5a00', narrow ? 'center' : 'right', 700)
+        k.text(L('표지와 함께 떠난 인산 4개', '4 left with the dyes'), W / 2 + (narrow ? 0 : 14), H - 16, lab, '#8a5a12', 'center', 700)
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 280] : [722, 300]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

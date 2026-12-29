@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모두 C로 읽은 분자 10개의 변형 염기</title>
+</head>
+<body>
+<noscript><img src="ch02-c-mods-v2.png" alt="모두 C로 읽은 분자 10개의 변형 염기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  // 0은 변형 없음, 1은 5mC, 2는 5hmC. 뒤에서 종류별로 모은다.
+  const KIND = [0, 1, 1, 0, 2, 0, 1, 2, 0, 1], RANK = KIND.map((v, i) => KIND.filter((w, j) => w < v || (w === v && j < i)).length)
+  const HUE3 = [[150, 166, 184], [214, 110, 156], [236, 140, 56]], WORD = ['H', 'CH₃', 'CH₂OH']
+  const cues = [
+    [0, '분자 10개에서 같은 위치를 읽었더니 모두 C였다. 염기서열로는 하나도 다르지 않다.', 'Ten molecules were read at the same position, and all gave C. In sequence they look identical.'],
+    [7, '시토신의 5번 탄소에 메틸기가 붙으면 5mC, 하이드록시메틸기가 붙으면 5hmC다. 세 염기 모두 G와 짝을 이룬다.', 'A methyl group on carbon 5 makes 5mC, and a hydroxymethyl group makes 5hmC. All three pair with G.'],
+    [15, '중합효소가 지날 때 잰 시간을 보고 분자마다 변형을 판정한다. 5mC가 4개, 5hmC가 2개다.', 'Polymerase timing is used to call the modification on each molecule: four 5mC and two 5hmC.'],
+    [22, 'C를 읽은 비율은 100%지만 5hmC의 비율은 10개 중 2개, 20%다.', 'C was read 100% of the time, yet 5hmC accounts for two of ten, or 20%.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 244], [6, 258, 338, 212]] : [[8, 8, 268, 344], [284, 8, 430, 344]]
+    const sort = p(18, 20.4), call = (i) => p(15.2 + 0.25 * i, 16 + 0.25 * i)
+    k.panel(boxes[0], false, (W, H) => {
+      const y0 = narrow ? 22 : 30, dy = narrow ? 22 : 31, x0 = 18, x1 = W - 18, X = narrow ? 150 : 130
+      KIND.forEach((v, i) => {
+        const y = y0 + dy * mix(i, RANK[i], sort), q = p(0.4 + 0.3 * i, 1.6 + 0.3 * i)
+        k.shown(q, () => { k.helix([[x0, mix(x0, x1, q), PART.insert, PART.insertc]], y, { amp: narrow ? 6 : 8, turn: narrow ? 20 : 25, w: narrow ? 2.6 : 3.2 }) })
+        k.shown(p(2.4 + 0.3 * i, 3 + 0.3 * i), () => k.tile('C', X, y, narrow ? 18 : 24))
+        if (v) k.shown(call(i), () => { const r = narrow ? 6.5 : 8, d = narrow ? 15 : 20; k.line([[X + d - 6, y], [X + d, y]], '#4b6164', 2); k.atom('', X + d + 4, y, r, HUE3[v]); k.note(v === 1 ? '5mC' : '5hmC', X + d + 18, y, 13, k.rgb(k.tint(HUE3[v], k.INK, 0.42)), 'left') })
+      })
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const r = narrow ? 22 : 31
+      ;[0, 1, 2].forEach((v) => {
+        const cx = (W / 3) * (v + 0.5) + (narrow ? 2 : 6), cy = narrow ? 80 : 126, on = v ? p(7 + 1.6 * v, 8 + 1.6 * v) : p(5.4, 6.4)
+        k.shown(on, () => {
+          const at = (deg, d = r) => [cx + d * Math.cos((deg * Math.PI) / 180), cy + d * Math.sin((deg * Math.PI) / 180)]
+          const N1 = at(90), C2 = at(30), N3 = at(-30), C4 = at(-90), C5 = at(-150), C6 = at(150)
+          k.trace([N1, C2, N3, C4, C5, C6], true); k.fill(k.rgb(k.tint([92, 126, 178], k.WHITE, 0.72))); k.stroke('#33484f', 2.4)
+          const inn = (a, b) => k.line([a, b].map(([x, y]) => [mix(cx, x, 0.8), mix(cy, y, 0.8)]), '#33484f', 2)
+          inn(N3, C4); inn(C5, C6)
+          const O = at(30, r * 1.75), NH = at(-90, r * 1.8), R = at(-150, r * 1.95)
+          k.line([[C2[0] - 1.5, C2[1] + 2.4], [O[0] - 1.5, O[1] + 2.4]], '#33484f', 2); k.line([[C2[0] + 1.5, C2[1] - 2.4], [O[0] + 1.5, O[1] - 2.4]], '#33484f', 2); k.line([C4, NH], '#33484f', 2); k.line([N1, at(90, r * 1.6)], '#33484f', 2)
+          const f = narrow ? 11 : 12.5
+          k.atom('N', ...N1, narrow ? 8 : 9.5, [120, 150, 214]); k.atom('N', ...N3, narrow ? 8 : 9.5, [120, 150, 214]); k.atom('O', ...O, narrow ? 8 : 10, [226, 120, 104])
+          k.note('NH₂', NH[0], NH[1], f + 0.5, '#3a5aa6'); k.text('5', mix(cx, C5[0], 0.52), mix(cy, C5[1], 0.52), f, '#55706e', 'center', 700)
+          k.line([C5, R], '#33484f', 2)
+          // 5번 탄소에 붙은 화학기
+          const big = v === 2 ? (narrow ? 20 : 25) : v === 1 ? (narrow ? 15 : 19) : narrow ? 9 : 11
+          k.disc(R[0], R[1], big); k.fill(k.rgb(k.tint(HUE3[v], k.WHITE, 0.35))); k.stroke(k.rgb(k.tint(HUE3[v], k.INK, 0.35)), 2); k.text(WORD[v], R[0], R[1], v === 2 ? (narrow ? 11 : 13) : f, '#1d2b2d', 'center', 700)
+          k.text(['C', '5mC', '5hmC'][v], cx, cy + r * 1.6 + 22, narrow ? 16 : 19, k.rgb(k.tint(HUE3[v], k.INK, 0.42)), 'center', 700)
+        })
+        k.shown(p(20.4, 21.2), () => k.text(L(`${[4, 4, 2][v]}개`, `${[4, 4, 2][v]} of 10`), cx, cy + r * 1.6 + (narrow ? 46 : 54), narrow ? 15 : 18, '#26383a', 'center', 700))
+      })
+      k.shown(p(22, 22.8), () => k.text(L('C 100%, 그중 5hmC 20%', 'C 100%, of which 5hmC 20%'), W / 2, H - (narrow ? 14 : 40), narrow ? 14.5 : 18, '#a05a10', 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 476] : [722, 360]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

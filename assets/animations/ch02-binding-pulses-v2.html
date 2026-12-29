@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 두 펄스가 남긴 서로 다른 합성 결과</title>
+</head>
+<body>
+<noscript><img src="ch02-binding-pulses-v2.png" alt="같은 두 펄스가 남긴 서로 다른 합성 결과" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  // 두 경우 모두 1번째와 2번째 표지가 같은 시각에 들어오고 떠난다.
+  const HIT = [[2.2, 6.6], [12, 16.8]], T0 = 0.6, T1 = 20.4
+  const CASES = [{ read: 'AAGC', fail: false }, { read: 'ACGT', fail: true }]
+  const cues = [
+    [0, '주형 TT와 TG를 읽는다. 양쪽에 dATP가 들어오면 같은 색으로 빛난다.', 'The templates are TT and TG. When dATP enters, both glow in the same color.'],
+    [6, 'TT에서는 A가 붙고 피로인산이 떠난다. TG에서는 dATP가 결합하지 못하고 통째로 떠났다.', 'On TT the A is added and pyrophosphate leaves. On TG the whole dATP leaves without reacting.'],
+    [11.4, '다음 dATP가 들어온다. TT에서는 둘째 T에, TG에서는 여전히 첫 T에 들어간다.', 'The next dATP arrives. It goes to the second T on TT but still to the first T on TG.'],
+    [16.8, '이번에는 양쪽 모두 A를 붙인다.', 'This time both add the A.'],
+    [20.8, '펄스는 똑같이 2개지만 TG에는 A가 1개만 붙었다. 읽은 서열에 A가 하나 더 들어간다.', 'Both show two pulses, but only one A was added on TG. The read gains an extra A.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const h = narrow ? 224 : 178
+    CASES.forEach((cs, r) => k.panel(narrow ? [6, 6 + (h + 8) * r, 338, h] : [8, 8 + (h + 8) * r, 706, h], false, (W, H) => {
+      const size = narrow ? 0.62 : 0.66, x = narrow ? 116 : 122, y = narrow ? 68 : 82, dx = k.PITCH * size
+      const bound = HIT.map(([a, b], i) => t > b - 0.9 && !(cs.fail && i === 0)), grown = bound.filter(Boolean).length
+      const slot = (i) => (cs.fail ? 0 : i), next = t < HIT[1][0] - 2 ? (cs.fail ? 0 : phase(t, HIT[0][1], HIT[0][1] + 1.4)) : cs.fail ? phase(t, HIT[1][1], HIT[1][1] + 1.4) : 1 + phase(t, HIT[1][1], HIT[1][1] + 1.4)
+      const ex = x + dx * (next + 0.5)
+      k.polymerase(ex, y, 1, 1, 'back', { size: size * 0.92 })
+      const at = k.pairs(x, y, size, cs.read, { grown, left: 120, upper: k.PART.navy, letters: 14 })
+      HIT.forEach(([a, b], i) => {
+        const X = at(slot(i)), Y = y + 23 * size, whole = cs.fail && i === 0, come = phase(t, a - 1.6, a), off = phase(t, b, b + 1.8), lit = clamp((t - a) * 6) * clamp((b - t) * 6)
+        if (t < a - 1.6 || off >= 1) return
+        const sx = 84 * (1 - come) + 100 * off, sy = 46 * (1 - come) + (narrow ? 34 : 44) * off, on = t > b - 0.9 && !whole
+        k.shown((1 - off) * clamp((t - a + 1.6) * 4), () => k.tagged('A', X + sx, Y + sy, size * 1.5, lit, { base: !on, from: on ? 1 : 0 }))
+      })
+      k.polymerase(ex, y, 0.88, 1, 'front', { size: size * 0.92 })
+      k.text(L(`주형 ${cs.fail ? 'TG' : 'TT'}`, `Template ${cs.fail ? 'TG' : 'TT'}`), 14, 20, 14, '#2d6a6a', 'left', 700)
+      // 형광 기록
+      const sx = narrow ? 20 : 330, sw = narrow ? 210 : 232, sy = narrow ? H - 28 : 122, u = sw / (T1 - T0)
+      k.signal(sx, sy, sw, narrow ? 44 : 70, HIT.map(([a, b]) => [(a - T0) * u, (b - T0) * u, 'A']), (t - T0) * u, { seed: 90 * r })
+      k.text(L('형광', 'Light'), sx, sy - (narrow ? 60 : 90), 12.5, '#55706e', 'left', 700)
+      if (t < T1) { k.disc(sx + (t - T0) * u, sy + 1, 3.6); k.fill('#ffcd48'); k.stroke('#8a6a10', 1) }
+      const X = narrow ? 286 : 636
+      k.shown(p(20.8, 21.6), () => {
+        k.text(L('펄스로 읽은 서열', 'Read'), X, narrow ? H - 96 : 34, 12.5, '#55706e', 'center', 700); k.tile('A', X - 14, narrow ? H - 74 : 58, 25); k.tile('A', X + 14, narrow ? H - 74 : 58, 25)
+        k.text(L('붙은 A', 'Added'), X, narrow ? H - 46 : 100, 12.5, '#55706e', 'center', 700)
+        const Y = narrow ? H - 24 : 124; if (cs.fail) k.tile('A', X, Y, 25); else { k.tile('A', X - 14, Y, 25); k.tile('A', X + 14, Y, 25) }
+        if (cs.fail) k.mark(X - 18, Y - 17, 36, 34, 1)
+      })
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 380]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

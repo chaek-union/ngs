@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엑손 끝 한 위치의 깊이가 1에서 0이 될 때</title>
+</head>
+<body>
+<noscript><img src="ch02-exon-depth-v2.png" alt="엑손 끝 한 위치의 깊이가 1에서 0이 될 때" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '길이가 100염기인 엑손에서 마지막 6개 위치를 확대했다. MAPQ가 60인 read를 한 줄씩 놓는다.', 'A close look at the last six positions of a 100-base exon. Reads with MAPQ 60 are laid down one by one.'],
+    [7, '99번째까지는 20개가 덮는다. 마지막 100번째에는 1개만 닿는다.', 'Twenty reads cover every position up to 99. Only one reaches position 100.'],
+    [12, '10개 이상이 덮은 위치는 100개 중 99개다. 엑손의 모든 위치를 read가 하나 이상 덮는다.', 'Ten or more reads cover 99 of the 100 positions, and every position in the exon has at least one.'],
+    [17.4, '끝까지 닿은 read 하나를 뺀다. 10개 이상인 위치는 여전히 99개다.', 'Take away the one read that reached the end. Still 99 positions have ten or more.'],
+    [22, '마지막 위치의 깊이는 0이 됐다. 이 엑손은 빠짐없이 읽은 엑손에서 제외된다.', 'The last position is now at zero, so the exon no longer counts as fully covered.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 372] : [8, 8, 706, 366], false, (W, H) => {
+      const dx = narrow ? 40 : 92, X = narrow ? 54 : 104, at = (i) => X + dx * (i + 0.5), tall = narrow ? 0.66 : 0.8, size = narrow ? 0.8 : 1.15, y1 = 58, gone = p(17.8, 19.6), out = t > 19
+      for (let i = 0; i < 6; i++) k.text(95 + i, at(i), 18, 13.5, '#55706e', 'center', 700)
+      k.ribbon([[-10, y1 + 17 * tall + 5], [X + dx * 6 + 4, y1 + 17 * tall + 5]], PART.site2, false, Math.max(4, 6.5 * size)); k.oligo('GATCAG', X, y1, dx, { hue: null, size, tall, faint: 0 })
+      if (!narrow) k.text(L('엑손', 'Exon'), 14, y1 - 6, 14, '#1f6a63', 'left', 700); else k.text(L('엑손', 'Exon'), 8, y1 - 6, 13, '#1f6a63', 'left', 700)
+      const y0 = 98, dy = narrow ? 9 : 9.2, end = X + dx * 5
+      for (let i = 0; i < 20; i++) {
+        const q = p(0.6 + 0.26 * i, 1.6 + 0.26 * i), last = i === 19, y = y0 + dy * i, stop = last ? X + dx * 6 : end, shift = last ? gone * 260 : 0
+        if (q > 0.02) k.shown(last ? 1 - gone : 1, () => k.ribbon([[-6 + shift * 0, y + shift * 0.35], [mix(-6, stop - 3, q), y + shift * 0.35]], last ? [226, 150, 60] : PART.read1, false, narrow ? 4.6 : 5))
+      }
+      k.dash([[end, 30], [end, y0 + dy * 20 + 4]], '#a32d30', 1.8, [5, 4])
+      const n = t < 7 ? 0 : 1, yb = y0 + dy * 20 + 20
+      k.shown(p(7, 7.8), () => {
+        for (let i = 0; i < 6; i++) { const v = i < 5 ? (out ? 19 : 20) : out ? 0 : 1; k.text(`${v}×`, at(i), yb, narrow ? 15 : 17, i < 5 ? '#3a5aa6' : v ? '#a86a10' : '#a32d30', 'center', 700) }
+        k.mark(at(5) - dx / 2 + 2, yb - 14, dx - 4, 28, p(22, 22.6))
+      })
+      const a = narrow ? 14 : X - 20, chip = (y, word, good, on, x) => k.shown(on, () => { k.disc(x + 8, y, 9); k.fill(good ? '#2d8f78' : '#c2453a'); if (good) k.line([[x + 4, y], [x + 7, y + 4], [x + 13, y - 4]], '#fff', 2.2); else for (const s of [-1, 1]) k.line([[x + 8 - 3.6 * s, y - 3.6], [x + 8 + 3.6 * s, y + 3.6]], '#fff', 2.2); k.text(word, x + 25, y, 14.5, '#26383a', 'left', 700) })
+      const c1 = L('10× 이상인 위치 99/100', '≥10× at 99 of 100 positions'), c2 = out ? L('엑손에 빈 위치가 있음', 'Exon has a gap') : L('엑손 전체를 1× 이상 덮음', 'Whole exon covered ≥1×')
+      if (narrow) { chip(yb + 30, c1, true, p(12, 12.8), a); chip(yb + 56, c2, !out, p(12.6, 13.4), a) }
+      else { chip(yb + 38, c1, true, p(12, 12.8), a); chip(yb + 38, c2, !out, p(12.6, 13.4), a + 310) }
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 384] : [722, 382]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

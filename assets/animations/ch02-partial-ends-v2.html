@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인서트 한가운데서 시작한 기록이 위치마다 남긴 횟수</title>
+</head>
+<body>
+<noscript><img src="ch02-partial-ends-v2.png" alt="인서트 한가운데서 시작한 기록이 위치마다 남긴 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  // 기록한 토막: [시작 kb, 끝 kb, 시작 시각, 끝 시각]
+  const RUN = [[5, 10, 1.4, 3.4], [10, 0, 3.9, 6.7], [0, 10, 7, 9.8], [10, 0, 10.1, 12.9], [0, 10, 13.2, 16], [10, 3, 16.4, 18.6]]
+  const cues = [
+    [0, '길이 10 kb인 인서트의 한가운데를 지날 때 기록이 시작됐다. 오른쪽 끝까지 5 kb를 읽는다.', 'Recording began as the polymerase passed the middle of a 10 kb insert. It reads 5 kb to the right end.'],
+    [3.9, '고리를 돌며 인서트를 4번 끝까지 지난다.', 'Rounding the hairpins, it passes the whole insert four times.'],
+    [16.4, '다시 오른쪽 끝에서 출발해 7 kb를 읽었을 때 측정이 끝났다. 모두 52 kb다.', 'Starting again from the right end, it reads 7 kb before the run stops. The total is 52 kb.'],
+    [19.4, '처음 5 kb는 마지막 7 kb 안에 모두 들어간다. 둘을 합쳐도 왼쪽 3 kb는 읽지 못했다.', 'The first 5 kb lies entirely within the last 7 kb. Together they still miss the 3 kb on the left.'],
+    [24, '그래서 한 분자에서도 위치에 따라 4번, 5번, 6번 읽은 구간이 생긴다.', 'So within one molecule, different stretches were read four, five and six times.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { BELL } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 376] : [8, 8, 706, 360], false, (W, H) => {
+      const x0 = narrow ? 56 : 128, x1 = W - x0, kb = (v) => mix(x0, x1, v / 10), cy = narrow ? 62 : 64, h = 58, u = (x1 - x0) / (2 * (x1 - x0) + Math.PI * h)
+      // 중합효소의 위치. 토막 사이에는 고리를 돈다.
+      let laps = 0.5 * u * clamp(0.75 + (0.25 * t) / 1.4)
+      RUN.forEach(([a, b, s, e], i) => {
+        if (t < s) { const before = RUN[i - 1]; if (before && t >= before[3]) laps = mix((i - 1) * 0.5 + u, i * 0.5, (t - before[3]) / (s - before[3])); return }
+        const q = clamp((t - s) / (e - s)), done = Math.abs(mix(a, b, q) - (b < a ? 10 : 0)) / 10
+        laps = i * 0.5 + u * done
+      })
+      k.track(x0, x1, cy, h, laps, { w: narrow ? 5 : 6, gap: 10, size: narrow ? 0.62 : 0.74 })
+      const y0 = narrow ? 138 : 142, dy = narrow ? 24 : 23, yAxis = y0 - 22
+      const last = p(19.4, 20.2)
+      k.shown(last * (1 - 0.0 * t), () => { c.fillStyle = '#ffcd4855'; c.fillRect(kb(5), y0 - 9, kb(10) - kb(5), 18); c.fillRect(kb(5), y0 + dy * 5 - 9, kb(10) - kb(5), 18); c.save(); c.setLineDash([4, 4]); k.round(kb(0), y0 + dy * 5 - 9, kb(3) - kb(0), 18, 3); k.stroke('#a32d30', 1.8); c.restore() })
+      RUN.forEach(([a, b, s, e], i) => {
+        if (t < s) return
+        const d = b > a ? 1 : -1, x = kb(mix(a, b, clamp((t - s) / (e - s)))), y = y0 + dy * i, hue = i % 2 ? BELL.copy2 : BELL.copy1, part = i === 0 || i === 5
+        if (Math.abs(x - kb(a)) > 8) k.shown(part ? 1 : 1 - 0.5 * last * (1 - p(24, 24.8)), () => { k.ribbon([[kb(a) + d * 2, y], [x - d * 7, y]], hue, false, 5.4); k.head(x - d * 3, y, d, hue, 6.5) })
+        if (t > e) k.text(part ? `${Math.abs(b - a)} kb` : i, i === 0 ? kb(5) - 26 : i === 5 ? kb(3) - 26 : x0 - 18, y, 13.5, part ? '#a34a18' : '#2d6a6a', 'center', 700)
+      })
+      const yb = y0 + dy * 5 + 26, on = p(24, 24.8)
+      k.line([[x0, yb], [x1, yb]], '#6d8285', 1.6)
+      for (const v of [0, 3, 5, 10]) { k.line([[kb(v), yb - 4], [kb(v), yb + 4]], '#6d8285', 1.6); k.text(v === 10 ? '10 kb' : v, kb(v), yb + 16, 13, '#4b6164', 'center', 700) }
+      k.shown(on, () => {
+        for (const v of [3, 5]) k.dash([[kb(v), y0 - 12], [kb(v), yb - 6]], '#2d6a6a', 1.6, [4, 4])
+        for (const [a, b, n] of [[0, 3, 4], [3, 5, 5], [5, 10, 6]]) { const top = yb + 30; k.round(kb(a) + 1.5, top, kb(b) - kb(a) - 3, 30, 4); k.fill(`rgba(45,143,120,${0.14 + 0.13 * (n - 4)})`); k.text(L(`${n}번`, `${n}×`), (kb(a) + kb(b)) / 2, top + 15, 16, '#17524c', 'center', 700) }
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 388] : [722, 376]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

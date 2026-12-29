@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 칩에서 24시간 동안 달라진 활성 ZMW의 비율</title>
+</head>
+<body>
+<noscript><img src="ch02-activity-pair-v2.png" alt="두 칩에서 24시간 동안 달라진 활성 ZMW의 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const RUN = [[30, 36, 38, 38, 37, 37, 36, 35.7, 34.4, 33, 32, 31, 29.6], [33, 36.7, 37.3, 37.3, 36, 35.4, 34, 33, 32.2, 30.8, 29.7, 28.6, 27.9]]
+  const NAME = ['Acq29', 'Acq30'], MAX = [38.4, 37.5], END = [29.6, 27.9]
+  // 구멍 100곳에 붙인 순서. 활성 비율만큼 앞에서부터 켠다.
+  const random = seeded(31), ORDER = [0, 1].map(() => { const o = Array.from({ length: 100 }, (_, i) => i); for (let i = 99; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]] } const at = []; o.forEach((v, i) => (at[v] = i)); return at })
+  const T0 = 0.8, DUR = 20
+  const cues = [
+    [0, '같은 라이브러리를 칩 두 장에서 나란히 읽었다. 밝은 점은 그 시각에 합성 중인 구멍이다. 점 하나가 전체의 1%다.', 'One library was read on two chips side by side. Bright dots are wells at work at that moment. Each dot is 1% of the wells.'],
+    [6.4, '활성 비율은 Acq29에서 38.4%, Acq30에서 37.5%까지 올랐다.', 'Activity peaked at 38.4% on Acq29 and 37.5% on Acq30.'],
+    [11, '시간이 지나면서 합성을 끝낸 구멍이 늘어 두 곡선이 모두 내려간다.', 'As more wells finish, both curves fall.'],
+    [21, '24시간 뒤에는 29.6%와 27.9%다. 0.9%포인트였던 최고점의 차이가 1.7%포인트로 벌어졌다.', 'After 24 hours they stand at 29.6% and 27.9%. The gap at the peaks, 0.9 points, has grown to 1.7.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const hour = 24 * clamp((t - T0) / DUR), val = (r, h) => { const i = Math.min(11, Math.floor(h / 2)), f = h / 2 - i; return mix(RUN[r][i], RUN[r][i + 1], f) }, INKS = ['#1f6a63', '#b0531f'], GL = [[110, 226, 200], [255, 170, 110]]
+    const chips = narrow ? [[6, 6, 165, 176], [179, 6, 165, 176]] : [[8, 8, 200, 172], [8, 188, 200, 172]]
+    chips.forEach((box, r) => k.panel(box, true, (W, H) => {
+      k.text(NAME[r], 12, 18, 14.5, '#eaf4f6', 'left', 700); k.text(`${val(r, hour).toFixed(1)}%`, W - 12, 18, 14.5, k.rgb(k.tint(GL[r], k.WHITE, 0.3)), 'right', 700)
+      const dx = (W - 24) / 10.5, dy = (H - 46) / 10
+      for (let i = 0; i < 100; i++) {
+        const row = Math.floor(i / 10), x = 12 + dx * ((i % 10) + 0.5 + (row % 2) / 2), y = 36 + dy * (row + 0.5), on = clamp(val(r, hour) - ORDER[r][i])
+        k.disc(x, y, 4.9); k.fill('#0b161b'); k.stroke('#4c626c', 1)
+        k.shown(on, () => { k.halo(x, y, 10, GL[r], 0.6 + 0.25 * Math.sin(8 * t + i)); k.disc(x, y, 4.2); k.fill(k.rgb(k.tint(GL[r], k.WHITE, 0.35))) })
+      }
+    }))
+    k.panel(narrow ? [6, 190, 338, 236] : [216, 8, 498, 352], false, (W, H) => {
+      const X0 = 50, X1 = W - (narrow ? 60 : 74), Y0 = H - 48, Y1 = narrow ? 42 : 44, x = (h) => mix(X0, X1, h / 24), y = (v) => mix(Y0, Y1, (v - 25) / 15)
+      for (const v of [25, 30, 35, 40]) { k.line([[X0, y(v)], [X1, y(v)]], v === 25 ? '#6d8285' : '#dfe8ea', v === 25 ? 1.6 : 1); k.text(`${v}%`, X0 - 7, y(v), 12.5, '#55706e', 'right', 600) }
+      for (const h of [0, 6, 12, 18, 24]) { k.line([[x(h), Y0], [x(h), Y0 + 5]], '#6d8285', 1.4); k.text(h, x(h), Y0 + 16, 12.5, '#55706e', 'center', 600) }
+      k.text(L('지난 시간 (h)', 'Hours elapsed'), (X0 + X1) / 2, Y0 + 35, 13, '#4b6164', 'center', 700); k.text(L('활성 구멍의 비율', 'Active wells'), 14, 18, 14, '#4b6164', 'left', 700)
+      RUN.forEach((_, r) => {
+        const pts = []; for (let h = 0; h < hour; h += 0.25) pts.push([x(h), y(val(r, h))]); pts.push([x(hour), y(val(r, hour))]); k.line(pts, INKS[r], 3)
+        k.disc(...pts.at(-1), 5); k.fill(INKS[r]); k.stroke('#fff', 1.6)
+        k.shown(p(6.4, 7.2), () => k.text(L(`최고 ${MAX[r]}%`, `Max ${MAX[r]}%`), narrow ? x(r ? 17.4 : 17.4) : x(r ? 13.6 : 5), narrow ? Y1 - 4 + 18 * r : y(38.6) - 14, 14, INKS[r], narrow ? 'left' : 'left', 700))
+        k.shown(p(21, 21.8), () => k.text(`${END[r]}%`, x(24) + 10, y(END[r]) + (r ? 5 : -5), 14.5, INKS[r], 'left', 700))
+      })
+      if (!narrow) RUN.forEach((_, r) => k.text(NAME[r], W - 16 - (r ? 0 : 64), 18, 14, INKS[r], 'right', 700))
+      if (hour > 0 && hour < 24) k.dash([[x(hour), Y1], [x(hour), Y0]], '#9fb3b5', 1.4, [4, 4])
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 368]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

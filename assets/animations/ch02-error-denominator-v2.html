@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>틀린 횟수가 같을 때 분모에 따라 달라지는 비율</title>
+</head>
+<body>
+<noscript><img src="ch02-error-denominator-v2.png" alt="틀린 횟수가 같을 때 분모에 따라 달라지는 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const random = seeded(17), pick = (n, m) => { const s = new Set(); while (s.size < m) s.add(Math.floor(random() * n)); return [...s] }
+  const SPOT = [pick(100, 92), pick(1000, 92), pick(10000, 92)], GRID = [[10, 10], [40, 25], [100, 100]]
+  const cues = [
+    [0, '참조와 어긋난 1,000건 가운데 920건이 같은 염기가 이어지는 구간에서 나왔다고 가정해 보자. 이 비율은 92%다. 한 칸이 10건이다.', 'Suppose 920 of 1,000 mismatches fall in runs of one base. That is 92%. Each cell stands for ten.'],
+    [7.6, '이 구간을 모두 1만 번 읽었다면 틀린 920번은 9.2%다. 나머지 9,080번은 맞게 읽었다.', 'If those runs were read 10,000 times in all, 920 errors make 9.2%. The other 9,080 were right.'],
+    [14.6, '10만 번 읽었다면 0.92%다. 틀린 횟수는 똑같이 920번이다.', 'Had they been read 100,000 times, it would be 0.92%, with the same 920 errors.'],
+    [21, '92%는 오류가 어디에 모였는지를 말해 준다. 얼마나 자주 틀리는지는 구간을 읽은 횟수로 나누어야 알 수 있다.', 'The 92% tells where errors gather. How often they occur takes the number of times the runs were read.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART, BELL } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    // 오류의 예
+    k.panel(narrow ? [6, 6, 338, 118] : [8, 8, 706, 100], false, (W, H) => {
+      const dx = narrow ? 29 : 36, X = narrow ? 92 : 250, y1 = narrow ? 32 : 30, y2 = narrow ? 82 : 74, tall = narrow ? 0.62 : 0.6
+      k.text(L('참조', 'Reference'), narrow ? 12 : 236, y1, 13.5, '#1f6a63', narrow ? 'left' : 'right', 700); k.text(L('판독', 'Read'), narrow ? 12 : 236, y2, 13.5, '#3a5aa6', narrow ? 'left' : 'right', 700)
+      k.oligo('CTAAAGTC', X, y1, dx, { hue: PART.site2, size: 0.72, tall, faint: 0 }); k.oligo('CTAA-GTC', X, y2, dx, { hue: BELL.copy1, size: 0.72, tall, at: (i) => X + dx * (i + 0.5) })
+      k.slot(X + dx * 4.5, y2, dx, tall)
+      if (!narrow) k.text(L('A 하나를 빠뜨린 오류', 'One A missed'), X + dx * 8 + 24, (y1 + y2) / 2, 14, '#a32d30', 'left', 700)
+    })
+    const S = narrow ? 104 : 190, starts = [0.6, 8, 15], WORDS = [[L('어긋난 1,000건', '1,000 mismatches'), '92%'], [L('구간을 1만 번 읽음', '10,000 readings'), '9.2%'], [L('구간을 10만 번 읽음', '100,000 readings'), '0.92%']]
+    GRID.forEach(([nx, ny], i) => {
+      const w = (706 - 16) / 3, box = narrow ? [6, 132 + 128 * i, 338, 120] : [8 + (w + 8) * i, 116, w, 274]
+      k.panel(box, false, (W, H) => {
+        const x = narrow ? 10 : (W - S) / 2, y = narrow ? 8 : 38, a = starts[i], on = p(a, a + 0.7), sx = S / nx, sy = S / ny
+        k.shown(0.3 + 0.7 * on, () => { k.round(x, y, S, S, 3); k.fill(i ? '#cfe3dc' : '#dfe6e8'); k.text(WORDS[i][0], narrow ? S + 26 : W / 2, narrow ? 38 : 20, 14, '#26383a', narrow ? 'left' : 'center', 700) })
+        const g = clamp((t - a - 0.5) / 3.6), n = Math.floor(92 * g)
+        c.fillStyle = '#d0584b'
+        for (let j = 0; j < n; j++) { const q = SPOT[i][j], X = x + sx * (q % nx), Y = y + sy * Math.floor(q / nx); if (i === 2) c.fillRect(X - 0.2, Y - 0.2, sx + 0.5, sy + 0.5); else c.fillRect(X + 0.4, Y + 0.4, sx - 0.8, sy - 0.8) }
+        if (i < 2) { c.strokeStyle = '#ffffffb0'; c.lineWidth = i ? 0.7 : 1.6; c.beginPath(); for (let u = 1; u < nx; u++) { c.moveTo(x + sx * u, y); c.lineTo(x + sx * u, y + S) } for (let v = 1; v < ny; v++) { c.moveTo(x, y + sy * v); c.lineTo(x + S, y + sy * v) } c.stroke() }
+        k.shown(p(a + 3.8, a + 4.6), () => { k.text(WORDS[i][1], narrow ? S + 26 : W / 2, narrow ? 78 : H - 22, narrow ? 24 : 25, '#a32d30', narrow ? 'left' : 'center', 700); if (narrow) k.text(L('920건', '920 errors'), W - 14, 80, 14, '#55706e', 'right', 700) })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 514] : [722, 398]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

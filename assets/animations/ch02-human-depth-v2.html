@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>128.5 Gb를 한 사람과 두 사람에게 나눈 평균 깊이</title>
+</head>
+<body>
+<noscript><img src="ch02-human-depth-v2.png" alt="128.5 Gb를 한 사람과 두 사람에게 나눈 평균 깊이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const random = seeded(13)
+  // 층마다 read의 이음매를 다르게 놓는다. 층 하나가 유전체를 한 번 덮은 양(3.1 Gb)이다.
+  const SEAM = Array.from({ length: 3 }, () => Array.from({ length: 42 }, () => { const out = [0]; let x = random() * 0.22; while (x < 0.97) { out.push(x); x += 0.13 + 0.16 * random() } out.push(1); return out }))
+  const cues = [
+    [0, '길이가 3.1 Gb인 사람 유전체 위에 read를 쌓는다. 한 층이 쌓이면 1×다. 30×에는 93 Gb가 필요하다.', 'Stack reads on a 3.1 Gb human genome. One layer is 1×. Reaching 30× takes 93 Gb.'],
+    [3.4, '128.5 Gb가 모두 한 사람에게서 나왔다면 평균 깊이는 약 41.5×다.', 'If all 128.5 Gb came from one person, the average depth is about 41.5×.'],
+    [11.4, '두 사람에게서 절반씩 읽었다면 한 사람당 64.25 Gb, 약 20.7×에 머문다.', 'Split evenly between two people, each gets 64.25 Gb, or about 20.7×.'],
+    [20, '두 사람 모두 30×에 이르려면 28.75 Gb씩, 모두 57.5 Gb가 더 필요하다.', 'For both to reach 30×, each needs another 28.75 Gb: 57.5 Gb in all.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 354] : [8, 8, 706, 344], false, (W, H) => {
+      const dy = narrow ? 5.6 : 5.5, base = H - (narrow ? 72 : 62), w = narrow ? 84 : 158, xs = narrow ? [40, 142, 240] : [84, 304, 512]
+      const cols = [[L('한 사람', 'One person'), 41.5, '41.5×', '128.5 Gb', PART.read2, 3.8, 10.4], ['A', 20.7, '20.7×', '64.25 Gb', PART.read1, 12, 18], ['B', 20.7, '20.7×', '64.25 Gb', PART.insert, 12, 18]]
+      cols.forEach(([name, depth, times, gb, hue, a, b], i) => {
+        const x = xs[i], n = depth * clamp((t - a) / (b - a)), on = i ? p(11.2, 12) : 1
+        k.shown(on, () => {
+          k.helix([[x, x + w, PART.navy, k.tint(PART.navy, k.WHITE, 0.45)]], base + 14, { amp: 5, turn: 18, w: 2.6 })
+          k.text(i ? L(`${name}`, `${name}`) : name, x + w / 2, base + 34, 14.5, '#26383a', 'center', 700)
+          k.shown(p(b - 0.4, b + 0.4), () => { k.text(gb, x + w / 2, base + 53, narrow ? 13 : 14, '#55706e', 'center', 700); k.note(times, x + w / 2, base - depth * dy - 13, narrow ? 17 : 20, k.rgb(k.tint(hue, k.INK, 0.4))) })
+          c.lineCap = 'butt'
+          for (let j = 0; j < n; j++) { const y = base - dy * (j + 0.5), s = SEAM[i][j], part = Math.min(1, n - j); for (let m = 0; m < s.length - 1; m++) { const u = Math.min(part, s[m]), v = Math.min(part, s[m + 1]); if (v - u > 0.02) k.line([[x + w * u + 0.8, y], [x + w * v - 0.8, y]], k.rgb(k.tint(hue, m % 2 ? k.WHITE : k.INK, m % 2 ? 0.18 : 0.08)), dy - 1.6) } }
+          c.lineCap = 'round'
+          if (i) k.shown(p(20, 21), () => { const y0 = base - 30 * dy, y1 = base - 20.7 * dy - 27; c.save(); c.setLineDash([4, 4]); k.round(x, y0, w, 9.3 * dy, 3); k.fill('#c2453a14'); k.stroke('#c2453a', 1.8); c.restore(); k.note(narrow ? '+28.75' : '+28.75 Gb', x + w / 2, y0 - 13, narrow ? 14.5 : 17, '#a32d30') })
+        })
+      })
+      const g = base - 30 * dy; k.dash([[narrow ? 38 : 76, g], [W - 12, g]], '#a07400', 2.2, [7, 5]); k.text('30×', narrow ? 6 : 24, g, narrow ? 14.5 : 18, '#7a5600', 'left', 700); if (!narrow) k.text('93 Gb', 24, g + 18, 13, '#7a5600', 'left', 700)
+      k.shown(p(11.2, 12), () => k.text(L('두 사람', 'Two people'), (xs[1] + xs[2] + w) / 2, 22, 14.5, '#2d6a6a', 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 366] : [722, 360]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -71,5 +71,28 @@ window.ngsParts = (c, t, view) => {
       k.disc(0, -34, 2.6); k.fill('#40585b')
     }, turn)
   }
-  return { ...k, pairs, arrive, pill, mark, frame, arrow, scissors }
+  /** 염기를 끼운 한 가닥. y는 염기의 가운데다. '-'는 빈칸이고 at(i)로 염기마다 자리를 옮길 수 있다. hue가 null이면 골격을 그리지 않는다. */
+  function oligo(seq, x, y, dx, { hue = PART.read1, size = dx / PITCH * 0.98, tall = size, faint = 0.12, letters = Math.max(12, 19 * size), cap = 6, at = (i) => x + dx * (i + 0.5), up = false, dim } = {}) {
+    const s = up ? -1 : 1, n = [...seq].length, h = 17 * tall + 6, yb = y + s * (h - 1)
+    if (n && hue) k.ribbon([[at(0) - dx / 2 - cap, yb], [at(n - 1) + dx / 2 + cap, yb]], hue, false, Math.max(4, 6.5 * size))
+    ;[...seq].forEach((b, i) => {
+      const X = at(i)
+      if (b === '-') { c.save(); c.setLineDash([3, 3]); k.round(X - dx / 2 + 2, y - h * 0.72, dx - 4, h * 1.5, 3); k.fill('#ffffffcc'); k.stroke('#a32d30', 1.6); c.restore(); return }
+      c.save(); if (dim) c.globalAlpha *= dim(i); c.translate(X, yb - s * (HALF * tall - 2)); c.scale(size, tall); k.base(b, 0, 0, up, { letter: false, faint }); c.restore()
+      c.save(); if (dim) c.globalAlpha *= dim(i); k.text(b, X, y, letters, '#1d2b2d', 'center', 700); c.restore()
+    })
+    return at
+  }
+  /** oligo의 염기 n개를 두르는 노란 테. x는 첫 염기의 가운데, y와 tall은 oligo에 준 값이다. */
+  const ring = (x, y, dx, tall, n = 1, on = 1) => mark(x - dx / 2 - 1, y - 33 * tall - 1, dx * n + 2, 50 * tall + 13, on, 6)
+  /** 위아래로 짝지은 두 글자를 잇는 선. 맞으면 초록 선, 다르면 붉은 가위표를 단다. */
+  const link = (x, y0, y1, ok, on = 1, w = 3) => k.shown(on, () => {
+    k.line([[x, y0], [x, y1]], ok ? '#2d8f78' : '#c2453a', w)
+    if (ok) return
+    const m = (y0 + y1) / 2; k.disc(x, m, 8.5); k.fill('#fff'); k.stroke('#c2453a', 1.8)
+    for (const s of [-1, 1]) k.line([[x - 4 * s, m - 4], [x + 4 * s, m + 4]], '#c2453a', 2.2)
+  })
+  /** 점선으로 두른 빈칸 */
+  const slot = (x, y, dx, tall, word = '-') => { const h = 17 * tall + 6; c.save(); c.setLineDash([4, 3]); k.round(x - dx / 2 + 3, y - h * 0.86, dx - 6, h * 1.68, 4); k.fill('#fff3c9'); k.stroke('#c99a1c', 2); c.restore(); if (word) k.text(word, x, y, Math.max(13, 18 * tall), '#7a5a00', 'center', 700) }
+  return { ...k, ring, link, slot, oligo, pairs, arrive, pill, mark, frame, arrow, scissors }
 }

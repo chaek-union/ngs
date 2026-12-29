@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 번째 바퀴에서 바뀌는 T의 짝</title>
+</head>
+<body>
+<noscript><img src="ch02-strand-lift-v2.png" alt="두 번째 바퀴에서 바뀌는 T의 짝" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const CORE = 'ACTG', PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' }, START = [4, 8, 12, 15.4], LONG = 3.2
+  const cues = [
+    [0, '두 번째 바퀴다. 첫 바퀴에 합성한 ACTG가 주형 TGAC와 짝을 이루고 있다.', 'This is the second lap. The ACTG made in the first lap is still paired with the template TGAC.'],
+    [4, '중합효소가 첫 T에서 A를 밀어내고 그 자리에 새 A를 붙인다.', 'At the first T the polymerase peels off the old A and puts a new A in its place.'],
+    [8, '옆의 C도 주형에서 떨어진다. 밀려난 A와 C는 여전히 한 가닥으로 이어져 있다.', 'The next C is lifted too. The displaced A and C stay joined in one strand.'],
+    [12, '첫 바퀴에 만든 앞부분이 밀려나는 동안 같은 가닥의 3′ 끝이 계속 길어진다.', 'While the part made in the first lap is pushed off, the 3′ end of that same strand keeps growing.'],
+    [19.6, '두 번째 바퀴에서도 읽은 대상은 원래 주형인 TGAC다.', 'In the second lap, too, what is read is the original template TGAC.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { BELL, HALF, PITCH, HUE } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 290] : [8, 8, 706, 340], false, (W, H) => {
+      const size = narrow ? 0.62 : 0.94, dx = PITCH * size, lead = narrow ? 2 : 4, n = lead + 4 + (narrow ? 4 : 5), x0 = narrow ? 24 : 50, cy = narrow ? 172 : 214, half = HALF * size
+      const X = (i) => x0 + dx * (i + 0.5), yTop = cy - half, yLow = cy + half, right = x0 + dx * n + 8
+      // 앞으로 나아간 칸 수. 염기마다 먼저 벌리고 새 염기를 받아들인다.
+      const open = START.reduce((a, s) => a + phase(t, s - 0.9, s + 0.3), 0), done = START.filter((s) => t > s + 0.32 * LONG).length
+      const fork = x0 + dx * (lead + open) + (open ? 0.42 * dx * clamp(open) : -6), ex = X(lead + Math.min(3.05, Math.max(0, open - 1))) * (open > 0 ? 1 : 1) - (open < 1 ? dx * 0.9 * (1 - open) : 0)
+      k.polymerase(ex + 4, cy, 1, 1, 'back', { size: size * 0.98 })
+      const neutral = (x, up, hue) => { k.round(x - dx / 2 + 1.6, up ? yTop + 3 : cy + 1, dx - 3.2, half - 4, 2); k.fill(k.rgb(k.tint(hue, k.WHITE, 0.55))); k.stroke(k.rgb(k.tint(hue, k.INK, 0.25), 0.6), 1) }
+      const piece = (b, x, up, faint = 0) => { c.save(); c.translate(x, cy); c.scale(size, size); k.base(b, 0, 0, up, { letter: false, faint }); c.restore(); k.text(b, x, cy + (up ? -1 : 1) * 23 * size, Math.max(12, 19 * size), '#1d2b2d', 'center', 700) }
+      // 주형
+      for (let i = 0; i < n; i++) { const b = CORE[i - lead]; b ? piece(PAIR[b], X(i), false) : neutral(X(i), false, BELL.low) }
+      // 아직 짝을 이루고 있는 첫 바퀴의 가닥
+      for (let i = lead; i < n; i++) { const b = CORE[i - lead]; if (X(i) - dx * 0.45 < fork) continue; b ? piece(b, X(i), true, 0.35) : neutral(X(i), true, BELL.copy1) }
+      // 새 가닥
+      for (let i = 0; i < lead; i++) neutral(X(i), true, k.tint(BELL.copy1, k.INK, 0.1))
+      for (let i = 0; i < done; i++) piece(CORE[i], X(lead + i), true)
+      k.ribbon([[-8, yTop], [x0 + dx * (lead + done) - 3, yTop]], BELL.copy1, false, 7 * size + 1)
+      k.ribbon([[-8, yLow], [right, yLow]], BELL.low, false, 7 * size + 1)
+      // 밀려난 부분. 갈라진 곳에서 위로 휘어 올라간다.
+      const back = (s) => { const bend = 1.22, turn = 40 * size; let x = fork, y = yTop; const steps = 24; for (let i = 0; i < steps; i++) { const u = (s * (i + 0.5)) / steps, a = u < turn ? (bend * u) / turn : mix(bend, 0.3, clamp((u - turn) / (150 * size))); x -= (s / steps) * Math.cos(a); y -= (s / steps) * Math.sin(a) } return [x, y] }
+      const pale = k.tint(BELL.copy1, k.WHITE, 0.45), off = fork - x0 - dx * lead + (narrow ? 26 : 56) * clamp(open * 1.4)
+      const path = k.along(back, off, 0, 40)
+      for (let i = 0; i < 4; i++) {
+        const s = fork - X(lead + i); if (s < -dx * 0.45) continue
+        const [x, y] = back(Math.max(0.1, s)), [u, v] = back(Math.max(0.1, s) + 3), a = Math.atan2(y - v, x - u)
+        c.save(); c.translate(x, y); c.rotate(a); c.translate(0, half); c.scale(size, size); k.base(CORE[i], 0, 0, true, { letter: false, faint: 0.35 }); c.restore()
+        k.text(CORE[i], x - Math.sin(a) * 23 * size * 1.0, y + Math.cos(a) * 23 * size, Math.max(12, 19 * size), '#1d2b2d', 'center', 700)
+      }
+      k.ribbon([...path, [right, yTop]], pale, false, 7 * size + 1)
+      START.forEach((s, i) => k.join(CORE[i], X(lead + i), cy - 23 * size, size * 1.15, (t - s) / LONG, { from: [narrow ? 50 : 84, narrow ? 76 : 96], away: [narrow ? 70 : 120, narrow ? 80 : 100] }))
+      k.polymerase(ex + 4, cy, 0.9, 1, 'front', { size: size * 0.98 })
+      const small = narrow ? 13 : 14
+      k.shown(p(4.8, 5.6), () => k.text(L('첫 바퀴에 만든 부분', 'Made in lap 1'), narrow ? W - 12 : right, yTop - 18, small, '#5570b8', 'right', 700))
+      k.shown(1 - p(4.8, 5.6), () => k.text(L('첫 바퀴에 만든 부분', 'Made in lap 1'), narrow ? W - 12 : right, yTop - 18, small, '#5570b8', 'right', 700))
+      k.text(L('SMRTbell 주형', 'SMRTbell template'), narrow ? 14 : 18, narrow ? H - 16 : yLow + 22, small, '#7a5a2c', 'left', 700)
+      k.shown(p(4.8, 5.6), () => k.text(L('두 번째 바퀴에 만드는 부분', 'Being made in lap 2'), narrow ? W - 12 : 18, narrow ? H - 16 : yTop - 18, small, '#2f4f9e', narrow ? 'right' : 'left', 700))
+      k.mark(X(lead) - dx / 2 - 3, cy + 1, dx * 4 + 6, half + 6, p(19.6, 20.4))
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 302] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

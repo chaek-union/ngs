@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>칩에 자리 잡은 분자 수와 HiFi 산출량</title>
+</head>
+<body>
+<noscript><img src="ch02-sprq-yield-v2.png" alt="칩에 자리 잡은 분자 수와 HiFi 산출량" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '중합효소가 붙은 SMRTbell이 칩으로 내려와 구멍에 자리 잡는다. SPRQ는 칩 표면까지 닿는 분자를 늘린 시약이다.', 'SMRTbells with bound polymerases settle into the wells. SPRQ is a chemistry that brings more of them to the chip surface.'],
+    [8, '평균 15 kb인 read를 600만 개 얻으면 90 Gb다. 한 줄이 100만 개다.', 'Six million reads averaging 15 kb make 90 Gb. Each line stands for one million.'],
+    [15, '평균 길이는 그대로 두고 200만 개를 더 얻으면 30 Gb가 늘어 120 Gb가 된다.', 'Two million more reads of the same average length add 30 Gb, for 120 Gb.'],
+    [22, '한 분자를 여러 번 읽은 길이는 넣지 않는다. 산출량에는 합의 서열의 길이를 분자마다 한 번만 더한다.', 'Repeated passes are not counted. Yield adds the consensus length once per molecule.'],
+  ]
+  const FILL = [[0, 2, 3, 5, 7, 8], [0, 1, 2, 4, 5, 6, 8, 9]], random = seeded(9), LOST = Array.from({ length: 6 }, () => [random(), random(), random()])
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 236], [6, 250, 338, 260]] : [[8, 8, 349, 336], [365, 8, 349, 336]]
+    boxes.forEach((box, r) => k.panel(box, false, (W, H) => {
+      const y = narrow ? 112 : 132, X = 14, w = W - 28
+      const water = c.createLinearGradient(0, 30, 0, y); water.addColorStop(0, '#eaf4f800'); water.addColorStop(1, '#d7ebf3'); c.fillStyle = water; c.fillRect(X, 30, w, y - 60)
+      const at = k.wells(X, y, w, 10, 40, { hole: 0.62, lit: (i) => { const j = FILL[r].indexOf(i); return j < 0 ? 0 : p(3 + 0.45 * j, 3.8 + 0.45 * j) } })
+      k.text(r ? L('SPRQ 시약', 'SPRQ') : L('초기 Revio', 'Early Revio'), 14, 18, 15, '#2d6a6a', 'left', 700)
+      FILL[r].forEach((i, j) => { const q = p(0.45 * j, 3.2 + 0.45 * j), s = Math.sin(q * 7 + j) * (1 - q); k.mini(at(i) + 26 * s, mix(34, y - 7, q), 0.74, 0.5 * s) })
+      // 표면에 닿지 못한 분자
+      if (!r) LOST.slice(0, 2).forEach(([a, b, d], j) => k.shown(0.8 * p(0, 1) * (1 - p(6, 8)), () => k.mini(mix(X + 60, X + w - 30, j ? 0.86 : 0.38) + 10 * Math.sin(t * 0.8 + j * 2), 62 + 7 * Math.sin(t * 0.6 + j), 0.66, 0.6 * Math.sin(t * 0.5 + j * 3))))
+      const y0 = y + (narrow ? 30 : 32), dy = narrow ? 11 : 13.5
+      FILL[r].forEach((_, j) => {
+        const extra = j > 5, s = extra ? 15.4 + 1.2 * (j - 6) : 8.4 + 0.7 * j, q = p(s, s + 1.1); if (q < 0.02) return
+        const yy = y0 + dy * j; if (extra) k.shown(q * (1 - 0.0), () => k.mark(X + 2, yy - 5, w - 4, 11, 1 - p(21.4, 22), 4))
+        k.ribbon([[X + 6, yy], [mix(X + 6, X + w - 6, q), yy]], PART.read2, false, 5)
+      })
+      const n = FILL[r].filter((_, j) => t > (j > 5 ? 15.4 + 1.2 * (j - 6) : 8.4 + 0.7 * j) + 0.8).length
+      if (n) { k.text(L(`${n}00만 개 × 15 kb`, `${n} million × 15 kb`), 16, H - (narrow ? 18 : 28), 15, '#55706e', 'left', 700); k.text(`${n * 15} Gb`, W - 16, H - (narrow ? 18 : 28), narrow ? 21 : 26, '#1f6a63', 'right', 700) }
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 516] : [722, 352]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

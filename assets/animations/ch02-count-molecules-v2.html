@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>패스마다 세기와 분자마다 세기</title>
+</head>
+<body>
+<noscript><img src="ch02-count-molecules-v2.png" alt="패스마다 세기와 분자마다 세기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '분자 1에서는 9패스 모두 A를, 분자 2에서는 3패스 모두 G를 읽었다.', 'All nine passes of molecule 1 read A. All three passes of molecule 2 read G.'],
+    [9, '패스마다 세면 G는 12번 중 3번, 25%다.', 'Counted by pass, G is 3 of 12, or 25%.'],
+    [13, '분자마다 합의 서열을 하나씩 만들어 세면 G는 2개 중 1개, 50%다.', 'Counted by molecule, with one consensus each, G is 1 of 2, or 50%.'],
+    [17.4, '분자 1을 6번 더 읽어 보자. 패스로 센 G의 비율은 18번 중 3번으로 떨어진다.', 'Read molecule 1 six more times. By pass, G drops to 3 of 18.'],
+    [24, '시료에 있는 분자는 그대로다. 분자로 세면 G는 여전히 2개 중 1개다.', 'The sample has not changed. By molecule, G is still 1 of 2.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { HUE, PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const n1 = 9 * clamp((t - 0.6) / 7.6) + 6 * clamp((t - 17.8) / 5), n2 = 3 * clamp((t - 0.6) / 7.6), a = Math.floor(n1 + 1e-6), g = Math.floor(n2 + 1e-6)
+    const boxes = narrow ? [[6, 6, 338, 238], [6, 252, 338, 178]] : [[8, 8, 706, 206], [8, 222, 706, 126]]
+    k.panel(boxes[0], false, (W, H) => {
+      [['A', n1, a], ['G', n2, g]].forEach(([b, n, done], r) => {
+        const cy = narrow ? 70 + 114 * r : 60 + 96 * r, h = narrow ? 44 : 50, x0 = narrow ? 56 : 76, x1 = x0 + (narrow ? 72 : 96), u = (x1 - x0) / (2 * (x1 - x0) + Math.PI * h), i = Math.floor(n + 1e-6), f = n - i
+        const busy = r === 0 ? t < 8.4 || (t > 17.6 && t < 23) : t < 8.4, lap = i * 0.5 + (f < 0.8 ? (f / 0.8) * u : mix(u, 0.5, (f - 0.8) / 0.2))
+        k.text(L(`분자 ${r + 1}`, `Molecule ${r + 1}`), narrow ? 14 : 20, narrow ? cy - 42 : cy - 40, 14, '#2d6a6a', 'left', 700)
+        k.track(x0, x1, cy, h, busy || lap > 0 ? lap : 0, { w: 4.4, gap: 8, size: 0.58 })
+        const mx = (x0 + x1) / 2; for (const s of [-1, 1]) { k.disc(mx, cy + (s * h) / 2, 5); k.fill(k.rgb(HUE[b])); k.stroke('#26383a', 1.3) }
+        // 한 패스마다 염기 하나
+        const X = narrow ? 172 : 230, S = narrow ? 19 : 24, per = narrow ? 8 : 15
+        for (let j = 0; j < done; j++) { const x = X + S * (j % per) + S / 2, y = narrow ? cy - 11 + 22 * Math.floor(j / per) : cy; k.shown(clamp((n - j - 1) * 3 + 1), () => k.tile(b, x, y, S - 3)) }
+        const e = p(13, 14.4)
+        if (!narrow) k.shown(e, () => { k.arrow(600, cy, 626, cy, '#6d8285', 2.2); k.tile(b, 656, cy, 38) })
+        else k.shown(e, () => { k.text(L('합의 서열', 'Consensus'), X, cy + 36, 13, '#55706e', 'left', 700); k.arrow(X + 78, cy + 36, X + 98, cy + 36, '#6d8285', 2); k.tile(b, X + 120, cy + 36, 24) })
+        if (r === 0 && !narrow) k.shown(e, () => k.text(L('합의 서열', 'Consensus'), 656, cy - 34, 13, '#55706e', 'center', 700))
+      })
+    })
+    k.panel(boxes[1], false, (W) => {
+      const row = (y, word, m, n, on) => k.shown(on, () => {
+        const x0 = narrow ? 16 : 150, w = narrow ? 306 : 380, yy = narrow ? y + 24 : y, q = m / n
+        k.text(word, 16, y, 15, '#2d6a6a', 'left', 700)
+        k.round(x0, yy - 12, w * (1 - q), 24, 4); k.fill(k.rgb(k.tint(HUE.A, k.WHITE, 0.3))); k.round(x0 + w * (1 - q), yy - 12, w * q, 24, 4); k.fill(k.rgb(k.tint(HUE.G, k.WHITE, 0.2)))
+        for (let i = 1; i < n; i++) k.line([[x0 + (w * i) / n, yy - 12], [x0 + (w * i) / n, yy + 12]], '#ffffffd0', 1.4)
+        const pct = q === 0.5 ? '50%' : n === 12 ? '25%' : `${(100 * q).toFixed(1).replace('.0', '')}%`
+        k.text(narrow ? `G ${m}/${n}, ${pct}` : `G ${m}/${n}`, narrow ? W - 16 : x0 + w + 20, narrow ? y : y, 15.5, '#7a5600', narrow ? 'right' : 'left', 700)
+        if (!narrow) k.text(pct, W - 20, y, 20, '#7a5600', 'right', 700)
+      })
+      row(narrow ? 24 : 38, L('패스마다 세기', 'By pass'), g || 1, Math.max(2, a + g), p(9, 9.8)); row(narrow ? 108 : 88, L('분자마다 세기', 'By molecule'), 1, 2, p(14.2, 15))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 436] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

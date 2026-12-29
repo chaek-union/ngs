@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후보 AA와 AAA에 맞추려고 고칠 글자 수</title>
+</head>
+<body>
+<noscript><img src="ch02-run-cost-v2.png" alt="후보 AA와 AAA에 맞추려고 고칠 글자 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const READ = [3, 2, 3, 4, 2]
+  const cues = [
+    [0, '같은 분자를 다섯 번 읽었더니 A가 2개에서 4개까지 나왔다.', 'The same molecule was read five times. The run of A came out two to four long.'],
+    [4, '실제 서열의 A가 2개라고 해 보자. 각 줄에서 남는 A를 빼면 1개, 1개, 2개로 모두 4개를 고쳐야 한다.', 'Suppose the true run has two A’s. Removing the extras takes one, one and two edits: four in all.'],
+    [13, '이번에는 A가 3개라고 해 보자. 둘째와 다섯째 줄에는 1개씩 채우고 넷째 줄에서는 1개를 뺀다.', 'Now suppose it has three. Reads 2 and 5 each need one more A, and read 4 needs one fewer.'],
+    [21.4, '고칠 글자는 3개로 줄어든다. 넣기와 빼기를 똑같이 세면 A가 3개인 서열이 더 잘 맞는다.', 'Only three edits are needed. If insertions and deletions cost the same, three A’s fit better.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { BELL, PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 254], [6, 268, 338, 254]] : [[8, 8, 349, 318], [365, 8, 349, 318]]
+    const one = (box, n, from, sum) => k.panel(box, false, (W, H) => {
+      const dx = 36, X = narrow ? 66 : 70, tall = narrow ? 0.62 : 0.74, dy = narrow ? 38 : 48, y0 = narrow ? 82 : 92, at = (i) => X + dx * (i + 0.5), yc = narrow ? 34 : 38
+      const on = p(from, from + 0.8)
+      k.shown(on, () => {
+        k.oligo('A'.repeat(n), X, yc, dx, { hue: PART.site2, size: 0.76, tall, faint: 0 })
+        k.text(L('후보', 'If'), 14, yc, 14, '#1f6a63', 'left', 700)
+        k.dash([[X + dx * n, yc + 22], [X + dx * n, y0 + dy * 4 + 22]], '#1f6a63', 2, [5, 4])
+      })
+      let total = 0
+      READ.forEach((m, r) => {
+        const y = y0 + dy * r, s = from + 1.2 + 1.15 * r, go = p(s, s + 0.8), bad = Math.abs(m - n)
+        k.text(r + 1, 24, y, 14, '#55706e', 'center', 700)
+        const inn = p(0.3 + 0.55 * r, 1.4 + 0.55 * r); c.save(); if (inn < 1) { c.beginPath(); c.rect(0, y - 40, inn ? X - 12 + (dx * 4 + 20) * inn : 0, 80); c.clip() }
+        k.oligo('A'.repeat(Math.min(m, n)), X, y, dx, { hue: r % 2 ? BELL.copy2 : BELL.copy1, size: 0.76, tall })
+        // 남는 A는 떼어 내고 모자란 A는 채운다.
+        for (let i = n; i < m; i++) { c.save(); c.translate(6 * go, 0); c.globalAlpha *= 1 - 0.45 * go; k.oligo('A', X + dx * i, y, dx, { hue: r % 2 ? BELL.copy2 : BELL.copy1, size: 0.76, tall, cap: i === m - 1 ? 6 : 0 }); c.restore(); k.shown(go, () => k.line([[at(i) - 11 + 6, y + 13], [at(i) + 11 + 6, y - 13]], '#c2453a', 3.2)) }
+        for (let i = m; i < n; i++) k.shown(go, () => k.slot(at(i), y, dx, tall, '+A'))
+        c.restore()
+        k.shown(p(s + 0.5, s + 1), () => k.text(bad, W - (narrow ? 92 : 96), y, 17, bad ? '#a32d30' : '#2d8f78', 'center', 700))
+        if (t > s + 0.7) total += bad
+      })
+      k.shown(p(from + 1.2, from + 1.6), () => {
+        k.text(L('고칠 글자', 'Edits'), W - 14, narrow ? yc - 8 : yc - 10, 13, '#55706e', 'right', 700)
+        k.text(total, W - 32, y0 + dy * 2 - 2, 40, sum === 3 ? '#1f6a63' : '#a32d30', 'center', 700)
+        k.line([[W - (narrow ? 72 : 74), y0 - 12], [W - (narrow ? 66 : 68), y0 - 12], [W - (narrow ? 66 : 68), y0 + dy * 4 + 12], [W - (narrow ? 72 : 74), y0 + dy * 4 + 12]], '#9fb3b5', 1.8)
+      })
+    })
+    one(boxes[0], 2, 4, 4); one(boxes[1], 3, 13, 3)
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 528] : [722, 334]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

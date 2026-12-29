@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>긴 서열부터 이어서 찾는 N50과 N95</title>
+</head>
+<body>
+<noscript><img src="ch02-n50-bases-v2.png" alt="긴 서열부터 이어서 찾는 N50과 N95" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const LEN = [60, 10, 10, 10, 10], MIX = [1, 4, 0, 2, 3]
+  const cues = [
+    [0, '길이가 10, 10, 10, 10, 60 kb인 서열 5개가 있다.', 'There are five reads, of 10, 10, 10, 10 and 60 kb.'],
+    [4, '긴 것부터 차례로 이으면 모두 100 kb다.', 'Laid end to end, longest first, they make 100 kb.'],
+    [9.4, '왼쪽부터 염기를 센다. 절반인 50 kb에 이르렀을 때 60 kb 서열 안에 있으므로 N50은 60 kb다.', 'Count bases from the left. The halfway mark, 50 kb, falls inside the 60 kb read, so N50 is 60 kb.'],
+    [17, '95 kb까지 가면 마지막 서열 안에 들어선다. N95는 그 서열의 길이인 10 kb다.', 'At 95 kb the count is inside the last read. N95 is that read’s length, 10 kb.'],
+    [23, '길이의 중앙값은 10 kb다. 서열을 한 개씩 셀 때와 염기를 셀 때 답이 이렇게 달라진다.', 'The median length is 10 kb. Counting reads and counting bases give very different answers.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 304] : [8, 8, 706, 300], false, (W, H) => {
+      const X0 = narrow ? 18 : 40, X1 = W - X0, s = (X1 - X0) / 100, yl = narrow ? 206 : 196, y0 = narrow ? 34 : 34, dy = narrow ? 25 : 25
+      let at = 0
+      LEN.forEach((n, i) => {
+        const q = p(4.2 + 0.7 * i, 5.8 + 0.7 * i), r = MIX.indexOf(i), x = mix(X0, X0 + at * s, q), y = mix(y0 + dy * r, yl, q), w = n * s, inn = p(0.3 * r, 0.3 * r + 0.8)
+        k.shown(inn, () => k.helix([[x + 1.5, x + 1.5 + (w - 3) * inn, i % 2 || !i ? PART.insert : PART.site2, i % 2 || !i ? PART.insertc : k.tint(PART.site2, k.WHITE, 0.45)]], y, { amp: 9, turn: narrow ? 24 : 30, w: 4 }))
+        k.shown(inn * (1 - 2 * q), () => k.text(`${n} kb`, x + w + 10, y, 14, '#2d6a6a', 'left', 700))
+        at += n
+      })
+      const go = t < 14 ? 50 * p(9.6, 13) : mix(50, 95, p(17.2, 20.2)), on = p(9.4, 9.8), x = X0 + go * s
+      k.shown(p(8, 9), () => { k.text('60 kb', X0 + (narrow ? 22 : 30) * s, yl + 24, 14, '#2d6a6a', 'center', 700); k.text(L('10 kb씩 4개', 'four of 10 kb'), X0 + (narrow ? 76 : 79) * s, yl + 24, 14, '#2d6a6a', 'center', 700) })
+      // 지금까지 센 염기
+      k.shown(p(8, 9), () => { k.line([[X0, yl + 46], [X1, yl + 46]], '#6d8285', 1.6); for (const v of [0, 50, 95, 100]) k.line([[X0 + v * s, yl + 42], [X0 + v * s, yl + 50]], '#6d8285', 1.6); for (const v of [0, 50, 95]) k.text(v === 95 ? '95 kb' : v, X0 + v * s, yl + 64, 13, '#4b6164', 'center', 700) })
+      k.shown(on, () => { c.fillStyle = '#ffcd4855'; c.fillRect(X0, yl + 40, go * s, 12); k.line([[x, yl - 22], [x, yl + 14]], '#a32d30', 2.4); k.line([[x, yl + 38], [x, yl + 54]], '#a32d30', 2.4) })
+      const flag = (v, word, a, dx) => k.shown(p(a, a + 0.8), () => { const X = X0 + v * s; k.line([[X, yl + 12], [X, yl - 50]], '#a32d30', 2.4); k.text(word, X + dx, yl - 64, narrow ? 16 : 18, '#a32d30', dx ? 'right' : 'center', 700) })
+      flag(50, 'N50 = 60 kb', 13.2, 0); flag(95, 'N95 = 10 kb', 20.4, narrow ? 14 : 22)
+      k.shown(p(8.4, 9.4), () => { k.shown(p(23, 24), () => k.text(L('한 개씩 세면 중앙값은 10 kb', 'Counted one by one, the median is 10 kb'), W / 2, narrow ? 34 : 36, 15.5, '#2d6a6a', 'center', 700)); const w = narrow ? 24 : 34; for (let i = 0; i < 5; i++) { const n = [10, 10, 10, 10, 60][i], u = narrow ? 1.9 : 3.0, xs = [0, 1, 2, 3, 4].map((j) => j * (10 * u + 14)), tw = 4 * (10 * u + 14) + 60 * u, X = (W - tw) / 2 + xs[i], y = narrow ? 74 : 78; k.ribbon([[X + 2, y], [X + n * u - 2, y]], n === 10 ? PART.insert : PART.insert, false, 7); if (i === 2) k.mark(X - 4, y - 12, n * u + 8, 24, p(23, 24), 6) } })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 316] : [722, 316]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

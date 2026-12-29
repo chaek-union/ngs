@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이와 품질의 짝이 다른 두 시료</title>
+</head>
+<body>
+<noscript><img src="ch02-quality-pairs-v2.png" alt="길이와 품질의 짝이 다른 두 시료" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '두 시료에서 10 kb와 20 kb 합의 서열을 50개씩 얻었다. 막대 하나는 10개다.', 'Each sample gave fifty 10 kb and fifty 20 kb consensus reads. One bar stands for ten.'],
+    [5, '두 시료 모두 Q32가 50개, Q18이 50개다. 그런데 첫 시료에서는 긴 쪽이, 둘째 시료에서는 짧은 쪽이 Q18이다.', 'Both have fifty at Q32 and fifty at Q18. In sample 1 the long ones are Q18. In sample 2 it is the short ones.'],
+    [13, 'Q20 아래에 있는 서열은 HiFi read에서 빠진다.', 'Reads below Q20 are not counted as HiFi.'],
+    [18, '남은 개수는 50개로 같다. 길이를 더하면 0.5 Mb와 1.0 Mb로 2배 차이가 난다.', 'Fifty remain in each. Their lengths add up to 0.5 Mb and 1.0 Mb, a twofold difference.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 236], [6, 250, 338, 236]] : [[8, 8, 349, 316], [365, 8, 349, 316]]
+    boxes.forEach((box, r) => k.panel(box, false, (W, H) => {
+      const X = narrow ? 66 : 70, u = narrow ? 10.4 : 10.8, dy = narrow ? 12 : 14, top = narrow ? 48 : 62, cut = narrow ? 118 : 146, sort = (i) => p(5.4 + 0.25 * i, 7.4 + 0.25 * i)
+      k.text(L(r ? '둘째 시료' : '첫 시료', `Sample ${r + 1}`), 14, 20, 15, '#2d6a6a', 'left', 700)
+      const s = p(5, 6)
+      k.shown(s, () => { k.dash([[14, cut], [W - 14, cut]], '#a32d30', 2, [6, 5]); k.text('Q20', 14, cut - 11, 13, '#a32d30', 'left', 700); k.text('Q32', 14, top + dy * 2, 15, '#1f6a63', 'left', 700); k.text('Q18', 14, cut + (narrow ? 20 : 26) + dy * 2, 15, '#8a5a00', 'left', 700) })
+      for (let i = 0; i < 10; i++) {
+        const long = i >= 5, good = long === (r === 1), q = sort(i), y0 = top + 6 + i * (narrow ? 14 : 17), y1 = good ? top + dy * (i % 5) : cut + (narrow ? 20 : 26) + dy * (i % 5), y = mix(y0, y1, q), w = (long ? 20 : 10) * u, inn = p(0.2 + 0.32 * i, 1.2 + 0.32 * i)
+        const out = good ? 1 : 1 - 0.72 * p(13.2, 14.4)
+        k.shown(inn * out, () => k.ribbon([[X + 3, y], [X + 3 + (w - 6) * inn, y]], good && q > 0.6 ? PART.read2 : q > 0.6 ? [214, 176, 110] : PART.gray, false, narrow ? 6 : 7))
+      }
+      k.shown(1 - p(5, 5.6), () => { k.text('10 kb', X + 10 * u + 12, top + 6 + (narrow ? 28 : 34), 14, '#55706e', 'left', 700); k.text('20 kb', X + 20 * u + 8, top + 6 + (narrow ? 98 : 119), 14, '#55706e', narrow ? 'left' : 'left', 700) })
+      k.shown(p(18, 18.8), () => {
+        k.text(L(`50개 × ${r ? 20 : 10} kb`, `50 × ${r ? 20 : 10} kb`), 14, H - (narrow ? 18 : 28), 15, '#55706e', 'left', 700)
+        k.text(r ? '1.0 Mb' : '0.5 Mb', W - 16, H - (narrow ? 18 : 28), narrow ? 21 : 25, '#1f6a63', 'right', 700)
+      })
+    }))
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 492] : [722, 332]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

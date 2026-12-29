@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 가닥을 읽을 때 빠진 네 번째 A의 신호</title>
+</head>
+<body>
+<noscript><img src="ch02-lost-pulse-v2.png" alt="같은 가닥을 읽을 때 빠진 네 번째 A의 신호" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const SEQ = 'CAAAAAAG', T0 = 1, T1 = 19.6, MISS = 4
+  const cues = [
+    [0, '두 구멍에서 똑같이 CAAAAAAG를 합성한다. 염기가 붙을 때마다 펄스가 하나씩 생긴다.', 'Two holes both synthesize CAAAAAAG. Each base added leaves one pulse.'],
+    [8.6, '아래쪽에서는 네 번째 A의 표지가 아주 잠깐만 머물렀다.', 'In the lower hole the dye of the fourth A stays only briefly.'],
+    [12, 'A는 붙었지만 빛이 배경에 묻혀 펄스로 구별하기 어렵다.', 'The A was added, but its light is buried in the background.'],
+    [20, '두 가닥에 A가 6개씩 붙었는데 아래쪽에서는 5개만 읽힌다.', 'Both strands gained six A’s, yet only five are read in the lower one.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const h = narrow ? 204 : 186
+    ;[false, true].forEach((lost, r) => k.panel(narrow ? [6, 6 + (h + 8) * r, 338, h] : [8, 8 + (h + 8) * r, 706, h], false, (W, H) => {
+      const x = narrow ? 14 : 130, w = narrow ? 310 : 452, u = w / 8, y = H - (narrow ? 62 : 54), now = clamp((t - T0) / (T1 - T0)) * w
+      if (!narrow) {
+        const zx = 60, zy = H - 34
+        k.zmw(zx, zy, 62, 122, { side: 22, glass: 10, arrows: false, inside: () => {
+          k.tail(zx - 14, zy - 18, 74, 3); k.enzyme(zx - 8, zy - 20, 0.2)
+          const i = Math.floor(now / u), f = now / u - i, b = SEQ[i], weak = lost && i === MISS
+          if (b && now < w) { const inn = weak ? [0.44, 0.52] : [0.22, 0.74], hx = zx - 3, hy = zy - 20; if (f < inn[0]) { const q = phase(f, inn[0] - 0.22, inn[0]); k.shown(q * 3, () => k.tagged(b, hx + 20 * (1 - q), hy - 60 * (1 - q), 0.55, 0.1)) } else if (f < inn[1]) k.tagged(b, hx, hy, 0.55, 1); else { const q = phase(f, inn[1], inn[1] + 0.24); k.shown(1 - q, () => k.tagged(b, hx + 18 * q, hy - 60 * q, 0.55, 0.1, { base: false, from: 1 })) } }
+        } })
+      }
+      // 합성한 가닥
+      const sy = 48, size = narrow ? 0.62 : 0.78
+      k.text(L('합성한 가닥', 'Strand made'), x, 18, 13, '#8d4d75', 'left', 700)
+      const n = [...SEQ].filter((_, i) => now > u * (i + 0.62)).length
+      k.ribbon([[x - 6, sy + 15], [x + u * Math.max(0.12, n), sy + 15]], k.PART.plum, false, 5)
+      ;[...SEQ].forEach((b, i) => { if (i >= n) return; const cx = x + u * (i + 0.5); c.save(); c.translate(cx, sy + 15 - k.HALF * size * 0.84); c.scale(size, size * 0.84); k.base(b, 0, 0, false, { letter: false, faint: 0.1 }); c.restore(); k.text(b, cx, sy, 14, '#1d2b2d', 'center', 700) })
+      const pulses = [...SEQ].map((b, i) => (lost && i === MISS ? [u * (i + 0.44), u * (i + 0.52), b, 0.1] : [u * (i + 0.22), u * (i + 0.74), b, 1 - 0.07 * ((i * 5) % 3)]))
+      const bx = x + u * MISS
+      if (lost) k.shown(p(12, 12.8), () => { k.round(bx + 1, y - (narrow ? 66 : 62), u - 2, narrow ? 70 : 66, 6); k.fill('#ffcd4844'); k.stroke('#ffcd48', 2.6) })
+      k.signal(x, y, w, narrow ? 50 : 46, pulses, now, { letters: false, noise: 5, seed: 130 * r })
+      k.text(L('읽은 서열', 'Read'), narrow ? 14 : x + w + 12, y + (narrow ? 38 : 24), 13, '#55706e', 'left', 700)
+      ;[...SEQ].forEach((b, i) => { if (lost && i === MISS) return; k.shown(clamp((now - u * (i + 0.8)) / 6), () => k.tile(b, x + u * (i + 0.5), y + (narrow ? 18 : 24), narrow ? 21 : 25)) })
+      k.shown(p(20, 20.8), () => k.text(L(`읽은 A ${lost ? 5 : 6}개`, `${lost ? 5 : 6} A’s read`), narrow ? W - 14 : 648, narrow ? y + 42 : y - 24, 15, lost ? '#a32d30' : '#1f6a63', narrow ? 'right' : 'center', 700))
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 428] : [722, 396]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

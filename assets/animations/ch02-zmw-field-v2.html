@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMW 바닥에 머무는 A와 스쳐 가는 A</title>
+</head>
+<body>
+<noscript><img src="ch02-zmw-field-v2.png" alt="ZMW 바닥에 머무는 A와 스쳐 가는 A" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const PASS = [6.2, 7.1], STAY = [12, 18.2], T0 = 2.4, T1 = 21.6
+  const cues = [
+    [0, 'ZMW는 금속막에 뚫린 좁은 구멍이다. 유리 밑에서 비춘 빛은 바닥 근처에만 남는다.', 'A ZMW is a narrow hole in a metal film. Light from below the glass stays near the bottom.'],
+    [5.2, 'A 하나가 바닥을 스쳐 지나가면 형광이 잠깐 보였다가 사라진다.', 'When one A brushes past the bottom, its fluorescence shows for a moment.'],
+    [10.2, '바닥에 고정된 중합효소가 다른 A를 붙잡았다. 같은 색의 빛이 오래 이어진다.', 'The polymerase fixed at the bottom holds another A. The same color now lasts.'],
+    [18.6, '피로인산과 함께 표지가 위로 떠나면 빛이 사라진다.', 'The light ends when the dye leaves with the pyrophosphate.'],
+    [21.6, '같은 색이라도 머문 시간이 길면 폭이 넓은 피크가 남는다. 이 신호가 펄스다.', 'The color is the same, but the longer stay leaves a wider peak. This signal is a pulse.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 292], [6, 306, 338, 158]] : [[8, 8, 330, 330], [346, 8, 368, 330]]
+    k.panel(boxes[0], false, (W, H) => {
+      const x = W / 2, w = narrow ? 178 : 176, y = H - 48, h = y - 8, glow = (yy) => Math.exp(-(y - yy) / 26)
+      k.zmw(x, y, w, h, {
+        side: (W - w) / 2 + 2, glass: 16,
+        inside: () => {
+          k.tail(x - 34, y - 26, h - 74, 4.4)
+          k.enzyme(x - 18, y - 30, 0.3)
+          // 떠다니는 뉴클레오타이드
+          const drift = (b, u, v, s, dir) => { const xx = x + u * w + 12 * Math.sin(0.7 * t + s), yy = y - v * h + 8 * Math.sin(0.9 * t + 2 * s); k.tagged(b, xx, yy, 0.72, clamp(glow(yy)), { dir }) }
+          drift('G', 0.2, 0.86, 1, 1); drift('C', -0.32, 0.72, 2, 1); drift('T', 0.24, 0.62, 3, -1); drift('A', -0.3, 0.5, 4, 1)
+          // 바닥을 스치는 A
+          const f = (t - 4.6) / 4
+          if (f > 0 && f < 1) { const xx = x + mix(0.02, 0.5, f) * w, yy = y - 16 - 190 * Math.pow(2 * Math.abs(f - 0.51), 1.7) * 0.75; k.tagged('A', xx, yy, 0.72, clamp((t - PASS[0]) * 6) * clamp((PASS[1] - t) * 6), { dir: 1 }) }
+          // 중합효소가 붙잡은 A
+          const q = p(9.4, 12), out = p(18.2, 21), hx = x - 6, hy = y - 30
+          if (t > 9.4 && t < 18.2) k.tagged('A', mix(x + 0.36 * w, hx, q), mix(y - 0.62 * h, hy, q), 0.72, p(11.8, 12.2))
+          if (t >= 18.2) { k.shown(1 - out, () => k.tagged('A', hx + 46 * out, hy - 120 * out, 0.72, clamp(1 - 4 * out), { base: false, from: 1 })) }
+          if (t >= 18.2) k.tile('A', hx, hy, 16)
+        },
+      })
+      k.text(L('금속막', 'Metal film'), (W - w) / 4 - 1, y - h * 0.5, 13, '#1d2b2d', 'center', 700)
+      k.text(L('유리', 'Glass'), 26, y + 9, 12, '#2f5f74', 'center', 700); k.text(L('비추는 빛', 'Light'), W - 12, y + 31, 12.5, '#2c7ca0', 'right', 700)
+      k.text(L('중합효소', 'Polymerase'), x + w / 2 + (W - w) / 4 + 1, y - 30, 12.5, '#1d2b2d', 'center', 700); k.line([[x + w / 2 - 2, y - 30], [x + 8, y - 22]], '#e5edf0', 1.1)
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const x = 20, w = W - 40, y = narrow ? 118 : 236, h = narrow ? 62 : 150, at = (s) => ((s - T0) / (T1 - T0)) * w
+      k.text(L('형광의 세기', 'Fluorescence'), 16, 24, 14, '#2d6a6a', 'left', 700)
+      k.signal(x, y, w, h, [[at(PASS[0]), at(PASS[1]), 'A', 0.62], [at(STAY[0]), at(STAY[1] + 0.3), 'A', 0.95]], at(t), { size: 17 })
+      k.text(L('시간', 'Time'), W - 40, y + 17, 12.5, '#55706e', 'right'); k.arrow(W - 36, y + 17, W - 18, y + 17, '#55706e', 1.4)
+      if (t > T0 && t < T1) { k.disc(x + at(t), y + 1, 4); k.fill('#ffcd48'); k.stroke('#8a6a10', 1) }
+      const yy = narrow ? y - h * 0.62 - 18 : y + 48
+      k.shown(p(21.6, 22.4), () => {
+        const a = [at(PASS[0]), at(PASS[1])], b = [at(STAY[0]), at(STAY[1] + 0.3)]
+        k.text(L('스쳐 간 A', 'Passing A'), x + (a[0] + a[1]) / 2 + (narrow ? 0 : 0), narrow ? y - h * 0.62 - 20 : yy, 13.5, '#40585b', 'center', 700)
+        if (narrow) k.text(L('붙잡힌 A', 'Held A'), x + (b[0] + b[1]) / 2, y - h - 16, 13.5, '#1f6a63', 'center', 700)
+        else { k.span(x + b[0], x + b[1], y + 30, L('붙잡힌 A', 'Held A'), { size: 13.5 }); k.span(x + a[0] - 3, x + a[1] + 3, y + 30, '', {}) }
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 470] : [722, 346]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

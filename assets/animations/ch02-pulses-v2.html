@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 AA를 읽을 때도 달라지는 형광 신호의 길이와 간격</title>
+</head>
+<body>
+<noscript><img src="ch02-pulses-v2.png" alt="같은 AA를 읽을 때도 달라지는 형광 신호의 길이와 간격" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  // 첫 펄스 뒤의 10프레임을 7과 3, 3과 7로 나눈다. 앞뒤로 여유를 둔다.
+  const FIRST = [2, 6], END = 16, FRAMES = 19, ROWS = [{ start: 13 }, { start: 9 }], T0 = 0.8, T1 = 14.6
+  const cues = [
+    [0, '두 구멍에서 A가 두 번씩 붙었다. 첫 신호는 같은 때 켜졌다가 같은 때 꺼진다.', 'Two holes each add A twice. The first signals start and end together.'],
+    [7.6, '아래쪽의 두 번째 신호가 먼저 시작한다. 그래도 두 신호는 같은 때 꺼진다.', 'The second signal starts earlier in the lower hole, yet both end at the same time.'],
+    [15, '앞 신호가 꺼진 뒤 다음 신호가 켜질 때까지의 간격이 IPD다. 7프레임과 3프레임이다.', 'The gap from the end of one signal to the start of the next is the IPD. It is 7 frames in one and 3 in the other.'],
+    [19.6, '한 번 빛난 시간이 PW다. 이번에는 거꾸로 3프레임과 7프레임이다.', 'The time a signal lasts is the PW. Here it is the other way round, 3 frames and 7.'],
+    [23.6, '걸린 시간의 합은 10프레임으로 같아도 두 값으로 나누어 적으면 차이가 드러난다.', 'The total is 10 frames in both, but recording the two values separately shows the difference.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const h = narrow ? 186 : 172
+    ROWS.forEach(({ start }, r) => k.panel(narrow ? [6, 6 + (h + 8) * r, 338, h] : [8, 8 + (h + 8) * r, 706, h], false, (W, H) => {
+      const x = narrow ? 14 : 162, w = W - x - (narrow ? 14 : 22), u = w / FRAMES, y = narrow ? 104 : 100, fr = ((t - T0) / (T1 - T0)) * FRAMES
+      if (!narrow) {
+        const zx = 74, zy = H - 26, P = [FIRST, [start, END]], hx = zx - 3, hy = zy - 20
+        k.zmw(zx, zy, 76, 124, { side: 28, glass: 10, arrows: false, inside: () => {
+          k.tail(zx - 14, zy - 18, 78, 3); k.enzyme(zx - 8, zy - 20, 0.2)
+          for (const [a, b] of P) {
+            if (fr >= a && fr < b) k.tagged('A', hx, hy, 0.55, 1, { sway: 0.6 })
+            if (fr >= a - 1.6 && fr < a) { const q = (fr - a + 1.6) / 1.6; k.tagged('A', hx + 24 * (1 - q), hy - 70 * (1 - q), 0.55, 0.1) }
+            if (fr >= b && fr < b + 2) { const q = (fr - b) / 2; k.shown(1 - q, () => k.tagged('A', hx + 20 * q, hy - 60 * q, 0.55, 0.1, { base: false, from: 1 })) }
+          }
+        } })
+      }
+      k.text(L(`${r + 1}번 구멍`, `Hole ${r + 1}`), narrow ? 14 : x, 20, 13.5, '#2d6a6a', 'left', 700)
+      k.signal(x, y, w, narrow ? 56 : 58, [[FIRST[0] * u, FIRST[1] * u, 'A'], [start * u, END * u, 'A']], fr * u, { size: 16, seed: 200 * r })
+      const ipd = p(15, 15.8), pw = p(19.6, 20.4)
+      for (let i = 0; i < FRAMES; i++) {
+        const lit = (i >= FIRST[0] && i < FIRST[1]) || (i >= start && i < END), gap = i >= FIRST[1] && i < start, second = i >= start && i < END
+        k.round(x + i * u + 0.8, y + 8, u - 1.6, 13, 2); k.fill(i >= fr ? '#e6ecee' : gap && ipd > 0.5 ? '#b594cc' : second && pw > 0.5 ? '#2f8f78' : lit ? '#8cc5b7' : '#c3ced3')
+      }
+      const size = 14
+      k.shown(ipd, () => k.span(x + FIRST[1] * u + 1, x + start * u - 1, y + 32, L(`IPD ${start - FIRST[1]}${narrow && start < 10 ? '' : '프레임'}`, `IPD ${start - FIRST[1]}`), { size, color: '#7d559c' }))
+      k.shown(pw, () => k.span(x + start * u + 1, x + END * u - 1, y + 32, L(`PW ${END - start}${narrow && start > 10 ? '' : '프레임'}`, `PW ${END - start}`), { size, color: '#1f6a63' }))
+      const sum = p(23.6, 24.4); k.shown(sum, () => { k.mark(x + FIRST[1] * u - 1, y + 5, 10 * u + 2, 19, 1, 5) })
+      if (r) k.text(L('시간', 'Time'), W - 40, 20, 12.5, '#55706e', 'right'); if (r) k.arrow(W - 36, 20, W - 16, 20, '#55706e', 1.4)
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 392] : [722, 368]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

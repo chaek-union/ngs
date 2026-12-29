@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 C를 둘러싼 21개 위치와 판독 횟수</title>
+</head>
+<body>
+<noscript><img src="ch02-cpg-window-v2.png" alt="같은 C를 둘러싼 21개 위치와 판독 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp, seeded } = motion
+  const SEQ = 'GCCATGCATACGTTGATGCAA', MID = 10, random = seeded(5)
+  const TIME = Array.from({ length: 10 }, () => Array.from({ length: 21 }, (_, i) => 0.25 + 0.5 * random() + 0.25 * Math.exp(-Math.abs(i - MID) / 3)))
+  // 표 2-1
+  const SETS = [{ wide: 0, deep: 10, auc: 0.7, at: 1 }, { wide: 10, deep: 10, auc: 0.93, at: 7 }, { wide: 10, deep: 1, auc: 0.75, at: 13 }, { wide: 10, deep: 5, auc: 0.85, at: 17.4 }]
+  const cues = [
+    [0, 'CpG의 C에 메틸기가 붙었는지 신호의 시간으로 가려낸다. 먼저 C 한 위치만 10번 읽어 비교한다. AUC는 0.70이다.', 'Signal timing is used to tell whether the C of a CpG carries a methyl group. Reading only that C ten times gives an AUC of 0.70.'],
+    [7, 'C의 앞뒤 10개 위치씩을 더해 21개 위치를 10번 읽으면 0.93으로 올라간다.', 'Adding ten positions on each side, 21 positions read ten times raise it to 0.93.'],
+    [13, '21개 위치를 1번만 읽으면 0.75다.', 'Reading the 21 positions once gives 0.75.'],
+    [17.4, '5번 읽으면 0.85다. 반복해서 읽을수록 시간의 평균이 안정된다.', 'Five passes give 0.85. More passes steady the average time.'],
+    [22.4, 'C 하나를 10번 읽는 것보다 주변까지 21개 위치를 1번 읽는 편이 더 잘 구별했다.', 'Reading 21 positions once did better than reading the single C ten times.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 246], [6, 260, 338, 162]] : [[8, 8, 706, 238], [8, 254, 706, 140]]
+    const now = SETS.filter((s) => t >= s.at).pop() ?? SETS[0], q = clamp((t - now.at - 0.4) / 3.2), last = t >= 22.4
+    k.panel(boxes[0], false, (W, H) => {
+      const u = narrow ? 14.9 : 27, x0 = narrow ? 12.5 : 122, top = narrow ? 64 : 62, cell = narrow ? 11.5 : 11.5, gy = top + 34
+      const X = (i) => x0 + u * (i + 0.5), wide = mix(0, 10, p(7, 8.2)) + 0.5
+      // 주형과 메틸기
+      k.ribbon([[x0 - 10, top - 14], [x0 + 21 * u + 10, top - 14]], k.PART.navy, false, 5)
+      ;[...SEQ].forEach((b, i) => { const on = Math.abs(i - MID) <= wide; k.shown(on ? 1 : 0.35, () => k.tile(b, X(i), top, narrow ? 14 : 23)) })
+      k.line([[X(MID), top - 14], [X(MID), top - 30]], '#8d3f66', 2); k.disc(X(MID), top - 34, 7); k.fill('#df7fa8'); k.stroke('#8d3f66', 1.4)
+      k.text(L('메틸기', 'Methyl'), X(MID) + 14, top - 36, 13, '#9c3f6c', 'left', 700)
+      // 판독마다 위치별로 잰 시간
+      const rows = Math.min(now.deep, Math.floor(q * now.deep + 1e-6) + (q < 1 ? 1 : 0)), part = clamp((q * now.deep) % 1)
+      for (let r = 0; r < 10; r++) for (let i = 0; i < 21; i++) {
+        const used = r < rows && Math.abs(i - MID) <= (now.wide || 0) && (r < rows - 1 || q >= 1 || (i + 1) / 21 <= part), v = TIME[r][i]
+        k.round(X(i) - u / 2 + 1, gy + cell * r, u - 2, cell - 1.6, 1.8); k.fill(used ? k.rgb(k.tint([255, 236, 214], [205, 96, 60], v)) : '#e8eef0')
+      }
+      if (!narrow) { k.text(L('판독 1', 'Pass 1'), x0 - 16, gy + 5, 12.5, '#55706e', 'right'); k.text('10', x0 - 16, gy + 9.5 * cell, 12.5, '#55706e', 'right') }
+      k.shown(q > 0 && q < 1 && now.wide ? 1 : 0, () => { const r = rows - 1; k.enzyme(X(Math.min(20, part * 21)), gy + cell * r + 4, narrow ? 0.12 : 0.15) })
+      k.text(narrow ? L('색이 짙을수록 시간이 길다', 'Darker means longer') : L('칸 하나가 한 번 잰 시간이다. 짙을수록 길다', 'Each cell is one measured time. Darker is longer'), narrow ? W / 2 : x0 + 21 * u / 2, H - 13, 12.5, '#55706e')
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const dy = narrow ? 34 : 29, y0 = narrow ? 32 : 32, x = narrow ? 128 : 246, w = W - x - (narrow ? 54 : 72)
+      SETS.forEach((s, i) => {
+        const y = y0 + dy * i, on = p(s.at + 3, s.at + 4.6), cur = s === now && !last, both = last && (i === 0 || i === 2)
+        const n = s.wide * 2 + 1
+        k.text(L(`${n}개 위치 ${s.deep}번`, `${n} pos, ${s.deep} pass${s.deep > 1 ? 'es' : ''}`), x - 12, y, narrow ? 13 : 14, cur || both ? '#1d2b2d' : '#55706e', 'right', 700)
+        k.round(x, y - 8, w, 16, 3); k.fill('#e6edee')
+        k.shown(clamp(on * 20), () => { k.round(x, y - 8, w * s.auc * on, 16, 3); k.fill(i ? '#5a9f94' : '#7d93c0') })
+        k.shown(p(s.at + 4, s.at + 4.8), () => k.text(s.auc.toFixed(2), x + w + 10, y, 15, undefined, 'left', 700))
+        if (both) k.mark(x - 3, y - 11, w + 6, 22, p(22.4, 23.2), 6)
+      })
+      k.text('AUC', x + w + 10, 12, 12.5, '#55706e', 'left', 700)
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 428] : [722, 402]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

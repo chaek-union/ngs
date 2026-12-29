@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고리를 따라 반대쪽 가닥으로 넘어가는 중합효소</title>
+</head>
+<body>
+<noscript><img src="ch02-hairpins-v2.png" alt="고리를 따라 반대쪽 가닥으로 넘어가는 중합효소" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const TOP = 'CAGTGAC', PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' }, N = TOP.length, SPOT = 3
+  const cues = [
+    [0, 'DNA 조각의 양 끝을 머리핀 모양 어댑터로 이은 SMRTbell이다. 두 가닥이 끊긴 곳 없이 이어져 있다.', 'This is a SMRTbell. Hairpin adapters join both ends of the DNA, so the two strands form one unbroken circle.'],
+    [3.4, '중합효소가 아래쪽 가닥을 밀어내며 위쪽 가닥을 읽는다. 주형의 T에는 새 A를 붙인다.', 'The polymerase reads the upper strand while pushing the lower one aside. Opposite T it adds A.'],
+    [11.6, '오른쪽 고리를 돌면 방금 밀어낸 아래쪽 가닥이 주형이 된다.', 'Past the right hairpin, the strand it just displaced becomes the template.'],
+    [14.4, '이번에는 왼쪽으로 가면서 읽는다. 주형의 A에는 새 T를 붙인다.', 'Now it moves left. Opposite A it adds T.'],
+    [22.8, '한 바퀴를 돌면서 인서트의 두 가닥을 한 번씩 읽었다.', 'In one lap it has read each strand of the insert once.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { BELL } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 238] : [8, 8, 706, 306], false, (W, H) => {
+      const z = narrow ? 0.68 : 1, cy = narrow ? 104 : 136, x0 = narrow ? 58 : 122, x1 = W - x0, dx = (x1 - x0) / N, tile = narrow ? 19 : 25
+      const d = tile + 5, G = narrow ? 34 : 52, R = d + 10 * z
+      // 진행: 0~1 위쪽 가닥, 1~2 오른쪽 고리, 2~3 아래쪽 가닥, 3~3.4 왼쪽 고리
+      const u = t < 3 ? -0.12 : t < 11.4 ? mix(-0.12, 1, clamp((t - 3) / 8.4)) : t < 14 ? mix(1, 2, clamp((t - 11.4) / 2.6)) : t < 22 ? mix(2, 3, clamp((t - 14) / 8)) : mix(3, 3.35, clamp((t - 22) / 1))
+      const front = clamp(u) * (x1 - x0) + x0, wide = clamp((front - x0) / (dx * 2.2)), all = clamp(u - 1)
+      // 벌어진 정도. 중합효소 앞은 닫혀 있고 지나온 쪽은 벌어진다.
+      const half = (x) => { if (u < 0) return d; const near = clamp((front + dx * 0.55 - x) / (dx * 1.5)), s = near * near * (3 - 2 * near), ease = (q) => Math.sin(clamp(q) * Math.PI / 2), left = mix(0.42, 1, ease((x - x0) / (dx * 2.2))), right = mix(1, mix(0.42, 1, ease((x1 - x) / (dx * 2.2))), all); return d + G * wide * mix(s, 1, all) * left * right }
+      const top = (x) => cy - half(x), low = (x) => cy + half(x)
+      const loop = (s) => { const x = s < 0 ? x0 : x1, h = half(x), r = Math.max(R, h * 0.98); return (q) => { const a = mix(-1, 1, q) * Math.PI / 2; return [x + s * (4 + r * 1.06 * Math.cos(a)), cy + h * Math.sin(a)] } }
+      const right = loop(1), leftLoop = loop(-1)
+      const w = narrow ? 5 : 7
+      // 새 가닥. 주형의 안쪽에 나란히 놓인다.
+      const off = narrow ? 2 * tile - 1 : 2 * tile + 1, made = []
+      const add = (pts, hue) => pts.length > 1 && made.push([pts, hue])
+      const inX = (x, s) => (s < 0 ? top(x) + off : low(x) - off)
+      add([[x0 - R * 0.62, cy + 1], [x0 - R * 0.4, mix(cy, inX(x0, -1), 0.7)], [x0 + 2, inX(x0 + 2, -1)]], BELL.primer)
+      const s1 = clamp(u); if (s1 > 0.01) add(k.along((q) => [mix(x0, x1, q), inX(mix(x0, x1, q), -1)], 0, s1), BELL.copy1)
+      if (u > 1) { const h = half(x1) - off; add(k.along((q) => { const a = mix(-1, 1, q) * Math.PI / 2; return [x1 + (R * 0.62 + 6) * Math.cos(a), cy + h * Math.sin(a)] }, 0, clamp(u - 1)), BELL.loop) }
+      if (u > 2) add(k.along((q) => [mix(x1, x0, q), inX(mix(x1, x0, q), 1)], 0, clamp(u - 2)), BELL.copy2)
+      // 중합효소의 위치
+      let ex, ey, turn = 0
+      if (u <= 1) { ex = mix(x0, x1, u); ey = (top(Math.max(ex, x0)) + inX(Math.max(ex, x0), -1)) / 2 } else if (u <= 2) { const q = u - 1, a = mix(-1, 1, q) * Math.PI / 2; ex = x1 + R * 0.95 * Math.cos(a); ey = cy + (half(x1) - off / 2) * Math.sin(a); turn = q * Math.PI } else { ex = mix(x1, x0, Math.min(1.1, u - 2)); ey = (low(Math.max(ex, x0)) + inX(Math.max(ex, x0), 1)) / 2; turn = Math.PI }
+      const size = narrow ? 0.4 : 0.55
+      k.placed(ex, ey, 1, () => k.polymerase(0, 0, 1, 1, 'back', { size }), turn)
+      made.forEach(([pts, hue]) => k.ribbon(pts, hue, false, w * 0.85))
+      k.ribbon(k.along(leftLoop, 0, 1), BELL.loop, false, w); k.ribbon(k.along(right, 0, 1), BELL.loop, false, w)
+      k.ribbon(k.along((q) => [mix(x0, x1, q), top(mix(x0, x1, q))], 0, 1), BELL.top, false, w); k.ribbon(k.along((q) => [mix(x0, x1, q), low(mix(x0, x1, q))], 0, 1), BELL.low, false, w)
+      for (let i = 0; i < N; i++) {
+        const x = x0 + dx * (i + 0.5), b = TOP[i], o = tile / 2 + w / 2
+        k.tile(b, x, top(x) + o, tile); k.tile(PAIR[b], x, low(x) - o, tile)
+        const a = clamp((u * N - i - 0.35) * 5), e = clamp(((u - 2) * N - (N - 1 - i) - 0.35) * 5)
+        k.shown(a, () => k.tile(PAIR[b], x, top(x) + o + tile + 1, tile)); k.shown(e, () => k.tile(b, x, low(x) - o - tile - 1, tile))
+      }
+      k.placed(ex, ey, 1, () => k.polymerase(0, 0, 1, 1, 'front', { size }), turn)
+      const X = x0 + dx * (SPOT + 0.5), uT = (SPOT + 0.5) / N
+      k.mark(X - tile / 2 - 5, top(X) + w / 2 - 3, tile + 10, 2 * tile + 9, clamp((u - uT) * 14) * (1 - p(11, 11.6)))
+      k.mark(X - tile / 2 - 5, low(X) - w / 2 - 2 * tile - 6, tile + 10, 2 * tile + 9, clamp((u - 2 - (1 - uT)) * 14) * (1 - p(22.4, 23)))
+      k.text(L('어댑터', 'Adapter'), narrow ? 34 : 62, cy + (narrow ? 78 : 112), 13.5, '#4f6076', 'center', 700); k.text(L('어댑터', 'Adapter'), W - (narrow ? 34 : 62), cy + (narrow ? 78 : 112), 13.5, '#4f6076', 'center', 700)
+      k.shown(1 - p(3, 3.6), () => k.text(L('인서트', 'Insert'), W / 2, cy - d - 22, 14, '#7a5a2c', 'center', 700))
+      const py = H - 20
+      k.shown(p(11, 11.6), () => k.text(L('위쪽 가닥을 1번 읽음', 'Upper strand read once'), narrow ? 12 : W / 2 - 100, py, 14, '#3a5aa6', narrow ? 'left' : 'center', 700))
+      k.shown(p(22, 22.6), () => k.text(L('아래쪽 가닥을 1번 읽음', 'Lower strand read once'), narrow ? W - 12 : W / 2 + 100, py, 14, '#b0531f', narrow ? 'right' : 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 250] : [722, 322]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

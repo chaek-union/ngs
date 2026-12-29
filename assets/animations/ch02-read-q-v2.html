@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>read의 길이와 품질 점수로 구한 예상 오류 수</title>
+</head>
+<body>
+<noscript><img src="ch02-read-q-v2.png" alt="read의 길이와 품질 점수로 구한 예상 오류 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, 'Q30은 염기 하나를 잘못 읽을 확률이 0.001이라는 뜻이다. 1 kb를 읽으면 평균 1곳을 틀릴 것으로 예상한다.', 'Q30 means a 0.001 chance of misreading a base. Over 1 kb, expect one error on average.'],
+    [7, '같은 Q30으로 10 kb를 읽으면 길이만큼 늘어 평균 10곳을 틀린다.', 'At the same Q30, a 10 kb read is ten times longer and averages ten errors.'],
+    [16, 'Q40에서는 오류 확률이 0.0001이다. 10 kb를 읽어도 평균 1곳만 틀린다.', 'At Q40 the chance falls to 0.0001. Even 10 kb averages just one error.'],
+    [24, '실제 오류 수는 read마다 이 평균보다 많거나 적을 수 있다.', 'Any single read may hold more or fewer errors than this average.'],
+  ]
+  const TEN = [0.045, 0.16, 0.22, 0.35, 0.41, 0.52, 0.63, 0.74, 0.81, 0.95]
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { PART, BELL } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const rows = [[1, 30, [0.55], 0.6, 2.6], [10, 30, TEN, 7.2, 13.6], [10, 40, [0.63], 16.2, 21.6]]
+    rows.forEach(([kb, q, spots, a, b], r) => {
+      const h = narrow ? 116 : 104
+      k.panel([narrow ? 6 : 8, (narrow ? 6 : 8) + r * (h + 8), narrow ? 338 : 706, h], false, (W, H) => {
+        const x0 = narrow ? 22 : 30, full = W - 2 * x0, w = (full * kb) / 10, cy = H / 2 + (narrow ? 8 : 10), f = clamp((t - a) / (b - a)), on = r ? 0.35 + 0.65 * p(a - 0.6, a) : 1
+        k.shown(on, () => {
+          k.text(`${kb} kb`, x0 - 4, 20, 16, '#2d6a6a', 'left', 700); k.pill(`Q${q}`, x0 + (kb === 10 ? 72 : 62), 20, q === 40 ? PART.site2 : PART.site1, { size: 13.5 })
+          k.text(L(`오류 확률 ${q === 30 ? '0.001' : '0.0001'}`, `Error rate ${q === 30 ? '0.001' : '0.0001'}`), W - x0 + 4, 20, 13.5, '#55706e', 'right', 700)
+          if (kb === 1) k.dash([[x0 + w + (narrow ? 8 : 150), cy], [x0 + full, cy]], '#cfdcde', 2, [3, 6])
+          if (w * f > 3) k.helix([[x0, x0 + w * f, PART.insert, PART.insertc]], cy, { amp: 10, turn: narrow ? 30 : 32, w: 4.4 })
+          if (f > 0 && f < 1) { k.disc(x0 + w * f, cy, 15); k.fill('#ffcd4866') }
+          let n = 0
+          for (const s of spots) if (f >= s) { n++; const x = x0 + w * s, g = clamp((f - s) * (b - a) * 3); k.shown(g, () => { k.disc(x, cy, 8.5); k.fill('#fff'); k.stroke('#c2453a', 2.4); for (const d of [-1, 1]) k.line([[x - 3.6 * d, cy - 3.6], [x + 3.6 * d, cy + 3.6]], '#c2453a', 2.2) }) }
+          k.shown(p(b, b + 0.6), () => k.text(L(`예상 오류 ${n}곳`, `${n} error${n > 1 ? 's' : ''} expected`), kb === 1 && !narrow ? x0 + w + 90 : W / 2 + (kb === 1 ? 40 : 0), kb === 1 && !narrow ? cy : H - 15, 15.5, '#a32d30', 'center', 700))
+        })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 376] : [722, 344]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

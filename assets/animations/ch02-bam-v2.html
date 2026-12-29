@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>합의 서열 하나에 붙은 구멍 번호, 패스 수, 예상 정확도</title>
+</head>
+<body>
+<noscript><img src="ch02-bam-v2.png" alt="합의 서열 하나에 붙은 구멍 번호, 패스 수, 예상 정확도" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'zm:i:317은 이 분자를 317번 구멍에서 읽었다는 뜻이다.', 'zm:i:317 says the molecule was read in well number 317.'],
+    [5, '인서트를 끝까지 5번 읽었다. 한 번은 가운데가 초안과 잘 맞지 않아 그 부분만 계산에서 뺐다.', 'The insert was read end to end five times. In one pass the middle fit the draft poorly, so that part was left out.'],
+    [12, '구간마다 쓴 횟수는 5번, 4번, 5번이다. 가장 자주 나온 5를 np에 적는다.', 'The three stretches used five, four and five passes. The most frequent count, 5, goes into np.'],
+    [18, 'rq가 0.999이면 염기 하나를 잘못 읽었을 확률은 0.001로 추정한다. 10,000 bp에서는 평균 10곳이다.', 'With rq at 0.999, the estimated chance of a wrong base is 0.001. Over 10,000 bp that averages ten errors.'],
+    [24, '어느 염기가 틀렸는지는 이 값만으로 알 수 없다.', 'The value does not say which bases are wrong.'],
+  ]
+  const random = seeded(5), SPOT = Array.from({ length: 12 }, () => Array.from({ length: 10 }, () => 0.02 + 0.96 * random()))
+  function paint(c, t, view) {
+    const k = ch02Parts(c, t, view), { BELL, PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 118], [6, 132, 338, 218], [6, 358, 338, 58]] : [[8, 8, 196, 250], [212, 8, 502, 250], [8, 266, 706, 58]]
+    // 구멍이 줄지어 있는 칩
+    k.panel(boxes[0], true, (W, H) => {
+      const dx = 26, dy = 24, X = W / 2, Y = narrow ? 66 : 128
+      for (let r = -7; r <= 7; r++) for (let q = -9; q <= 9; q++) {
+        const x = X + dx * (q + (r & 1) / 2), y = Y + dy * r
+        if (x < -10 || x > W + 10 || y < -10 || y > H + 10 || (narrow ? y < 34 : y < 40)) continue
+        const me = !q && !r; k.disc(x, y, 8); const g = c.createRadialGradient(x, y, 1, x, y, 8); g.addColorStop(0, me ? '#d6f4ff' : '#0a1418'); g.addColorStop(1, me ? '#4fb2dc' : '#1b2d35'); k.fill(g); k.stroke(me ? '#ffcd48' : '#6d828c', me ? 2.6 : 1.4)
+      }
+      k.halo(X, Y, 24, [120, 200, 236], 0.4 + 0.15 * Math.sin(3 * t))
+      k.text(L('317번 구멍', 'Well 317'), W / 2, narrow ? 18 : 22, 14.5, '#eaf4f6', 'center', 700)
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const x0 = narrow ? 30 : 52, x1 = W - (narrow ? 14 : 26), w = x1 - x0, cut = [x0, x0 + 0.36 * w, x0 + 0.64 * w, x1], y0 = 22, dy = narrow ? 18 : 22
+      for (let i = 0; i < 5; i++) {
+        const y = y0 + dy * i, d = i % 2 ? -1 : 1, q = p(0.8 + 1 * i, 1.7 + 1 * i), hue = i % 2 ? BELL.copy2 : BELL.copy1, off = i === 2 ? p(7.5, 8.5) : 0
+        k.text(i + 1, x0 - 18, y, 13.5, '#55706e', 'center', 700)
+        if (q < 0.02) continue
+        const a = d > 0 ? x0 : x1, b = a + d * w * q
+        if (off) { k.ribbon([[cut[0], y], [cut[1] - 4, y]], hue, false, 5.4); k.ribbon([[cut[2] + 4, y], [cut[3] - 7, y]], hue, false, 5.4); k.shown(1 - 0.75 * off, () => k.ribbon([[cut[1] + 4, y], [cut[2] - 4, y]], hue, false, 5.4)); k.shown(off, () => k.dash([[cut[1] + 4, y], [cut[2] - 4, y]], '#a32d30', 2, [4, 4])) } else if (Math.abs(b - a) > 8) k.ribbon([[a, y], [b - d * 7, y]], hue, false, 5.4)
+        if (Math.abs(b - a) > 8) k.head(b - d * 3, y, d, hue, 6)
+      }
+      const yc = y0 + dy * 5 + (narrow ? 32 : 34), draw = p(9.4, 11.4)
+      const n = p(12, 12.8)
+      for (const [i, m] of [5, 4, 5].entries()) k.shown(n, () => { if (i) k.dash([[cut[i], y0 - 8], [cut[i], yc - 26]], '#7c9396', 1.4, [4, 4]); k.text(L(`${m}번`, `${m}×`), (cut[i] + cut[i + 1]) / 2, yc - 24, 15, m === 5 ? '#1f6a63' : '#8a5a00', 'center', 700) })
+      if (draw > 0.02) { k.helix([[x0, mix(x0, x1, draw), PART.site2, k.tint(PART.site2, k.WHITE, 0.4)]], yc + 6, { amp: 9, turn: 28, w: 4 }) }
+      // 예상 오류 10곳. 위치를 모르므로 자리를 계속 바꾼다.
+      const e = p(20, 21), slot = t < 24 ? 0 : Math.min(11, Math.floor((t - 24) / 0.4) + 1)
+      k.shown(e, () => { for (const s of SPOT[slot]) { const x = mix(x0, x1, s); k.disc(x, yc + 6, 7); k.fill('#fff'); k.stroke('#c2453a', 2); k.text('?', x, yc + 6, 11.5, '#a32d30', 'center', 700) } })
+      k.shown(draw, () => k.text(L('합의 서열 10,000 bp', 'Consensus, 10,000 bp'), x0, yc + 34, 13.5, '#1f6a63', 'left', 700))
+      k.shown(e, () => k.text(L('예상 오류 10곳', '10 errors expected'), x1, yc + 34, 13.5, '#a32d30', 'right', 700))
+    })
+    k.panel(boxes[2], false, (W, H) => {
+      const parts = [['zm:i:317', 0, 5], ['np:i:5', 13.4, 18], ['rq:f:0.999', 18, 99]], xs = narrow ? [62, 168, 272] : [150, 353, 556], ws = narrow ? [96, 78, 108] : [128, 100, 140]
+      parts.forEach(([s, a, b], i) => { k.round(xs[i] - ws[i] / 2, H / 2 - 17, ws[i], 34, 7); k.fill('#e6eef0'); k.mark(xs[i] - ws[i] / 2, H / 2 - 17, ws[i], 34, p(a, a + 0.5) * (1 - p(b, b + 0.4)), 7); k.shown(0.3 + 0.7 * (i ? p(a, a + 0.6) : 1), () => k.text(s, xs[i], H / 2, narrow ? 15.5 : 18, '#26383a', 'center', 700)) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 422] : [722, 332]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
