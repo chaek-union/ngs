@@ -20,9 +20,9 @@
 
 [10x Chromium의 Next GEM Single Cell 3′ v3.1](https://cdn.10xgenomics.com/image/upload/v1722285481/support-documents/CG000315_ChromiumNextGEMSingleCell3__GeneExpression_v3.1_DualIndex__RevF.pdf#page=15)에서는 기름에 둘러싸인 작은 물방울인 액적(droplet)이 웰의 구실을 한다. 액적 안에서 젤 비드가 녹으면 바코드가 든 프라이머들이 풀려난다. 만일 이때 두 액적을 터뜨려 섞으면 첫 번째 세포의 mRNA가 두 번째 액적에서 나온 ‘나’ 프라이머를 만날 수도 있다. 그래서 각 액적 안에서 역전사가 일어난다. 액적을 깨고 내용물을 모을 때는 이미 X를 복사한 DNA와 세포 바코드가 한 가닥으로 이어져 있다.
 
-<iframe src="../assets/animations/ch07-bd-chromium.html" title="비드를 모은 뒤 역전사하는 BD Rhapsody와 액적 안에서 역전사하는 10x Chromium" loading="lazy" style="display:block;width:100%;height:469px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-bd-chromium-v2.html" title="비드를 모은 뒤 역전사하는 BD Rhapsody와 액적 안에서 역전사하는 10x Chromium" loading="lazy" style="display:block;width:100%;height:528px;margin:1.5em 0 1em;border:0">
 
-![비드를 모은 뒤 역전사하는 BD Rhapsody와 액적 안에서 역전사하는 10x Chromium](../assets/animations/ch07-bd-chromium.png)
+![비드를 모은 뒤 역전사하는 BD Rhapsody와 액적 안에서 역전사하는 10x Chromium](../assets/animations/ch07-bd-chromium-v2.png)
 
 </iframe>
 
@@ -44,9 +44,9 @@
 
 **그림 18-2. 웰의 수와 세포 수.** 웰 100개 중 20개에 세포가 있다. 그중 2개 웰에는 세포가 2개씩 있어 전체 세포 22개 중 4개가 이 웰에 들어 있다.
 
-<iframe src="../assets/animations/ch07-rhapsody.html" title="웰을 셀 때와 세포를 셀 때 달라지는 동시 포획률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-rhapsody-v2.html" title="웰을 셀 때와 세포를 셀 때 달라지는 동시 포획률" loading="lazy" style="display:block;width:100%;height:472px;margin:1.5em 0 1em;border:0">
 
-![웰을 셀 때와 세포를 셀 때 달라지는 동시 포획률](../assets/animations/ch07-rhapsody.png)
+![웰을 셀 때와 세포를 셀 때 달라지는 동시 포획률](../assets/animations/ch07-rhapsody-v2.png)
 
 </iframe>
 
@@ -89,9 +89,9 @@
 
 **그림18-2**에서 세포가 든 웰 20곳에 비드가 1개씩 들어갔다고 해 보자. 비드를 꺼낸 뒤 같은 위치를 다시 찍었더니 1곳에만 비드가 남아 있었다. 어느 웰에 남았든 회수한 비드는 19개다. 그 비드들이 나온 웰에 있던 세포 수도 같을까? 비드가 남은 위치에 세포가 혼자 있었다면 나머지 웰에는 세포가 21개 있었다. 그 위치에 세포가 2개였다면 나머지 웰의 세포는 20개뿐이다. 비드를 꺼낸 뒤 찍은 사진에는 처음에 몇 개의 세포가 있었는지 보이지 않는다. 두 경우를 구별하려면 비드가 남아 있는 위치를 찾아 세포가 보이던 시점의 사진과 겹쳐 보아야 한다.
 
-<iframe src="../assets/animations/ch07-well-retrieval.html" title="비드 19개를 회수한 웰에 처음 들어 있던 세포 수" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-well-retrieval-v2.html" title="비드 19개를 회수한 웰에 처음 들어 있던 세포 수" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![비드 19개를 회수한 웰에 처음 들어 있던 세포 수](../assets/animations/ch07-well-retrieval.png)
+![비드 19개를 회수한 웰에 처음 들어 있던 세포 수](../assets/animations/ch07-well-retrieval-v2.png)
 
 </iframe>
 
@@ -109,11 +109,11 @@
 
 3가닥을 비드에서 떼어 1가닥씩 독립적으로 고를 수 있다고 가정해 보자. 각 가닥을 고를 확률은 여전히 1/2이다. 이번에는 3가닥을 모두 놓칠 확률이 1/2 × 1/2 × 1/2로 1/8이다. 비드를 고를 때와 가닥을 고를 때 모두 미리 짚어 둔 1가닥이 뽑힐 확률은 같다. 비드째 고르면 3가닥이 한꺼번에 빠질 확률이 1/8에서 1/2로 4배가 된다.
 
-<iframe src="../assets/animations/ch07-bead-sampling.html" title="비드째 고를 때와 1가닥씩 고를 때 3가닥을 모두 놓칠 확률" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-bead-sampling-v2.html" title="비드째 고를 때와 1가닥씩 고를 때 3가닥을 모두 놓칠 확률" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![비드째 고를 때와 1가닥씩 고를 때 3가닥을 모두 놓칠 확률](../assets/animations/ch07-bead-sampling.png)
+![비드째 고를 때와 1가닥씩 고를 때 3가닥을 모두 놓칠 확률](../assets/animations/ch07-bead-sampling-v2.png)
 
 </iframe>
 
@@ -158,9 +158,9 @@ X에서 온 2가닥에 X₁과 X₂라는 이름을 붙였다. 마지막 화면�
 
 첫 반응에서 우연히 다른 유전자의 조각도 함께 늘어났다고 해 보자. 두 번째 반응에는 처음 증폭한 X 구간 안쪽에 붙는 프라이머를 쓴다. 잘못 따라온 조각에 첫 프라이머가 붙을 위치가 있었어도 안쪽의 두 번째 결합 부위까지 있어야 다시 증폭된다. 이처럼 첫 산물의 안쪽에서 표적을 한 번 더 고르는 방법을 중첩 PCR(nested PCR)이라고 한다. 전사체 전체 분석(whole transcriptome analysis, WTA)에서는 무작위 서열을 가진 여러 종류의 프라이머를 비드에 붙은 cDNA에 결합시킨다([BD Rhapsody 전사체 분석 설명서](https://www.bdbiosciences.com/content/dam/bdb/marketing-documents/resources-pdf-folder/protocol-rhapsody-wta-sample-tag.pdf#page=13)). Y에 맞는 프라이머를 따로 설계하지 않아도 그중 하나가 Y에 붙어 복사를 시작할 수 있다. 반면 표적 분석에서 X만 고르도록 프라이머를 준비했다면 Y의 cDNA가 비드에 아무리 많아도 Y의 양을 측정할 수 없다.
 
-<iframe src="../assets/animations/ch07-primer-choice.html" title="표적 분석과 전사체 전체 분석에서 프라이머가 붙는 위치" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-primer-choice-v2.html" title="표적 분석과 전사체 전체 분석에서 프라이머가 붙는 위치" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![표적 분석과 전사체 전체 분석에서 프라이머가 붙는 위치](../assets/animations/ch07-primer-choice.png)
+![표적 분석과 전사체 전체 분석에서 프라이머가 붙는 위치](../assets/animations/ch07-primer-choice-v2.png)
 
 </iframe>
 
@@ -211,9 +211,9 @@ ACGTACGT    1
 
 1염기만 다른 두 UMI 중 덜 읽힌 쪽의 횟수를 x, 더 많이 읽힌 쪽의 횟수를 y라고 해 보자. BD Rhapsody 분석 프로그램 4.0의 RSEC는 y가 2x − 1보다 크면 적게 읽힌 쪽을 많이 읽힌 쪽에 합친다([BD Rhapsody 오류 보정 문서](https://bd-rhapsody-bioinfo-docs.genomics.bd.com/steps/steps_error_correction.html)). 여기서는 x가 1이므로 2x − 1도 1이다. 16은 1보다 크다. 마지막이 T인 1쌍을 A인 16쌍에 합친다. 3번 읽힌 `TTGGAACC`는 둘 중 어느 서열과도 여러 염기가 다르므로 따로 둔다. **표18-3**에서 고른 20쌍에는 Read 1이 20개, Read 2가 20개 있다. Read 2로 유전자 X를 확인했으니 이제 UMI가 들어 있는 Read 1만 하나씩 세어 보자.
 
-<iframe src="../assets/animations/ch07-label-error.html" title="UMI의 1염기 차이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-label-error-v2.html" title="UMI의 1염기 차이" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![UMI의 1염기 차이](../assets/animations/ch07-label-error.png)
+![UMI의 1염기 차이](../assets/animations/ch07-label-error-v2.png)
 
 </iframe>
 
@@ -278,9 +278,9 @@ BD의 기본 판정 방법으로 mRNA를 분석할 때는 같은 바코드에 �
 
 **그림18-2**에서 세포가 나란히 있던 두 웰로 돌아가 보자. 첫 웰에 든 세포 2개는 모두 X를 많이 발현하지만 1개는 시료 가에서, 다른 1개는 시료 나에서 왔다고 해 보자. 둘째 웰에는 X를 많이 발현하는 세포와 Y를 많이 발현하는 세포가 1개씩 들어 있다. 둘 다 시료 가에서 왔다. 두 시료를 섞기 전에 시료별로 서로 다른 DNA 표지를 세포 표면에 붙여 두었다면 어느 쌍을 알아볼 수 있을까? 시료 표지(sample tag)는 비드에서 받는 세포 바코드와 붙는 시점이 다르다. 시료 가에 든 세포들은 여러 웰에 흩어져도 가의 표지를 가지고 있다. 반면 가와 나에서 온 세포가 같은 웰에 모이면 양쪽 시료 표지가 한 비드에 붙을 수 있다. 시료 표지를 읽은 결과를 발현 행렬과 대조할 때는 양쪽에서 같은 `Cell_Index`를 찾는다([BD Rhapsody 시료 표지 출력 문서](https://bd-rhapsody-bioinfo-docs.genomics.bd.com/outputs/outputs_sample_tag_calls.html)). 그 번호에 가와 나의 표지가 함께 있으면 첫 웰처럼 시료가 섞인 경우를 의심할 수 있다.
 
-<iframe src="../assets/animations/ch07-sample-tags.html" title="시료 표지와 발현량으로 구별한 doublet" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-sample-tags-v2.html" title="시료 표지와 발현량으로 구별한 doublet" loading="lazy" style="display:block;width:100%;height:503px;margin:1.5em 0 1em;border:0">
 
-![시료 표지와 발현량으로 구별한 doublet](../assets/animations/ch07-sample-tags.png)
+![시료 표지와 발현량으로 구별한 doublet](../assets/animations/ch07-sample-tags-v2.png)
 
 </iframe>
 
@@ -332,9 +332,9 @@ BD의 시료 판정 방법에서는 우선 1종류의 표지가 전체 시료 �
 
 유전형으로는 분명히 두 사람의 세포가 섞여 있는데 발현량으로는 놓치는 쌍이 있었다. 그중에는 주변에 한 세포에서 온 것으로 보이는 바코드가 많은 경우가 있었다. 유전형은 서로 달라도 같은 종류의 세포라면 유전자별 발현 비율은 비슷할 수 있다. 각 바코드 주변에 유전형으로 확인한 doublet이 얼마나 모여 있는지 조사해 발현이 비슷한 두 세포가 만났을 것으로 추정한 경우를 평가에서 제외하자 민감도는 93%로 올라갔다([McGinnis et al. 2019](https://doi.org/10.1016/j.cels.2019.03.003), 그림 1F와 보충 그림 S2).
 
-<iframe src="../assets/animations/ch07-sensitivity.html" title="평가 대상에 따른 doublet 검출 민감도" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch07-sensitivity-v2.html" title="평가 대상에 따른 doublet 검출 민감도" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
-![평가 대상에 따른 doublet 검출 민감도](../assets/animations/ch07-sensitivity.png)
+![평가 대상에 따른 doublet 검출 민감도](../assets/animations/ch07-sensitivity-v2.png)
 
 </iframe>
 

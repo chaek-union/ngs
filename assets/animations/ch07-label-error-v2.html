@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 염기만 다른 UMI의 보정</title>
+</head>
+<body>
+<noscript><img src="ch07-label-error-v2.png" alt="한 염기만 다른 UMI의 보정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const U = ['ACGTACGA', 'TTGGAACC', 'ACGTACGT'], CN = [16, 3, 1], COL = ['P', 'R', 'Q']
+  const cues = [
+    [0, '한 비드에서 유전자 X의 read 20개를 얻었다고 하자. 막대 1개가 Read 1 하나이고 UMI가 같은 것끼리 모은다.', 'Say one bead gave 20 reads of gene X. Each bar is one Read 1, and reads with the same UMI are gathered.'],
+    [8, 'UMI는 3가지이고 16번, 3번, 1번 읽혔다. 그대로 세면 3분자다.', 'There are three UMIs, read 16, 3 and 1 times. Counted as they are, that is three molecules.'],
+    [13, '16번 읽힌 UMI와 1번 읽힌 UMI는 마지막 염기만 A와 T로 다르다. 3번 읽힌 UMI는 여러 염기가 다르다.', 'The UMI read 16 times and the one read once differ only in the last base, A or T. The one read 3 times differs at many bases.'],
+    [19, '16은 2 × 1 − 1보다 크므로 1번 읽힌 쪽을 16번 읽힌 쪽에 합친다. 막대는 그대로 20개이고 분자는 2개다.', '16 is greater than 2 × 1 − 1, so the one read once is merged into the one read 16 times. There are still 20 bars but two molecules.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 390] : [8, 8, 706, 340], false, (W, H) => {
+      const s = narrow ? 19 : 23, d = s + 2, x0 = narrow ? 12 : 20, y0 = narrow ? 34 : 52, st = narrow ? 108 : 88, bx = narrow ? 12 : 244, bw = narrow ? 13 : 17, bg = narrow ? 17 : 22.4, bh = narrow ? 26 : 34, mg = p(20.6, 23), r0 = seeded(5), ORD = Array.from({ length: 20 }, (_, i) => i).sort(() => r0() - 0.5)
+      U.forEach((u, i) => { const y = y0 + i * st, g = p(0.6 + i * 1.2, 2.2 + i * 1.2), fade = i === 2 ? 1 - 0.62 * mg : 1; k.shown(g * fade, () => { k.round(x0 - 5, y - s / 2 - 5, 8 * d + 8, s + 10, 6); k.fill(rgb(tint(k.UM[COL[i]], WHITE, 0.72))); [...u].forEach((b, j) => k.nt(b, x0 + (j + 0.5) * d, y, s)) }) })
+      // read 막대
+      let n = 0; CN.forEach((q, i) => { for (let j = 0; j < q; j++) { const o = ORD[n++], a = 0.1 + o * 0.28, g = p(a, a + 1.5), y = y0 + i * st + (narrow ? 42 : 0), X = bx + j * bg, m = i === 2 ? mg : 0, x1 = bx + 16 * bg, y1 = y0 + (narrow ? 42 : 0), x = mix(mix(W * 0.45 + (o % 7) * 18, X, g), x1, m), yy = mix(mix(H + 20, y, g), y1, m) - Math.sin(m * Math.PI) * 14, hue = k.UM[COL[i]]; if (g <= 0) continue; k.round(x, yy - bh / 2, bw, bh, 3); k.fill(rgb(tint(hue, WHITE, 0.1))); k.stroke(rgb(tint(hue, INK, 0.4)), 1.2) } })
+      CN.forEach((q, i) => { const y = y0 + i * st + (narrow ? 0 : 0); k.shown(p(8.2 + i * 0.6, 9.2 + i * 0.6), () => { const v = mg > 0.8 ? [17, 3, 0][i] : q; k.text(L(`${v}번`, `${v}`), W - (narrow ? 14 : 20), y, 18, v ? '#26383a' : '#96a3a8', 'right', 800) }) })
+      const f = clamp(p(13.4, 14.6) - p(23.4, 24.2)); if (f > 0) [0, 2].forEach((i) => k.mark(x0 + 7 * d + 0, y0 + i * st - s / 2 - 3, d, s + 6, f, 5))
+      const yb = y0 + 2 * st + (narrow ? 84 : 58); k.shown(p(10.4, 11.6), () => { k.shown(1 - p(23, 23.6), () => k.text(L('분자 3개', '3 molecules'), narrow ? 14 : 20, yb, 17, '#33484f', 'left', 800)) }); k.shown(p(23.6, 24.6), () => k.text(L('분자 3개 → 2개', 'Molecules 3 → 2'), narrow ? 14 : 20, yb, 17, '#a34b1d', 'left', 800)); k.shown(p(19.4, 20.4), () => k.text('16 > 2 × 1 − 1', W - (narrow ? 14 : 20), yb, 17, '#1f6f62', 'right', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 402] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

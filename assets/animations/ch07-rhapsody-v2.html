@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웰을 셀 때와 세포를 셀 때 달라지는 비율</title>
+</head>
+<body>
+<noscript><img src="ch07-rhapsody-v2.png" alt="웰을 셀 때와 세포를 셀 때 달라지는 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const ONE = [4, 7, 12, 18, 20, 26, 31, 45, 46, 53, 59, 61, 68, 72, 79, 82, 87, 95], TWO = [23, 65], ALL = [...ONE, ...TWO].sort((a, b) => a - b)
+  const cues = [
+    [0, '마이크로웰 100개에 세포가 내려앉는다. 18개에는 1개씩, 2개에는 2개씩 들어가고 80개는 비어 있다.', 'Cells settle into 100 microwells. 18 wells take one each, 2 take two each and 80 stay empty.'],
+    [7, '세포가 2개 든 웰은 전체 웰 100개 중 2개, 2%다.', 'Wells with two cells are 2 of all 100 wells, or 2%.'],
+    [12, '빈 웰을 빼면 세포가 든 웰은 20개다. 그중 2개는 10%다.', 'Without the empty wells, 20 wells hold cells. 2 of them make 10%.'],
+    [18, '세포를 세면 전체 22개 중 4개가 다른 세포와 함께 있다. 세포 1개를 골랐을 때 이웃이 있을 확률은 약 18%다.', 'Counting cells, 4 of 22 share a well. A cell picked at random has a neighbor with a chance of about 18%.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 466] : [8, 8, 706, 382], false, (W, H) => {
+      const u = narrow ? 31.6 : 35.4, x0 = narrow ? 11 : 16, y0 = narrow ? 10 : 14, r = u * 0.44, hide = p(12.4, 13.6), cellv = p(18.4, 19.6), XY = (i) => [x0 + (i % 10 + 0.5) * u, y0 + (Math.floor(i / 10) + 0.5) * u]
+      for (let i = 0; i < 100; i++) { const [x, y] = XY(i), n = ONE.includes(i) ? 1 : TWO.includes(i) ? 2 : 0; k.shown(n ? 1 : 1 - 0.72 * hide, () => { c.beginPath(); for (let j = 0; j < 6; j++) { const a = (j * Math.PI) / 3 + Math.PI / 6; c[j ? 'lineTo' : 'moveTo'](x + r * 1.06 * Math.cos(a), y + r * 1.06 * Math.sin(a)) } c.closePath(); const g = c.createRadialGradient(x - 2, y - 3, 2, x, y, r * 1.1); g.addColorStop(0, '#dcebf1'); g.addColorStop(1, '#b7ced9'); c.fillStyle = g; c.fill(); c.strokeStyle = '#7e9dac'; c.lineWidth = 1.2; c.stroke() })
+        for (let m = 0; m < n; m++) { const e = p(0.1 + (i * 0.037) + m * 0.8, 1.9 + i * 0.037 + m * 0.8), dx = n > 1 ? (m ? 1 : -1) * r * 0.42 : 0, dy = n > 1 ? (m ? 1 : -1) * r * 0.16 : 0; if (e > 0) k.blood(x + dx + (1 - e) * 12 * Math.sin(i), mix(y - 60 - (i % 4) * 14, y + dy, e), r * (n > 1 ? 0.5 : 0.56), { seed: i + m, alpha: clamp(e * 3), hue: n > 1 ? [232, 138, 84] : k.KIND.plain }) } }
+      const ring = p(7.4, 8.6) * (1 - cellv); TWO.forEach((i) => { const [x, y] = XY(i); if (ring > 0) k.mark(x - r - 3, y - r - 3, 2 * r + 6, 2 * r + 6, ring, 7); if (cellv > 0) [-1, 1].forEach((d) => { k.disc(x + d * r * 0.42, y + d * r * 0.16, r * 0.52); k.stroke(`rgba(255,205,72,${cellv})`, 3) }) })
+      const T = [[L('전체 웰', 'All wells'), 2, 100, '2%', 7.4], [L('세포가 든 웰', 'Wells with cells'), 2, 20, '10%', 13], [L('전체 세포', 'All cells'), 4, 22, '≈ 18%', 19]], tx = narrow ? 14 : 396, ty = narrow ? 350 : 62, st = narrow ? 38 : 110, bw = narrow ? 0 : 286
+      T.forEach(([w, a, b, pc, at], i) => k.shown(p(at, at + 1.2), () => { const y = ty + i * st, col = ['#5d7177', '#1f6f62', '#a34b1d'][i]; if (narrow) { k.text(w, tx, y, 15, '#33484f', 'left', 800); k.text(`${a} / ${b}`, 228, y, 16.5, col, 'right', 800); k.text(pc, W - 14, y, 18, col, 'right', 800) } else { k.text(w, tx, y, 16, '#33484f', 'left', 800); k.text(`${a} / ${b}`, tx + 196, y, 17, col, 'right', 800); k.text(pc, tx + bw, y, 21, col, 'right', 800); const f = p(at + 0.6, at + 2.2); if (i === 2) for (let n = 0; n < 22; n++) { if (n / 22 > f) continue; k.disc(tx + 6 + n * 13, y + 32, 5.4); k.fill(n < 4 ? '#e88a54' : '#a9cfc6'); k.stroke(n < 4 ? '#96431c' : '#5d8f85', 1.1) } else for (let n = 0; n < b; n++) { if (n / b > f) continue; const z = b > 50 ? 2.86 : 14.3; k.round(tx + n * z, y + 24, z - (b > 50 ? 0.7 : 2), 16, b > 50 ? 0 : 3); k.fill(n < a ? '#e88a54' : i ? '#c4d6dc' : n < 20 ? '#c4d6dc' : '#e6edef') } } }))
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 478] : [722, 398]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

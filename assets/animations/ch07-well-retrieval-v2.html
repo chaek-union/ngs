@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>남은 비드의 위치와 회수한 세포 수</title>
+</head>
+<body>
+<noscript><img src="ch07-well-retrieval-v2.png" alt="남은 비드의 위치와 회수한 세포 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const TWO = [8, 17], LEFT = [13, 17]
+  const cues = [
+    [0, '세포가 든 웰 20개에 비드가 1개씩 들어갔다고 하자. 두 웰에는 세포가 2개씩 있어 세포는 모두 22개다.', 'Say 20 wells with cells got one bead each. Two wells hold two cells each, so there are 22 cells in all.'],
+    [6, '세포가 터지고 RNA가 비드에 붙는다. 이제 웰을 다시 찍어도 처음에 세포가 몇 개였는지 보이지 않는다.', 'The cells burst and their RNA binds the beads. A new picture no longer shows how many cells there were.'],
+    [12, '비드를 튜브로 꺼낸다. I과 II에서 모두 19개를 꺼냈고 노란 테두리의 웰에 1개가 남았다.', 'The beads are taken out into a tube. In both I and II, 19 come out and one stays in the well framed in yellow.'],
+    [19, '처음 사진을 겹쳐 보면 비드가 남은 웰에 있던 세포는 I에서 1개, II에서 2개다. 꺼낸 비드가 있던 웰의 세포는 21개와 20개다.', 'Laying the first picture on top shows one cell in that well in I and two in II. The wells of the retrieved beads held 21 and 20 cells.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * 236, 338, 230] : [8 + m * 356, 8, 350, 344], false, (W, H) => {
+      const u = N ? 41 : 48, x0 = N ? 12 : 14, y0 = N ? 34 : 46, r = u * 0.42, XY = (i) => [x0 + (i % 5 + 0.5) * u, y0 + (Math.floor(i / 5) + 0.5) * u], burst = p(6.4, 8.8), back = p(19.4, 21.4), tx = N ? 242 : 272, ty = N ? 78 : 122, tw = N ? 80 : 66, th = N ? 112 : 128
+      k.text(m ? 'II' : 'I', 16, N ? 18 : 24, 17, '#6d4c91', 'left', 800); k.shown(p(11, 12), () => k.cup(tx, ty, tw, th, { level: 0.86 }))
+      let out = 0; const over = []
+      for (let i = 0; i < 20; i++) { const [x, y] = XY(i), n = TWO.includes(i) ? 2 : 1, stay = i === LEFT[m]; k.disc(x, y, r); const g = c.createRadialGradient(x - 3, y - 4, 2, x, y, r); g.addColorStop(0, '#dcebf1'); g.addColorStop(1, '#b7ced9'); k.fill(g); k.stroke('#7e9dac', 1.3)
+        const e = p(0.05 + i * 0.05, 1.4 + i * 0.05); for (let j = 0; j < n; j++) { const cx = x - r * 0.3 + (n > 1 ? (j ? 0.5 : -0.12) * r : 0), cy = y - r * 0.22 + (n > 1 ? (j ? -0.22 : 0.3) * r : 0); if (burst < 1) k.blood(cx, mix(y - 26, cy, e), r * 0.4, { seed: i + j, alpha: e, burst }); if (back > 0) k.blood(cx, cy, r * 0.4, { seed: i + j, alpha: back * (stay ? 1 : 0.42) }) }
+        const b = p(2.4 + i * 0.05, 3.6 + i * 0.05), bx = x + r * 0.36, by = y + r * 0.36; let X = bx, Y = mix(y - 24, by, b), a = clamp(b * 2); if (!stay) { const q = out++, m1 = p(12.4 + q * 0.17, 14 + q * 0.17); X = mix(bx, tx + tw * (0.2 + 0.2 * (q % 4)), m1); Y = mix(Y, ty + th - 12 - Math.floor(q / 4) * (N ? 16 : 18), m1) - Math.sin(m1 * Math.PI) * 26; over.push([X, Y, a]) } else over.push([bx, Y, a]) }
+      over.forEach(([X, Y, a], i) => k.shown(a, () => { k.bead(X, Y, N ? 5.4 : 6.4, { arms: burst > 0.6 ? [0.5, 2.4, 4.4] : [], hue: [84, 112, 172] }) }))
+      const f = p(16.6, 17.8), [lx, ly] = XY(LEFT[m]); if (f > 0) k.mark(lx - r - 4, ly - r - 4, 2 * r + 8, 2 * r + 8, f, 9)
+      k.shown(p(17, 18), () => k.text(L('비드 19개', '19 beads'), tx + tw / 2, ty - 16, 14.5, '#3f5688', 'center', 800))
+      k.shown(p(22.4, 23.6), () => { const y = N ? 216 : 312; k.text(L('꺼낸 웰의 세포', 'Cells in emptied wells'), N ? 14 : 18, y, N ? 14 : 15, '#33484f', 'left', 800); k.text(m ? '22 − 2 = 20' : '22 − 1 = 21', W - (N ? 14 : 18), y, N ? 16 : 18, '#a34b1d', 'right', 800) })
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 478] : [722, 360]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
