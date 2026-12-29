@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>압타머와 탐침의 결합 및 마이크로어레이의 형광</title>
+</head>
+<body>
+<noscript><img src="ch29-array-v2.png" alt="압타머와 탐침의 결합 및 마이크로어레이의 형광" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '유리판의 탐침(회색)에 형광 표지를 단 압타머(파란색)가 다가간다. 압타머의 5′ TTAC 3′는 탐침의 3′ AATG 5′와 짝을 이룬다.', 'Aptamers (blue) with a fluorescent tag approach probes (gray) on the glass. 5′ TTAC 3′ on the aptamer pairs with 3′ AATG 5′ on the probe.'],
+    [10, '한 위치에는 같은 탐침이 여러 개 있다. 압타머가 붙을 때마다 그 위치에 형광 표지가 하나씩 는다.', 'One spot holds many copies of the same probe. Each aptamer that binds adds one fluorescent tag to the spot.'],
+    [20, '탐침마다 놓인 위치를 알고 있으므로 밝아진 위치를 보면 어느 압타머가 얼마나 붙었는지 알 수 있다.', 'Because the position of every probe is known, the bright spot tells which aptamer bound and how much.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 344 : 396, HB = N ? 284 : 396, HBS = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }, GY = [186, 196, 204]
+    ;[0, 1].forEach((m) => k.panel(N ? (m ? [6, 12 + HA, 338, HB] : [6, 6, 338, HA]) : [8 + m * 356, 8, 350, 396], false, (W, H) => {
+      if (!m) {
+        k.text(L('I  P의 탐침 위치', 'I  The spot with probes for P'), 16, 22, 16, '#1f5f59', 'left', 800)
+        const gy = H - 44, gh = 20, n = 7, z = p(9.4, 11), hgt = N ? 96 : 118
+        // 크게 본 염기 넷: 앞부분
+        const big = 1 - z, cx = W / 2 - (N ? 24 : 28), yT = N ? 78 : 88, st = N ? 50 : 58, near = p(1, 5.4), r = N ? 16 : 18
+        k.shown(big, () => { const xp = cx, xa = cx + mix(150, N ? 74 : 80, near) + 3 * Math.sin(t * 1.3) * (1 - near), yp = 4 * Math.cos(t * 1.1) * (1 - near); k.round(16, H - 34, W - 32, 22, 4); k.fill('#dbe7ee'); k.stroke('#7a8f9b', 1.6); k.text(L('유리판', 'Glass'), W - 24, H - 46, 15, '#4b5a66', 'right', 700)
+          k.line([[xp, yT - 26], [xp, H - 34]], '#7d8890', 11); k.line([[xp, yT - 26], [xp, H - 35]], rgb(GY), 7.4); const tail = k.curve([[xa, yT + 3 * st + 26 + yp], [xa, yT + yp], [xa + 4, yT - 24 + yp], [xa + 26, yT - 32 + yp]], 8); k.line(tail, '#254a80', 11); k.line(tail, rgb(k.AP), 7.4); k.star(xa + 40, yT - 34 + yp, 13, { on: 0.7 + 0.3 * Math.sin(t * 3) })
+          ;[['A', 'T'], ['A', 'T'], ['T', 'A'], ['G', 'C']].forEach(([a, b], i) => { const y = yT + i * st, y2 = y + yp, T = 5.4 + i * 0.5, e = p(T, T + 0.6); k.shown(e, () => { const q = a === 'G' ? 3 : 2; for (let j = 0; j < q; j++) k.dash([[xp + r + 2, y + (j - (q - 1) / 2) * 8], [xa - r - 2, y2 + (j - (q - 1) / 2) * 8]], '#7b5cc0', 2.3) }); [[a, xp, y], [b, xa, y2]].forEach(([w, x, yy]) => { const h = HBS[w]; k.round(x - r, yy - r, 2 * r, 2 * r, 7); k.fill(rgb(tint(h, WHITE, 0.45))); k.stroke(rgb(tint(h, INK, 0.35)), 1.6); k.text(w, x, yy + 0.5, 20, '#1c2b33', 'center', 800) }) })
+          k.text('3′', xp - r - 14, yT - 4, 15, '#4b5a66', 'center', 800); k.text('5′', xp - r - 14, yT + 3 * st, 15, '#4b5a66', 'center', 800); k.text('5′', xa + r + 14, yT + 6 + yp, 15, '#2f5a9e', 'center', 800); k.text('3′', xa + r + 14, yT + 3 * st + yp, 15, '#2f5a9e', 'center', 800); k.text(L('탐침', 'Probe'), xp - r - 12, yT + 1.5 * st, 16, '#4b5a66', 'right', 800); k.text(L('압타머', 'Aptamer'), xa + r + 10, yT + 1.5 * st + yp, 16, '#2f5a9e', 'left', 800) })
+        // 한 위치의 탐침들
+        k.shown(z, () => { k.round(16, gy, W - 32, gh, 4); const G = c.createLinearGradient(0, gy, 0, gy + gh); G.addColorStop(0, '#eef4f8'); G.addColorStop(1, '#cfdde6'); k.fill(G); k.stroke('#7a8f9b', 1.6)
+          for (let i = 0; i < n; i++) { const x = 38 + i * ((W - 86) / (n - 1)), T = 10.8 + i * 1.25, e = i === 5 ? 0 : p(T, T + 1.5), sw = 2 * Math.sin(t * 1.1 + i); k.line([[x, gy], [x + sw * 0.3, gy - hgt]], '#7d8890', 7.6); k.line([[x, gy], [x + sw * 0.3, gy - hgt]], rgb(GY), 4.8)
+            const near2 = i === 5 ? 0 : e, fx = x + 12 + (1 - near2) * (i % 2 ? 26 : -10) + sw * 0.4, fy = gy - 8 - (1 - near2) * (N ? 120 : 150); if (i === 5) continue; k.shown(p(T - 1.4, T - 0.4), () => { if (near2 > 0.9) for (let q = 0; q < 8; q++) { const y = gy - 14 - q * ((hgt - 20) / 7.4); k.line([[x + 1, y], [x + 12, y]], '#8d9ba2', 2) } const pts = k.curve([[fx, fy], [fx + sw * 0.3, fy - hgt * 0.5], [fx + sw * 0.4, fy - hgt + 8], [fx + 7, fy - hgt - 14]], 6); k.line(pts, '#254a80', 7.6); k.line(pts, rgb(k.AP), 4.8); k.star(fx + 9, fy - hgt - 24, N ? 9 : 10, { on: 0.55 + 0.45 * near2 }) }) }
+          k.text(L('유리판에 붙인 탐침', 'Probes on the glass'), W / 2, H - 12, 15, '#4b5a66', 'center', 700) })
+      } else {
+        k.text(L('II  마이크로어레이', 'II  Microarray'), 16, 22, 16, '#1f5f59', 'left', 800)
+        const rows = 6, cols = 8, y0 = N ? 62 : 86, y1 = N ? 220 : 288, sk = N ? 40 : 50, xl = 26, w = W - 52 - sk, U = (i, j) => { const v = (j + 0.5) / rows, u = (i + 0.5) / cols; return [xl + sk * (1 - v) + u * w, mix(y0, y1, v)] }
+        c.beginPath(); c.moveTo(xl + sk, y0); c.lineTo(xl + sk + w, y0); c.lineTo(xl + w, y1); c.lineTo(xl, y1); c.closePath(); const G = c.createLinearGradient(0, y0, 0, y1); G.addColorStop(0, '#f6fafc'); G.addColorStop(1, '#dce7ee'); c.fillStyle = G; c.fill(); c.strokeStyle = '#6d8593'; c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(xl, y1); c.lineTo(xl + w, y1); c.lineTo(xl + w, y1 + 10); c.lineTo(xl, y1 + 10); c.closePath(); c.fillStyle = '#b9ccd8'; c.fill(); c.stroke()
+        let bound = 0; for (let i = 0; i < 7; i++) if (i !== 5) bound += p(12 + i * 1.25, 12.6 + i * 1.25); const lev = Math.max(0.04, bound / 6)
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const [x, y] = U(i, j), me = i === 5 && j === 3, base = 0.05 + 0.5 * Math.abs(Math.sin(i * 5.3 + j * 3.7)), v = me ? lev : base * p(8 + ((i * 3 + j * 5) % 8) * 0.8, 12 + ((i * 3 + j * 5) % 8) * 0.8), rx = N ? 11 : 12.5, ry = N ? 7.6 : 9.6; if (me && lev > 0.5) { const g = c.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, `rgba(80,210,120,${0.6 * lev})`); g.addColorStop(1, 'rgba(80,210,120,0)'); k.disc(x, y, 30); k.fill(g) } c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fillStyle = rgb(tint([244, 250, 247], [34, 164, 110], v)); c.fill(); c.strokeStyle = me ? '#12382a' : '#7d9a90'; c.lineWidth = me ? 3 : 1.2; c.stroke() }
+        const M = U(5, 3); k.line([[M[0], M[1] + 11], [M[0], y1 + (N ? 28 : 34)]], '#33484f', 1.8); k.text(L('P의 탐침 위치', 'Probes for P'), M[0], y1 + (N ? 42 : 50), 16.5, '#1c6a50', 'center', 800)
+        k.shown(p(20.4, 21.6), () => { k.mark(M[0] - 19, M[1] - 16, 38, 32, 1, 12) }); if (!N) k.shown(p(21, 22.2), () => k.text(L('밝기 = 붙은 압타머의 양', 'Brightness = bound aptamer'), W / 2, H - 24, 16, '#8a5a00', 'center', 800))
+      }
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 652] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

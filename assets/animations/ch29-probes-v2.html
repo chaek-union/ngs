@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구슬에 붙는 탐침과 바코드가 달린 탐침</title>
+</head>
+<body>
+<noscript><img src="ch29-probes-v2.png" alt="구슬에 붙는 탐침과 바코드가 달린 탐침" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '압타머(파란색)에 탐침(회색) 2개가 붙는다. 하나는 바코드(보라색)를 달고 있고 다른 하나는 자성 구슬에 이어진다. II에서는 구슬 쪽 탐침이 붙지 못했다고 하자.', 'Two probes (gray) bind the aptamer (blue). One carries a barcode (purple) and the other links to a magnetic bead. In II, say the bead probe failed to bind.'],
+    [10, '자석으로 구슬을 붙잡고 씻는다. I에서는 압타머가 두 탐침을 이어 바코드도 구슬과 함께 남는다.', 'A magnet holds the beads during washing. In I the aptamer bridges both probes, so the barcode stays with the bead.'],
+    [18, 'II에서는 바코드가 붙은 압타머가 씻겨 나간다. 구슬에 남은 바코드만 읽으면 압타머의 종류와 양을 알 수 있다.', 'In II the aptamer and its barcode are washed away. Reading only the barcodes left on beads tells which aptamer was present and how much.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 316 : 372, GY = [186, 196, 204], BC = [172, 142, 222]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  바코드 쪽 탐침만 붙음', 'II  Only the barcode probe') : L('I  두 탐침이 모두 붙음', 'I  Both probes bind'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const bx = 66, by = N ? 150 : 176, R = N ? 34 : 38, mag = p(10.2, 12), pull = m ? p(17.4, 22) : 0, ax = 116, len = N ? 186 : 200, ay = by + 12, w = [2 * Math.sin(t * 1.1), 3 * Math.cos(t * 0.9)], A = [ax + w[0] + (m ? 8 : 0) + pull * pull * 300, ay + w[1] + (m ? 26 : 0) + pull * 40]
+      const pa = m ? 1 - p(20.6, 22) : 1, a1 = p(1, 4), a2 = m ? 0 : p(4.4, 8)
+      // 자석
+      k.shown(mag, () => { const y = by + R + 26 + (1 - mag) * 50; c.save(); c.translate(bx, y); c.lineCap = 'butt'; c.beginPath(); c.arc(0, 16, 22, 0, Math.PI); c.strokeStyle = '#7a1c12'; c.lineWidth = 17; c.stroke(); c.strokeStyle = '#d4483a'; c.lineWidth = 13.6; c.stroke(); for (const s of [-1, 1]) { k.round(s * 22 - 8.5, -4, 17, 20, 2); k.fill('#dfe6ea'); k.stroke('#5b6b73', 1.6) } c.restore() })
+      // 구슬과 구슬 쪽 탐침
+      const cord = (pts, h, wd = 9) => { const q = k.curve(pts, 8); k.line(q, rgb(tint(h, INK, 0.45)), wd); k.line(q, rgb(h), wd - 3) }
+      const s1 = m ? [bx + 92, by - 64 + 4 * Math.sin(t)] : [A[0] + len * 0.44, A[1] - 15 - (1 - a2) * 44], s0 = m ? [bx + 40, by - 42] : [A[0] + 8, A[1] - 15 - (1 - a2) * 44]
+      cord([[bx + R * 0.7, by - R * 0.6], [bx + R + 10, by - R * 0.9 - (1 - a2) * 20], s0, [(s0[0] + s1[0]) / 2, (s0[1] + s1[1]) / 2 + (m ? 4 : 0)], s1], GY); k.bead(bx, by, R, { hue: [120, 130, 146] }); k.text(L('자성 구슬', 'Bead'), bx, by - R - 14, 15, '#33484f', 'center', 800)
+      // 압타머와 바코드 쪽 탐침
+      k.shown(pa, () => { const dy = (1 - a1) * -70, q0 = A[0] + len * 0.54, q1 = A[0] + len * 0.95
+        for (let i = 0; i < 9; i++) { if (a2 > 0.95) k.line([[A[0] + 14 + i * len * 0.045, A[1] - 13], [A[0] + 14 + i * len * 0.045, A[1]]], '#8d9ba2', 2.4); if (a1 > 0.95) k.line([[q0 + 4 + i * len * 0.045, A[1] - 13], [q0 + 4 + i * len * 0.045, A[1]]], '#8d9ba2', 2.4) }
+        cord([[A[0] - 10, A[1] + 10], [A[0] + 4, A[1]], [A[0] + len * 0.5, A[1] + 1], [A[0] + len, A[1]], [A[0] + len + 10, A[1] + 9]], k.AP, 10)
+        cord([[q0, A[1] - 15 + dy], [q1 - 10, A[1] - 15 + dy], [q1 + 8, A[1] - 26 + dy], [q1 + 16, A[1] - 38 + dy]], GY); const T = [[q1 + 15, A[1] - 37 + dy], [q1 + 23, A[1] - 58 + dy], [q1 + 18, A[1] - 84 + dy]]; cord(T, BC, 14); for (let i = 0; i < 5; i++) { const u = k.even(k.curve(T, 6), 6)[i + 0] || T[0]; k.line([[u[0] - 5, u[1] - 4], [u[0] + 5, u[1] - 4]], '#fff', 2) }
+        k.text(L('바코드', 'Barcode'), Math.min(q1 + 8, W - 34), A[1] - 102 + dy, 15.5, '#5a3f94', 'center', 800); k.text(L('압타머', 'Aptamer'), A[0] + len * 0.5, A[1] + 24, 15.5, '#2f5a9e', 'center', 800) })
+      // 씻기
+      k.shown(p(13, 14) * (1 - p(23, 24)), () => { const y = H - 54, s = (t * 46) % 34; for (const d of [0, 1, 2]) k.arrow(118 + d * 68 + s, y, 118 + d * 68 + s + 40, y, '#3f86b8', 3); k.text(L('씻어 냄', 'Wash'), 226, y - 18, 16, '#2f6f9c', 'center', 800) })
+      k.shown(p(23.6, 24.8), () => { if (!m) k.mark(A[0] + len * 0.95 - 4, A[1] - 126 + 34, 44, 62, 1, 8); k.text(m ? L('구슬에 바코드가 없음', 'No barcode on the bead') : L('구슬에 바코드가 남음', 'Barcode stays on the bead'), W / 2 + (m ? 0 : 0), H - 22, 17, m ? '#a43a30' : '#1c6a50', 'center', 800) })
+      if (m) k.shown(p(22.4, 23.6), () => k.text(L('압타머와 바코드는 씻겨 나감', 'Aptamer, barcode washed away'), W - 18, by + 34, 15, '#5b7179', 'right', 700))
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 650] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

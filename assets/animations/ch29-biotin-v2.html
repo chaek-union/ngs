@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비오틴으로 구슬에 매인 압타머를 빛으로 풀어 내는 과정</title>
+</head>
+<body>
+<noscript><img src="ch29-biotin-v2.png" alt="비오틴으로 구슬에 매인 압타머를 빛으로 풀어 내는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '압타머(파란색)의 한쪽에는 단백질 P(보라색)가 붙어 있고 다른 쪽 끝에는 비오틴(붉은 오각형)이 달려 있다.', 'The aptamer (blue) holds protein P (purple) on one side and carries biotin (red pentagons) at its other end.'],
+    [5, '비오틴이 구슬 표면의 스트렙타비딘(회색)에 들어맞는다. 구슬을 씻어도 압타머와 P는 함께 남는다.', 'Biotin fits into streptavidin (gray) on the bead. Aptamer and P both stay when the bead is washed.'],
+    [14, '빛을 비추면 압타머와 비오틴 사이의 연결 부위(보라색 점)가 끊어진다.', 'Light cuts the linker (purple dot) between the aptamer and biotin.'],
+    [20, '비오틴은 구슬에 남고 압타머와 P는 붙은 채로 구슬에서 풀려난다.', 'Biotin stays on the bead while the aptamer, still holding P, is released.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, PU = [178, 158, 222], GN = [112, 200, 174]
+    k.panel(N ? [6, 6, 338, 420] : [8, 8, 706, 340], false, (W, H) => {
+      const bx = N ? 18 : 120, by = N ? 220 : 178, R = N ? 62 : 96, D = [[-0.0, 0], [-0.82, 1], [0.82, 2]], come = p(1, 6.6), cut = p(17.4, 18), go = p(18.6, 23.4), wash = p(8.8, 12.6)
+      k.bead(bx, by, R, { label: N ? '' : L('구슬', 'Bead'), size: 20 }); if (N) k.text(L('구슬', 'Bead'), 38, by, 18, '#1c2b33', 'center', 800)
+      const S = D.map(([a]) => [bx + Math.cos(a) * (R + 15), by + Math.sin(a) * (R + 15), a])
+      S.forEach(([x, y, a], i) => { if (!i) return; k.strep(x, y, 19, { turn: a, hue: [186, 196, 206], pocket: true }) })
+      const u = N ? 0.72 : 1, wob = [4 * Math.sin(t * 0.9), 4 * Math.cos(t * 1.1)], x0 = S[0][0], dx = mix(N ? 36 : 150, 0, come), dy = mix(N ? -70 : -56, 0, come), rel = [go * (N ? 26 : 130), go * (N ? -84 : -46)]
+      // 연결된 분자: 비오틴, 연결 부위, 압타머, 단백질
+      const B = [x0 + 20 * u + dx, by + dy], K = [B[0] + 40 * u + rel[0], by + dy + rel[1]], A = [B[0] + 132 * u + rel[0] + wob[0] * Math.max(1 - come, go), by + dy + rel[1] + wob[1] * Math.max(1 - come, go)], tilt = Math.PI / 2 * -1 + 0.12 * Math.sin(t) * go
+      k.strep(x0, by, 19, { hue: [186, 196, 206], pocket: true })
+      k.line([[B[0] + 8, B[1]], [cut < 1 ? K[0] : B[0] + 34 * u, cut < 1 ? K[1] : B[1]]], '#5b4a3a', 3.2); k.line([[K[0] + (cut ? 8 : 0), K[1]], [A[0] - 46 * 1.5 * u, A[1]]], '#5b4a3a', 3.2); if (cut < 1) k.shown(1 - cut, () => { k.disc(K[0], K[1], 6.5); k.fill('#c58af0'); k.stroke('#5d2a86', 1.6) }); else { k.disc(B[0] + 35 * u, B[1], 4.4); k.fill('#c58af0'); k.stroke('#5d2a86', 1.4); k.disc(K[0] + 8, K[1], 4.4); k.fill('#c58af0'); k.stroke('#5d2a86', 1.4) }
+      k.bio5(B[0], B[1], 8)
+      const px = A[0] + 30 * u, py = A[1]; k.glob(px + 6, py, 36 * u, { hue: PU, label: 'P', size: 24 }); k.apt(A[0] - 4, A[1], 1.62 * u, { turn: tilt })
+      // 씻겨 나가는 다른 단백질
+      ;[[0.62, 0.2, 1], [0.86, 0.78, 2], [0.5, 0.86, 3], [0.94, 0.3, 4]].forEach(([a, b, q]) => { const x = W * a + 6 * Math.sin(t + q) + wash * wash * W * 0.9, y = H * b + 5 * Math.cos(t * 1.2 + q); k.glob(x, y, N ? 14 : 18, { hue: GN, seed: q, alpha: p(0.2, 1) * (1 - p(11.6, 12.6)) }) })
+      k.shown(p(8.4, 9.2) * (1 - p(12.4, 13.2)), () => { const y = H - 34, x = N ? 150 : 330; for (const d of [0, 1]) k.arrow(x + d * 90 + ((t * 60) % 30), y, x + 58 + d * 90 + ((t * 60) % 30), y, '#3f86b8', 3.2); k.text(L('씻어 냄', 'Wash'), x + 80, y - 20, 17, '#2f6f9c', 'center', 800) })
+      // 빛
+      k.shown(p(14.2, 15) * (1 - p(18.4, 19.4)), () => { const e = clamp((t - 14.2) / 2.4), kx = B[0] + 40 * u, ky = B[1]; [-26, 0, 26].forEach((d) => { const pts = [], x1 = kx + d * 0.35, y1 = ky - 14, L0 = 118; for (let i = 0; i <= 50 * e; i++) { const s = i / 50, yy = y1 - L0 + s * (L0 - 6), xx = x1 + d * (1 - s) * 0.9 + 6 * Math.sin(s * 26 - t * 9); pts.push([xx, yy]) } if (pts.length > 1) k.line(pts, '#b45cf0', 3) }); k.text(L('빛', 'Light'), kx, ky - 146, 18, '#7a2fb4', 'center', 800) })
+      // 이름
+      k.shown(p(6.6, 7.6), () => { k.text(L('스트렙타비딘', 'Streptavidin'), x0 + (N ? -4 : -10), by + 40, 15, '#4b5a66', N ? 'left' : 'left', 800) }); k.shown(p(1, 2), () => { k.text(L('비오틴', 'Biotin'), B[0] + 12, B[1] - 34, 15, '#a43a30', 'center', 800) }); k.shown(p(0.6, 1.6), () => k.text(L('압타머', 'Aptamer'), A[0] + (N ? 16 : -52 * u), A[1] + (N ? 42 : 36), 16, '#2f5a9e', 'center', 800)); k.shown(p(23.4, 24.6), () => k.text(L('압타머와 P가 함께 풀려남', 'Aptamer and P released together'), N ? W / 2 : 470, H - 28, 17, '#1c6a50', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

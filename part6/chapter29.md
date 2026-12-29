@@ -14,9 +14,9 @@ DNA 1가닥이 구부러지면 서열에서 멀리 떨어진 두 구간이 서�
 
 가운데 TTAC를 남기고 오른쪽의 GCGT를 왼쪽 ACGC 밑으로 접어 보자. 맨 오른쪽의 T가 맨 왼쪽의 A와 마주 본다. 두 끝에서 안으로 1염기씩 옮겨 가면 C와 G, G와 C, C와 G가 차례로 마주 본다. 4개 위치에서 모두 염기가 짝을 이룰 수 있다. 염기쌍 4개가 나란히 놓인 부분은 줄기가 된다. 줄기의 한쪽 끝에는 위아래 두 구간을 잇는 TTAC가 고리를 이룬다. 이렇게 1가닥이 되접혀 줄기와 고리를 이룬 구조를 머리핀(hairpin)이라고 한다(**그림29-1a**).
 
-<iframe src="../assets/animations/ch29-fold.html" title="DNA 한 가닥에 생기는 줄기와 고리" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-fold-v2.html" title="DNA 한 가닥에 생기는 줄기와 고리" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![DNA 한 가닥에 생기는 줄기와 고리](../assets/animations/ch29-fold.png)
+![DNA 한 가닥에 생기는 줄기와 고리](../assets/animations/ch29-fold-v2.png)
 
 </iframe>
 
@@ -54,9 +54,9 @@ SomaScan과 SomaSeq에서는 일부 염기에 아미노산의 곁사슬과 비�
 
 서열이 다른 DNA를 섞어 놓고 P에 붙은 분자만 골랐다고 해 보자. P에 잘 붙는 서열이라도 처음에 그 서열의 가닥이 워낙 적었다면 1번 고른 뒤에도 다른 서열에 섞여 몇 가닥밖에 없을 수 있다. 골라낸 DNA를 증폭하면 같은 서열과 변형을 가진 가닥을 다시 만들어 P에 붙여 볼 수 있다. 결합하는 분자를 골라내는 선택과 그 서열의 증폭을 되풀이하는 방법을 SELEX(systematic evolution of ligands by exponential enrichment)라고 한다(**그림29-2a**). 두 서열을 X와 Y라고 해 보자. 처음에 100개씩 있었는데 P에 붙은 것이 X는 20개, Y는 2개였다고 가정해 보자. 선택을 거쳐 남은 비율은 X에서 20/100 = 0.2이고 Y에서 2/100 = 0.02다. 남은 분자 수의 비는 처음의 1 대 1에서 10 대 1로 바뀌었다. 두 서열을 모두 100배로 증폭하면 X는 2,000개, Y는 200개다. 두 수에 똑같이 100을 곱했으므로 비는 여전히 10 대 1이다. 두 서열의 비를 그대로 유지하면서 다음 선택에 쓸 분자 수를 늘린 것이다. 두 번째로 선택할 때도 같은 비율로 남는다고 해 보자. X는 2,000 × 0.2로 400개, Y는 200 × 0.02로 4개가 남는다. 이제 그 비는 100 대 1이다(**그림29-2b**). 첫 번째 선택에서 이미 X가 Y보다 10배 많아졌다. 다시 고를 때도 남는 비율이 10배 차이 나므로 2차례 뒤에는 10 × 10으로 100배가 된다.
 
-<iframe src="../assets/animations/ch29-selection.html" title="선택과 증폭을 거친 두 DNA 서열의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-selection-v2.html" title="선택과 증폭을 거친 두 DNA 서열의 수" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![선택과 증폭을 거친 두 DNA 서열의 수](../assets/animations/ch29-selection.png)
+![선택과 증폭을 거친 두 DNA 서열의 수](../assets/animations/ch29-selection-v2.png)
 
 </iframe>
 
@@ -134,9 +134,9 @@ f = ([P]/Kd) / (1 + [P]/Kd) = [P] / (Kd + [P])
 
 혈장에서는 압타머 1종류가 여러 단백질에 붙기도 한다. P에 잘 붙어서 고른 압타머가 Q에도 붙는다고 해 보자. 압타머를 단백질에서 떼어 내면 방금 P에서 떨어진 분자와 Q에서 떨어진 분자의 염기서열이 똑같다. 이 서열의 DNA를 100개 회수했다고 해도 그중 몇 개가 P에 붙어 있었는지는 알 수 없다. 압타머를 떼어 내기 전에 기다리면 어떻게 될까? P에서보다 Q에서 압타머가 빨리 떨어진다면 얼마간 기다리는 동안 Q에 붙어 있는 압타머가 더 빠르게 줄어들 것이다. 다만 떨어진 압타머가 곧바로 Q에 다시 붙는다면 결합이 자주 풀려도 Q에 붙은 압타머 수는 좀처럼 줄지 않는다. 1번 떨어진 압타머가 다시 붙지 않는 조건을 가정해 보자(**그림29-3a**). 이때 결합한 압타머 수가 절반으로 줄어드는 시간을 반감기라고 한다. P에 붙었을 때의 반감기는 4분, Q에 붙었을 때의 반감기는 1분이라고 해 보자. 처음에 P와 Q에 압타머가 각각 64개씩 붙어 있었다면 4분 뒤에는 얼마나 남을까?
 
-<iframe src="../assets/animations/ch29-offrate.html" title="결합이 풀리는 속도에 따라 달라지는 압타머 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-offrate-v2.html" title="결합이 풀리는 속도에 따라 달라지는 압타머 수" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![결합이 풀리는 속도에 따라 달라지는 압타머 수](../assets/animations/ch29-offrate.png)
+![결합이 풀리는 속도에 따라 달라지는 압타머 수](../assets/animations/ch29-offrate-v2.png)
 
 </iframe>
 
@@ -202,9 +202,9 @@ A가 붙은 비율 = ([A]/KdA) / (1 + [A]/KdA + [B]/KdB)
 
 자유 A의 농도가 KdA와 같다고 해 보자. B가 없으면 이 비율은 1/(1 + 1)로 절반이다. 자유 A의 농도는 그대로 두고 자유 B의 농도를 KdB의 8배로 높이면 1/(1 + 1 + 8)로 10분의 1이 된다. A와 P 사이의 친화도는 그대로여도 B가 그 위치를 차지하면서 A가 붙을 수 있는 위치가 줄었다. B를 넣은 뒤 A가 붙은 비율이 10분의 1로 낮아지려면 새 평형에 이를 때까지 시간이 걸린다. 이미 A가 붙어 있는 P 1분자를 따라가 보자. 주변에 B가 아무리 많아도 A가 저절로 떨어져야 B가 그 위치에 들어갈 수 있다.
 
-<iframe src="../assets/animations/ch29-competition.html" title="압타머가 떨어진 위치에 결합하는 경쟁 물질" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-competition-v2.html" title="압타머가 떨어진 위치에 결합하는 경쟁 물질" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![압타머가 떨어진 위치에 결합하는 경쟁 물질](../assets/animations/ch29-competition.png)
+![압타머가 떨어진 위치에 결합하는 경쟁 물질](../assets/animations/ch29-competition-v2.png)
 
 </iframe>
 
@@ -220,9 +220,9 @@ A가 붙은 비율 = ([A]/KdA) / (1 + [A]/KdA + [B]/KdB)
 
 구슬을 씻는 동안 표지가 떨어지는지 알아보려면 어느 값을 보아야 할까? 처음 용액에 비오틴을 단 분자가 충분히 많으면 Kd가 작은 결합 위치의 대부분을 채울 수 있다. 그러나 용액을 씻어 내고 나면 떨어진 표지가 다시 붙을 기회가 줄어든다. 이제 남아 있는 양은 세척 시간과 koff에 달려 있다. 비오틴은 스트렙타비딘에서 아주 천천히 떨어진다. 세척 시간 t에 해리 속도상수 koff를 곱한 값이 1에 비해 아주 작다고 해 보자. 그러면 세척 뒤에도 붙어 있는 비율 exp(−koff × t)는 1에 가까우므로 처음 구슬에 붙은 비오틴은 대부분 세척이 끝날 때까지 붙어 있다. 압타머를 구슬에서 떼어 다시 용액으로 옮길 때는 이 느린 해리가 문제가 된다. 비오틴과 구슬의 결합이 저절로 풀리기를 기다리는 동안 압타머와 P 사이의 결합부터 풀릴 수 있기 때문이다. 두 결합을 따로 다루기 위해 압타머와 비오틴 사이에 빛을 받으면 끊어지는 광절단성 연결 부위(photocleavable linker)를 두었다([Gold et al. 2010](https://doi.org/10.1371/journal.pone.0015004), 그림 7). 빛을 비춘 뒤에도 구슬에 붙어 있을 분자는 어느 것일까?
 
-<iframe src="../assets/animations/ch29-biotin.html" title="빛을 받은 뒤 구슬에 남는 비오틴과 떨어져 나오는 압타머" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-biotin-v2.html" title="빛을 받은 뒤 구슬에 남는 비오틴과 떨어져 나오는 압타머" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![빛을 받은 뒤 구슬에 남는 비오틴과 떨어져 나오는 압타머](../assets/animations/ch29-biotin.png)
+![빛을 받은 뒤 구슬에 남는 비오틴과 떨어져 나오는 압타머](../assets/animations/ch29-biotin-v2.png)
 
 </iframe>
 
@@ -246,9 +246,9 @@ A가 붙은 비율 = ([A]/KdA) / (1 + [A]/KdA + [B]/KdB)
 
 P를 겨냥한 압타머를 미리 골라 두었으므로 그 DNA의 염기서열도 알고 있다. 그 서열과 짝을 이룰 DNA 1가닥을 만들어 두면 혼합물에서 해당 압타머를 찾아낼 수 있다. 이렇게 찾으려는 서열에 상보적으로 결합하도록 만든 핵산을 탐침(probe)이라고 한다. 머리핀의 고리를 이루던 5′ TTAC 3′가 이 압타머의 일부라고 해 보자. T에는 A, A에는 T, C에는 G가 마주 보도록 놓으면 맞은편 가닥에는 AATG가 놓인다. 두 가닥의 방향이 서로 반대이므로 이 구간은 탐침 쪽에서 3′ AATG 5′다. 다른 압타머에도 TTAC라는 짧은 구간이 있을 수 있으므로 실제로는 이보다 긴 서열을 이용해 구별한다. 탐침이 압타머를 알아보는 데에는 염기끼리 짝을 이루는 성질이 필요하다. 단백질에 더 잘 붙도록 염기를 변형해도 이 성질은 남아 있어야 한다. 염기가 맞은편 가닥과 짝을 이룰 때 두 가닥 사이의 결합을 방해하지 않는 쪽으로 작용기가 뻗어 나오도록 설계했다([Gold et al. 2010](https://doi.org/10.1371/journal.pone.0015004)). 이런 탐침을 여러 종류 만들어 유리판의 서로 다른 위치에 붙여 두면 압타머 여러 종류를 한꺼번에 찾을 수 있다. 탐침을 촘촘히 배열한 이 기판을 마이크로어레이(microarray)라고 한다. SomaScan에서는 압타머에 형광 표지가 달려 있어 압타머가 탐침에 붙을 때마다 그 위치에 형광 표지가 모인다.
 
-<iframe src="../assets/animations/ch29-array.html" title="압타머가 결합한 탐침의 위치와 형광 세기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-array-v2.html" title="압타머가 결합한 탐침의 위치와 형광 세기" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![압타머가 결합한 탐침의 위치와 형광 세기](../assets/animations/ch29-array.png)
+![압타머가 결합한 탐침의 위치와 형광 세기](../assets/animations/ch29-array-v2.png)
 
 </iframe>
 
@@ -270,9 +270,9 @@ F = B + Fmax × c/(K + c)
 
 배경 B가 20 RFU, Fmax가 900 RFU, K가 1 nM라고 가정해 보자. 자유 압타머 농도 c가 1 nM이면 탐침의 절반에 압타머가 붙고 F는 20 + 900 × 1/2로 470 RFU다. 농도가 2배인 2 nM이면 붙은 비율은 2/3이므로 F는 620 RFU다. 배경을 빼고 비교해도 450 RFU에서 600 RFU로 늘었다. 농도는 2배가 되었지만 신호는 4/3배가 되었다.
 
-<iframe src="../assets/animations/ch29-saturation.html" title="압타머 농도에 따른 탐침의 결합 비율과 형광 세기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-saturation-v2.html" title="압타머 농도에 따른 탐침의 결합 비율과 형광 세기" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![압타머 농도에 따른 탐침의 결합 비율과 형광 세기](../assets/animations/ch29-saturation.png)
+![압타머 농도에 따른 탐침의 결합 비율과 형광 세기](../assets/animations/ch29-saturation-v2.png)
 
 </iframe>
 
@@ -286,9 +286,9 @@ F = B + Fmax × c/(K + c)
 
 마이크로어레이에서는 P를 겨냥한 압타머가 어느 위치에 붙을지 미리 안다. 탐침을 그 위치에 붙여 두었기 때문이다. 시퀀싱을 하는 플로셀(flow cell)에 여러 종류의 DNA를 섞어 넣으면 어느 위치에 어떤 DNA가 붙을지 미리 알 수 없다. 그 위치에서 읽은 서열 안에 압타머의 종류를 알아볼 단서가 있어야 한다. 일루미나의 SomaSeq Discovery에서는 압타머마다 그 종류를 식별할 짧은 서열을 정한다([일루미나 제품 자료](https://www.illumina.com/content/dam/illumina/gcs/assembled-assets/marketing-literature/illumina-protein-prep-data-sheet-m-gl-02533/illumina-protein-prep-data-sheet-m-gl-02533.pdf#page=3)). 이 바코드는 압타머에 상보적인 탐침의 한쪽에 달려 있다. 탐침을 만들 때부터 바코드가 있으므로 압타머에 붙지 못한 탐침까지 전부 읽으면 처음 넣은 탐침의 양에 따라 측정값이 달라진다. 회수한 압타머에 붙은 탐침을 어떻게 골라낼까? 압타머 1가닥에 탐침 2개를 붙인다. 하나는 바코드가 달린 탐침이고 다른 하나는 같은 압타머의 다른 구간에 결합하며 자성 구슬(자성 비드, magnetic bead)에도 붙는다. 두 탐침이 1가닥에 함께 붙으면 자석으로 구슬을 붙잡고 씻을 때 바코드도 따라 남는다(**그림29-6b**).
 
-<iframe src="../assets/animations/ch29-probes.html" title="같은 압타머에 붙은 두 탐침과 바코드" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-probes-v2.html" title="같은 압타머에 붙은 두 탐침과 바코드" loading="lazy" style="display:block;width:100%;height:485px;margin:1.5em 0 1em;border:0">
 
-![같은 압타머에 붙은 두 탐침과 바코드](../assets/animations/ch29-probes.png)
+![같은 압타머에 붙은 두 탐침과 바코드](../assets/animations/ch29-probes-v2.png)
 
 </iframe>
 
@@ -387,9 +387,9 @@ r = 1 − 6D / (n(n² − 1))
 
 시료 가, 나, 다, 라에서 측정한 형광값이 100, 200, 300, 400 RFU였다. 이 값을 모두 2배로 바꾸면 200, 400, 600, 800 RFU가 된다. 순서가 같으므로 read 수와 비교한 순위 상관계수도 0.8 그대로이며 측정값이 얼마나 달라졌는지는 순위에 남지 않는다. 시료마다 다른 배율로 보정하면 어떻게 될까? 시료 나의 형광값만 200 RFU에서 350 RFU로 보정했다고 해 보자. 나와 다의 위치가 바뀌면서 형광으로 매긴 순위도 1, 3, 2, 4가 된다. Read 수로 매긴 순위와 일치해 상관계수가 1로 올라간다. 만약 나의 형광값을 400 RFU로 보정했다면 나와 라의 값이 같아 순위를 가를 수 없는 동순위(tied ranks, 동점)가 된다. 형광값만 보고 어느 시료가 3위인지 가릴 수 없으므로 이때는 두 순위의 평균인 3.5위를 2명에게 준다([NIST 순위 상관계수 참고 자료](https://itl.nist.gov/div898/software/dataplot/refman2/ch2/rankcorr.pdf)). 가, 나, 다, 라 순서로 적으면 형광으로 매긴 순위는 1, 3.5, 2, 3.5이고 read 수로 매긴 순위는 1, 3, 2, 4다.
 
-<iframe src="../assets/animations/ch29-ties.html" title="한 시료의 형광값이 바뀔 때의 순위와 동순위" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-ties-v2.html" title="한 시료의 형광값이 바뀔 때의 순위와 동순위" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![한 시료의 형광값이 바뀔 때의 순위와 동순위](../assets/animations/ch29-ties.png)
+![한 시료의 형광값이 바뀔 때의 순위와 동순위](../assets/animations/ch29-ties-v2.png)
 
 </iframe>
 
@@ -403,9 +403,9 @@ r = 1 − 6D / (n(n² − 1))
 
 측정값이 실제 농도에 얼마나 가까운지 알려면 우선 형광값을 농도로 바꾸어야 한다. 농도를 아는 표준 시료를 여러 농도로 준비해 각각의 형광을 재고 농도와 형광이 어떻게 대응하는지 기록한 검량선(calibration curve)을 만들었다고 해 보자. 형광이 포화되지 않고 농도에 따라 일정한 방향으로 달라지는 구간에서만 이 대응을 거꾸로 따라가 농도를 추정할 수 있다. 검량선을 만드는 데 쓰지 않은 별도의 기준 시료를 준비했다고 해 보자. 이 시료의 농도는 100 ng/mL라고 가정해 보자. 같은 조건에서 3번 측정한 형광을 검량선으로 환산했더니 119, 120, 121 ng/mL가 나왔다. 3개 값을 더하면 360이므로 평균은 120 ng/mL다. 같은 측정값을 폭이 다른 2개 눈금에 표시해 보자.
 
-<iframe src="../assets/animations/ch29-precision.html" title="반복 측정값과 평균, 기준값 사이의 차이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-precision-v2.html" title="반복 측정값과 평균, 기준값 사이의 차이" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![반복 측정값과 평균, 기준값 사이의 차이](../assets/animations/ch29-precision.png)
+![반복 측정값과 평균, 기준값 사이의 차이](../assets/animations/ch29-precision-v2.png)
 
 </iframe>
 

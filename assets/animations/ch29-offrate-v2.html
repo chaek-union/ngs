@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해리 속도가 다른 두 단백질에 남은 압타머</title>
+</head>
+<body>
+<noscript><img src="ch29-offrate-v2.png" alt="해리 속도가 다른 두 단백질에 남은 압타머" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '같은 압타머(파란색)가 단백질 P(보라색)와 Q(초록색)에 64개씩 붙어 있다. 한 번 떨어진 압타머는 다시 붙지 않는다고 하자.', 'The same aptamer (blue) sits on 64 molecules each of protein P (purple) and Q (green). Say one that leaves never rebinds.'],
+    [7, '반감기는 P에서 4분, Q에서 1분이다. Q에서는 1분마다 절반이 떨어져 32개, 16개, 8개로 줄어든다.', 'The half-life is 4 minutes on P and 1 minute on Q. On Q half leave every minute: 32, 16, 8.'],
+    [20, '4분 뒤 P에는 32개, Q에는 4개가 남는다. 남은 36개 중 32개가 P에 붙어 있다.', 'After 4 minutes 32 remain on P and 4 on Q. Of the 36 left, 32 are on P.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 372 : 420, C = [[178, 158, 222], [112, 200, 174]], min = 4 * clamp((t - 2.4) / 18.6)
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const T = m ? 1 : 4, n = 64 * Math.pow(2, -min / T), g = N ? 38 : 39, gy = N ? 25.5 : 28.5, x0 = (W - 7 * g) / 2, y0 = 62, left = Math.round(n)
+      k.text(m ? L('II  단백질 Q  반감기 1분', 'II  Protein Q  half-life 1 min') : L('I  단백질 P  반감기 4분', 'I  Protein P  half-life 4 min'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const off = []
+      for (let i = 0; i < 64; i++) { const x = x0 + (i % 8) * g, y = y0 + Math.floor(i / 8) * gy, rk = (i * 27 + 13) % 64, lim = -T * Math.log2((rk + 0.5) / 64), tl = 2.4 + (lim / 4) * 18.6, gone = lim < 4 ? (t - tl) / 2.2 : -1; k.shown(p(0.05, 0.6), () => k.glob(x, y, 9.4, { hue: gone > 0 ? tint(C[m], WHITE, 0.45) : C[m], seed: i })); const w = 0.05 * Math.sin(t * 2 + i); if (gone <= 0) k.apt(x, y - 3.5, 0.42, { turn: w, dots: 0 }); else if (gone < 1) off.push([x + Math.sin(i) * 16 * gone, y - 3.5 - 30 * gone, i, gone]) }
+      off.forEach(([x, y, i, e]) => k.apt(x, y, 0.42, { turn: e * 2 * (i % 2 ? 1 : -1), dots: 0, alpha: 1 - e }))
+      // 곡선
+      const ax = 54, by = H - 38, hh = N ? 66 : 84, X = (v) => ax + (v / 4) * (W - ax - 62), Y = (v) => by - (v / 64) * hh; k.vaxis(ax, Y(64) - 4, by, [[Y(64), '64'], [Y(32), '32'], [by, '0']], { size: 14, grid: W - 54 }); k.axis(ax, W - 54, by, [0, 1, 2, 3, 4].map((v) => [X(v), v]), { size: 14 }); k.text(L('분', 'min'), W - 34, by + 16, 15, '#4b6164', 'center', 700)
+      const pts = []; for (let v = 0; v <= min; v += 0.05) pts.push([X(v), Y(64 * Math.pow(2, -v / T))]); pts.push([X(min), Y(n)]); k.line(pts, rgb(tint(C[m], INK, 0.2)), 3.6); for (let q = 1; q <= 4 / T; q++) if (min >= q * T - 0.01) { k.disc(X(q * T), Y(64 * Math.pow(2, -q)), 4.6); k.fill(rgb(C[m])); k.stroke('#33484f', 1.3) }
+      k.disc(X(min), Y(n), 6); k.fill(rgb(C[m])); k.stroke(rgb(tint(C[m], INK, 0.5)), 1.8); k.text(left, X(min) + 12, Y(n) - (m && min > 0.4 && min < 3.9 ? 12 : 2), 20, m ? '#1c6a50' : '#5a3f94', 'left', 800)
+      k.shown(p(22, 23.2), () => k.text(m ? '4 / 36' : L('남은 36개 중 32개', '32 of 36 left'), W - 16, 22, 16, '#8a5a00', 'right', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 762] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
