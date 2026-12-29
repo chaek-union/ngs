@@ -8,9 +8,9 @@
 
 구간 E의 한 위치에서 염기가 A일 때와 G일 때 리포터의 상대 활성이 3배 차이 났다고 해 보자. 이 실험에서 E 옆에 붙였던 리포터를 떼어 내고 X를 대신 놓으면 E가 세포 안에서 X에 미치는 영향을 알 수 있을까? E와 X가 염색체에서 멀리 떨어져 있다면 두 부분을 나란히 놓는 순간 그 거리가 사라지고 E가 여러 프로모터와 접촉하던 환경도 달라진다. 그래서 배양 세포의 염색체에 있는 E와 X를 그대로 두고 E의 작용을 억제한 뒤 X에서 나온 RNA를 읽는다고 가정해 보자.
 
-<iframe src="../assets/animations/ch40-native.html" title="나란히 놓은 E와 X, 염색체에서 만나는 E와 X" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-native-v2.html" title="나란히 놓은 E와 X, 염색체에서 만나는 E와 X" loading="lazy" style="display:block;width:100%;height:533px;margin:1.5em 0 1em;border:0">
 
-![나란히 놓은 E와 X, 염색체에서 만나는 E와 X](../assets/animations/ch40-native.png)
+![나란히 놓은 E와 X, 염색체에서 만나는 E와 X](../assets/animations/ch40-native-v2.png)
 
 </iframe>
 
@@ -34,9 +34,9 @@ E 주변을 억제하는 동안 A가 G로 바뀐 것은 아니다. 억제가 주
 
 가이드는 X의 RNA와 떨어져 있고 X의 RNA에 가이드 이름이 적혀 있지도 않다. 여러 세포를 섞은 뒤에도 가이드와 X RNA의 출처를 짝지으려면 세포를 나눠 둔 동안 공통 표지를 남겨야 한다. 세포 1개와 비드 1개가 액적(droplet)에 들어갔다고 해 보자. 세포가 깨지면 수많은 전령 RNA(messenger RNA, mRNA)가 풀려 나온다. 이 RNA들로부터 상보적 DNA(cDNA)를 만드는 동안 같은 비드에서 온 세포 바코드(cell barcode)가 기록된다. 어느 유전자에서 온 RNA인지는 각 분자에서 복사한 서열로 구별한다. 가이드 RNA에는 보통 mRNA를 붙잡을 때 쓰는 긴 poly(A) 꼬리가 없다. 초기 Perturb-seq에서는 가이드를 구별하는 바코드를 다른 전사산물에 남기고 그 전사산물을 읽었다([Dixit et al. 2016](https://doi.org/10.1016/j.cell.2016.11.038), 원논문 그림 1B). 이때는 어떤 바코드가 어느 가이드와 연결돼 있는지를 미리 알아야 했다. 가이드 RNA를 직접 포획(direct capture)하는 방식에서는 가이드에 결합하는 짧은 핵산을 이용해 가이드의 서열 자체를 복사한다. 이때도 같은 액적에서 복사한 mRNA와 가이드에 공통의 세포 바코드가 남는다([Replogle et al. 2020](https://doi.org/10.1038/s41587-020-0470-y), 원논문 그림 1). 두 방식 모두 세포 바코드로 자료를 연결하지만 한쪽에서는 가이드를 대신하는 표지를, 다른 쪽에서는 가이드 자체를 읽는다.
 
-<iframe src="../assets/animations/ch40-barcodes.html" title="세포 바코드로 짝지은 가이드와 X의 RNA" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-barcodes-v2.html" title="세포 바코드로 짝지은 가이드와 X의 RNA" loading="lazy" style="display:block;width:100%;height:519px;margin:1.5em 0 1em;border:0">
 
-![세포 바코드로 짝지은 가이드와 X의 RNA](../assets/animations/ch40-barcodes.png)
+![세포 바코드로 짝지은 가이드와 X의 RNA](../assets/animations/ch40-barcodes-v2.png)
 
 </iframe>
 
@@ -65,11 +65,11 @@ E 주변을 억제하는 동안 A가 G로 바뀐 것은 아니다. 억제가 주
 
 M에 있는 2와 1을 나눠서 가이드 1분자당 X가 몇 분자 생겼는지 계산할 수는 없다. 가이드와 mRNA의 포획 효율도 다르고 가이드를 주형으로 X의 RNA가 만들어지는 것도 아니다. 여기서 gE의 수는 M이 어느 집단에 속하는지 판단하는 데 쓰인다.
 
-<iframe src="../assets/animations/ch40-umi.html" title="같은 세포에서 읽은 P를 따로 세는 이유" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-umi-v2.html" title="같은 세포에서 읽은 P를 따로 세는 이유" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![같은 세포에서 읽은 P를 따로 세는 이유](../assets/animations/ch40-umi.png)
+![같은 세포에서 읽은 P를 따로 세는 이유](../assets/animations/ch40-umi-v2.png)
 
 </iframe>
 
@@ -81,9 +81,9 @@ M에 있는 2와 1을 나눠서 가이드 1분자당 X가 몇 분자 생겼는�
 
 N에서는 대조 가이드 g0을 읽었고 O에서는 어떤 가이드도 읽지 못했다. 가이드가 있던 세포에서도 그 RNA가 복사되지 않거나 복사1분자를 시퀀싱하지 못할 수 있다. O를 N과 같은 대조군에 넣으면 실제로는 gE를 가진 세포가 대조군에 섞일 수 있다. T에서는 gE와 g0을 모두 읽었다. 서로 다른 가이드를 가진 세포가 한 액적에 함께 들어갔을 수도 있고(doublet) 한 세포에 가이드가 2종류 있었을 수도 있다. 액적 밖에 떠다니던 RNA(ambient RNA)가 함께 들어온 경우도 고려해야 한다. 가이드 2종류가 함께 검출됐다는 사실만으로 어느 경우였는지 정할 수 없다([Dixit et al. 2016](https://doi.org/10.1016/j.cell.2016.11.038)).
 
-<iframe src="../assets/animations/ch40-assignment.html" title="가이드가 검출되지 않은 O와 2종류가 검출된 T" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-assignment-v2.html" title="가이드가 검출되지 않은 O와 2종류가 검출된 T" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
 
-![가이드가 검출되지 않은 O와 2종류가 검출된 T](../assets/animations/ch40-assignment.png)
+![가이드가 검출되지 않은 O와 2종류가 검출된 T](../assets/animations/ch40-assignment-v2.png)
 
 </iframe>
 
@@ -111,11 +111,11 @@ O를 대조군에 넣어도 될까? N과 O에서는 모두 gE를 읽지 못했�
 
 경우 1에서는 모든 세포에서 X를 검출했다. 경우 2에서는 절반에서만 검출했다. 경우 2에서 X를 1개 이상 읽은 세포만 남기면 평균은 200/50으로 4가 된다. 대조군과의 차이가 사라진다. X의 발현이 줄어드는지를 조사하면서 X가 검출되는 세포만 고른 결과다.
 
-<iframe src="../assets/animations/ch40-distribution.html" title="평균은 2개지만 X를 검출한 세포 수가 다른 두 경우" loading="lazy" style="display:block;width:100%;height:410px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch40-distribution-v2.html" title="평균은 2개지만 X를 검출한 세포 수가 다른 두 경우" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![평균은 2개지만 X를 검출한 세포 수가 다른 두 경우](../assets/animations/ch40-distribution.png)
+![평균은 2개지만 X를 검출한 세포 수가 다른 두 경우](../assets/animations/ch40-distribution-v2.png)
 
 </iframe>
 

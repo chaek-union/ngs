@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평균은 2개지만 X를 검출한 세포 수가 다른 두 경우</title>
+</head>
+<body>
+<noscript><img src="ch40-distribution-v2.png" alt="평균은 2개지만 X를 검출한 세포 수가 다른 두 경우" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script src="perturb-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '대조군에서는 세포 100개가 X의 RNA를 4분자씩 가졌다고 하자. gE가 있는 세포 100개의 평균은 I과 II에서 모두 2분자다.', 'Suppose each of 100 control cells had 4 RNA molecules of X. In both I and II, 100 cells with gE average 2.'],
+    [7, 'I에서는 모든 세포가 2분자씩, II에서는 절반이 4분자씩 갖고 나머지 절반에서는 X를 검출하지 못했다.', 'In I every cell has 2. In II half of the cells have 4 and X was not detected in the other half.'],
+    [14, 'X를 검출한 세포만 남기면 II의 평균은 200 ÷ 50 = 4가 된다. 대조군과의 차이가 사라진다.', 'Keep only cells where X was detected, and the average in II becomes 200 ÷ 50 = 4. The gap from the control disappears.'],
+  ]
+  function paint(c, t, view) {
+    const k = perturbParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 306 : 420, DOT = [232, 106, 76], CE = [206, 226, 243]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  절반에만 4분자', 'II  4 in half of them') : L('I  모두 2분자', 'I  2 in every cell'), 14, 20, 17, '#1c6a50', 'left', 800)
+      const g = N ? 22.6 : 29, r = g * 0.43, x0 = N ? 24 : (W - 9 * g) / 2, y0 = N ? 52 : 54, Q = seeded(9), rk = Array.from({ length: 100 }, (_, i) => [Q(), i]).sort((a, b) => a[0] - b[0]).map((a) => a[1]), zero = new Set(rk.slice(0, 50))
+      for (let i = 0; i < 100; i++) { const x = x0 + (i % 10) * g, y = y0 + Math.floor(i / 10) * g, n = m ? (zero.has(i) ? 0 : 4) : 2, e = p(0.1 + (i % 10) * 0.08, 1.1 + (i % 10) * 0.08), out = n === 0 ? p(14.6 + (i % 13) * 0.08, 16.4 + (i % 13) * 0.08) : 0, w = Math.sin(t * 1.3 + i) * 0.7
+        k.shown(e * (1 - 0.8 * out), () => { if (out > 0.5) { k.disc(x, y + w, r); k.stroke('#93a5b2', 1.2) } else k.soma(x, y + w, r, CE, { nuc: 0, line: 1.2 }); const d = p(1.4 + (i % 10) * 0.12, 2.6 + (i % 10) * 0.12); for (let j = 0; j < n; j++) { const a = j * (6.283 / n) + 0.7 + i; k.orb(x + Math.cos(a) * r * 0.45, y + w + Math.sin(a) * r * 0.45, r * 0.27 * d, DOT, { line: 0.7 }) } }) }
+      const f = p(4.4, 5.6), s = p(17, 18.2), X = N ? 292 : W / 2, y = N ? 0 : 356
+      if (N) { k.shown(f, () => { k.text(L('평균', 'Mean'), X, 62, 14, '#4b6164', 'center', 700); k.text('2', X, 90, 28, '#1c2b33', 'center', 800) }); k.shown(s, () => { k.mark(X - 34, 138, 68, 84, 1, 9); k.text(L('검출한', 'Detected'), X, 154, 13, '#4b6164', 'center', 700); k.text(L('세포만', 'only'), X, 172, 13, '#4b6164', 'center', 700); k.text(m ? '4' : '2', X, 202, 28, m ? '#c8102e' : '#1c2b33', 'center', 800) }) }
+      else { k.shown(f, () => { k.text(L('세포 100개의 평균', 'Mean of 100 cells'), 24, y + 6, 15, '#4b6164', 'left', 700); k.text(L('2분자', '2'), W - 34, y + 6, 24, '#1c2b33', 'right', 800) }); k.shown(s, () => { k.mark(14, y + 22, W - 28, 36, 1, 9); k.text(m ? L('X를 검출한 50개의 평균', 'Mean of the 50 with X') : L('X를 검출한 100개의 평균', 'Mean of the 100 with X'), 24, y + 41, 15, '#4b6164', 'left', 700); k.text(m ? L('4분자', '4') : L('2분자', '2'), W - 34, y + 41, 24, m ? '#c8102e' : '#1c2b33', 'right', 800) }) }
+    }))
+  }
+  conceptAnimation({
+    seconds: 24,
+    size: ({ narrow }) => (narrow ? [350, 630] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

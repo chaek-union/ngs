@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 세포에서 읽은 P를 따로 세는 이유</title>
+</head>
+<body>
+<noscript><img src="ch40-umi-v2.png" alt="같은 세포에서 읽은 P를 따로 세는 이유" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script src="perturb-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '세포 바코드 M이 붙은 read가 가이드 gE에서 4개, 유전자 X에서 2개 나왔다. 가운데 글자가 분자마다 붙은 UMI다.', 'Cell barcode M has four reads from guide gE and two from gene X. The middle letter is the UMI given to each molecule.'],
+    [8, 'gE에서는 P가 3번, Q가 1번 나왔다. P를 하나로 묶으면 gE는 2분자다.', 'For gE, P appears three times and Q once. Collapsing P gives two molecules of gE.'],
+    [14, 'X에서는 P만 2번 나와 1분자다.', 'For X, only P appears, twice. That is one molecule.'],
+    [19, '두 P는 우연히 같을 뿐 서로 다른 RNA에 붙었다. 합쳐 버리면 X를 1분자도 못 본 것으로 기록된다.', 'The two Ps match by chance and sit on different RNAs. Merging them would record no molecule of X at all.'],
+  ]
+  function paint(c, t, view) {
+    const k = perturbParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, CM = [248, 200, 84], UP = [214, 190, 236], UQ = [176, 220, 190], HH = N ? 256 : 330
+    ;[0, 1].forEach((m) => k.panel(N ? [6, m ? 268 : 6, 338, m ? 190 : 256] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const U = m ? ['P', 'P'] : ['P', 'P', 'Q', 'P'], src = m ? k.GN : k.GE, w = m ? 'X' : 'gE', T = m ? 14.4 : 8.4, y0 = N ? 60 : 66, dy = N ? 32 : 38, x0 = 18, ws = [36, 34, 50], tail = 26
+      k.text(m ? L('유전자 X의 RNA', 'RNA of gene X') : L('가이드 RNA gE', 'Guide RNA gE'), 14, 20, 17, m ? '#3a5a9e' : '#a8451c', 'left', 800)
+      if (!m || !N) { k.text(L('바코드', 'Barcode'), x0 + 12, y0 - 23, 12, '#5b7179', 'center', 700); k.text('UMI', x0 + 55, y0 - 23, 12, '#5b7179', 'center', 700) }
+      // 같은 UMI는 한 분자로 모인다
+      const g = p(T, T + 2.4), xg = N ? 200 : 206, yg = (u) => (N ? (m ? 78 : 78) : 100) + (u === 'Q' ? (N ? 66 : 76) : 0); let seen = 0
+      U.forEach((u, i) => { const e = p(0.2 + i * 0.5 + m * 1.4, 1.5 + i * 0.5 + m * 1.4), y = y0 + i * dy; k.shown(e, () => k.tagged(x0 + (1 - e) * 24, y, [[ws[0], CM, 'M'], [ws[1], u === 'P' ? UP : UQ, u], [ws[2], src, w]], { h: 25, size: 15, tail })) })
+      const cnt = { P: U.filter((u) => u === 'P').length, Q: U.filter((u) => u === 'Q').length }
+      ;['P', 'Q'].forEach((u) => { if (!cnt[u]) return; const q = u === 'Q' ? p(T + 2.2, T + 3.6) : g, Y = yg(u); U.forEach((v, i) => { if (v !== u) return; const y = y0 + i * dy, a = x0 + ws[0] + ws[1] + ws[2] + tail + 4; if (q > 0) { const pts = []; for (let s = 0; s <= 20 * q; s++) { const z = s / 20; pts.push([mix(a, xg - 6, z), mix(y, Y, z * z * (3 - 2 * z))]) } if (pts.length > 1) k.line(pts, rgb(tint(u === 'P' ? UP : UQ, INK, 0.25)), 2) } }); k.shown(clamp(q * 2 - 1), () => { k.rnaRow(xg + 32, Y, [[N ? 74 : 76, src]], { w: 6, seed: 2 }); k.box(xg, Y, 32, 28, u === 'P' ? UP : UQ, u, { size: 16 }); k.text(L(`read ${cnt[u]}개`, `${cnt[u]} read${cnt[u] > 1 ? 's' : ''}`), xg + 70, Y + 31, 13, '#5b7179', 'center', 700) }) })
+      const f = p(T + 3.6, T + 4.6); k.shown(f, () => { const n = m ? 1 : 2, y = N ? H - 30 : 278, x = N ? W / 2 : W / 2; k.mark(x - 88, y - 20, 176, 40, 1, 9); k.text(L(`${w} ${n}분자`, `${w}: ${n} molecule${n > 1 ? 's' : ''}`), x, y, 20, '#1c2b33', 'center', 800) })
+      const z = p(19.6, 21); if (z > 0) { const Y = yg('P'); k.shown(z, () => { k.round(xg - 6, Y - 19, 118, 38, 9); k.stroke(m ? '#3a5a9e' : '#c0562a', 2.6) }) }
+    }))
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 464] : [722, 346]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
