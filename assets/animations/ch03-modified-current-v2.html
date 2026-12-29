@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C와 5mC가 지날 때의 전류와 겹치는 두 분포</title>
+</head>
+<body>
+<noscript><img src="ch03-modified-current-v2.png" alt="C와 5mC가 지날 때의 전류와 겹치는 두 분포" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const SHIFT = [7, 11.4], PLAIN = [104, 138, 206], METH = [208, 86, 143]
+  const cues = [
+    [0, '두 가닥의 서열은 모두 ACGTA다. 한쪽 C에만 메틸기가 붙어 있다. ACG가 좁은 부분에 놓이자 두 전류가 다르다.', 'Both strands read ACGTA. Only one of them carries a methyl group on C. With ACG in the narrow part, the two currents differ.'],
+    [6.8, '한 염기 움직여 CGT가 되어도 C는 아직 좁은 부분에 있다. 메틸기가 전류에 계속 영향을 준다.', 'One step on, with CGT, C is still in the narrow part and the methyl group still matters.'],
+    [11.2, 'C가 빠져나가고 GTA만 남으면 두 전류는 다시 비슷해진다.', 'Once C has left and only GTA remains, the two currents look alike again.'],
+    [15.4, '분자마다 ACG에서 잰 전류를 점 하나로 찍었다. 두 분포가 겹치는 곳에서는 전류만으로 C와 5mC를 구별하기 어렵다.', 'Each dot is one molecule measured at ACG. Where the two groups overlap, current alone cannot tell C from 5mC.'],
+  ]
+  const DOTS = [0, 5].map((mid) => [1, 3, 5, 8, 9, 8, 5, 3, 1].flatMap((n, i) => Array.from({ length: n }, (_, j) => [mid + i - 4, j])).sort((a, b) => a[1] - b[1]))
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 216], [6, 230, 338, 116], [6, 354, 338, 132]] : [[8, 8, 292, 372], [308, 8, 406, 172], [308, 188, 406, 192]]
+    const step = -0.9 + 0.9 * p(0.4, 2) + p(SHIFT[0], SHIFT[0] + 1) + p(SHIFT[1], SHIFT[1] + 1)
+    k.panel(boxes[0], false, (W, H) => {
+      const pitch = narrow ? 23 : 28, size = narrow ? 0.54 : 0.72, y = narrow ? 118 : 188, half = pitch * 1.5
+      ;[0, 1].forEach((r) => {
+        const x = W * (r ? 0.745 : 0.255)
+        k.pore(x, y, { size, neck: half / size - 6, bore: (pitch / 2 + 4) / size, left: r ? W / 2 : 0, right: r ? W : W / 2, inside: () => {
+          const at = k.chain('ACGTA', x, y + pitch + step * pitch, pitch, { s: pitch - 4, top: 25, bottom: H + 10, on: (i) => clamp(2 - Math.abs(i - step - 1)), ring: 1 })
+          if (r) k.methyl(x + pitch / 2 + 1, at(1), narrow ? 5 : 6.4, clamp(2.4 - Math.abs(1 - step - 1)))
+        } })
+        c.save(); c.setLineDash([5, 4]); k.round(x - pitch / 2 - 4, y - half - 1, pitch + 8, 2 * half + 2, 5); k.stroke('#a07400', 2.2); c.restore()
+        c.fillStyle = '#fdfefe'; c.fillRect(x - 60, 0, 120, 28); k.text(r ? L('C에 메틸기', 'Methylated C') : L('메틸기 없음', 'No methyl'), x, 16, 14.5, r ? '#9a2f66' : '#33559a', 'center', 700)
+      })
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const X = 18, w = W - 36, y = H - (narrow ? 26 : 32), h = H - (narrow ? 48 : 66), now = t < SHIFT[0] ? 0.333 * clamp((t - 1.6) / 4) : t < SHIFT[1] ? mix(0.333, 0.666, clamp((t - SHIFT[0]) / 3.4)) : mix(0.666, 1, clamp((t - SHIFT[1]) / 3))
+      k.text(L('전류', 'Current'), 14, 15, 13.5, '#4b6164', 'left', 700)
+      const lv = [[[0.333, 0.3], [0.666, 0.86], [1, 0.52]], [[0.333, 0.62], [0.666, 0.58], [1, 0.53]]]
+      lv.forEach((s, r) => k.current(X, y, w, h, s, now, { noise: 4, seed: 40 + r * 131, color: k.rgb(k.tint(r ? METH : PLAIN, k.INK, 0.2)), width: 2.2, base: !r }))
+      ;['ACG', 'CGT', 'GTA'].forEach((v, i) => k.shown(clamp((now * 3 - i) * 2), () => k.text(v, X + (w * (i + 0.5)) / 3, H - (narrow ? 12 : 15), 14.5, '#26383a', 'center', 700)))
+    })
+    k.panel(boxes[2], false, (W, H) => {
+      const dx = narrow ? 14 : 18, x0 = W / 2 - dx * 2.5, y = H - (narrow ? 28 : 32), r0 = narrow ? 4 : 6
+      k.text(L('ACG에서 잰 전류', 'Current at ACG'), 14, 15, 13.5, '#4b6164', 'left', 700)
+      k.line([[14, y], [W - 14, y]], '#8fa3ab', 1.5); k.text(L('낮음', 'Low'), 14, y + 14, 12.5, '#55706e', 'left', 600); k.text(L('높음', 'High'), W - 14, y + 14, 12.5, '#55706e', 'right', 600)
+      k.shown(p(20.4, 21.4), () => { k.round(x0 + dx * 0.5, narrow ? 28 : 34, dx * 4, y - (narrow ? 28 : 34), 4); k.fill('#c9d2d6aa'); k.text(L('구별하기 어려움', 'Hard to tell'), x0 + dx * 2.5, y + 14, 13, '#a34a18', 'center', 700) })
+      DOTS.forEach((list, r) => list.forEach(([v, n], i) => { const q = clamp((t - 15.4 - i * 0.09) * 1.8); if (q <= 0) return; const e = q * q; k.disc(x0 + dx * v + (r ? 3 : -3), mix(-8, y - r0 - 1 - n * r0 * 1.9, e), r0); k.fill(k.rgb(k.tint(r ? METH : PLAIN, k.WHITE, 0.25), 0.82)); k.stroke(k.rgb(k.tint(r ? METH : PLAIN, k.INK, 0.3)), 1.1) }))
+      k.shown(p(16, 17), () => { k.text('C', x0 - dx * 4.6, y - 46, 17, '#33559a', 'center', 700); k.text('5mC', x0 + dx * 10.2, y - 46, 17, '#9a2f66', 'center', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 492] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

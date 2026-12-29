@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표지로 나눈 두 표본의 메틸화 비율</title>
+</head>
+<body>
+<noscript><img src="ch03-two-halves-v3.png" alt="표지로 나눈 두 표본의 메틸화 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  // 분자마다 [표지, 메틸화 여부]. 처음에는 섞여 있고 나중에 표지로 나눈다.
+  const rnd = seeded(29), shuffle = (n) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  const SAMPLE = [0, 1].map((s) => { const order = shuffle(20); return Array.from({ length: 20 }, (_, i) => ({ mark: i < 10 ? 'A' : 'G', on: s ? i < 10 : i % 10 < 5, from: order[i] })) })
+  const cues = [
+    [0, '두 표본에서 DNA 분자를 20개씩 읽었다. 어느 쪽이나 10개에서 C가 메틸화되어 있어 비율은 50%다.', 'Twenty DNA molecules were read from each of two samples. In both, C is methylated in 10, or 50%.'],
+    [8, '같은 가닥에서 3 kb 떨어진 염기도 함께 읽었다. 이 염기가 A인지 G인지에 따라 분자를 나눈다.', 'The same strands also cover a base 3 kb away. Sort the molecules by whether it is A or G.'],
+    [14.4, '표본 1에서는 A 쪽과 G 쪽에 메틸화된 C가 5개씩 있다. 두 염색체 모두 50%다.', 'In sample 1, five of the A molecules and five of the G molecules are methylated. Both chromosomes are at 50%.'],
+    [19, '표본 2에서는 메틸화된 C 10개가 모두 A 쪽에 있다. 한 염색체는 100%, 다른 염색체는 0%다.', 'In sample 2 all ten are on the A side. One chromosome is at 100% and the other at 0%.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 165 : 349, sort = p(9.6, 13)
+    SAMPLE.forEach((list, s) => k.panel([narrow ? 6 + 173 * s : 8 + 357 * s, narrow ? 6 : 8, w, 372], false, (W, H) => {
+      const xc = narrow ? 24 : 50, xm = narrow ? 100 : 218, y0 = 48, dy = 14.6, gap = 18, sq = 12
+      k.text(L(`표본 ${s + 1}`, `Sample ${s + 1}`), 14, 17, 15, '#26383a', 'left', 700)
+      k.shown(p(4, 4.8), () => k.text(L('전체 50%', narrow ? '50%' : 'Overall 50%'), W - 12, 17, 14.5, '#9a2f66', 'right', 700))
+      list.forEach(({ mark, on, from }, i) => {
+        const y = y0 + dy * mix(from, i, sort) + (i >= 10 ? gap * sort : 0), q = clamp((t - 0.07 * from) * 1.6)
+        k.shown(q, () => {
+          const x = (1 - q) * -26, see = p(6.6, 8)
+          k.ribbon([[xc - (narrow ? 14 : 30) + x, y], [xm + (narrow ? 14 : 32) + x, y]], [128, 158, 196], false, 3.6)
+          if (on) k.methyl(xc + x, y, 5.6); else { k.disc(xc + x, y, 5); k.fill('#fff'); k.stroke('#6d8285', 1.5) }
+          k.shown(0.12 + 0.88 * see, () => { k.round(xm - sq / 2 - 3 + x, y - sq / 2, sq + 6, sq, 3); k.fill(k.rgb(k.tint(k.HUE[mark], k.WHITE, 0.25))); k.stroke(k.rgb(k.tint(k.HUE[mark], k.INK, 0.4)), 1.1); k.text(mark, xm + x, y + 0.5, 11, '#1d2b2d', 'center', 700) })
+        })
+      })
+      const at = s ? 19 : 14.4, tone = (v) => (v === '50%' ? '#4b6164' : '#a34a18')
+      ;[0, 1].forEach((g) => k.shown(p(at + 0.4 + g * 0.8, at + 1.2 + g * 0.8), () => {
+        const v = s ? ['100%', '0%'][g] : '50%', n = s ? [10, 0][g] : 5, a = y0 + (g ? dy * 10 + gap : 0), x = narrow ? 120 : 268
+        k.line([[x - 4, a - 5], [x, a - 5], [x, a + dy * 9 + 5], [x - 4, a + dy * 9 + 5]], tone(v), 2)
+        k.text(v, narrow ? W - 3 : x + 9, a + dy * 4.5 - (narrow ? 0 : 9), narrow ? (v === '100%' ? 14 : 15.5) : 22, tone(v), narrow ? 'right' : 'left', 700); if (!narrow) k.text(`${n} / 10`, x + 9, a + dy * 4.5 + 14, 14, '#55706e', 'left', 600)
+      }))
+      if (!narrow) { k.text('C', xc, 34, 12.5, '#33559a', 'center', 700); k.shown(p(6.6, 8), () => k.text(L('A 또는 G', 'A or G'), xm, 34, 12.5, '#26383a', 'center', 700)) }
+    }))
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 384] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

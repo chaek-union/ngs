@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A의 수가 하나 줄 때 AAAAA가 나오는 횟수</title>
+</head>
+<body>
+<noscript><img src="ch03-overlap-a-v2.png" alt="A의 수가 하나 줄 때 AAAAA가 나오는 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, 'A가 이어지는 동안 전류는 거의 일정하다. 이 기록을 한 판정기는 A 6개로, 다른 판정기는 5개로 읽었다고 해 보자.', 'While A repeats, the current stays nearly flat. Suppose one basecaller reads it as six A bases and another as five.'],
+    [6.6, 'A 6개에서 5글자 창을 한 글자씩 옮긴다. AAAAA가 첫째 자리와 둘째 자리에서 한 번씩 나온다.', 'Slide a five-letter window along six A bases. AAAAA fits at the first position and again at the second.'],
+    [13.6, 'A가 5개면 첫째 자리에서만 AAAAA가 나온다. 한 글자 옮기면 창에 G가 들어온다.', 'With five A bases AAAAA fits only at the first position. One step on, G enters the window.'],
+    [19.6, 'A가 4개면 한 번도 나오지 않는다. A 하나를 빠뜨릴 때마다 AAAAA가 한 번씩 줄어든다.', 'With four it never fits. Each missed A costs one AAAAA.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 96], [6, 110, 338, 296]] : [[8, 8, 706, 108], [8, 124, 706, 268]]
+    k.panel(boxes[0], false, (W, H) => {
+      k.text(L('전류', 'Current'), 14, 17, 13.5, '#4b6164', 'left', 700)
+      const X = narrow ? 18 : 90, w = W - X - 18
+      k.current(X, H - 14, w, H - 40, [[0.16, 0.95], [0.84, 0.5], [1, 0.16]], clamp(t / 3.4), { noise: 5, color: '#33559a' })
+      k.shown(p(3.2, 4), () => { k.text('C', X + w * 0.08, H - 26, 15, '#33559a', 'center', 700); k.text(L('A가 이어진 구간', 'Run of A'), X + w * 0.5, H - 27, 14.5, '#1f6a63', 'center', 700); k.text('G', X + w * 0.92, 40, 15, '#7a5600', 'center', 700) })
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const s = narrow ? 27 : 38, dx = s + 4, X = narrow ? 12 : 128, dy = H / 3
+      ;[6, 5, 4].forEach((n, r) => {
+        const y = dy * (r + 0.5) + (narrow ? 4 : 6), at = (i) => X + dx * (i + 0.5), start = [6.6, 13.6, 19.6][r], base = [4, 5, 19][r]
+        const seq = ['C', ...'A'.repeat(n), 'G']
+        k.shown(p(base, base + 0.9), () => {
+          k.ribbon([[X - 4, y + s / 2 + 7], [X + dx * seq.length + 2, y + s / 2 + 7]], k.LEAD, false, 5)
+          seq.forEach((b, i) => { k.line([[at(i), y + s / 2], [at(i), y + s / 2 + 6]], '#33559a', 3); k.shown(b === 'A' ? 1 : 0.55, () => k.tile(b, at(i), y, s)) })
+          if (!narrow) k.text(L(`A ${n}개`, `${n} × A`), 24, y, 17, '#26383a', 'left', 700)
+        })
+        // 5글자 창
+        const last = r === 2 ? 0 : 1, go = r === 2 ? 0 : p(start + 2.4, start + 3.3), on = p(start, start + 0.6)
+        const ok = r === 2 ? 0 : 1 - (r === 1 ? go : 0), col = ok > 0.5 ? '#1f6a63' : '#b3362c'
+        k.shown(on, () => {
+          const x0 = X + dx * (1 + go) - 1
+          k.round(x0, y - s / 2 - 5, dx * 5 - 2, s + 9, 6); c.fillStyle = ok > 0.5 ? '#ffcd481c' : '#e060500f'; c.fill(); k.stroke(col, 3)
+        })
+        // 이미 센 자리
+        const hits = r === 0 ? [p(start + 1, start + 1.6), p(start + 4, start + 4.6)] : r === 1 ? [p(start + 1, start + 1.6)] : []
+        hits.forEach((v, i) => k.shown(v, () => { const yy = y - s / 2 - (narrow ? 11 : 12) - i * (narrow ? 6 : 7); k.line([[at(1 + i) - s / 2, yy + 3], [at(1 + i) - s / 2, yy], [at(5 + i) + s / 2, yy], [at(5 + i) + s / 2, yy + 3]], '#1f6a63', 2.4) }))
+        const count = hits.reduce((a, v) => a + (v > 0.5 ? 1 : 0), 0), show = r === 2 ? p(start + 1.4, start + 2) : hits[0]
+        k.shown(show, () => { if (narrow) { k.text(count, W - 24, y - 6, 24, count ? '#1f6a63' : '#b3362c', 'center', 700); k.text(L('번', count === 1 ? 'time' : 'times'), W - 24, y + 14, 12.5, '#55706e', 'center', 600) } else { k.text('AAAAA', W - 118, y, 15.5, '#55706e', 'center', 700); k.text(L(`${count}번`, `× ${count}`), W - 46, y, 22, count ? '#1f6a63' : '#b3362c', 'center', 700) } })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 412] : [722, 400]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영점이 다른 두 채널의 눈금을 전류로 환산하기</title>
+</head>
+<body>
+<noscript><img src="ch03-calibration-v2.png" alt="영점이 다른 두 채널의 눈금을 전류로 환산하기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '변환기는 전류를 정수 눈금으로 적는다. 같은 시각에 채널 1은 420, 채널 2는 410을 기록했다.', 'The converter writes current as whole counts. At the same moment channel 1 reads 420 and channel 2 reads 410.'],
+    [6, '채널 1에서는 눈금 20이, 채널 2에서는 눈금 10이 0 pA다. 영점을 맞추면 두 값 모두 400칸 위에 있다.', 'Zero current is 20 counts on channel 1 and 10 on channel 2. Line up the zeros and both readings sit 400 counts above.'],
+    [12.6, '한 칸이 0.2 pA이므로 두 채널의 전류는 똑같이 80 pA다.', 'One count is 0.2 pA, so both channels carry 80 pA.'],
+    [17, '채널 1의 다음 두 값 425와 415는 81 pA와 79 pA다. 5칸이 1 pA다.', 'The next two readings on channel 1, 425 and 415, are 81 and 79 pA. Five counts make 1 pA.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { BODY, LEAD } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 300], [6, 314, 338, 150]] : [[8, 8, 430, 340], [446, 8, 268, 340]]
+    k.panel(boxes[0], false, (W, H) => {
+      const q = 3, X = [narrow ? 84 : 124, narrow ? 262 : 322], base = narrow ? 252 : 284, up = narrow ? 112 : 134, align = p(7.6, 9.6), read = p(1.2, 3.4)
+      // 눈금자는 0~30칸과 400~430칸만 보이고 가운데는 줄였다.
+      ;[[20, 420], [10, 410]].forEach(([zero, val], r) => {
+        const x = X[r], dy = (r ? -5 : 5) * q * align, yb = (v) => base - v * q + dy, yt = (v) => base - up - (v - 400) * q + dy
+        const hue = r ? [226, 138, 84] : [104, 138, 206]
+        k.text(L(`채널 ${r + 1}`, `Channel ${r + 1}`), x, narrow ? 13 : 18, 14.5, r ? '#a34a18' : '#33559a', 'center', 700)
+        k.round(x - 25, yt(430) - 8, 50, yb(0) - yt(430) + 16, 6); k.fill('#fff'); k.stroke('#8fa3ab', 1.6)
+        // 0 pA에서 측정값까지의 전류
+        const top = mix(yb(zero), yt(val), read); k.round(x - 22, top, 12, yb(zero) - top, 3); k.fill(k.rgb(k.tint(hue, k.WHITE, 0.25)))
+        for (const [f, a] of [[yb, 0], [yt, 400]]) for (let v = 0; v <= 30; v += 2) { const big = v % 10 === 0; k.line([[x + 25, f(a + v)], [x + (big ? 10 : 17), f(a + v)]], '#4b6164', big ? 1.6 : 1); if (big) k.text(a + v, x + 30, f(a + v), 12, '#55706e', 'left', 600) }
+        const m = (yb(30) + yt(400)) / 2; c.fillStyle = '#fbfcfd'; c.fillRect(x - 27, m - 6, 54, 12); for (const d of [-6, 6]) k.line(Array.from({ length: 9 }, (_, i) => [x - 28 + 7 * i, m + d + (i % 2 ? 3 : -3)]), '#8fa3ab', 1.4)
+        k.shown(p(3, 3.8), () => { k.line([[x - 34, yt(val)], [x + 24, yt(val)]], '#a32d30', 2.4); k.note(val, x - 38, yt(val), 17, '#a32d30', 'right') })
+        k.shown(p(6, 6.8), () => { k.line([[x - 34, yb(zero)], [x + 24, yb(zero)]], '#1f6a63', 2.4); k.note('0 pA', x - 38, yb(zero), 13.5, '#1f6a63', 'right') })
+      })
+      k.shown(p(9.8, 10.6), () => { const y0 = base - 15 * q, y1 = base - up - 15 * q, x = (X[0] + X[1]) / 2 - 12; k.dash([[X[0] + 54, y1], [X[1] - 74, y1]], '#a32d30', 1.6, [4, 4]); k.dash([[X[0] + 54, y0], [X[1] - 80, y0]], '#1f6a63', 1.6, [4, 4]); k.arrow(x, y0 - 4, x, y1 + 4, '#4b6164', 2); k.arrow(x, y1 + 4, x, y0 - 4, '#4b6164', 2); c.fillStyle = '#f9fbfc'; c.fillRect(x - 24, (y0 + y1) / 2 - 20, 48, 44); k.note(L('400칸', '400'), x, (y0 + y1) / 2 - 9, 16, '#26383a'); k.shown(p(12.6, 13.4), () => k.note('80 pA', x, (y0 + y1) / 2 + 12, narrow ? 15.5 : 17, '#1f6a63')) })
+      if (narrow) k.shown(p(12.6, 13.4), () => k.text('400 × 0.2 = 80 pA', W / 2, H - 11, 15.5, '#1f6a63', 'center', 700)); else k.shown(p(12.6, 13.4), () => k.text('400 × 0.2 = 80 pA', W / 2, H - 13, 17, '#1f6a63', 'center', 700))
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      k.text(L('채널 1의 측정값 3개', 'Three readings, channel 1'), 14, 20, 14.5, '#33559a', 'left', 700)
+      const xs = [0.2, 0.5, 0.8].map((f) => f * W + 8), yv = (v) => (narrow ? 78 : 160) - (v - 420) * (narrow ? 4 : 8)
+      for (const v of [415, 420, 425]) k.line([[28, yv(v)], [W - 14, yv(v)]], '#e2eaec', 1)
+      const vals = [420, 425, 415], at = [3, 17.2, 18.6], pts = vals.map((v, i) => [xs[i], yv(v)]).filter((_, i) => t > at[i])
+      if (pts.length > 1) k.line(pts, '#9db0b6', 2)
+      vals.forEach((v, i) => k.shown(p(at[i], at[i] + 0.7), () => { k.disc(xs[i], yv(v), 6); k.fill('#33559a'); k.stroke('#fff', 1.6); k.note(v, xs[i], yv(v) - 17, 15.5, '#33559a') }))
+      const yb = narrow ? 128 : 280
+      if (!narrow) k.text('(420 − 20) × 0.2', W / 2, 244, 14, '#55706e', 'center', 600)
+      vals.forEach((v, i) => k.shown(p([13, 19.4, 20.2][i], [13.8, 20.2, 21][i]), () => { k.round(xs[i] - 34, yb - 15, 68, 30, 6); k.fill('#dcefe8'); k.text(`${(v - 20) * 0.2} pA`, xs[i], yb, 16, '#1f6a63', 'center', 700) }))
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 470] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

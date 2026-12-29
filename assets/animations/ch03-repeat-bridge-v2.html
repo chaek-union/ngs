@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반복 서열 양쪽을 한 가닥에서 읽어야 배열을 안다</title>
+</head>
+<body>
+<noscript><img src="ch03-repeat-bridge-v2.png" alt="반복 서열 양쪽을 한 가닥에서 읽어야 배열을 안다" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const HUES = { L: [92, 160, 140], M: [172, 120, 170], P: [226, 138, 84], Q: [104, 138, 206], r: [168, 178, 186] }
+  const cues = [
+    [0, '유전체 두 곳에 똑같은 10 kb 반복 서열이 있다. L 다음에 P가 오는지 Q가 오는지 알아내려 한다.', 'The same 10 kb repeat lies at two places. The question is whether L leads to P or to Q.'],
+    [6, '5 kb read로는 반복 서열의 한쪽 끝만 읽는다. 배열 1에서도 2에서도 이런 read가 나온다.', 'A 5 kb read covers only one end of the repeat. Both arrangements produce reads like these.'],
+    [12, '13 kb를 읽어도 4 kb 전부터 시작하면 반복 서열 안에서 끝난다.', 'Even a 13 kb read, if it starts 4 kb upstream, ends inside the repeat.'],
+    [17, '2 kb 전부터 읽은 13 kb read는 반복 서열을 지나 P까지 닿는다. L 다음이 P이므로 배열 1이다.', 'A 13 kb read starting 2 kb upstream crosses the repeat and reaches P. L leads to P, so arrangement 1 is right.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const won = p(21, 22)
+    const top = narrow ? [6, 6, 338, 168] : [8, 8, 706, 168], low = narrow ? [6, 182, 338, 216] : [8, 184, 706, 200]
+    const px = narrow ? 8 : 16.6, X = narrow ? 10 : 14, second = X + 19.6 * px + (narrow ? 5 : 26), lead = 4.8
+    const strand = (x0, parts, y, amp) => { let x = x0; const seg = parts.map(([key, kb]) => { const a = x; x += kb * px; return [a, x, HUES[key], k.tint(HUES[key], k.WHITE, 0.45)] }); k.helix(seg, y, { amp, turn: narrow ? 16 : 27, w: narrow ? 3 : 4 }); return seg }
+    k.panel(top, false, () => {
+      ;[['P', 'Q'], ['Q', 'P']].forEach(([a, b], r) => {
+        const y = (narrow ? 48 : 48) + r * 80
+        k.shown((r ? p(1, 2) : p(-0.4, 0.8)) * (r ? 1 - 0.72 * won : 1), () => {
+          k.text(L(`배열 ${r + 1}`, `Order ${r + 1}`), X, y - 30, 14, r === 0 && won > 0.5 ? '#1f6a63' : '#26383a', 'left', 700)
+          ;[[X, 'L', a], [second, 'M', b]].forEach(([x, u, v]) => {
+            strand(x, [[u, lead], ['r', 10], [v, lead]], y, narrow ? 8 : 11)
+            for (const [w, q, on] of [[u, lead / 2, 1], ['10 kb', lead + 5, 1], [v, lead * 1.5 + 10, 1]]) k.shown(on, () => k.text(w, x + q * px, y + (narrow ? 20 : 24), w.length > 1 ? 13 : 16, w.length > 1 ? '#6d8285' : k.rgb(k.tint(HUES[w], k.INK, 0.35)), 'center', 700))
+          })
+        })
+      })
+      k.shown(won, () => { k.round(X - 5, narrow ? 7 : 6, 19.6 * px + 10, narrow ? 72 : 76, 8); k.stroke('#e0a800', 3) })
+    })
+    k.panel(low, false, (W, H) => {
+      const x0 = X, edge = x0 + lead * px, end = edge + 10 * px
+      k.shown(p(4, 5), () => { c.fillStyle = '#d9dfe355'; c.fillRect(edge, 8, 10 * px, H - 16); for (const x of [edge, end]) k.dash([[x, 8], [x, H - 8]], '#a9b7bf', 1.3, [4, 4]) })
+      const read = (from, parts, y, a, b, hot = 0) => { const q = p(a, b); if (q <= 0) return; const tot = parts.reduce((s, v) => s + v[1], 0) * px, x = edge - from * px; k.shown(hot, () => { k.round(x - 5, y - 10, tot + 10, 20, 7); k.fill('#ffcd48aa') }); c.save(); c.beginPath(); c.rect(x - 8, y - 14, (tot + 16) * q, 28); c.clip(); let s = x; for (const [key, kb] of parts) { k.ribbon([[s, y], [s + kb * px, y]], HUES[key], false, narrow ? 7 : 9); s += kb * px } c.restore() }
+      const say = (y, on, word, hue, words = '') => k.shown(on, () => { const x = narrow ? W - 10 : second; k.text(word, x, narrow ? y + 18 : y - (words ? 9 : 0), narrow ? 13 : 16, hue, narrow ? 'right' : 'left', 700); if (words && !narrow) k.text(words, x, y + 12, 13.5, '#55706e', 'left', 600) })
+      const ys = narrow ? [26, 92, 158] : [36, 100, 162]
+      read(2, [['L', 2], ['r', 3]], ys[0], 6.4, 7.6); read(-7, [['r', 3], ['P', 2]], ys[0], 7.8, 9)
+      say(ys[0], p(9.4, 10.2), L('배열 1과 2에서 모두 가능', 'Fits both orders'), '#a34a18', L('5 kb read', '5 kb reads'))
+      read(4, [['L', 4], ['r', 9]], ys[1], 12.4, 14.6)
+      k.shown(p(14.8, 15.4), () => { k.arrow(edge + 9 * px + 3, ys[1], end, ys[1], '#a32d30', 2) })
+      say(ys[1], p(15, 15.8), L('반복 서열이 1 kb 남음', '1 kb of repeat left'), '#a34a18', L('4 kb 전부터 읽은 13 kb', '13 kb, starting 4 kb before'))
+      read(2, [['L', 2], ['r', 10], ['P', 1]], ys[2], 17.4, 19.8, p(20, 20.8))
+      say(ys[2], p(20, 20.8), L('L 다음은 P', 'L leads to P'), '#1f6a63', L('2 kb 전부터 읽은 13 kb', '13 kb, starting 2 kb before'))
+      if (narrow) [['5 kb', 9.4], ['13 kb', 15], ['13 kb', 20]].forEach(([w, a], i) => k.shown(p(a, a + 0.8), () => k.text(w, 12, ys[i] + 18, 13, '#55706e', 'left', 600)))
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 404] : [722, 392]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

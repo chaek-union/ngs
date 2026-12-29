@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈 통로와 DNA가 들어온 통로의 이온 전류</title>
+</head>
+<body>
+<noscript><img src="ch03-open-pore-v2.png" alt="빈 통로와 DNA가 들어온 통로의 이온 전류" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '막 양쪽에 전압을 걸면 양이온은 위로, 음이온은 아래로 통로를 지난다. DNA가 없어도 전류가 흐른다.', 'With a voltage across the membrane, cations move up and anions down through the pore. Current flows even without DNA.'],
+    [8, '모터 단백질이 이중가닥을 풀어 한 가닥을 통로로 보낸다. 이온이 지날 공간이 좁아져 전류가 낮아진다.', 'The motor protein unwinds the duplex and feeds one strand into the pore. Ions have less room, and the current drops.'],
+    [16, '통로의 좁은 부분에 놓인 염기들이 바뀔 때마다 전류도 오르내린다.', 'As different bases reach the narrow part, the current steps up and down.'],
+    [23, '이온은 DNA 옆으로 계속 지나간다. 그래서 전류는 0까지 내려가지 않는다.', 'Ions keep slipping past the DNA, so the current never falls to zero.'],
+  ]
+  const STEP = [[0.34, 0.86], [0.42, 0.42], [0.5, 0.3], [0.57, 0.5], [0.66, 0.36], [0.74, 0.54], [0.82, 0.28], [0.9, 0.46], [1, 0.38]]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { LEAD, MATE } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const now = clamp(t / 26), boxes = narrow ? [[6, 6, 165, 270], [179, 6, 165, 270]] : [[8, 8, 349, 288], [365, 8, 349, 288]]
+    const size = narrow ? 0.66 : 0.92, enter = p(8, 10.4), slide = Math.max(0, t - 9.6) * 15
+    boxes.forEach((box, r) => k.panel(box, false, (W, H) => {
+      const x = W / 2, y = narrow ? 156 : 170
+      k.pore(x, y, { size, left: 0, right: W, inside: () => {
+        if (!r) return k.ions(x, y, size, { n: 12, r: 8 })
+        k.ions(x, y, size, { n: 12, r: 7, bias: mix(7, 10, enter) })
+        if (enter > 0) {
+          // 통로로 들어가는 가닥
+          const y0 = y - 142 * size, yEnd = mix(y0, y + (narrow ? 118 : 150) * size, clamp((t - 8.6) / 3.4))
+          k.ribbon([[x, y0], [x, yEnd]], LEAD, false, 6 * Math.sqrt(size))
+          for (let i = 0; i < 26; i++) { const v = y0 + (((i * 15 + slide) % 390)) * size; if (v < yEnd - 4 && v > y0) k.line([[x - 5, v], [x + 5, v]], '#e9f1fb', 1.6) }
+        }
+      } })
+      if (r) k.shown(enter, () => {
+        const y0 = y - 142 * size, w = 6 * Math.sqrt(size), dy = mix(-60, 0, enter)
+        c.save(); c.translate(0, dy)
+        k.motor(x, y0 + 8 * size, size * 0.86, 'back')
+        const amp = 9 * size, top = -10
+        for (let v = y0 - 26 * size; v > top; v -= 7) { const f = ((v + slide * size) / (34 * size)) * Math.PI; k.line([[x - amp * Math.cos(f), v], [x + amp * Math.cos(f), v]], '#b9c6da', 1.6) }
+        const strand = (sgn, hue) => { const pts = []; for (let v = y0 - 22 * size; v >= top; v -= 2) pts.push([x + sgn * amp * Math.cos(((v + slide * size) / (34 * size)) * Math.PI), v]); return k.ribbon(pts, hue, false, w * 0.8) }
+        strand(1, MATE); strand(-1, LEAD)
+        k.ribbon([[x, y0 - 22 * size], [x + 34 * size, y0 - 46 * size], [x + 78 * size, y0 - 34 * size], [x + 96 * size + 3 * Math.sin(t), y0 - 62 * size]], MATE, false, w * 0.8)
+        k.ribbon([[x, y0 - 24 * size], [x, y0 + 12 * size]], LEAD, false, w)
+        k.motor(x, y0 + 8 * size, size * 0.86, 'front', 0.5 + 0.5 * Math.sin(t * 5)); c.restore()
+        if (!narrow) k.text(L('모터 단백질', 'Motor protein'), x + 84, y0 + 18, 13.5, '#7a5420', 'left', 700)
+      })
+      k.text(r ? L('DNA가 들어온 통로', 'Pore with DNA') : L('빈 통로', 'Empty pore'), narrow ? W / 2 : 14, narrow ? H - 12 : H - 16, 14.5, '#2d6a6a', narrow ? 'center' : 'left', 700)
+      if (!narrow && !r) { k.text(L('막', 'Membrane'), 14, y + 74, 13.5, '#4b6164', 'left', 700); k.text(L('나노포어', 'Nanopore'), x + 92, y - 96, 13.5, '#4b5f86', 'left', 700); k.ion(true, 24, 24, 8, false); k.text(L('양이온', 'Cation'), 38, 24, 13.5, '#26383a', 'left', 700); k.ion(false, 24, 48, 8, false); k.text(L('음이온', 'Anion'), 38, 48, 13.5, '#26383a', 'left', 700) }
+      if (narrow && !r) { k.ion(true, 14, 14, 6.5, false); k.text(L('양이온', 'Cation'), 25, 14, 12, '#26383a', 'left', 700); k.ion(false, 88, 14, 6.5, false); k.text(L('음이온', 'Anion'), 99, 14, 12, '#26383a', 'left', 700) }
+    }))
+    const low = narrow ? [[6, 284, 165, 96], [179, 284, 165, 96]] : [[8, 304, 349, 92], [365, 304, 349, 92]]
+    low.forEach((box, r) => k.panel(box, false, (W, H) => {
+      const x = narrow ? 14 : 48, w = W - x - 12, y = H - 16, h = H - 34
+      k.current(x, y, w, h, r ? STEP : [[1, 0.86]], now, { seed: r * 91, color: r ? '#33559a' : '#33484f' })
+      k.text(L('전류', 'Current'), narrow ? 14 : 12, 13, 13, '#4b6164', 'left', 700); if (!narrow) k.text('0', x - 8, y, 13, '#4b6164', 'right', 700)
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 386] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

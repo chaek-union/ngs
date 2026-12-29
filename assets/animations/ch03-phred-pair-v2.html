@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q10과 Q30인 두 염기의 예상 오류와 평균 품질</title>
+</head>
+<body>
+<noscript><img src="ch03-phred-pair-v2.png" alt="Q10과 Q30인 두 염기의 예상 오류와 평균 품질" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const pick = (seed, n) => { const r = seeded(seed), s = new Set(); while (s.size < n) s.add(Math.floor(r() * 1000)); return s }
+  const BAD = { A: pick(5, 100), C: pick(9, 1) }
+  const cues = [
+    [0, '서로 다른 분자에서 AC를 1,000번 읽는다. 칸 하나가 염기 하나다. A는 모두 Q10, C는 모두 Q30이다.', 'Read AC from 1,000 different molecules. Each cell is one base. Every A is Q10 and every C is Q30.'],
+    [6, 'Q10은 틀릴 확률이 0.1이므로 A에서 100번, Q30은 0.001이므로 C에서 1번쯤 틀린다고 예상한다.', 'Q10 means a 0.1 chance of error, about 100 wrong A calls. Q30 means 0.001, about one wrong C.'],
+    [12.6, '2,000번 가운데 101번이므로 평균 오류 확률은 0.0505다. 이 확률을 점수로 바꾸면 약 Q13이다.', 'That is 101 errors in 2,000 calls, a mean error of 0.0505, or about Q13.'],
+    [18.6, '점수를 그대로 평균하면 Q20이 되지만, 모두 Q20일 때 예상되는 오류는 20번뿐이다.', 'Averaging the scores gives Q20, but two Q20 bases would bring only 20 errors.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 190], [6, 204, 338, 190]] : [[8, 8, 706, 216], [8, 232, 706, 154]]
+    k.panel(boxes[0], false, (W, H) => {
+      ;['A', 'C'].forEach((b, r) => {
+        const cols = narrow ? 25 : 50, rows = 1000 / cols, d = narrow ? 5.9 : 6.5, x0 = r ? W - cols * d - (narrow ? 12 : 18) : (narrow ? 12 : 18), y0 = narrow ? 0 : 54
+        const q = narrow ? 3.3 : 6.5, Y = narrow ? 44 : 54, all = clamp((t - 0.6) / 4.2)
+        k.tile(b, x0 + 15, narrow ? 21 : 26, 28); k.text(r ? 'Q30' : 'Q10', x0 + 38, narrow ? 21 : 26, 18, '#26383a', 'left', 700)
+        const bad = r ? p(8.4, 9.4) : 0, hue = k.rgb(k.tint(k.HUE[b], k.WHITE, 0.5)), dy = narrow ? 3.4 : 6.5
+        for (let i = 0; i < 1000 * all; i++) {
+          const x = x0 + (i % cols) * d, y = Y + Math.floor(i / cols) * dy, wrong = BAD[b].has(i) && t > (r ? 8.6 : 6.2 + 1.6 * (i / 1000))
+          c.fillStyle = wrong ? '#c22f2a' : hue; c.fillRect(x, y, d - 0.9, dy - 0.8)
+        }
+        if (r && bad > 0) { const i = [...BAD.C][0]; k.disc(x0 + (i % cols) * d + d / 2, Y + Math.floor(i / cols) * dy + dy / 2, 8); k.stroke('#c22f2a', 2.4) }
+        k.shown(r ? bad : p(7.4, 8.2), () => k.text(L(`예상 오류 ${r ? 1 : 100}개`, r ? '1 error' : '100 errors'), x0 + cols * d, narrow ? 21 : 26, narrow ? 12.5 : 15.5, '#a32d30', 'right', 700))
+      })
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const X = narrow ? 30 : 60, w = W - 2 * X, y = narrow ? 84 : 72, at = (q) => X + (w * (q - 10)) / 20
+      k.shown(p(1, 1.8), () => { k.line([[X, y], [X + w, y]], '#4b6164', 2.4); for (let q = 10; q <= 30; q++) k.line([[at(q), y - (q % 5 ? 4 : 8)], [at(q), y]], '#4b6164', q % 5 ? 1.2 : 2); for (const [q, b] of [[10, 'A'], [30, 'C']]) { k.tile(b, at(q), y - 27, 26); k.text(`Q${q}`, at(q), y + 16, 15, '#26383a', 'center', 700) } })
+      const mark = (q, word, sub, hue, on, up) => k.shown(on, () => { const g = c; g.beginPath(); g.moveTo(at(q), y + 3); g.lineTo(at(q) - 7, y + 15); g.lineTo(at(q) + 7, y + 15); g.closePath(); k.fill(hue); k.text(word, at(q), y + 27, 18, hue, 'center', 700); sub.forEach((v, i) => k.text(v, at(q), y + 47 + 18 * i, narrow ? 13 : 14, hue, 'center', 600)) })
+      mark(13, 'Q13', narrow ? [L('오류 101개', '101 errors'), L('확률의 평균', 'mean of p')] : [L('확률의 평균 0.0505, 오류 101개', 'Mean probability 0.0505, 101 errors')], '#1f6a63', p(14.6, 15.4))
+      mark(20, 'Q20', narrow ? [L('오류 20개', '20 errors'), L('점수의 평균', 'mean of Q')] : [L('점수의 평균, 오류 20개', 'Mean of scores, 20 errors')], '#a34a18', p(18.8, 19.6))
+      k.shown(p(12.6, 13.4), () => k.text('101 / 2,000 = 0.0505', narrow ? W / 2 : at(20), narrow ? 24 : 26, narrow ? 15.5 : 17, '#1f6a63', 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 24,
+    size: ({ narrow }) => (narrow ? [350, 400] : [722, 394]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>좁은 부분을 한 염기씩 지나는 ACGTA</title>
+</head>
+<body>
+<noscript><img src="ch03-pore-v3.png" alt="좁은 부분을 한 염기씩 지나는 ACGTA" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const LV = [80, 100, 91], SHIFT = [7, 14.2]
+  const cues = [
+    [0, '좁은 부분에 염기 3개가 함께 들어간다고 가정해 보자. 처음에는 ACG가 전류를 정한다.', 'Suppose three bases sit in the narrow part at once. At first ACG sets the current.'],
+    [6.8, '가닥이 한 염기만큼 내려가면 A가 빠지고 새 염기가 들어온다. CG로 시작하는 조합이므로 CGT와 CGA가 모두 가능하다.', 'The strand moves down one base. A leaves and a new base enters. The set starts with CG, so CGT and CGA are both possible.'],
+    [14, '한 염기 더 움직였을 때의 조합은 GTA였다.', 'One more step, and the set is GTA.'],
+    [18.6, 'GTA의 GT는 바로 전에도 좁은 부분에 있었다. 둘째 조합은 GT로 끝나는 CGT다.', 'Its first two bases, GT, were already there a step earlier. The middle set must end in GT, so it is CGT.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 132, 366], [146, 6, 198, 178], [146, 192, 198, 180]] : [[8, 8, 236, 352], [252, 8, 462, 164], [252, 180, 462, 180]]
+    const step = p(SHIFT[0], SHIFT[0] + 1) + p(SHIFT[1], SHIFT[1] + 1), pitch = narrow ? 28 : 31
+    k.panel(boxes[0], false, (W, H) => {
+      const x = W / 2, y = narrow ? 196 : 184, size = narrow ? 0.72 : 0.84, half = pitch * 1.5
+      k.pore(x, y, { size, neck: half / size - 6, bore: (pitch / 2 + 3) / size, left: 0, right: W, inside: () => {
+        k.chain('ACGTA', x, y + pitch + step * pitch, pitch, { s: pitch - 4, top: -10, bottom: H + 10, on: (i) => clamp(2 - Math.abs(i - step - 1)), ring: 2, w: 6 })
+      } })
+      c.save(); c.setLineDash([5, 4]); k.round(x - pitch / 2 - 5, y - half - 1, pitch + 10, 2 * half + 2, 5); k.stroke('#a07400', 2.4); c.restore()
+      k.text('5′', x + 16, H - 14, 13, '#33559a', 'left', 700); k.text('3′', x + 16, 14, 13, '#33559a', 'left', 700)
+    })
+    const now = t < SHIFT[0] ? 0.33 * clamp((t - 0.4) / 5) : t < SHIFT[1] ? mix(0.33, 0.66, clamp((t - SHIFT[0]) / 5)) : mix(0.66, 1, clamp((t - SHIFT[1]) / 4))
+    k.panel(boxes[1], false, (W, H) => {
+      const X = narrow ? 14 : 24, w = W - X - 14, y = H - (narrow ? 20 : 18), h = H - (narrow ? 60 : 52)
+      k.text(L('전류', 'Current'), 14, 16, 13.5, '#4b6164', 'left', 700)
+      const f = (v) => (v - 60) / 44
+      LV.forEach((v, i) => { if (i) k.dash([[X + (w * i) / 3, 28], [X + (w * i) / 3, y]], '#c3d0d3', 1.3, [4, 4]); k.shown(clamp((now * 3 - i) * 2), () => k.note(narrow ? v : `${v} pA`, X + (w * (i + 0.5)) / 3, y - h * f(v) - 15, 14.5, '#33559a')) })
+      k.current(X, y, w, h, [[0.333, f(80)], [0.666, f(100)], [1, f(91)]], now, { noise: 4, base: true })
+    })
+    k.panel(boxes[2], false, (W, H) => {
+      const s = narrow ? 27 : 34, dx = s + 4, X = narrow ? 12 : 150, y0 = narrow ? 34 : 34, dy = narrow ? 50 : 54
+      const at = (i) => X + dx * (i + 0.5), word = [L('첫째', '1st'), L('둘째', '2nd'), L('셋째', '3rd')]
+      const put = (str, from, y, on, fade = () => 1) => [...str].forEach((b, i) => k.shown(on * fade(i), () => k.tile(b, at(from + i), y, s)))
+      if (!narrow) word.forEach((v, i) => k.shown(i === 0 ? 1 : p(SHIFT[i - 1], SHIFT[i - 1] + 0.8), () => k.text(v, X - 20, y0 + dy * i, 14.5, '#55706e', 'right', 700)))
+      put('ACG', 0, y0, p(1, 1.8)); put('CG', 1, y0 + dy, p(8.4, 9.2)); put('GTA', 2, y0 + dy * 2, p(15.6, 16.4))
+      const done = p(20.4, 21.4)
+      // 둘째 조합의 마지막 염기. T와 A가 번갈아 나타나다가 T로 정해진다.
+      k.shown(p(9.6, 10.2), () => {
+        const x = at(3), y = y0 + dy, flip = 0.5 + 0.5 * Math.sin(t * 2.4)
+        if (done < 1) { c.save(); c.setLineDash([4, 3]); k.round(x - s / 2, y - s / 2, s, s, 5); k.fill('#fff3c9'); k.stroke('#c99a1c', 2); c.restore() }
+        k.shown((1 - done) * flip, () => k.text('T', x, y, s * 0.62, '#26383a', 'center', 700)); k.shown((1 - done) * (1 - flip), () => k.text('A', x, y, s * 0.62, '#26383a', 'center', 700)); k.shown(done, () => k.tile('T', x, y, s))
+      })
+      k.shown(p(18.6, 19.4), () => { for (const i of [2, 3]) k.arrow(at(i), y0 + dy * 2 - s / 2 - 2, at(i), y0 + dy + s / 2 + 3, '#1f6a63', 2.2) })
+      k.shown(p(3, 3.8), () => { for (const i of [1, 2]) k.shown(p(8.2, 9), () => k.arrow(at(i), y0 + s / 2 + 2, at(i), y0 + dy - s / 2 - 3, '#1f6a63', 2.2)) })
+      if (!narrow) { k.shown(p(10, 10.8) * (1 - done), () => k.text(L('CGT일까 CGA일까', 'CGT or CGA?'), at(4) + 16, y0 + dy, 15.5, '#7a5600', 'left', 700)); k.shown(done, () => k.text('CGT', at(4) + 16, y0 + dy, 20, '#1f6a63', 'left', 700)) }
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 378] : [722, 368]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

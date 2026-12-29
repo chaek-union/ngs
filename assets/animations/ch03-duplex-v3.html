@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 분자의 두 가닥을 차례로 읽어 얻은 듀플렉스 서열</title>
+</head>
+<body>
+<noscript><img src="ch03-duplex-v3.png" alt="한 분자의 두 가닥을 차례로 읽어 얻은 듀플렉스 서열" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const ONE = 'ACGTA', TWO = 'TACGT', COMP = { A: 'T', C: 'G', G: 'C', T: 'A' }, A0 = 1.4, B0 = 7.6, HUE2 = [226, 138, 84]
+  const cues = [
+    [0, '두 가닥이 같은 통로를 잇달아 지난다. 첫 가닥은 5′ 끝부터 읽어 ACGTA가 된다.', 'Two strands pass one pore in turn. The first, read from its 5′ end, gives ACGTA.'],
+    [6.8, '둘째 가닥의 5′ 끝은 오른쪽에 있다. 오른쪽부터 읽으면 TACGT다.', 'The second strand has its 5′ end on the right. Read from there, it gives TACGT.'],
+    [13.4, 'TACGT를 거꾸로 쓰고 각 염기를 짝이 되는 염기로 바꾸면 첫 가닥과 같은 ACGTA가 된다.', 'Reverse TACGT and swap each base for its partner. It becomes ACGTA, the same as the first strand.'],
+    [20, '두 기록의 전류와 서열, 품질 점수를 함께 써서 듀플렉스 서열을 구한다. 한 분자에서 서열 3개를 얻었다.', 'Current, sequence and quality from both records give the duplex sequence. One molecule has yielded three sequences.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch03Parts(c, t, view), { LEAD } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 112, 420], [126, 6, 218, 420]] : [[8, 8, 206, 372], [222, 8, 492, 372]]
+    k.panel(boxes[0], false, (W, H) => {
+      const x = W / 2, y = narrow ? 210 : 190, pitch = narrow ? 26 : 29, size = narrow ? 0.62 : 0.8, half = pitch * 1.5
+      k.pore(x, y, { size, neck: half / size - 6, bore: (pitch / 2 + 3) / size, left: 0, right: W, inside: () => {
+        for (const [s, s0, hue] of [[ONE, A0, LEAD], [TWO, B0, HUE2]]) { const y0 = y + pitch * (t - s0) * 1; if (y0 > -20 && y0 - 5 * pitch < H + 20) { k.chain(s, x, y0, pitch, { s: pitch - 4, hue }) } }
+      } })
+      c.save(); c.setLineDash([5, 4]); k.round(x - pitch / 2 - 5, y - pitch / 2 - 1, pitch + 10, pitch + 2, 5); k.stroke('#a07400', 2.4); c.restore()
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const dx = narrow ? 32 : 46, s = narrow ? 26 : 34, X = narrow ? 32 : 132, at = (i) => X + dx * (i + 0.5), big = narrow ? 0.66 : 0.92, yc = narrow ? 66 : 76, off = 23 * big
+      // 원래 분자
+      const a = Math.floor(t - A0 + 0.5), b = Math.floor(t - B0 + 0.5)
+      k.oligo(ONE, X, yc - off, dx, { hue: LEAD, size: dx / 46 * 0.96, tall: big, up: true }); k.oligo([...ONE].map((v) => COMP[v]).join(''), X, yc + off, dx, { hue: HUE2, size: dx / 46 * 0.96, tall: big })
+      for (const [y, l, r] of [[yc - off, '5′', '3′'], [yc + off, '3′', '5′']]) { k.text(l, X - 14, y, 14, '#55706e', 'center', 700); k.text(r, X + dx * 5 + 14, y, 14, '#55706e', 'center', 700) }
+      if (a >= 0 && a < 5) k.mark(at(a) - dx / 2, yc - k.HALF * big - 5, dx, k.HALF * big + 3, 1, 5)
+      if (b >= 0 && b < 5) k.mark(at(4 - b) - dx / 2, yc + 1, dx, k.HALF * big + 5, 1, 5)
+      if (!narrow) k.text(L('DNA 분자', 'DNA molecule'), 18, yc, 14.5, '#26383a', 'left', 700)
+      // 읽은 서열
+      const y1 = narrow ? 164 : 162, y2 = narrow ? 238 : 224, y3 = narrow ? 336 : 316, lab = (w, y, hue) => k.text(w, narrow ? 10 : 18, narrow ? y - s / 2 - 13 : y, 14, hue, 'left', 700)
+      lab(L('첫 가닥', 'First strand'), y1, '#33559a')
+      ;[...ONE].forEach((v, i) => k.shown(clamp((t - A0 - i - 0.35) * 3), () => k.tile(v, at(i), y1, s)))
+      const turn = p(14, 16), swap = p(17, 18.6)
+      if (t > 6.6) lab(swap >= 1 ? L('역상보 서열', 'Reversed, paired') : L('둘째 가닥', 'Second strand'), y2, '#b0531f')
+      ;[...TWO].forEach((v, i) => k.shown(clamp((t - B0 - i - 0.35) * 3), () => {
+        const j = mix(i, 4 - i, turn), x = at(j), y = y2 - Math.sin(turn * Math.PI) * (4 - 2 * i) * (narrow ? 7 : 8), f = clamp(swap * 1.6 - (4 - i) * 0.15), squash = Math.abs(1 - 2 * f)
+        c.save(); c.translate(x, y); c.scale(1, Math.max(0.06, squash)); k.tile(f > 0.5 ? COMP[v] : v, 0, 0, s); c.restore()
+      }))
+      // 듀플렉스
+      k.shown(p(20.2, 21.2), () => { for (let i = 0; i < 5; i++) k.arrow(at(i), y2 + s / 2 + 4, at(i), y3 - s / 2 - 5, '#1f6a63', 2.4) })
+      k.shown(p(21, 22), () => { k.round(X - 5, y3 - s / 2 - 5, dx * 5 + 10, s + 10, 7); k.fill('#dcefe8'); k.stroke('#1f6a63', 2.4); [...ONE].forEach((v, i) => k.tile(v, at(i), y3, s)); if (narrow) k.text(L('듀플렉스 서열', 'Duplex sequence'), W / 2, y3 + s / 2 + 22, 15, '#1f6a63', 'center', 700); else lab(L('듀플렉스', 'Duplex'), y3, '#1f6a63') })
+      // 두 기록의 전류. 둘째 기록은 시간순을 뒤집는다.
+      if (!narrow) {
+        const x0 = X + dx * 5 + 14, w = W - x0 - 14, h = 30
+        const rec = (y, st, now, hue, flip) => { if (now <= 0) return; c.save(); if (flip > 0) { c.translate(x0 + w / 2, 0); c.scale(Math.abs(1 - 2 * flip) < 0.04 ? 0.04 : 1 - 2 * flip, 1); c.translate(-x0 - w / 2, 0) } k.current(x0, y + 15, w, h, st, clamp(now), { noise: 4, seed: y | 0, color: hue }); c.restore() }
+        rec(y1, [[0.2, 0.4], [0.36, 0.8], [0.62, 0.3], [0.8, 0.95], [1, 0.55]], (t - A0 + 0.5) / 5, '#33559a', 0)
+        rec(y2, [[0.22, 0.6], [0.4, 0.2], [0.52, 0.9], [0.8, 0.45], [1, 0.75]], (t - B0 + 0.5) / 5, '#b0531f', turn)
+      }
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
