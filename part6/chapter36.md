@@ -34,9 +34,9 @@
 
 이 과정을 거치면 인산화 펩타이드가 차지하는 비중은 커진다. 그 대신 처음 시료에서 인산기가 없던 분자들 상당수가 씻겨 나간다. 인산기가 여러 개 달리거나 다른 산성 잔기가 많은 펩타이드는 붙고 떨어지는 정도가 다를 수 있다. 금속 이온으로 골라낸 뒤 인산화 펩타이드의 신호가 전체의 90%였다는 말에서 원래 세포에 있던 세린의 90%가 인산화됐다는 결론을 얻을 수 있을까? 씻겨 나간 분자들이 바로 그 계산의 분모에 들어가야 한다. 같은 시료에서 처음부터 일부를 따로 떼어 두는 이유가 여기에 있다.
 
-<iframe src="../assets/animations/ch36-imac.html" title="금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch36-imac-v2.html" title="금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
 
-![시료 일부는 따로 보관한다. 잘 붙지 않은 펩타이드는 세척액에 섞여 나오고 철 이온에 붙잡힌 인산화 펩타이드는 조건을 바꾸면 떨어져 나온다.](../assets/animations/ch36-imac.png)
+![시료 일부는 따로 보관한다. 잘 붙지 않은 펩타이드는 세척액에 섞여 나오고 철 이온에 붙잡힌 인산화 펩타이드는 조건을 바꾸면 떨어져 나온다.](../assets/animations/ch36-imac-v2.png)
 
 </iframe>
 
@@ -89,9 +89,9 @@
 
 **그림 36-6. 인산기의 위치와 중성 손실에 따른 단편 이온의 m/z.** (a) **표36-2**의 값. 주황색이 인산기를 가진 조각이고 파란색과 초록색은 인산기가 없는 조각이다. (b) S3에 인산기가 있는 b₃가 인산을 잃으면 296.064 대신 198.087에 피크(빨간색)가 나타난다. 피크의 높이는 임의로 그렸다.
 
-<iframe src="../assets/animations/ch36-site-cut.html" title="두 세린 사이를 잘라야 위치를 구별하는 이유" loading="lazy" style="display:block;width:100%;height:432px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch36-site-cut-v2.html" title="두 세린 사이를 잘라야 위치를 구별하는 이유" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![두 세린 사이의 결합이 끊어질 때만 b₃와 y₃ 중 인산기가 붙은 쪽이 바뀌므로 그때 인산기의 위치를 구별한다.](../assets/animations/ch36-site-cut.png)
+![두 세린 사이의 결합이 끊어질 때만 b₃와 y₃ 중 인산기가 붙은 쪽이 바뀌므로 그때 인산기의 위치를 구별한다.](../assets/animations/ch36-site-cut-v2.png)
 
 </iframe>
 
@@ -111,9 +111,9 @@
 
 **그림 36-7. 위치를 보류하는 스펙트럼과 섞여 나온 두 이성질체.** (a) 회색 막대는 두 후보에서 모두 예상되어 서열을 확인해 주는 조각이고 점선 막대는 두 후보에서 각각 예상되는 b₃와 y₃인데 보이지 않는다. 주황색 원은 인산기를 가진 조각이다. (b) 네 단편 이온의 시간에 따른 신호. 파란색은 S3, 초록색은 S4에 인산기가 붙은 펩타이드에서 나온다. 모의 자료다.
 
-<iframe src="../assets/animations/ch36-isomers.html" title="네 피크가 한꺼번에 보이는 두 위치 이성질체" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch36-isomers-v2.html" title="네 피크가 한꺼번에 보이는 두 위치 이성질체" loading="lazy" style="display:block;width:100%;height:540px;margin:1.5em 0 1em;border:0">
 
-![인산기가 S3에 붙은 펩타이드와 S4에 붙은 펩타이드가 함께 나올 때 단편 이온이 네 종류 보인다.](../assets/animations/ch36-isomers.png)
+![인산기가 S3에 붙은 펩타이드와 S4에 붙은 펩타이드가 함께 나올 때 단편 이온이 네 종류 보인다.](../assets/animations/ch36-isomers-v2.png)
 
 </iframe>
 
@@ -154,9 +154,9 @@ Orbitrap Astral로 인산화 단백질체를 조사한 연구진은 효모 단�
 
 **그림 36-9. 인산화된 분자 200개를 만드는 세 가지 조합.** **표36-3**의 네 경우. 가로가 전체 분자 수 N, 세로가 점유율 p이고 넓이가 인산화된 분자 수다. (a) 자극 전. (b) 자극 후 가. (c) 자극 후 나. (d) 자극 후 다. (b), (c), (d)의 넓이는 모두 같다.
 
-<iframe src="../assets/animations/ch36-occupancy.html" title="인산화된 분자 200개와 서로 다른 세 가지 점유율" loading="lazy" style="display:block;width:100%;height:480px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch36-occupancy-v2.html" title="인산화된 분자 200개와 서로 다른 세 가지 점유율" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![인산화된 분자 수가 200개로 같아도 전체 분자 수가 1,000개, 2,000개, 4,000개이면 점유율은 20%, 10%, 5%로 달라진다.](../assets/animations/ch36-occupancy.png)
+![인산화된 분자 수가 200개로 같아도 전체 분자 수가 1,000개, 2,000개, 4,000개이면 점유율은 20%, 10%, 5%로 달라진다.](../assets/animations/ch36-occupancy-v2.png)
 
 </iframe>
 
@@ -212,9 +212,9 @@ Orbitrap Astral로 인산화 단백질체를 조사한 연구진은 효모 단�
 
 인산화 펩타이드 신호만 보았을 때 연구진이 정한 감소 기준인 표준편차의 3배를 넘어선 펩타이드가 146종이었다. 단백질량을 보정하자 49종은 이 기준을 더 이상 넘지 않았다. 반대로 처음에는 기준에 들지 않았던 7종이 새로 들어왔다([Wu et al. 2011](https://doi.org/10.1074/mcp.M111.009654), 원논문 그림 5A). 처음 목록에서 일부를 지우는 것만으로는 보정한 목록을 만들 수 없었다(**그림36-13a**). 전체 단백질이 늘 때 인산화된 형태의 양이 그대로라면 단백질 한 분자당 그 형태의 비중은 오히려 줄어들기 때문이다.
 
-<iframe src="../assets/animations/ch36-corrected-list.html" title="단백질량을 보정한 뒤 달라진 효모의 감소 목록" loading="lazy" style="display:block;width:100%;height:424px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch36-corrected-list-v2.html" title="단백질량을 보정한 뒤 달라진 효모의 감소 목록" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![효모에서 인산화 신호의 감소 기준을 넘은 펩타이드는 단백질량 보정 뒤 146종 중 49종이 빠지고 7종이 더해져 104종이 되었다.](../assets/animations/ch36-corrected-list.png)
+![효모에서 인산화 신호의 감소 기준을 넘은 펩타이드는 단백질량 보정 뒤 146종 중 49종이 빠지고 7종이 더해져 104종이 되었다.](../assets/animations/ch36-corrected-list-v2.png)
 
 </iframe>
 
