@@ -10,9 +10,9 @@ A의 끝을 B의 처음에 잇고 B의 끝을 C의 처음에 잇고 다시 C를 
 
 [PacBio Iso-Seq](https://www.pacb.com/products-and-services/analytical-software/rna-sequencing/)는 RNA 한 가닥을 상보적 DNA(cDNA)로 복사해 롱리드로 읽는다. 전사산물의 한쪽 끝에서 다른 끝까지 읽으면 어느 엑손들이 어떤 순서로 이어졌는지 분자별로 확인할 수 있다. 성숙한 RNA에서 A의 끝과 B의 처음이 맞닿아 있었다면 이 RNA를 복사한 cDNA에서도 두 엑손은 이웃한다. 그런데 유전체에서는 두 엑손 사이에 인트론이 있으므로 이 cDNA를 읽은 read를 유전체에 정렬하면 A의 마지막 염기에서 정렬이 끊겼다가 인트론 길이만큼 건너뛴 뒤 B의 첫 염기에서 이어진다. 같은 read에서 B의 마지막 염기 다음에 읽은 염기가 곧바로 D의 첫 염기에 정렬됐다면 중간의 C는 통째로 빠졌다. 이 분자의 엑손 순서는 A, B, D다. 다른 read에서는 A 다음에 C가 나오고 그 뒤에 D가 나온다면 이 분자에서는 B가 빠졌다.
 
-<iframe src="../assets/animations/ch17-isoseq.html" title="Iso-Seq로 읽은 엑손의 순서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-isoseq-v2.html" title="Iso-Seq로 읽은 엑손의 순서" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![Iso-Seq로 읽은 엑손의 순서](../assets/animations/ch17-isoseq.png)
+![Iso-Seq로 읽은 엑손의 순서](../assets/animations/ch17-isoseq-v2.png)
 
 </iframe>
 
@@ -30,9 +30,9 @@ A에서 D까지 이어 읽으려면 시험관에 든 RNA가 A에서 D까지 이�
 
 같은 표본에서 길이가 5,000개 염기인 전사산물은 약 37%만 온전하다. 10,000개 염기라면 약 14%다. 500개 염기짜리는 90%가 온전하다. 분해된 정도는 하나인데 긴 전사산물일수록 끝에서 끝까지 남은 분자가 적다. 이 상태로 온전한 분자만 세면 긴 전사산물이 실제보다 드물어 보인다.
 
-<iframe src="../assets/animations/ch17-intact.html" title="RNA의 길이에 따라 온전하게 남는 분자의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-intact-v2.html" title="RNA의 길이에 따라 온전하게 남는 분자의 수" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![RNA의 길이에 따라 온전하게 남는 분자의 수](../assets/animations/ch17-intact.png)
+![RNA의 길이에 따라 온전하게 남는 분자의 수](../assets/animations/ch17-intact-v2.png)
 
 </iframe>
 
@@ -70,9 +70,9 @@ RNA마다 첫 엑손의 서열이 다르므로 cDNA의 이쪽 끝에 맞는 프�
 
 역전사 반응에는 짧은 올리고뉴클레오타이드를 하나 더 넣는다. 5′ 쪽에는 미리 정해 둔 서열이 있고 3′ 끝은 GGG다. 이 G들이 cDNA 끝에 덧붙은 C와 짝을 이루면 효소는 RNA에서 이 올리고로 주형을 바꾸어 정해 둔 서열까지 복사한다(**그림13-4a**). 이 과정을 주형 전환(template switching)이라 하고 새로 넣은 올리고를 주형 전환 올리고(template-switching oligo, TSO)라고 한다. Iso-Seq에서는 45분 동안 역전사한 뒤 TSO를 2 µl 넣고 42°C에서 15분을 더 둔다. 그런데 앞의 실험에서 C만 3개 이어 붙은 cDNA는 관찰되지 않았다. TSO를 넣지 않고 덧붙은 서열만 조사하자 캡이 있는 RNA에서는 CAA가 가장 많았다. TSO의 끝을 CAA와 짝이 맞는 UUG로 바꾸면 주형 전환은 GGG일 때보다 훨씬 적게 일어났다. 이 결과는 첫 C가 붙은 시점부터 TSO로 주형을 옮길 수 있으며 그 뒤에 A가 이어 붙으면 옮겨 가기 어려워진다는 기전으로 설명된다. 두 반응은 순서를 나누어 진행되지 않고 같은 cDNA 끝에서 동시에 경쟁한다. TSO를 늦게 넣었을 때 효율이 2~5배 낮아진 결과도 이 설명을 뒷받침한다. 다만 이 연구에서는 25개 염기의 짧은 합성 RNA와 다른 시약을 썼으므로 TSO를 45분 뒤에 넣는 Iso-Seq 절차에서도 효율이 그만큼 떨어진다고 볼 수는 없다.
 
-<iframe src="../assets/animations/ch17-tso.html" title="역전사효소가 주형을 바꾸어 cDNA의 끝에 붙인 서열" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-tso-v2.html" title="역전사효소가 주형을 바꾸어 cDNA의 끝에 붙인 서열" loading="lazy" style="display:block;width:100%;height:334px;margin:1.5em 0 1em;border:0">
 
-![역전사효소가 주형을 바꾸어 cDNA의 끝에 붙인 서열](../assets/animations/ch17-tso.png)
+![역전사효소가 주형을 바꾸어 cDNA의 끝에 붙인 서열](../assets/animations/ch17-tso-v2.png)
 
 </iframe>
 
@@ -126,9 +126,9 @@ DNA가 길수록 낮은 PEG 농도에서도 모인다([Lis & Schleif 1975](https
 
 **그림 13-7. cDNA 1개와 8개를 읽는 패스 수.** (a) ZMW 바닥에 고정된 중합효소가 SMRTbell 한 분자를 읽는다. 회색 고리는 말단 어댑터이고 오른쪽 분자의 색 사이에 있는 연회색은 cDNA를 잇는 어댑터다. 파란 화살표는 아래에서 비추는 빛, 노란 별은 형광이다. (b) 중합효소가 100 kb를 합성할 때 읽는 패스를 한 줄에 하나씩 그렸다. 색은 서로 다른 cDNA다. cDNA 1개를 넣으면 같은 서열을 약 60번 읽고, 8개를 이으면 8개를 약 7.5번씩 읽는다. 어댑터의 길이는 계산에서 뺐다.
 
-<iframe src="../assets/animations/ch17-passes.html" title="같은 100 kb를 합성할 때 cDNA 1개와 8개를 읽는 횟수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-passes-v2.html" title="같은 100 kb를 합성할 때 cDNA 1개와 8개를 읽는 횟수" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![같은 100 kb를 합성할 때 cDNA 1개와 8개를 읽는 횟수](../assets/animations/ch17-passes.png)
+![같은 100 kb를 합성할 때 cDNA 1개와 8개를 읽는 횟수](../assets/animations/ch17-passes-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@ DNA가 길수록 낮은 PEG 농도에서도 모인다([Lis & Schleif 1975](https
 
 프라이머 안에는 T 대신 U가 1개 들어 있다. 증폭한 뒤 8개 튜브의 산물을 모아 효소로 U를 제거하면 그 위치에 틈이 생기고 바깥쪽의 짧은 가닥이 떨어져 나가 반대 가닥만 튀어나온 끝이 남는다. 첫째 튜브에서 온 조각의 뒤쪽과 둘째 튜브에서 온 조각의 앞쪽에는 똑같이 어댑터 B가 있다. 한쪽에는 B의 위 가닥이, 다른 쪽에는 B의 아래 가닥이 튀어나오므로 두 끝이 짝을 이루고 둘째 조각의 뒤쪽 끝은 셋째 조각의 앞쪽 끝하고만 짝을 이룬다. 어댑터 A의 서열은 `AGCTTACTTGTGAAGA`이고 B는 `ACTTGTAAGCTGTCTA`다([skera 어댑터 목록](https://skera.how/adapters)). 길이는 똑같이 16개 염기지만 서열이 다르므로 A의 끝은 B의 끝과 짝을 이루지 못한다(**그림13-8a**). 연결 단계에서는 U를 제거하는 효소와 연결효소를 함께 넣고 45°C에 60분 두어 드러난 끝끼리 짝을 이루면 연결효소가 두 조각을 이어 주도록 한다. 맨 앞의 어댑터 A와 맨 뒤의 어댑터 Q에는 고리 모양의 말단 어댑터가 붙어 SMRTbell이 된다(**그림13-8b**).
 
-<iframe src="../assets/animations/ch17-kinnex.html" title="상보적인 끝으로 이어지는 cDNA 8개" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-kinnex-v2.html" title="상보적인 끝으로 이어지는 cDNA 8개" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![상보적인 끝으로 이어지는 cDNA 8개](../assets/animations/ch17-kinnex.png)
+![상보적인 끝으로 이어지는 cDNA 8개](../assets/animations/ch17-kinnex-v2.png)
 
 </iframe>
 
@@ -166,9 +166,9 @@ DNA가 길수록 낮은 PEG 농도에서도 모인다([Lis & Schleif 1975](https
 
 완전하게 이어진 HiFi read에는 어댑터 A, B, C, D, E, F, G, H, Q가 차례로 나온다. 반대 가닥을 따라 적힌 read라면 Q의 역상보 서열부터 거꾸로 나온다. 어댑터가 9개이므로 그 사이의 cDNA는 8개다. A, B, C 다음에 곧장 F가 나온다면 C와 F의 끝이 잘못 이어졌거나 중간을 읽지 못한 것이므로 미리 알고 있는 순서를 바탕으로 이렇게 어긋난 분자를 가려낸다. 앞에서 본 Vega 자료의 수를 따라가 보자. 이 자료에서 HiFi read는 4,642,616개였고 여기서 S-read가 35,917,435개 나왔다([Kinnex 공개 실행 기록](https://downloads.pacbcloud.com/public/dataset/Kinnex-full-length-RNA/)). 나누면 HiFi read 하나에서 평균 7.74개다. 9개의 어댑터를 모두 갖춘 HiFi read의 비율은 94.1%였다. 만약 cDNA를 하나씩 읽었다면 같은 수의 HiFi read에서 많아야 464만 개의 cDNA를 얻었을 것이다.
 
-<iframe src="../assets/animations/ch17-skera.html" title="어댑터 위치에서 나뉜 HiFi read" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-skera-v2.html" title="어댑터 위치에서 나뉜 HiFi read" loading="lazy" style="display:block;width:100%;height:438px;margin:1.5em 0 1em;border:0">
 
-![어댑터 위치에서 나뉜 HiFi read](../assets/animations/ch17-skera.png)
+![어댑터 위치에서 나뉜 HiFi read](../assets/animations/ch17-skera-v2.png)
 
 </iframe>
 
@@ -208,9 +208,9 @@ S-read의 평균 길이는 1,759개 염기였다. 이 가운데 일부는 유전
 
 **그림 13-10. 같은 구조의 read를 한 종으로 합치는 기준.** (a) 빨간 선은 read마다 다르게 생긴 판독 오류다. FLNC read 12개에서 대표 서열을 만들면 read마다 다르게 생긴 오류가 대부분 사라진다. 유전체에 정렬하면 C(점선)를 건너뛴 구조가 드러난다. (b) 5′ 쪽 엑손 A가 모자란 cDNA는 옵션이 없으면 더 긴 전사산물에 합쳐지고 옵션을 켜면 따로 남는다. ABD를 읽은 read 12개와 BD를 읽은 read 5개는 설명을 위해 정한 수다. (c) 회색은 5′ 말단이 달라도 합치는 범위인 50개 염기다. 30개 염기가 짧은 cDNA는 합치고 80개 염기가 짧은 cDNA는 따로 기록한다.
 
-<iframe src="../assets/animations/ch17-flnc.html" title="전장 비키메라 read 12개와 전사산물 구조 1종" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-flnc-v2.html" title="전장 비키메라 read 12개와 전사산물 구조 1종" loading="lazy" style="display:block;width:100%;height:409px;margin:1.5em 0 1em;border:0">
 
-![전장 비키메라 read 12개와 전사산물 구조 1종](../assets/animations/ch17-flnc.png)
+![전장 비키메라 read 12개와 전사산물 구조 1종](../assets/animations/ch17-flnc-v2.png)
 
 </iframe>
 
@@ -268,9 +268,9 @@ D 안쪽의 서열만으로는 바로 앞 엑손이 A였는지 B였는지 알 �
 
 **그림 13-12. 스플라이싱 접합부로 나눈 전사산물의 구조.** (a) 주석에 실린 전사산물 2종. (b) **표13-2**의 전사산물 5개. 초록 곡선은 주석에 있는 접합부, 빨간 곡선은 주석에 없는 접합부다. (c) 엑손 B의 앞부분을 확대했다. 전사산물 5의 3,011은 A와 이어진 새 수용 부위다. 전사산물 3의 3,020은 앞에 이어진 엑손이 없으므로 5′ 말단이다. 인트론의 길이와 엑손의 폭은 실제 비율과 다르다.
 
-<iframe src="../assets/animations/ch17-classify.html" title="주석의 접합부와 맞추어 본 전사산물 4개" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-classify-v2.html" title="주석의 접합부와 맞추어 본 전사산물 4개" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![주석의 접합부와 맞추어 본 전사산물 4개](../assets/animations/ch17-classify.png)
+![주석의 접합부와 맞추어 본 전사산물 4개](../assets/animations/ch17-classify-v2.png)
 
 </iframe>
 
@@ -302,9 +302,9 @@ D 안쪽의 서열만으로는 바로 앞 엑손이 A였는지 B였는지 알 �
 
 같은 유전자에서 전사된 전구체 RNA가 서로 다른 위치에서 잘리고 그 절단면에 poly(A) 꼬리가 붙는 현상을 선택적 폴리아데닐화(alternative polyadenylation, APA)라고 한다. 두 절단 위치가 모두 종결 코돈 뒤에 있다면 단백질을 지정하는 서열은 그대로이고 그 뒤의 3′ 비번역 영역(3′ UTR)의 길이가 달라진다(**그림13-14a**). 한 표본에 짧은 형태가 80분자, 긴 형태가 20분자 있고 다른 표본에는 짧은 형태가 20분자, 긴 형태가 80분자 있다고 가정해 보자. D의 공통 구간을 포함하는 분자는 두 표본 모두 100개지만 뒤의 400개 염기를 포함하는 분자는 20개에서 80개로 4배가 된다. 두 형태 모두 A와 B, B와 D가 똑같이 연결돼 있으므로 엑손 사이의 연결 횟수를 세어서는 이 차이를 검출할 수 없다.
 
-<iframe src="../assets/animations/ch17-ends.html" title="마지막 엑손의 길이와 긴 전사산물의 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-ends-v2.html" title="마지막 엑손의 길이와 긴 전사산물의 비율" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![마지막 엑손의 길이와 긴 전사산물의 비율](../assets/animations/ch17-ends.png)
+![마지막 엑손의 길이와 긴 전사산물의 비율](../assets/animations/ch17-ends-v2.png)
 
 </iframe>
 
@@ -318,13 +318,13 @@ D 안쪽의 서열만으로는 바로 앞 엑손이 A였는지 B였는지 알 �
 
 D에서 400개 염기가 짧은 cDNA 여러 개가 모두 같은 위치에서 끝났다고 해 보자. 실제로 그곳에서 RNA가 잘렸다고 해석하기 전에 긴 cDNA에서만 관찰되는 400개 염기의 앞부분을 살펴본다. 그 구간이 유전체에서도 A가 길게 반복되는 서열이라면 온전한 긴 RNA의 내부에도 poly(A) 꼬리와 비슷한 서열이 있다는 뜻이다. 역전사 프라이머의 T는 꼬리의 A와 유전체에서 온 A를 구별하지 못한다. 프라이머가 D 안쪽의 A 반복 서열에 결합해도 복사는 똑같이 5′ 쪽으로 진행하므로 그보다 3′ 쪽에 있는 400개 염기는 복사되지 않아 A, B, D가 모두 포함된 짧은 cDNA가 완전한 긴 RNA에서 만들어질 수 있다(**그림13-14b**). 이처럼 RNA 내부에서 역전사가 시작되는 현상을 내부 프라이밍(internal priming)이라고 한다. 같은 유전자에서 나온 긴 RNA마다 A 반복 서열의 위치가 같으므로 여러 cDNA의 말단이 한곳에 모인다는 관측도 내부 프라이밍으로 설명할 수 있다.
 
-<iframe src="../assets/animations/ch17-priming.html" title="한 RNA의 두 위치에서 시작하는 복사" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-priming-v2.html" title="한 RNA의 두 위치에서 시작하는 복사" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![한 RNA의 두 위치에서 시작하는 복사](../assets/animations/ch17-priming.png)
+![한 RNA의 두 위치에서 시작하는 복사](../assets/animations/ch17-priming-v2.png)
 
 </iframe>
 
-긴 RNA의 3′ 꼬리와 엑손 내부의 연속된 A는 모두 T와 짝을 이룬다. 두 위치 중 어디서 역전사를 시작해도 앞쪽 엑손들은 복사된다. D라고 적은 상자 오른쪽의 옅은 구간도 엑손 D에 속한다. 엑손 안에서 시작한 cDNA에는 그보다 3′ 쪽에 있는 400개 염기가 빠진다.
+긴 RNA의 3′ 꼬리와 엑손 내부의 연속된 A는 모두 T와 짝을 이룬다. 두 위치 중 어디서 역전사를 시작해도 앞쪽 엑손들은 복사된다. D라고 적은 구간 오른쪽의 주황색 구간도 엑손 D에 속한다. 엑손 안에서 시작한 cDNA에는 그보다 3′ 쪽에 있는 400개 염기가 빠진다.
 
 SQANTI3는 후보 3′ 말단 바로 다음에 이어지는 유전체 서열을 전사 방향으로 읽어 A의 비율을 계산하며 기본 필터는 말단 다음 20개 염기에서 A가 60% 이상이면 내부 프라이밍을 의심한다([Pardo-Palacios et al. 2024a](https://doi.org/10.1038/s41592-024-02229-2), 논문 방법의 필터 규칙). 짧은 cDNA가 끝난 위치 바로 다음의 유전체 서열이 `AAAAGAAAAACAAAATAAGT`라고 해 보자. 20개 가운데 A가 15개이므로 75%가 되어 이 말단은 내부 프라이밍으로 표시된다. 같은 위치의 서열이 `GTCTATGACCTGATTCAGCA`였다면 A는 5개, 곧 25%이므로 프라이머가 결합할 만한 A 반복이 없어 실제 꼬리에서 복사가 시작됐을 가능성이 크다(**그림13-14c**). 다만 실제 절단 위치 다음에 우연히 A가 많을 수도 있으므로 말단 부근에 절단과 꼬리 부착에 관여하는 신호 서열이 있는지, 별도로 조사한 RNA의 3′ 말단도 같은 위치에서 발견되는지 함께 살핀다. 내부 프라이밍이 일어나면 cDNA에서 3′ 쪽 서열이 빠지는데 역전사 도중에 가운데 서열이 빠지는 일도 있을까?
 
@@ -340,9 +340,9 @@ SQANTI3는 후보 3′ 말단 바로 다음에 이어지는 유전체 서열을 
 
 역전사효소는 RNA의 3′ 쪽에서 5′ 쪽으로 나아가므로 뒤쪽 반복을 먼저 복사한다(**그림13-15a**). 방금 만든 cDNA의 끝은 `TCAAGGTC`이고 뒤쪽 `GACCUUGA`와 짝을 이루고 있다. 그런데 이 끝은 앞쪽의 `GACCUUGA`와도 똑같이 짝을 이룰 수 있다(**그림13-15b**). RNA가 접혀 두 반복이 가까이 놓이면 cDNA의 끝이 뒤쪽 반복에서 떨어져 앞쪽 반복으로 옮겨 붙기도 한다. 효소는 그 위치에서 합성을 계속하므로 두 반복 사이의 서열은 복사되지 않는다.
 
-<iframe src="../assets/animations/ch17-rtswitch.html" title="직접 반복에서 위치를 옮긴 역전사" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-rtswitch-v2.html" title="직접 반복에서 위치를 옮긴 역전사" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![직접 반복에서 위치를 옮긴 역전사](../assets/animations/ch17-rtswitch.png)
+![직접 반복에서 위치를 옮긴 역전사](../assets/animations/ch17-rtswitch-v2.png)
 
 </iframe>
 
@@ -388,9 +388,9 @@ FSM은 전사산물 종류로는 29.3%이지만 read의 80.3%를 차지해 이 �
 
 이미 얻은 자료에서 read를 무작위로 일부만 뽑아 전사산물을 세어 보면 얼마나 더 읽어야 할지 가늠할 수 있다. 집계 도구인 [pigeon의 report 명령](https://isoseq.how/classification/workflow.html)은 뽑는 read 수를 늘려 가며 그때까지 발견한 유전자와 전사산물의 수를 적는다. 이 명령은 주석의 같은 전사산물에 대응하는 FSM과 ISM을 하나로 세므로 거른 뒤에 남은 343,142종이 여기서는 158,791종이 된다. **표13-3**의 표준 RNA 자료에서 read 100만 개를 뽑으면 전사산물이 64,635종 나오며 500만 개에서는 130,272종, 1,000만 개에서는 155,976종이다. Read를 5배로 늘렸을 때는 2배가 되었고 거기서 다시 2배로 늘렸을 때는 20%만 더 나왔다. 이처럼 read를 늘려도 새로 나오는 것이 점점 줄어드는 상태를 포화(saturation)에 가까워진다고 말한다(**그림13-17b**).
 
-<iframe src="../assets/animations/ch17-saturation.html" title="Read 수에 따라 발견한 유전자와 전사산물의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-saturation-v2.html" title="Read 수에 따라 발견한 유전자와 전사산물의 수" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![Read 수에 따라 발견한 유전자와 전사산물의 수](../assets/animations/ch17-saturation.png)
+![Read 수에 따라 발견한 유전자와 전사산물의 수](../assets/animations/ch17-saturation-v2.png)
 
 </iframe>
 
@@ -414,9 +414,9 @@ Read를 늘리면 실험에서 생긴 구조도 함께 늘어난다. 여러 분�
 
 5번 전사산물에서는 B가 10개 염기 짧다. 10은 3으로 나누어떨어지지 않는다. B의 새 시작점 다음부터 3개씩 묶는 위치가 밀리므로 C와 D에서 전혀 다른 코돈을 읽게 된다(**그림13-18a**). 밀린 해독틀로 읽다 보면 원래보다 훨씬 앞에서 종결 코돈을 만나기 쉬우며 이렇게 이른 위치에 생긴 종결 코돈을 조기 종결 코돈(premature termination codon)이라고 한다. C의 59번째 염기에서 종결 코돈이 끝난다고 해 보자. A에서 200개, B에서 140개, C에서 59개를 읽었으므로 399개 염기, 코돈 133개 만에 번역이 끝난다(**그림13-18b**).
 
-<iframe src="../assets/animations/ch17-frame.html" title="엑손이 바뀐 전사산물에서 번역이 끝나는 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-frame-v2.html" title="엑손이 바뀐 전사산물에서 번역이 끝나는 위치" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![엑손이 바뀐 전사산물에서 번역이 끝나는 위치](../assets/animations/ch17-frame.png)
+![엑손이 바뀐 전사산물에서 번역이 끝나는 위치](../assets/animations/ch17-frame-v2.png)
 
 </iframe>
 
@@ -438,9 +438,9 @@ C가 통째로 빠지면 해독틀은 유지되고 원래의 종결 코돈에서
 
 전사산물을 끝까지 읽은 롱리드에는 이런 배분이 거의 필요 없다. Read 하나를 보면 C가 있는지 바로 알 수 있으므로 그 전사산물에 1을 더한다(**그림13-19b**). C에 이르기 전에 끝난 롱리드라면 숏리드처럼 배분해야 한다. 숏리드에서는 긴 RNA일수록 조각이 많이 나오므로 read 수를 전사산물의 길이로 나누어 비교하지만 롱리드에서는 긴 전사산물에서도 read가 1개만 나오므로 길이로 나누지 않는다(**그림13-19c**). 표본마다 읽은 양이 다른 것만 맞춘다. FLNC read가 모두 1,984만 개인 표본에서 어떤 전사산물의 read가 12개라면 100만 개당 0.6개이며 이 값을 백만 단위당 카운트(counts per million, CPM)라고 한다.
 
-<iframe src="../assets/animations/ch17-quant.html" title="두 전사산물을 구별하는 숏리드와 롱리드" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch17-quant-v2.html" title="두 전사산물을 구별하는 숏리드와 롱리드" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![두 전사산물을 구별하는 숏리드와 롱리드](../assets/animations/ch17-quant.png)
+![두 전사산물을 구별하는 숏리드와 롱리드](../assets/animations/ch17-quant-v2.png)
 
 </iframe>
 

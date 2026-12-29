@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 cDNA에서 이어진 엑손</title>
+</head>
+<body>
+<noscript><img src="ch17-isoseq-v2.png" alt="한 cDNA에서 이어진 엑손" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const E = ['A', 'B', 'C', 'D'], ROW = [['A', 'B', 'D'], ['A', 'C', 'D']]
+  const cues = [
+    [0, '유전체에 엑손 A, B, C, D가 있고 그 사이에 인트론이 있다. cDNA에는 인트론이 없다.', 'The genome has exons A, B, C and D with introns between them. The cDNA has no introns.'],
+    [7, 'cDNA I을 정렬하면 B 다음에 D가 온다. C를 건너뛰었다.', 'Aligned to the genome, cDNA I goes from B to D. It skips C.'],
+    [14, 'cDNA II에서는 A 다음에 C가 온다. 이 분자에는 B가 없다.', 'cDNA II goes from A to C. This molecule lacks B.'],
+    [21, '엑손마다 센 횟수에는 B와 C가 한 분자에 함께 있었는지가 남지 않는다.', 'Counts per exon do not record whether B and C were ever in the same molecule.'],
+  ]
+  function paint(c, t, view) {
+    const k = rnaParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 376] : [8, 8, 706, 376], false, (W, H) => {
+      const x0 = narrow ? 14 : 60, S = W - 2 * x0, ew = [0.15, 0.1, 0.085, 0.25].map((v) => v * S * (narrow ? 1.1 : 1)), gap = (S - ew.reduce((a, b) => a + b, 0)) / 3, X = []; let q = x0; ew.forEach((w) => { X.push(q); q += w + gap })
+      const yg = narrow ? 58 : 54, Y = narrow ? [150, 240] : [144, 236], cy = yg + 14
+      // 유전체
+      k.text(L('유전체', 'Genome'), x0, 20, 13.5, '#4b6164', 'left', 700); k.dna(x0 - (narrow ? 8 : 26), yg, [[[190, 198, 206], S + (narrow ? 16 : 52)]], { h: 9, open: 3 }); E.forEach((e, i) => k.dna(X[i], yg, [[e, ew[i], e]], { h: 24, open: 3, size: 15 }))
+      ROW.forEach((r, j) => { const T = 7.2 + j * 7, a = p(0.4 + j * 1.2, 1.6 + j * 1.2), go = p(T, T + 3), y = Y[j], tw = r.reduce((s, e) => s + ew[E.indexOf(e)], 0); let o = (W - tw) / 2; k.shown(a, () => { k.text('cDNA ' + ['I', 'II'][j], x0, y - (narrow ? 34 : 32), 14, '#26383a', 'left', 800)
+          const pos = r.map((e) => { const i = E.indexOf(e), xx = mix(o, X[i], go); o += ew[i]; return [i, xx] }); pos.forEach(([i, xx], n) => { k.dna(xx, y, [[E[i], ew[i], E[i]]], { h: 22, open: n === 0 ? 2 : n === r.length - 1 ? 1 : 3, size: 14 }) })
+          if (go > 0.05) for (let n = 0; n < r.length - 1; n++) { const a0 = pos[n][1] + ew[pos[n][0]], b0 = pos[n + 1][1], skip = pos[n + 1][0] - pos[n][0] > 1; k.arc(a0, b0, y - 11, (skip ? 24 : 13) * go, skip ? '#a32d30' : '#6f838b', skip ? 2.2 : 1.6) } 
+          if (go >= 1) r.forEach((e) => { const i = E.indexOf(e); k.shown(p(T + 3, T + 4) * 0.8, () => { k.dash([[X[i] + 1, yg + 14], [X[i] + 1, y - 13]], '#a9b7bd', 1); k.dash([[X[i] + ew[i] - 1, yg + 14], [X[i] + ew[i] - 1, y - 13]], '#a9b7bd', 1) }) }) 
+          const miss = j ? 1 : 2; k.shown(p(T + 3.4, T + 4.4), () => { c.save(); c.setLineDash([4, 3]); k.round(X[miss], y - 11, ew[miss], 22, 3); k.stroke('#a32d30', 1.5); c.restore() }) }) })
+      // 엑손별 횟수
+      const yc = H - 60; k.shown(p(21, 22), () => { k.text(L('엑손별 횟수', 'Count per exon'), x0, yc - 30, 13.5, '#4b6164', 'left', 700); E.forEach((e, i) => { const n = [2, 1, 1, 2][i], m = X[i] + ew[i] / 2; for (let u = 0; u < n; u++) { const f = p(21.6 + 0.4 * u + 0.2 * i, 22.8 + 0.4 * u + 0.2 * i), src = ROW.map((r, j) => (r.includes(e) ? j : -1)).filter((v) => v >= 0)[u]; k.shown(f, () => k.dna(X[i], mix(Y[src], yc - 6 + u * 13, f), [[e, ew[i]]], { h: 11, open: 3 })) } k.shown(p(24, 24.8), () => k.text(String(n), m, yc + 28, 16, '#26383a', 'center', 800)) }) })
+      k.shown(p(25, 26), () => { const m = (X[1] + X[2] + ew[2]) / 2; k.text(L('B와 C가 함께 있는 분자는 0개', 'Molecules with both B and C: 0'), narrow ? W / 2 : m, yc + 50, 14, '#a32d30', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 388] : [722, 392]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

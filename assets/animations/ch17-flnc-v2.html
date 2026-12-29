@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 구조의 read 12개를 한 종류로 등록</title>
+</head>
+<body>
+<noscript><img src="ch17-flnc-v2.png" alt="같은 구조의 read 12개를 한 종류로 등록" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const rand = seeded(23), ERR = Array.from({ length: 12 }, () => Array.from({ length: 2 }, () => 0.04 + rand() * 0.92)), E = [['A', 0.24], ['B', 0.17], ['D', 0.59]]
+  const cues = [
+    [0, '전장 비키메라 read 12개다. 붉은 선은 read마다 다른 곳에 생긴 판독 오류다.', 'Twelve full-length non-chimeric reads. Red ticks are read errors at different places in each read.'],
+    [6, '12개 모두 A, B, D 순서다. 한데 모아 대표 서열을 만들면 제각각인 오류가 사라진다.', 'All twelve run A, B, D. Merging them into one sequence removes the scattered errors.'],
+    [14, '대표 서열을 유전체에 정렬하면 B 다음에 C를 건너뛰고 D가 이어진다.', 'Aligned to the genome, the sequence goes from B to D and skips C.'],
+    [21, '전사산물 목록에는 한 종류로 등록하고, 이 구조를 지지한 read 수로 12를 적는다.', 'The transcript list gets one entry, with 12 as the number of supporting reads.'],
+  ]
+  function paint(c, t, view) {
+    const k = rnaParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 320] : [8, 8, 706, 320], false, (W, H) => {
+      const x0 = narrow ? 14 : 100, S = W - 2 * x0, L0 = S * 0.72, xr = (W - L0) / 2, y0 = 30, dy = 14.4, ym = narrow ? 118 : 112, mg = p(7, 10.6), go = p(14.6, 18), yg = 200, al = p(13, 14.2)
+      const gw = [0.17, 0.12, 0.1, 0.36].map((v) => v * S * 1.02), gp = (S - gw.reduce((a, b) => a + b, 0)) / 3, G = []; let q = x0; gw.forEach((w) => { G.push(q); q += w + gp })
+      ERR.forEach((e, i) => { const a = p(0.1 + i * 0.28, 1 + i * 0.28), y = mix(y0 + i * dy, ym, mg); if (mg < 1) k.shown(a * (1 - 0.3 * mg), () => { k.dna(xr, y, E.map(([n, w]) => [n, w * L0]), { h: 10.5, open: 3, step: 5 }); k.shown(1 - p(8.6, 10.2), () => e.forEach((v) => k.line([[xr + v * L0, y - 5.4], [xr + v * L0, y + 5.4]], '#c0281e', 2.4))) }) })
+      // 대표 서열
+      if (mg >= 1) { const y = mix(ym, yg - 58, go), pos = [0, 1, 3].map((i, n) => [mix(xr + E.slice(0, n).reduce((s, z) => s + z[1] * L0, 0), G[i], go), mix(E[n][1] * L0, gw[i], go)]); pos.forEach(([x, w], n) => k.dna(x, y, [[E[n][0], w, E[n][0]]], { h: 24, open: go > 0.02 ? 3 : n === 0 ? 2 : n === 2 ? 1 : 3, size: 15 })); if (go > 0.05) { k.arc(pos[0][0] + pos[0][1], pos[1][0], y - 12, 12 * go, '#6f838b'); k.arc(pos[1][0] + pos[1][1], pos[2][0], y - 12, 24 * go, '#a32d30', 2.2) }
+        k.shown(p(10.8, 11.8) * (1 - p(14.2, 15)), () => k.text(L('대표 서열', 'Consensus'), W / 2, ym - 30, 14.5, '#176b57', 'center', 800)) }
+      k.shown(al, () => { k.dna(x0 - 8, yg, [[[190, 198, 206], S + 16]], { h: 9, open: 3 }); ['A', 'B', 'C', 'D'].forEach((e, i) => k.dna(G[i], yg, [[e, gw[i], e]], { h: 22, open: 3, size: 14 })); k.text(L('유전체', 'Genome'), x0, yg + 25, 13.5, '#4b6164', 'left', 700) })
+      // 목록
+      k.shown(p(21.2, 22.2), () => { const y = H - 40, w = narrow ? 300 : 420, x = (W - w) / 2; k.round(x, y - 20, w, 42, 8); k.fill('#fff'); k.stroke('#b9c8ce', 1.2); let xx = x + 16; [['A', 34], ['B', 26], ['D', 62]].forEach(([n, z]) => { k.dna(xx, y + 1, [[n, z, n]], { h: 17, open: 3, size: 13 }); xx += z }); k.text(L('read 수', 'reads'), x + w - 62, y + 1, 14, '#4b6164', 'right', 700); const n = Math.round(12 * p(22.4, 24)); if (t < 25.4) k.mark(x + w - 54, y - 13, 42, 28, 1, 6); k.text(String(n), x + w - 33, y + 1.5, 19, '#176b57', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 332] : [722, 336]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

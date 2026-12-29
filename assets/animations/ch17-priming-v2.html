@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNA 안쪽의 A에서 시작한 역전사</title>
+</head>
+<body>
+<noscript><img src="ch17-priming-v2.png" alt="RNA 안쪽의 A에서 시작한 역전사" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '마지막 엑손 D 안에도 꼬리처럼 A가 늘어선 긴 RNA가 있다고 하자.', 'Suppose a long RNA also has a run of A inside its last exon, D.'],
+    [6, 'T가 이어진 프라이머가 3′ 꼬리와 짝을 이루면 D의 끝부터 5′ 쪽으로 모두 복사된다.', 'A primer of T that pairs with the 3′ tail lets everything be copied from the end of D toward the 5′ end.'],
+    [14, '같은 프라이머가 안쪽의 A와 짝을 이룰 수도 있다. 그러면 그보다 3′ 쪽의 400개 염기가 빠진다.', 'The same primer can pair with the internal A run. The 400 bases 3′ of it are then missed.'],
+    [22, '짧은 cDNA만 보고는 RNA가 정말 그곳에서 끝났는지 알 수 없다.', 'The short cDNA alone cannot tell whether an RNA really ended there.'],
+  ]
+  function paint(c, t, view) {
+    const k = rnaParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 330] : [8, 8, 706, 330], false, (W, H) => {
+      const x0 = narrow ? 24 : 50, S = W - 2 * x0, w = [0.18, 0.11, 0.24, narrow ? 0.14 : 0.1, 0.2, narrow ? 0.13 : 0.1].map((v) => v * S / (narrow ? 1.0 : 0.93)), X = [x0]; w.forEach((v) => X.push(X.at(-1) + v)); const s = narrow ? 13 : 17.5, D2 = tint(k.SEG.D, [214, 106, 60], 0.45), P = [214, 106, 84]
+      const rnaRow = (y, a, name) => k.shown(a, () => { k.rna(x0, y, [[k.SEG.A, w[0]], [k.SEG.B, w[1]], [k.SEG.D, w[2]], ['t', w[3]], [D2, w[4]], ['t', w[5]]], { w: 10, teeth: 6, amp: 0.6, cap: true }); for (const [i, n] of [[3, 3], [5, 3]]) { const m = Math.floor(w[i] / s); for (let j = 0; j < m; j++) k.tile('A', X[i] + (w[i] - m * s) / 2 + s * (j + 0.5), y + 3, s - 1) } k.text(name, x0, y - 26, 16, '#6d4c91', 'left', 800) })
+      const Y = [62, narrow ? 192 : 190]; rnaRow(Y[0], p(0.1, 1.2), 'I'); rnaRow(Y[1], p(12.6, 13.8), 'II')
+      k.shown(p(1.4, 2.4), () => { [['A', 0, 'A'], ['B', 1, 'B'], ['D', 2, 'D']].forEach(([n, i, h]) => k.text(n, (X[i] + X[i + 1]) / 2, Y[0] - 24, 15, rgb(tint(k.SEG[h], INK, 0.35)), 'center', 800)) }); k.shown(p(3, 4), () => { k.text(L('엑손 안의 A', narrow ? 'A inside D' : 'A run in exon D'), (X[3] + X[4]) / 2, Y[0] - 24, 13.5, '#8a5a00', 'center', 800); if (t < 6) k.mark(X[3] - 1, Y[0] - 10, w[3] + 2, 24, 1, 5) }); k.shown(p(4, 5), () => k.text(L('꼬리', 'tail'), (X[5] + X[6]) / 2, Y[0] - 24, 13.5, '#176b57', 'center', 800))
+      // 역전사
+      const rt = (y, i, T, end) => { const a = p(T, T + 1.4), f = p(T + 1.8, T + 5.6), yb = y + (narrow ? 32 : 36), m = Math.floor(w[i] / s), xe = mix(X[i], x0, f); if (a <= 0) return; if (f > 0) k.rna(xe, yb + 4, [[[86, 150, 190], X[i] - xe + 3]], { w: 9, teeth: 6, side: -1, amp: 0.5 }); k.shown(a, () => { const dy = 34 * (1 - a); k.ribbon([[X[i] - 1, yb + 8 + dy], [X[i + 1] + 1, yb + 8 + dy]], P, false, 7); for (let j = 0; j < m; j++) k.tile('T', X[i] + (w[i] - m * s) / 2 + s * (j + 0.5), yb + dy - 1, s - 1); if (a >= 1) for (let j = 0; j < m; j++) { const xx = X[i] + (w[i] - m * s) / 2 + s * (j + 0.5); k.line([[xx, y + 3 + s / 2], [xx, yb - 1 - s / 2]], '#2b8a6f', 2) } }); if (f > 0 && f < 1) k.enzyme(xe + 4, y + 18, narrow ? 23 : 27, { dir: -1, alpha: 0.6 }); k.shown(p(T + 5.8, T + 6.6), () => k.text('cDNA', x0 + w[0] / 2, yb + 26, 14, '#2d6f94', 'center', 800)) }
+      rt(Y[0], 5, 6.2); rt(Y[1], 3, 14.4)
+      k.shown(p(20, 21), () => { const yb = Y[1] + (narrow ? 32 : 36); k.dash([[X[4], yb + 6], [X[5] + w[5], yb + 6]], '#a32d30', 1.6); k.text(L('400개 염기 빠짐', narrow ? '400 bases missed' : '400 bases missed'), narrow ? W - 12 : (X[4] + X[6]) / 2, yb + 26, 14, '#a32d30', narrow ? 'right' : 'center', 800) })
+      k.shown(p(23, 24), () => k.text(L('짧은 RNA를 끝까지 복사한 cDNA와 구별되지 않는다', narrow ? 'Looks like a full copy of a shorter RNA' : 'Looks just like a full copy of a shorter RNA'), W / 2, H - 24, narrow ? 13 : 14.5, '#26383a', 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 342] : [722, 346]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 전사산물만 가리키는 숏리드와 롱리드</title>
+</head>
+<body>
+<noscript><img src="ch17-quant-v2.png" alt="한 전사산물만 가리키는 숏리드와 롱리드" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const TR = [{ n: 'I', ex: [['A', 300], ['B', 150], ['C', 120], ['D', 1100]], len: 1670, st: Array.from({ length: 20 }, (_, i) => 39 + i * 78.55), tell: (s) => s + 100 > 450 && s < 570 }, { n: 'II', ex: [['A', 300], ['B', 150], ['D', 1100]], len: 1550, st: Array.from({ length: 20 }, (_, i) => 36 + i * 72.55), tell: (s) => s < 450 && s + 100 > 450 }]
+  const cues = [
+    [0, 'I은 C가 있는 전사산물이고 II는 C를 건너뛴 전사산물이다. 100개 염기씩 읽은 숏리드가 20개씩 나왔다고 하자.', 'Transcript I contains C, and II skips it. Suppose each gave 20 short reads of 100 bases.'],
+    [9, 'C를 읽었거나 B와 D의 접합부를 지난 read만 어느 쪽에서 왔는지 알려 준다.', 'Only reads that cover C or cross the B-D junction tell which transcript they came from.'],
+    [15, '회색으로 바뀐 read의 서열은 두 전사산물에 똑같이 있다.', 'The reads turned gray have sequences present in both transcripts.'],
+    [20, '전사산물을 끝까지 읽은 롱리드는 하나하나가 한쪽을 가리킨다.', 'A long read that covers the whole transcript always points to one of the two.'],
+  ]
+  function paint(c, t, view) {
+    const k = rnaParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 418] : [8, 8, 706, 400], false, (W, H) => {
+      const x0 = narrow ? 14 : 60, S = W - x0 - (narrow ? 14 : 50), u = S / 1670, Y = narrow ? [44, 242] : [42, 230]
+      TR.forEach((r, j) => { const y = Y[j], g = p(0.1 + j * 0.8, 2 + j * 0.8); k.text(r.n, narrow ? x0 : 22, y - (narrow ? 24 : 0), 16.5, '#6d4c91', 'left', 800); let q = 0; k.rna(x0, y, r.ex.map(([e, w]) => [k.SEG[e], w * u * Math.max(0.03, g)]), { w: 11, teeth: 6, amp: 0.5, seed: j }); k.shown(p(1.6 + j * 0.8, 2.4 + j * 0.8), () => r.ex.forEach(([e, w]) => { k.text(e, x0 + (q + w / 2) * u, y - 20, 15, rgb(tint(k.SEG[e], INK, 0.35)), 'center', 800); q += w }))
+        // 숏리드
+        const split = (s, len) => { const o = []; let b = 0; for (const [e, w] of r.ex) { const a = Math.max(s, b), z = Math.min(s + len, b + w); if (z > a) o.push([k.SEG[e], (z - a) * u]); b += w } return o }
+        r.st.forEach((s, i) => { const a = p(3.2 + i * 0.2 + j * 0.3, 3.9 + i * 0.2 + j * 0.3), tell = r.tell(s), gray = tell ? 0 : p(15.2, 16.4), yy = y + 28 + (i % 3) * 13; if (a <= 0) return; k.shown(a, () => { const pr = split(s, 100).map(([h, w]) => [tint(h, [200, 206, 210], gray), w]); k.sread(x0 + s * u, x0 + (s + 100) * u, yy - 10 * (1 - a), { parts: pr, w: narrow ? 6 : 7 }); if (tell && t > 9.4 && t < 20.4) k.mark(x0 + s * u - 3, yy - 8, 100 * u + 6, 16, p(9.4, 10.2), 5) }) })
+        const n = r.st.filter(r.tell).length; k.shown(p(12, 13), () => k.text(L(`구별되는 숏리드 ${n}개`, `${n} informative short read${n > 1 ? 's' : ''}`), x0 + S, y + 74, 14, '#8a5a00', 'right', 800))
+        // 롱리드
+        for (let i = 0; i < 4; i++) { const f = p(20.4 + i * 0.5 + j * 0.25, 22 + i * 0.5 + j * 0.25), yy = y + 94 + i * 12.5; if (f <= 0) continue; const w = r.len * u; c.save(); c.beginPath(); c.rect(x0 - 4, yy - 9, (w + 8) * f, 18); c.clip(); k.sread(x0, x0 + w, yy, { parts: split(0, r.len), w: narrow ? 6 : 7 }); c.restore() }
+        k.shown(p(24.4, 25.4), () => k.text(L('롱리드 4개 모두 구별됨', 'All 4 long reads informative'), x0 + S, y + 150, 14, '#176b57', 'right', 800)) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 430] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
