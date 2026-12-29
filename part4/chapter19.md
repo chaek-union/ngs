@@ -74,9 +74,9 @@
 
 [Visium HD](https://www.10xgenomics.com/support/software/space-ranger/latest/algorithms-overview/gene-expression) 슬라이드에는 한 변이 2 µm인 정사각형마다 서로 다른 위치 바코드가 들어 있어 시퀀싱에서 얻은 유전자 정보와 위치 바코드를 짝지으면 칸마다 유전자별 RNA 분자 수를 표시할 수 있다. 가로 4칸과 세로 4칸으로 이루어진 영역에서 왼쪽 8칸에 유전자 X의 RNA 12분자가 흩어져 있고 오른쪽 8칸에서는 X 없이 유전자 Y의 RNA 9분자만 검출되었다고 해 보자. 두 유전자의 RNA는 서로 다른 구역에 모여 있다. 칸마다 검출되는 분자가 드물면 이웃한 여러 칸의 분자 수를 더하기도 하는데 **그림19-1b**에서 파란색으로 칠한 8 µm 빈 하나에는 앞의 16칸이 꼭 들어간다. 빈 단위로 그린 발현 지도에서는 한 위치에 X가 12개, Y가 9개라고 함께 표시된다.
 
-<iframe src="../assets/animations/ch08-visium.html" title="Visium HD에서 16칸을 1개 빈으로 묶은 결과" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-visium-v2.html" title="Visium HD에서 16칸을 1개 빈으로 묶은 결과" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![Visium HD에서 16칸을 1개 빈으로 묶은 결과](../assets/animations/ch08-visium.png)
+![Visium HD에서 16칸을 1개 빈으로 묶은 결과](../assets/animations/ch08-visium-v2.png)
 
 </iframe>
 
@@ -88,9 +88,9 @@
 
 조직 사진 위에 16칸의 격자를 포개다가 격자만 옆으로 2칸 어긋났다고 해 보자. X가 모인 8칸 가운데 맨 왼쪽 4칸이 세포 바깥에 표시된다. 시퀀싱에서 검출한 X는 12분자, Y는 9분자로 그대로지만 위치 바코드로 확인한 슬라이드의 칸을 조직 사진 위에 표시하는 단계에서 정렬 오차가 생겼다.
 
-<iframe src="../assets/animations/ch08-grid-offset.html" title="조직 사진과 격자의 정렬 오차" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-grid-offset-v2.html" title="조직 사진과 격자의 정렬 오차" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![조직 사진과 격자의 정렬 오차](../assets/animations/ch08-grid-offset.png)
+![조직 사진과 격자의 정렬 오차](../assets/animations/ch08-grid-offset-v2.png)
 
 </iframe>
 
@@ -104,9 +104,9 @@ Space Ranger가 정리한 Visium HD 격자에서는 맨 위의 행과 맨 왼쪽
 
 한 변이 8 µm인 빈에서 X가 12분자, Y가 9분자 검출됐고 원래의 16칸별로 센 수는 모른다고 해 보자. 같은 조직의 단일세포 자료를 보면 X를 주로 만드는 세포와 Y를 주로 만드는 세포가 따로 있다. RNA의 비율은 12 대 9, 곧 4 대 3이지만 두 종류의 세포 수도 이 비율을 따를까? 한 종류의 세포에서는 세포당 X가 12분자씩, 다른 종류의 세포에서는 세포당 Y가 3분자씩 검출된다고 가정해 보자. X 12분자는 세포 1개에서 나올 수 있지만 Y 9분자를 얻으려면 세포 3개가 필요하다. 이 경우 X의 RNA가 더 많이 검출됐어도 X를 만드는 세포는 오히려 더 적다.
 
-<iframe src="../assets/animations/ch08-mixture.html" title="RNA 분자 수로 추정한 세포 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-mixture-v2.html" title="RNA 분자 수로 추정한 세포 수" loading="lazy" style="display:block;width:100%;height:436px;margin:1.5em 0 1em;border:0">
 
-![RNA 분자 수로 추정한 세포 수](../assets/animations/ch08-mixture.png)
+![RNA 분자 수로 추정한 세포 수](../assets/animations/ch08-mixture-v2.png)
 
 </iframe>
 
@@ -132,9 +132,9 @@ Space Ranger가 정리한 Visium HD 격자에서는 맨 위의 행과 맨 왼쪽
 
 Space Ranger는 이 사진에서 먼저 영상 분석 모형인 StarDist로 핵을 하나씩 찾아 윤곽을 그린다. 핵 안의 한 점에서 여러 방향으로 선을 그으면 핵의 가장자리에 닿기까지의 거리가 방향마다 다른데 StarDist는 이 거리들을 예측하고 선의 끝을 이어 핵의 모양을 추정한다. 여기까지 얻은 결과에는 핵의 모양만 그려져 있어 핵 밖에 있는 수많은 칸은 아직 어느 세포에도 속하지 않는다. 이제 사진에 슬라이드의 격자를 맞춘 뒤 두 핵 사이에 있는 칸의 한가운데에서 양쪽 핵의 가장자리까지 거리를 재어 더 가까운 핵의 세포에 칸 전체를 배정한다. 다만 가장 가까운 핵도 설정한 거리보다 멀면 그 칸을 어느 세포에도 배정하지 않으며 Space Ranger 4.1의 기본값은 8 µm다([Space Ranger 명령줄 옵션 문서](https://www.10xgenomics.com/support/software/space-ranger/latest/analysis/running-pipelines/command-line-arguments)).
 
-<iframe src="../assets/animations/ch08-hd-segmentation.html" title="Visium HD에서 한 칸을 배정하는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-hd-segmentation-v2.html" title="Visium HD에서 한 칸을 배정하는 법" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![Visium HD에서 한 칸을 배정하는 법](../assets/animations/ch08-hd-segmentation.png)
+![Visium HD에서 한 칸을 배정하는 법](../assets/animations/ch08-hd-segmentation-v2.png)
 
 </iframe>
 
@@ -180,9 +180,9 @@ Space Ranger는 이 사진에서 먼저 영상 분석 모형인 StarDist로 핵�
 
 실제 사진에서는 두 핵 사이로 세포막이 희미하게 보이다가 도중에 끊기기도 하며 그 구간에서 경계를 어디에 잡느냐에 따라 발현량이 크게 달라질 수 있다. X의 RNA 10분자를 검출한 위치는 그대로 두고 두 세포 사이의 경계선만 옮겨 본다고 해 보자.
 
-<iframe src="../assets/animations/ch08-xenium.html" title="Xenium의 세포 윤곽과 RNA 분자 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-xenium-v2.html" title="Xenium의 세포 윤곽과 RNA 분자 수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![Xenium의 세포 윤곽과 RNA 분자 수](../assets/animations/ch08-xenium.png)
+![Xenium의 세포 윤곽과 RNA 분자 수](../assets/animations/ch08-xenium-v2.png)
 
 </iframe>
 
@@ -196,9 +196,9 @@ Space Ranger는 이 사진에서 먼저 영상 분석 모형인 StarDist로 핵�
 
 얇게 자른 조직을 떠올리면 세포막을 볼 수 있다는 점이 왜 중요한지 드러난다. 칼날이 세포의 한쪽만 스치듯 지나가면 절편에 세포질은 들어 있어도 핵은 들어 있지 않을 수 있어 핵에서 출발해서는 이런 세포를 찾을 수 없다. 반면 절편에 드러난 세포막을 따라 윤곽을 그릴 수 있으면 핵이 보이지 않는 세포에도 번호를 붙일 수 있다. 표면 표지가 희미한 세포에서는 세포질 안쪽을 들여다본다. 세포질에는 단백질을 합성하는 리보솜이 많으므로 리보솜을 이루는 18S rRNA를 염색하면 핵 둘레에서 세포질이 어느 쪽으로 얼마나 퍼져 있는지 보이며 XOA는 핵의 위치와 이 신호가 이어지는 범위를 함께 이용한다.
 
-<iframe src="../assets/animations/ch08-xenium-segmentation.html" title="Xenium에서 한 분자를 배정하는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-xenium-segmentation-v2.html" title="Xenium에서 한 분자를 배정하는 법" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![Xenium에서 한 분자를 배정하는 법](../assets/animations/ch08-xenium-segmentation.png)
+![Xenium에서 한 분자를 배정하는 법](../assets/animations/ch08-xenium-segmentation-v2.png)
 
 </iframe>
 
@@ -220,9 +220,9 @@ Space Ranger는 이 사진에서 먼저 영상 분석 모형인 StarDist로 핵�
 
 **그림19-4a**에서 주황색 점 1개가 유전자 X의 RNA 1분자라고 해 보자. 사진에서 이 점과 세포막 사이의 거리는 조금도 달라지지 않았는데 두 번의 분석에서 이 분자가 서로 다른 세포에 배정됐다면 결과표의 어느 부분이 달라질까? Xenium의 분자별 결과표인 `transcripts.parquet`에는 한 분자에 관한 정보가 한 행에 들어 있다([XOA 출력 문서](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/analysis/outputs/xoa-output-understanding-outputs)). 주황색 점에 해당하는 행의 `feature_name`에는 X가, `x_location`과 `y_location`에는 영상의 좌표가 µm 단위로 적혀 있으며 어느 세포에 배정했는지는 `cell_id`에 따로 기록한다. 표지 서열을 X로 판독한 결과의 신뢰도를 나타내는 값이 `qv`여서 점수가 Q30이라면 판독 오류 확률을 1,000분의 1로 추정했다는 뜻이다. 이 1분자를 세포 가에서 세포 나로 옮겨 배정해도 X라고 판독한 결과와 그 점수는 그대로이고 바뀌는 값은 `cell_id`뿐이므로 어느 세포에 속하는지 잘못 판단했을 확률은 이 점수로 알 수 없다.
 
-<iframe src="../assets/animations/ch08-record.html" title="분자 좌표와 세포별 발현량" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-record-v2.html" title="분자 좌표와 세포별 발현량" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![분자 좌표와 세포별 발현량](../assets/animations/ch08-record.png)
+![분자 좌표와 세포별 발현량](../assets/animations/ch08-record-v2.png)
 
 </iframe>
 
@@ -256,9 +256,9 @@ XOA의 기본 설정에서는 판독 점수가 Q20 기준을 통과한 분자 �
 
 생쥐 해마의 CA1 부위에서는 한 유전자에서 나온 mRNA끼리도 공간 분포가 달랐다. *Cnksr2* 유전자가 만드는 mRNA 두 종류는 단백질로 번역되지 않는 3′ 쪽 구간의 길이가 다르며 피라미드세포의 세포체가 모여 있는 층과 그 곁에서 수상돌기와 축삭 등이 얽혀 있는 부위(neuropil)로 나누어 형광으로 조사하자 뚜렷한 차이가 나타났다([Hale et al. 2021](https://doi.org/10.7554/eLife.71892), 원논문 그림 2c–e). 짧은 형태의 mRNA 중 수상돌기와 축삭이 얽힌 부위에 있는 비율은 10%가 채 되지 않았지만 긴 형태에서는 40% 이상이었다. 그렇다고 긴 형태의 40%가 모두 수상돌기 안에 있었다고 단정할 수는 없으며 그 부위에는 다른 세포의 돌기도 함께 지나간다. 이제 **그림19-4c**처럼 한 분자가 가의 수상돌기 안에 있는 것을 확인했다고 가정해 보자. 똑같은 시야에서 핵만 보일 때도 이 분자를 가에 배정할 수 있을까?
 
-<iframe src="../assets/animations/ch08-dendrite.html" title="수상돌기의 RNA와 이웃 세포의 핵" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch08-dendrite-v2.html" title="수상돌기의 RNA와 이웃 세포의 핵" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![수상돌기의 RNA와 이웃 세포의 핵](../assets/animations/ch08-dendrite.png)
+![수상돌기의 RNA와 이웃 세포의 핵](../assets/animations/ch08-dendrite-v2.png)
 
 </iframe>
 

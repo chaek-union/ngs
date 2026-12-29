@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분자 하나의 기록과 배정한 세포</title>
+</head>
+<body>
+<noscript><img src="ch08-record-v2.png" alt="분자 하나의 기록과 배정한 세포" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '주황색 점에서 RNA 1분자의 표지를 읽어 유전자 X로 판독했다고 하자.', 'Say the label of one RNA molecule was read at the orange dot and decoded as gene X.'],
+    [6, '좌표는 x 5 µm, y 4 µm이고 qv 30은 판독 오류 확률을 1,000분의 1로 추정했다는 뜻이다.', 'Its position is x 5 µm, y 4 µm, and qv 30 means the chance of a decoding error is estimated at 1 in 1,000.'],
+    [13, '이 점이 세포 가의 윤곽 안에 있으면 발현 행렬에서 가의 X가 1 늘어난다.', 'When the dot lies inside the outline of cell A, X for A goes up by 1 in the expression matrix.'],
+    [19, '윤곽을 다시 그려 나에 배정하면 cell_id와 행렬에서 1이 더해지는 칸만 바뀐다. 좌표와 qv는 그대로다.', 'If the outlines are redrawn and it goes to B, only cell_id and the matrix entry change. The position and qv stay.'],
+  ]
+  function paint(c, t, view) {
+    const k = spaceParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 554] : [8, 8, 706, 336], false, (W, H) => {
+      const N = narrow, u = N ? 27 : 29, x0 = N ? 40 : 46, y0 = N ? 40 : 46, X = x0 + 5 * u, Y = y0 + 4 * u, m = p(19.4, 21.6), sw = 10 * u, sh = 8 * u
+      k.dark(x0, y0, sw, sh, { r: 3 }); c.save(); k.round(x0, y0, sw, sh, 3); c.clip(); const [a, b] = k.couple(x0 + 5.85 * u, y0 + 4 * u, 5.1 * u, 3.6 * u, 3.55 * u, { shift: -1.75 * u * m, gap: 4 }), o = p(12.6, 14); k.cellArea(b, k.CB, { alpha: o, fill: 0.34, glow: 0.7, line: 1.5 }); k.cellArea(a, k.CA, { alpha: o, fill: 0.38, glow: 0.7, line: 1.5 })
+      const g = p(6.2, 7.6); if (g > 0) { k.dash([[X, Y], [X, mix(Y, y0, g)]], '#ffd9a8', 1.6, [5, 4]); k.dash([[X, Y], [mix(X, x0, g), Y]], '#ffd9a8', 1.6, [5, 4]) }
+      k.nucleus(x0 + 2.4 * u, y0 + 4.1 * u, 1.2 * u, 1.1 * u, { glow: true, seed: 5, label: L('가', 'A'), size: 17 }); k.nucleus(x0 + 7.7 * u, y0 + 3.9 * u, 1.15 * u, 1.1 * u, { glow: true, seed: 6, turn: 0.5, label: L('나', 'B'), size: 17 }); c.restore()
+      for (let i = 0; i <= 10; i += 5) { k.line([[x0 + i * u, y0], [x0 + i * u, y0 - 6]], '#4b6164', 1.6); k.text(i, x0 + i * u, y0 - 16, 14, '#4b6164', 'center', 700) } for (let i = 0; i <= 8; i += 4) { k.line([[x0, y0 + i * u], [x0 - 6, y0 + i * u]], '#4b6164', 1.6); k.text(i, x0 - 11, y0 + i * u, 14, '#4b6164', 'right', 700) } k.text('x µm', x0 + 7.5 * u, y0 - 16, 14, '#4b6164', 'center', 700); k.text(N ? 'y' : 'y µm', N ? x0 - 11 : x0 - 40, y0 + 6 * u, 14, '#4b6164', N ? 'right' : 'left', 700)
+      const on = t < 4.6 ? 0.35 + 0.65 * Math.abs(Math.sin(t * 2.3)) : 1; k.spot(X, Y, (N ? 7.5 : 8.5) * (0.85 + 0.15 * on), k.HOT, { glow: 1.6 * on, alpha: clamp(0.45 + on) })
+      const tx = N ? 22 : 392, tw = N ? 294 : 290, ty = N ? 282 : 24, rh = 31, F = [['x_location', '5', 6.6], ['y_location', '4', 7], ['feature_name', 'X', 3.4], ['qv', '30', 8], ['cell_id', '', 13.6]]
+      k.shown(p(0.6, 1.8), () => { k.round(tx, ty, tw, 5 * rh + 10, 7); k.fill('#fff'); k.stroke('#b9c8cf', 1.4); F.forEach(([w], i) => { k.text(w, tx + 14, ty + 20.5 + i * rh, 16, '#4f646b', 'left', 700); if (i) k.line([[tx + 10, ty + 5 + i * rh], [tx + tw - 10, ty + 5 + i * rh]], '#e3eaed', 1.2) }) })
+      F.forEach(([, v, s], i) => { const y = ty + 20.5 + i * rh, x = tx + tw - 18; if (v) return k.shown(p(s, s + 1), () => k.text(v, x, y, 18, i === 2 ? '#b0520a' : '#1d3552', 'right', 800)); const f = p(21, 22); if (f > 0) k.mark(tx + 4, ty + 6 + i * rh, tw - 8, rh - 1, f, 4); k.shown(p(s, s + 1) * (1 - f), () => k.text(L('가', 'A'), x, y, 18, '#2c4fa0', 'right', 800)); k.shown(f, () => { k.text(L('나', 'B'), x, y, 18, '#1f6f50', 'right', 800); k.text(L('가 →', 'A →'), x - 24, y, 18, '#8aa0a8', 'right', 800) }) })
+      const my = ty + 5 * rh + (N ? 38 : 34), cw = 82, cx0 = tx + tw - 2 * cw, mh = N ? 34 : 32, e = p(14.4, 15.6); k.shown(e, () => { k.text(L('발현 행렬', 'Matrix'), tx, my + 14, 15.5, '#33484f', 'left', 800); [L('가', 'A'), L('나', 'B')].forEach((w, i) => k.text(w, cx0 + (i + 0.5) * cw, my + 14, 17, i ? '#1f6f50' : '#2c4fa0', 'center', 800)); k.text('X', cx0 - 20, my + 30 + mh / 2, 18, '#b0520a', 'center', 800); [0, 1].forEach((i) => { k.round(cx0 + i * cw, my + 30, cw, mh, 0); k.fill('#fff'); k.stroke('#9fb2ba', 1.4) }) })
+      const mv = p(21.6, 23); k.shown(p(15.4, 16.4), () => k.text('+1', cx0 + (0.5 + mv) * cw, my + 30.5 + mh / 2, 19, '#b0520a', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 566] : [722, 352]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

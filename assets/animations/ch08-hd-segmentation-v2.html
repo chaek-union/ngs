@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핵까지의 거리로 칸을 세포에 배정하는 방법</title>
+</head>
+<body>
+<noscript><img src="ch08-hd-segmentation-v2.png" alt="핵까지의 거리로 칸을 세포에 배정하는 방법" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  // 한 칸의 한 변이 1(2 µm)인 좌표. 핵은 원으로 놓았다
+  const A = { x: 5.5, y: 4.5, r: 1.65 }, B = { x: 11.558, y: 4.5, r: 1.208 }, X = [[8, 4, 2], [3, 2, 1], [7, 2, 1], [5, 7, 2], [13, 3, 2], [13, 6, 1], [10, 6, 1], [16, 0, 1]], gap = (q, i, j) => Math.hypot(i + 0.5 - q.x, j + 0.5 - q.y) - q.r, own = (i, j) => { const a = gap(A, i, j), b = gap(B, i, j); return Math.min(a, b) > 4 ? 0 : a <= b ? 1 : 2 }
+  const cues = [
+    [0, 'H&E로 염색한 조직 사진에 두 세포의 핵이 보인다고 하자. 핵의 윤곽을 찾고 한 변이 2 µm인 격자를 맞춘다.', 'Say two nuclei show in an H&E stained tissue picture. Their outlines are found, and the grid of 2 µm squares is aligned.'],
+    [7, '숫자는 칸에서 검출한 X의 분자 수다. 주황색 2가 적힌 칸의 중심에서 가의 핵까지는 2.7 µm, 나의 핵까지는 3.7 µm다.', 'The numbers are X molecules detected in each square. From the center of the square with the orange 2, nucleus A is 2.7 µm away and nucleus B 3.7 µm.'],
+    [14, '더 가까운 가에 칸 전체를 배정한다. 나머지 칸도 가장 가까운 핵의 세포에 배정한다.', 'The whole square goes to A, the nearer one. Every other square also goes to the cell of its nearest nucleus.'],
+    [21, '가장 가까운 핵도 8 µm보다 멀면 배정하지 않는다. X는 가에 6분자, 나에 4분자이고 1분자는 어느 세포에도 넣지 않는다.', 'A square more than 8 µm from the nearest nucleus is not assigned. A gets 6 X molecules, B gets 4, and one goes to neither.'],
+  ]
+  function paint(c, t, view) {
+    const k = spaceParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 254] : [8, 8, 706, 424], false, (W, H) => {
+      const N = narrow, s = N ? 18.6 : 38.4, x0 = (W - 17 * s) / 2, y0 = N ? 14 : 16, XY = (a, b) => [x0 + a * s, y0 + b * s], grid = p(3, 5.4), fillA = p(17, 20.6)
+      k.stained(x0 - 5, y0 - 5, 17 * s + 10, 9 * s + 10, { r: 6 }); [[A, [[1.2, 4.6], [1.8, 1.4], [5, 0.7], [8.1, 1.2], [8.7, 4.4], [8.3, 7.9], [5, 8.5], [1.9, 7.7]]], [B, [[9.1, 4.5], [9.2, 1.4], [11.8, 0.8], [14.8, 1.8], [15.4, 4.6], [14.6, 7.6], [11.6, 8.3], [9.2, 7.6]]]].forEach(([, pts]) => k.cellArea(k.outline(pts.map(([a, b]) => XY(a, b))), [226, 128, 164], { fill: 0.32, line: 0 }))
+      for (let j = 0; j < 9; j++) for (let i = 0; i < 17; i++) { const o = own(i, j), special = i === 8 && j === 4, d = Math.min(gap(A, i, j), gap(B, i, j)), f = special ? p(14.4, 15.4) : clamp(fillA * 5 - d); if (o && f > 0) { c.fillStyle = `rgba(${(o === 1 ? k.CA : k.CB).join()},${0.42 * clamp(f)})`; c.fillRect(x0 + i * s, y0 + j * s, s, s) } }
+      ;[[A, 0], [B, 1]].forEach(([q, i]) => { k.nucleus(...XY(q.x, q.y), q.r * s, q.r * s, { seed: i + 2, label: i ? L('나', 'B') : L('가', 'A'), size: N ? 14 : 19 }); const o = p(1 + i * 0.7, 2.8 + i * 0.7); if (o > 0) { c.beginPath(); c.arc(...XY(q.x, q.y), q.r * s + 1.5, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * o); c.strokeStyle = i ? '#1f6f50' : '#2c4fa0'; c.lineWidth = 3; c.stroke() } })
+      k.shown(grid, () => { c.beginPath(); for (let i = 0; i <= 17; i++) { c.moveTo(x0 + i * s, y0); c.lineTo(x0 + i * s, y0 + 9 * s * grid) } for (let j = 0; j <= 9; j++) { c.moveTo(x0, y0 + j * s); c.lineTo(x0 + 17 * s * grid, y0 + j * s) } c.strokeStyle = 'rgba(70,90,110,.38)'; c.lineWidth = 1; c.stroke() })
+      const [hx, hy] = XY(8, 4), h = p(7.4, 8.6); k.shown(h, () => { k.round(hx + 1, hy + 1, s - 2, s - 2, 2); k.fill('#ffd9a8'); k.stroke('#d9771c', 2) })
+      X.forEach(([i, j, n], q) => k.shown(p(5.6 + q * 0.2, 6.6 + q * 0.2), () => k.text(n, ...XY(i + 0.5, j + 0.52), N ? 14.5 : 21, q ? '#1d3552' : '#b0520a', 'center', 800)))
+      const ln = p(9, 11), [mx, my] = XY(8.5, 4.5), back = 1; if (ln > 0) { const [ax] = XY(A.x + A.r, 0), [bbx] = XY(B.x - B.r, 0); k.shown(ln * (1 - 0 * back), () => { ;[[ax, '#2c4fa0', '2.7', -1], [bbx, '#1f6f50', '3.7', 1]].forEach(([X1, col, v, d]) => { const e = mx + d * (N ? 9 : 19); k.line([[e, my + (N ? 0 : 0)], [mix(e, X1, ln), my]], col, N ? 2.4 : 3); const tx = (e + X1) / 2; k.shown(p(10.6, 11.6), () => { const w = N ? 0 : 60; if (!N) { const X2 = mx + d * 27, Y2 = my + d * 35; k.round(X2 - 31, Y2 - 12, 62, 24, 5); k.fill('rgba(255,255,255,.88)'); k.text(`${v} µm`, X2, Y2 + 0.5, 15.5, col, 'center', 800) } }) }) }) }
+      const un = p(21.4, 22.6); if (un > 0) k.mark(x0 + 16 * s, y0, s, s, un, 3)
+      const yb = y0 + 9 * s + (N ? 28 : 34); if (N) { k.shown(clamp(p(10.6, 11.6) - p(21, 21.8)), () => { k.text(L('가까지 2.7 µm', 'To A 2.7 µm'), 14, yb, 15, '#2c4fa0', 'left', 800); k.text(L('나까지 3.7 µm', 'To B 3.7 µm'), W - 14, yb, 15, '#1f6f50', 'right', 800) }) }
+      k.shown(p(22, 23.2), () => { const T = [[L('가 6', 'A 6'), '#2c4fa0'], [L('나 4', 'B 4'), '#1f6f50'], [L('배정 안 함 1', 'Unassigned 1'), '#8a6200']]; k.text('X', N ? 16 : 40, yb, 18, '#33484f', 'left', 800); T.forEach(([w, col], i) => k.text(w, N ? [60, 122, W - 14][i] : [120, 230, W - 30][i], yb, N ? 16.5 : 19, col, i === 2 ? 'right' : 'left', 800)) })
+      k.shown(p(4.4, 5.4) * (N ? 1 : 1 - p(21, 22)), () => { if (!N) k.text(L('한 칸 2 × 2 µm', 'One square 2 × 2 µm'), W - 30, yb, 15, '#5d7177', 'right', 700); else k.text(L('한 칸 2 × 2 µm', 'One square 2 × 2 µm'), W / 2, yb + 34, 14, '#5d7177', 'center', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 266] : [722, 440]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조직 사진 위에서 두 칸 어긋난 격자</title>
+</head>
+<body>
+<noscript><img src="ch08-grid-offset-v2.png" alt="조직 사진 위에서 두 칸 어긋난 격자" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const XN = [[2, 1], [1, 2], [1, 2], [2, 1]], YN = [[2, 1], [1, 1], [1, 1], [1, 1]]
+  const cues = [
+    [0, 'H&E로 염색한 조직 사진에 세포 하나가 보인다고 하자. 그 위에 위치 바코드의 격자를 포갠다. 점 1개는 RNA 1분자다.', 'Say one cell shows in an H&E stained tissue picture, with the grid of spatial barcodes laid over it. One dot is one RNA molecule.'],
+    [7, '격자를 바르게 맞추면 파란색 X 12분자와 붉은색 Y 9분자가 모두 세포 안에 놓인다.', 'With the grid aligned correctly, all 12 blue X molecules and 9 red Y molecules lie inside the cell.'],
+    [12, '사진은 그대로 두고 격자만 옆으로 2칸 어긋나게 놓는다.', 'The picture stays, and the grid alone is shifted sideways by two squares.'],
+    [18, '첫 열에 있던 X 6분자가 세포 밖에 표시된다. 바코드별 분자 수는 그대로지만 이 세포의 X는 12에서 6으로 줄어든다.', 'The 6 X molecules in the first column now fall outside the cell. The count for each barcode is unchanged, but X in this cell drops from 12 to 6.'],
+  ]
+  function paint(c, t, view) {
+    const k = spaceParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 356] : [8, 8, 706, 388], false, (W, H) => {
+      const N = narrow, s = N ? 45 : 62, sx = N ? 10 : 16, sy = N ? 10 : 14, sw = W - 2 * sx, sh = N ? 262 : 316, x1 = N ? 128 : 330, y1 = sy + (sh - 4 * s) / 2, sh2 = p(12.4, 16), gx = x1 - 2 * s * sh2 * 1, cx = x1 + 1.45 * s
+      k.stained(sx, sy, sw, sh); const E = Array.from({ length: 32 }, (_, i) => { const a = (i / 32) * 2 * Math.PI, C = Math.cos(a), D = Math.sin(a), z = (Math.abs(C) ** 5 + Math.abs(D) ** 5) ** -0.2 * (1 + 0.012 * Math.sin(3 * a + 1)); return [x1 + (1.66 + 2.66 * z * C) * s, y1 + (2 + 2.42 * z * D) * s] })
+      const path = k.outline(E); k.cellArea(path, [226, 128, 164], { fill: 0.4, line: 2.6 }); k.nucleus(x1 + 1.6 * s, y1 + 1.6 * s, s * 0.78, s * 0.66, { turn: 0.3 })
+      const g = p(0.6, 4.4), GX = mix(sx + sw - 4 * s - 6, gx, 1), dy = (1 - g) * -30; k.shown(clamp(g * 1.6), () => { for (let i = 0; i < 16; i++) { const X = gx + (i % 4) * s, Y = y1 + Math.floor(i / 4) * s + dy; k.round(X, Y, s, s, 0); k.fill('rgba(255,255,255,.22)'); k.stroke('#4b6472', 1.4) } k.round(gx, y1 + dy, 4 * s, 4 * s, 2); k.stroke('#2f4a58', 2.4) })
+      const put = (NN, hue, c0) => { let n = 0; NN.forEach((r, j) => r.forEach((q, i) => { for (let m = 0; m < q; m++, n++) { const a = 2.4 + n * 0.2, e = p(a, a + 1); k.spot(gx + (i + c0 + 0.5) * s + (q > 1 ? (m ? 1 : -1) * s * 0.2 : 0), y1 + (j + 0.5) * s + (q > 1 ? (m ? 1 : -1) * s * 0.16 : 0), N ? 6.4 : 8, hue, { alpha: e }) } })) }; put(XN, k.DX, 0); put(YN, k.DY, 2)
+      const f = p(18.4, 19.6); if (f > 0) k.mark(gx - 1, y1 - 2, s + 2, 4 * s + 4, f, 4)
+      const yb = N ? 304 : 358, out = p(20.4, 21.6), a = p(7.6, 8.8), xx = N ? 14 : 40; k.shown(a, () => { k.text(L('세포 안의 X', 'X in the cell'), xx, yb, N ? 15 : 16, '#33484f', 'left', 800); k.shown(1 - out, () => k.text('12', xx + (N ? 104 : 116), yb, 20, '#2f5796', 'left', 800)); k.shown(out, () => k.text('12 → 6', xx + (N ? 104 : 116), yb, 20, '#a34b1d', 'left', 800)); k.text(L('검출한 X 12, Y 9', 'Detected X 12, Y 9'), N ? xx : W - 40, N ? yb + 28 : yb, N ? 15 : 16, '#5d7177', N ? 'left' : 'right', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 368] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
