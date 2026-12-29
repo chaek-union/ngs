@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 read의 염기 조성과 한 사이클의 염기 조성</title>
+</head>
+<body>
+<noscript><img src="ch01-diversity-v2.png" alt="한 read의 염기 조성과 한 사이클의 염기 조성" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script>
+(() => {
+  const {phase, clamp, mix} = motion
+  const cues = [[0, "read 하나를 가로로 읽으면 네 종류의 염기가 모두 보인다.", "Every row contains all four bases."], [5, "첫 사이클에 읽은 염기만 세로로 모으면 모두 A다.", "All reads report A in the first cycle."], [10, "둘째 사이클에는 모두 C다. 이제 분자마다 읽기 시작하는 위치를 달리한다.", "Cycle two is also uniform. Change the starting positions."], [15, "같은 사이클에 네 종류의 염기가 고루 나타난다.", "All four bases now occur within one cycle."], [20, "각 read에 A, C, G, T가 한 번씩 있어도 첫 사이클에 모두 A를 읽을 수 있다. 시작 위치가 다른 분자들을 섞으면 첫 사이클부터 네 염기의 신호를 함께 볼 수 있다.", "The cycle signal differs for four As and one of each base."]]
+  conceptAnimation({
+    seconds: 28,
+    size: ({narrow}) => narrow ? [350, 511] : [722, 266],
+    setup() {},
+    alt: ({L}) => cues.map(x=>L(x[1],x[2])).join(" "),
+    caption(t, {L}) {
+      const [,ko,en] = cues.filter(([start]) => start <= t).pop()
+      return L(ko,en)
+    },
+    paint(c, t, {narrow, L, font}) {
+      const ink='#26383a', teal='#2d6a6a', gold='#ffcd48', gray='#55706e', pale='#dce9e7'
+      const blue='#5c7eb2', red='#d66a54', purple='#9670a8', green='#3a8e80'
+      const bases={A:green, C:blue, G:'#d69614', T:red}, match={A:'T', T:'A', G:'C', C:'G'}
+      const p=(a,b)=>phase(t,a,b), tau=2*Math.PI
+      const part=(opacity,render)=>{
+        if(opacity<=0)return
+        c.save(); c.globalAlpha*=clamp(opacity); render(); c.restore()
+      }
+      const path=(color,w=0)=>{
+        if(w){c.strokeStyle=color; c.lineWidth=w; c.stroke()}
+        else {c.fillStyle=color; c.fill()}
+      }
+      const rect=(x,y,w,h,r,color,line=0)=>{
+        c.beginPath(); c.roundRect(x,y,w,h,r); path(color,line)
+      }
+      const line=(x,y,u,v,color=ink,w=1)=>{
+        c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); path(color,w)
+      }
+      const dot=(x,y,r,color,w=0)=>{
+        c.beginPath(); c.arc(x,y,r,0,tau); path(color,w)
+      }
+      const label=(text,x,y,s=14,color=ink,align='center',weight=600)=>{
+        c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+        c.font=weight+' '+s+'px '+font
+        c.fillText(text,x,y+0.5)
+      }
+      const base=(b,x,y,size=29)=>{
+        rect(x-size/2,y-size/2,size,size,6,bases[b]+'25')
+        rect(x-size/2,y-size/2,size,size,6,bases[b],1.7)
+        label(b,x,y,Math.max(13,Math.round(size*.6)))
+      }
+      const panel=(i,title,f)=>{
+        c.save(); c.translate(narrow?0:6+360*i,narrow?5+250*i:8)
+        c.save(); c.shadowColor='#243a3918'; c.shadowBlur=6; c.shadowOffsetY=3
+        rect(5,0,340,244,14,'#fff'); c.restore()
+        label(title,175,24,16,teal)
+        f(); c.restore()
+      }
+      c.save()
+      c.lineCap=c.lineJoin='round'
+      c.fillStyle='#e9eeee'; c.fillRect(0,0,722,511)
+
+      const H=(s,x,y,w=300)=>{c.save();c.font='700 15px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=teal;c.fillText(s,x,y,w);c.restore()}
+      const box=(x,y,w,h,col,text)=>{rect(x,y,w,h,4,col+'22');rect(x,y,w,h,4,col,1.5);label(text,x+w/2,y+h/2,13)}
+      const seq=(s,x,y,dx=26,sz=dx-4)=>[...s].forEach((b,i)=>base(b,x+dx*i,y,sz))
+      const px=(start,n=4)=>p(start,start+n)
+      const arrow=(x,y,X,col=teal)=>{const d=Math.sign(X-x)*6;line(x,y,X,y,col,2);if(Math.abs(X-x)>9){line(X-d,y-4,X,y,col,2);line(X-d,y+4,X,y,col,2)}}
+      const glow=(x,y,col,a=1)=>{part(a,()=>{const g=c.createRadialGradient(x,y,0,x,y,19);g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(1,col+'00');dot(x,y,19,g)})}
+      const rule=(x,X,y,s)=>{line(x,y,X,y,gray);for(let xx of [x,X])line(xx,y-4,xx,y+4,gray);label(s,(x+X)/2,y+14,13)}
+      for(let s=0;s<=1;s++)panel(s,L(s?'첫 염기가 다른 네 서열':'서열이 같은 네 분자',s?'Different starts':'Identical starts'),()=>{
+       let col=t>=20?0:s?Math.min(3,Math.floor(px(15,5)*4)):t>10&&t<16?1:0
+       let alpha=s?px(10):px(0)
+       const mat=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>'ACGT'[(j+s*i)%4]))
+       part(alpha,()=>{mat.forEach((row,i)=>{label('#'+(i+1),61,65+i*34,12,gray);seq(row,114,65+i*34,40,29)})
+       if(t<5)rect(91,45,166,40,7,teal,2)
+       else {rect(95+40*col,44,38,144,7,teal,2); H(L('사이클 '+(col+1),'Cycle '+(col+1))+'    '+mat.map(r=>r[col]).join('  '),175,214)}})
+      })
+      c.restore()
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>한 클러스터 안에서 가닥마다 합성 속도가 다르면</title>
+<title>클러스터 1개 안에서 가닥마다 합성 속도가 다르면</title>
 </head>
 <body>
-<noscript><img src="ch01-phase-drift-v2.png" alt="한 클러스터 안에서 가닥마다 합성 속도가 다르면" style="width:100%"></noscript>
+<noscript><img src="ch01-phase-drift-v2.png" alt="클러스터 1개 안에서 가닥마다 합성 속도가 다르면" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
 <script>
 (() => {
   const { phase, mix } = motion
   const READ = 'ACTG', CYCLES = [2.6, 11, 19.2]
-  // 주기마다 각 가닥에 새로 붙는 염기의 번호. 그림 1-11과 같다.
+  // 사이클마다 각 가닥에 새로 붙는 염기의 번호. 그림 1-11과 같다.
   const ROWS = [
     { ko: '뒤처진 가닥', en: 'Lagging strand', add: [[], [0], [1]] },
     { ko: '제때 붙은 가닥', en: 'In-step strand', add: [[0], [1], [2]] },
     { ko: '앞선 가닥', en: 'Leading strand', add: [[0, 1], [2], [3]] },
   ]
   const cues = [
-    [0, '한 클러스터에서 A, C, T, G를 차례로 합성하는 가닥 3개를 골라 보자.', 'Pick three strands of one cluster. Each should add A, C, T and G in turn.'],
-    [2.8, '1주기에 첫째 가닥은 A를 붙이지 못했고 셋째 가닥은 A와 C를 연달아 붙였다고 가정해 보자.', 'Suppose that in cycle 1 the first strand adds nothing and the third adds A and then C.'],
-    [11, '2주기에는 세 가닥이 모두 염기를 하나씩 붙이지만 붙은 염기는 A, C, T로 다르다.', 'In cycle 2 every strand adds one base, yet the bases differ: A, C and T.'],
-    [19.2, '3주기에도 차이가 이어져 C, T, G의 빛이 한 점에서 함께 나온다.', 'The gap carries into cycle 3, so C, T and G shine from the same spot.'],
+    [0, '클러스터 1개에서 A, C, T, G를 차례로 합성하는 가닥 3개를 골라 보자.', 'Pick three strands of one cluster. Each should add A, C, T and G in turn.'],
+    [2.8, '사이클 1에 첫째 가닥은 A를 붙이지 못했고 셋째 가닥은 A와 C를 연달아 붙였다고 가정해 보자.', 'Suppose that in cycle 1 the first strand adds nothing and the third adds A and then C.'],
+    [11, '사이클 2에는 세 가닥이 모두 염기를 하나씩 붙이지만 붙은 염기는 A, C, T로 다르다.', 'In cycle 2 every strand adds one base, yet the bases differ: A, C and T.'],
+    [19.2, '사이클 3에도 차이가 이어져 C, T, G의 빛이 한 점에서 함께 나온다.', 'The gap carries into cycle 3, so C, T and G shine from the same spot.'],
     [25.4, '제때 붙은 염기는 T인데 이웃한 두 염기의 신호가 섞였다. 세 가닥만 그린 모식도다.', 'The in-step base is T, but signals of its two neighbors are mixed in. Only three strands are drawn.'],
   ]
   function paint(c, t, view) {
@@ -75,7 +75,7 @@
     ;[...'ACGT'].forEach((b, i) => k.tile(b, x0 + dx * i + cell / 2 - (narrow ? 4 : 0), y0 - 17, 22))
     CYCLES.forEach((a, n) => {
       const y = y0 + dy * n, develop = p(a + 3.8, a + 4.8), glow = ROWS.map((r) => READ[r.add[n].at(-1)])
-      k.text(L(`${n + 1}주기`, `Cycle ${n + 1}`), gx + 14, y + ch / 2, 13, undefined, 'left', 700)
+      k.text(L(`사이클 ${n + 1}`, `Cycle ${n + 1}`), gx + 14, y + ch / 2, 13, undefined, 'left', 700)
       ;[...'ACGT'].forEach((b, i) => {
         const x = x0 + dx * i - (narrow ? 4 : 0)
         k.photo(x, y, cell, ch, develop, glow.includes(b) ? [[0.5, 0.5, 19, GLOW[b], 0.95]] : [], READ[n] === b ? 15 : 0)
