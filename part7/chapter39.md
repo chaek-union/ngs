@@ -14,9 +14,9 @@ DNA 서열 2종류를 비교해 보자. 유전자 X에서 멀리 떨어진 구�
 
 서로 다른 후보를 담은 리포터를 한데 섞고 시퀀싱으로 각 후보의 활성을 조사하는 방법을 MPRA(massively parallel reporter assay)라고 한다. 전사가 시작되는 위치 앞에 후보를 놓고 RNA에 바코드가 남도록 하는 방법은 여러 MPRA 설계 가운데 하나다([Klein et al. 2020](https://doi.org/10.1038/s41592-020-0965-y)).
 
-<iframe src="../assets/animations/ch39-reporter.html" title="후보 서열과 리포터 RNA의 바코드" loading="lazy" style="display:block;width:100%;height:389px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch39-reporter-v2.html" title="후보 서열과 리포터 RNA의 바코드" loading="lazy" style="display:block;width:100%;height:464px;margin:1.5em 0 1em;border:0">
 
-![후보 서열과 리포터 RNA의 바코드](../assets/animations/ch39-reporter.png)
+![후보 서열과 리포터 RNA의 바코드](../assets/animations/ch39-reporter-v2.png)
 
 </iframe>
 
@@ -28,9 +28,9 @@ DNA 서열 2종류를 비교해 보자. 유전자 X에서 멀리 떨어진 구�
 
 E에서 단백질이 결합할 만한 위치가 2곳 발견됐다고 해 보자. 첫째 위치에는 사람마다 염기가 다른 부분이 있고 둘째 위치에는 차이가 없다. 첫째 위치만 포함한 짧은 조각에서는 A와 G 중 어느 염기가 있어도 전사가 드물다. 두 위치가 다 들어 있는 긴 조각에서는 A가 있을 때 전사가 자주 일어나고 G가 있을 때는 여전히 드물다. 첫째 위치에 결합하는 단백질이 둘째 위치에 결합하는 단백질의 도움을 받는다면 이런 결과가 나올 수 있다. 다만 긴 조각에서만 차이가 났다는 관측만으로 두 단백질이 서로 결합한다고 결론 내릴 수는 없다. 조각을 늘리면서 둘째 위치 외에 다른 서열도 함께 들어왔기 때문이다. 긴 E-A와 짧은 E-G만 비교했다면 길이와 염기가 동시에 달라진다. 긴 조각끼리 A와 G를 비교하고 짧은 조각에서도 같은 비교를 해야 염기 차이가 어느 범위에서 나타나는지 알 수 있다. 이렇게 한 실험에서 함께 조사할 여러 종류의 DNA를 모은 것이 리포터 라이브러리다.
 
-<iframe src="../assets/animations/ch39-length.html" title="길이가 같은 DNA에서 비교한 A와 G" loading="lazy" style="display:block;width:100%;height:389px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch39-length-v2.html" title="길이가 같은 DNA에서 비교한 A와 G" loading="lazy" style="display:block;width:100%;height:395px;margin:1.5em 0 1em;border:0">
 
-![길이가 같은 DNA에서 비교한 A와 G](../assets/animations/ch39-length.png)
+![길이가 같은 DNA에서 비교한 A와 G](../assets/animations/ch39-length-v2.png)
 
 </iframe>
 
@@ -42,9 +42,9 @@ E에서 단백질이 결합할 만한 위치가 2곳 발견됐다고 해 보자.
 
 P와 Q의 차이가 리포터 RNA의 안정성에 영향을 주었다고 해 보자. 같은 시간 동안 같은 수의 분자가 만들어져도 P가 든 RNA가 더 천천히 분해되면 읽을 때는 P가 더 많다. E-A에 P만 붙어 있다면 E-A의 작용과 P의 작용이 항상 함께 나타난다. 이번에는 E-A와 연결된 바코드로 P와 R을 쓰고 E-G와 연결된 바코드로 Q와 S를 쓴다고 가정해 보자. P와 R에서 같은 경향이 보이는지 확인할 수 있다. P에서만 유난히 큰 값이 나오면 P를 포함한 DNA와 RNA의 기록을 따로 살필 이유가 생긴다. 다만 P와 R을 같은 세포 집단에서 읽었다면 독립적으로 배양한 두 집단에서 같은 결과를 얻은 것은 아니다. 후보와 바코드의 대응은 리포터 DNA에서 미리 알아낼 수 있다. 같은 DNA 분자에서 후보 부분과 바코드 부분을 함께 확인한 결과를 대응표로 남겨 두는 것이다. 뒤에 RNA에서 P를 읽으면 이 표를 찾아 E-A에 배정한다. 만일 P가 E-A와 E-G 양쪽에서 확인됐다면 RNA에서 P를 1만 번 읽어도 그중 어느 쪽이 몇 번인지 나눌 근거가 없다.
 
-<iframe src="../assets/animations/ch39-pairs.html" title="바코드 P에 연결된 후보가 1개인 경우와 2개인 경우" loading="lazy" style="display:block;width:100%;height:389px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch39-pairs-v2.html" title="바코드 P에 연결된 후보가 1개인 경우와 2개인 경우" loading="lazy" style="display:block;width:100%;height:417px;margin:1.5em 0 1em;border:0">
 
-![바코드 P에 연결된 후보가 1개인 경우와 2개인 경우](../assets/animations/ch39-pairs.png)
+![바코드 P에 연결된 후보가 1개인 경우와 2개인 경우](../assets/animations/ch39-pairs-v2.png)
 
 </iframe>
 
@@ -73,9 +73,9 @@ P를 DNA에서 60번, RNA에서 360번 읽었다. RNA 쪽에서 6배 많이 읽�
 
 후보별로 바코드를 모아 보자. E-A에서는 P와 R의 DNA read가 60 + 40으로 100개다. RNA read는 360 + 240으로 600개다. 같은 방법으로 계산한 E-G의 DNA read는 300개, RNA read는 600개다. E-A의 DNA는 전체의 0.1%이고 RNA에서는 0.3%를 차지한다. RNA에서 차지한 비율이 DNA에서 차지한 비율의 3배다. E-G는 DNA와 RNA 양쪽 모두 0.3%이므로 값이 1이다. RNA를 똑같이 600번씩 읽었어도 E-A가 E-G보다 3배 높은 상대 활성을 보인다.
 
-<iframe src="../assets/animations/ch39-ratio.html" title="RNA를 600번씩 읽은 두 후보의 상대 활성" loading="lazy" style="display:block;width:100%;height:389px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch39-ratio-v2.html" title="RNA를 600번씩 읽은 두 후보의 상대 활성" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![RNA를 600번씩 읽은 두 후보의 상대 활성](../assets/animations/ch39-ratio.png)
+![RNA를 600번씩 읽은 두 후보의 상대 활성](../assets/animations/ch39-ratio-v2.png)
 
 </iframe>
 

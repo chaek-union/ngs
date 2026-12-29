@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후보 서열과 리포터 RNA의 바코드</title>
+</head>
+<body>
+<noscript><img src="ch39-reporter-v2.png" alt="후보 서열과 리포터 RNA의 바코드" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script src="perturb-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '후보 E-A와 E-G는 A와 G 한 염기만 다르다. 두 염기는 전사가 시작되는 곳보다 앞에 있어 리포터 RNA에 들어가지 않는다.', 'Candidates E-A and E-G differ by one base, A or G. Both bases lie upstream of the transcription start and never enter the reporter RNA.'],
+    [8, 'RNA 중합효소가 단백질을 지정하는 부분을 지나는 동안에는 두 RNA의 서열이 같다.', 'While RNA polymerase crosses the protein-coding part, the two RNAs have the same sequence.'],
+    [15, '중합효소가 바코드를 지나면 RNA 끝에 P와 Q가 남는다. 이 서열로 어느 후보에서 나온 RNA인지 구별한다.', 'Once polymerase passes the barcode, P or Q is written near the end of the RNA. That tells which candidate it came from.'],
+  ]
+  function paint(c, t, view) {
+    const k = perturbParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 190 : 184
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8, 8 + m * (HH + 6), 706, HH], false, (W, H) => {
+      const y = N ? 84 : 78, x0 = N ? 12 : 26, e = N ? [34, 20, 10] : [70, 28, 26], pr = N ? 52 : 100, cd = N ? 96 : 236, bc = N ? 30 : 46, g1 = N ? 8 : 18, g2 = N ? 12 : 26, g3 = N ? 12 : 30, tail = N ? 18 : 34
+      k.text(m ? L('E-G를 담은 DNA', 'DNA with E-G') : L('E-A를 담은 DNA', 'DNA with E-A'), 14, 20, 16, '#1c6a50', 'left', 800)
+      const at = k.track(x0, y, [[g1], [e[0], k.EN, 'E'], [e[1], [250, 252, 253], m ? 'G' : 'A', 16], [e[2], k.EN], [g1], [pr, k.PR, N ? '' : L('프로모터', 'Promoter')], [g2], [cd, k.GN, L('리포터', 'Reporter')], [g3], [bc, k.BCD, m ? 'Q' : 'P', 16], [tail]], { h: N ? 26 : 30, w: N ? 8 : 10 }), tss = at[6][0] + g2 * 0.45, bx = at[9][0], end = at[10][1]
+      if (N) k.text(L('프로모터', 'Promoter'), (at[5][0] + at[5][1]) / 2, y + 25, 13, '#4b6164', 'center', 700)
+      k.line([[tss, y - 13], [tss, y - 34], [tss + 16, y - 34]], '#33484f', 2); k.line([[tss + 11, y - 39], [tss + 17, y - 34], [tss + 11, y - 29]], '#33484f', 2); k.text(L('전사 시작', 'Start'), tss + 22, y - 34, 13, '#33484f', 'left', 700); k.text(L('바코드', 'Barcode'), bx + bc / 2, y - 24, 13, '#8a6200', 'center', 700)
+      const parts = [[at[7][0] - tss, [172, 186, 200]], [cd, k.GN], [g3, [172, 186, 200]], [bc, k.BCD, m ? 'Q' : 'P'], [tail - 6, [172, 186, 200]]], full = parts.reduce((a, b) => a + b[0], 0), code = at[7][1] - tss, yr = y + (N ? 72 : 66)
+      // 중합효소 두 개가 차례로 지나간다
+      const run = (T0) => { const u = t - T0; return u < 0 ? 0 : u < 11 ? mix(0, code, clamp(u / 11)) : mix(code, full, clamp((u - 11) / 3)) }
+      const s = run(2.2 + m * 0.6), arrive = p(0.3 + m * 0.6, 2 + m * 0.6), rel = p(16.4 + m * 0.6, 18.2 + m * 0.6), px = tss + s, py = y
+      const yy = mix(y + 34, yr, clamp(s / 60)); k.rnaRow(tss, yy + 6 * rel, parts, { to: s, w: N ? 4 : 5, h: N ? 22 : 24, size: 15, seed: m }); if (s > 4 && rel < 1) k.shown(1 - rel, () => k.line([[px, y + 12], [px, yy]], rgb(tint(s > code ? [172, 186, 200] : k.GN, INK, 0.1)), 3.4))
+      if (rel < 1) k.pol(mix(px - 60, px, arrive) + rel * 40, py + Math.sin(t * 9) * (s > 0 && rel === 0 ? 0.5 : 0), N ? 17 : 21, { alpha: arrive * (1 - rel) })
+      k.shown(p(3.6, 4.6), () => k.text(L('리포터 RNA', 'Reporter RNA'), N ? 14 : tss - 14, yr + 5, 15, '#33484f', N ? 'left' : 'right', 700))
+      const z = p(18.8, 20); if (z > 0) k.mark(tss + (bx - tss) - 5, yr + 6 - 17, bc + 10, 34, z, 7)
+      const q = p(8.4, 9.4) * (1 - p(14.4, 15.2)); k.shown(q, () => k.text(L('두 RNA가 같은 구간', 'Identical in both'), (at[7][0] + at[7][1]) / 2, yr + (N ? 23 : 27), 14, '#3a5a9e', 'center', 700))
+      const w = p(1.2, 2.2) * (1 - p(7.4, 8)); if (w > 0) k.mark(at[2][0] - 4, y - 19, e[1] + 8, 38, w, 6)
+    }))
+  }
+  conceptAnimation({
+    seconds: 24,
+    size: ({ narrow }) => (narrow ? [350, 398] : [722, 390]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이가 같은 DNA에서 비교한 A와 G</title>
+</head>
+<body>
+<noscript><img src="ch39-length-v2.png" alt="길이가 같은 DNA에서 비교한 A와 G" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script src="perturb-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '첫째 위치의 염기가 A 또는 G이고 둘째 위치의 서열은 같다고 하자. I은 첫째 위치만, II는 두 위치를 모두 담은 조각이다.', 'Suppose site 1 carries A or G while site 2 is always the same. Fragments in I hold only site 1 and those in II hold both.'],
+    [8, '짧은 조각에서는 A가 있어도 G가 있어도 리포터 RNA가 드물게 만들어진다.', 'With the short fragments, reporter RNA is rare whether the base is A or G.'],
+    [15, '긴 조각에서는 A가 있을 때만 전사가 잦다. A와 G의 차이는 길이가 같은 조각끼리 비교해야 알 수 있다.', 'With the long fragments, transcription is frequent only with A. Compare A and G at the same length to see the difference.'],
+  ]
+  function paint(c, t, view) {
+    const k = perturbParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 270 : 306
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  긴 조각', 'II  Long fragment') : L('I  짧은 조각', 'I  Short fragment'), 14, 20, 17, '#1c6a50', 'left', 800)
+      ;[0, 1].forEach((g) => {
+        const y = (N ? 76 : 88) + g * (N ? 122 : 142), x0 = 12, on = p(0.2 + g * 0.5 + m * 0.3, 1.4 + g * 0.5 + m * 0.3), lead = m ? 10 : 78
+        k.shown(on, () => {
+          const at = k.track(x0 + (m ? 0 : 68), y, [[10], ...(m ? [[34, k.EN, '2'], [34, k.EN]] : []), [12, k.EN], [24, [250, 252, 253], g ? 'G' : 'A', 15], [12, k.EN], [12], [46, k.PR], [14], [78, k.GN, L('리포터', 'Reporter')], [10], [22, k.BCD], [8]], { h: 26, w: 8 }), o = m ? 2 : 0, A = at[2 + o], pr = at[5 + o], cd = at[7 + o], bc = at[9 + o], tss = pr[1] + 5
+          if (!g) { k.text(L('위치 1', 'Site 1'), (A[0] + A[1]) / 2, y - 23, 13, '#1c6a50', 'center', 700); if (m) k.text(L('위치 2', 'Site 2'), (at[1][0] + at[1][1]) / 2, y - 23, 13, '#1c6a50', 'center', 700); k.text(L('프로모터', 'Promoter'), (pr[0] + pr[1]) / 2 + 2, y - 23, 13, '#4b6164', 'center', 700) }
+          // 전사가 일어난 시각. 잦은 쪽은 여섯 번, 드문 쪽은 한 번이다.
+          const T0 = m ? 14.6 : 7.6, times = m && !g ? [0, 1.1, 2.2, 3.3, 4.4, 5.5] : [1.6 + g * 0.9], span = bc[1] - tss
+          times.forEach((d, i) => { const u = (t - T0 - d) / 2.4; if (u <= 0) return; const s = clamp(u) * span, r = p(T0 + d + 2.4, T0 + d + 3.4), row = i % 3, col = Math.floor(i / 3), X = mix(tss, 206 - col * 128, r), Y = mix(y + 26, y + 36 + row * 17, r); k.rnaRow(X, Y, [[cd[1] + 5 - tss, k.GN], [bc[1] - cd[1] - 5, k.BCD]].map(([l, h]) => [l, h]), { to: s, w: 4, seed: i, amp: 2 }); if (u < 1.25) k.pol(tss + Math.min(1.25, u) * span, y, 15, { alpha: Math.min(1, u * 8) * (1 - clamp((u - 1) * 4)) }); else return })
+          const idle = p(1.6 + g * 0.4, 3) * (1 - p(T0 + times[0] - 0.2, T0 + times[0] + 0.2)); if (idle > 0) k.pol(tss - 26 + Math.sin(t * 1.7 + g) * 7, y - 52 + (g ? 6 : 0) * 0 + Math.cos(t * 1.3 + g) * 4 + (g ? 8 : -2), 13, { alpha: idle * 0.85 })
+          const z = p(m ? 21.6 : 12, m ? 22.6 : 13); if (z > 0 && m && !g) k.mark(70, y + 24, W - 76, 54, z, 8)
+          k.shown(z, () => k.text(m && !g ? L('잦음', 'Often') : L('드묾', 'Rare'), 20, y + 45, 16, m && !g ? '#1c6a50' : '#5b7179', 'left', 800))
+        })
+      })
+    }))
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 558] : [722, 322]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
