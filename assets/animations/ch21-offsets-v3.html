@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tn5 절단 위치를 보정한 조각의 좌표</title>
+</head>
+<body>
+<noscript><img src="ch21-offsets-v3.png" alt="Tn5 절단 위치를 보정한 조각의 좌표" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'Tn5 이량체 하나는 두 가닥을 9 bp 어긋난 곳에서 자른다. 왼쪽 끝에서 겹치는 9 bp는 100번부터 108번까지다.', 'One Tn5 dimer cuts the two strands 9 bp apart. At the left end, the shared 9 bp run from 100 to 108.'],
+    [7, '염기 번호를 0부터 매기면 정렬한 조각은 [100, 200)이다. 100번에서 시작해 200번 바로 앞에서 끝난다.', 'With bases numbered from 0, the aligned fragment is [100, 200). It starts at 100 and ends just before 200.'],
+    [14, '겹친 9 bp의 가운데를 삽입점으로 잡는다. 왼쪽은 100에 4를 더한 104번, 오른쪽은 200에서 5를 뺀 195번이다.', 'The middle of the shared 9 bp is taken as the insertion site: 100 plus 4 is 104 on the left, and 200 minus 5 is 195 on the right.'],
+    [21, '조각 파일에는 [104, 195)로 적는다. 마지막 염기는 194번이고 두 삽입점 사이는 91 bp다.', 'The fragment file lists [104, 195). The last base is 194, and the two insertion sites are 91 bp apart.'],
+  ]
+  function paint(c, t, view) {
+    const k = chromParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 392] : [8, 8, 706, 384], false, (W, H) => {
+      const N = narrow, dx = N ? 13.4 : 28, s = N ? 12 : 25, XL = N ? 12 : 26, XR = W - XL - 11 * dx, y = N ? 122 : 126, gp = N ? 9 : 15, E = [[99, XL, 0], [190, XR, 1]], X = (b) => (b < 150 ? XL + (b - 99) * dx : XR + (b - 190) * dx)
+      const mk = p(14.4, 16), cutp = p(3.4, 5)
+      E.forEach(([b0, x0, m]) => { const q = p(0.2 + m * 0.9, 3 + m * 0.9), lo = m ? 191 : 100, hi = lo + 9; k.shown(p(1.6 + m * 0.6, 2.8 + m * 0.6), () => { k.round(X(lo), y - gp - s / 2 - 4, 9 * dx, 2 * gp + s + 8, 4); k.fill('#e7eef0') })
+        for (let i = 0; i < 11; i++) { const b = b0 + i, mid = b === lo + 4; [[-gp, k.DA], [gp, k.DB]].forEach(([d, h]) => { k.round(x0 + i * dx + (dx - s) / 2, y + d - s / 2, s, s, N ? 2.5 : 5); k.fill(rgb(tint(h, WHITE, 0.4))); k.stroke(rgb(tint(h, INK, 0.2)), 1.2) }); if (mid && mk > 0) k.mark(x0 + i * dx, y - gp - s / 2 - 5, dx, 2 * gp + s + 10, mk, 4); if (!N || b === lo || b === hi - 1 || (mid && mk > 0)) k.text(b, x0 + (i + 0.5) * dx, y - gp - s / 2 - (N ? 14 : 15), N ? 11.5 : 12.5, mid && mk > 0.3 ? '#8a6200' : '#5d7177', 'center', mid ? 800 : 700) }
+        k.shown(cutp, () => { k.line([[X(lo), y - gp - s / 2 - 6], [X(lo), y]], '#c0503c', 3.4); const xe = X(lo) + 9 * dx; k.line([[xe, y], [xe, y + gp + s / 2 + 6]], '#c0503c', 3.4) })
+        const off = p(5, 6.4); k.shown(1 - off, () => k.tn5(X(lo) + 4.5 * dx, y - (N ? 62 : 78) - (1 - q) * 26 + 8 * Math.sin(t * 2 + m) * (1 - q), N ? 0.9 : 0.95)); k.shown(p(4.2, 5.4), () => k.extent(X(lo), X(lo) + 9 * dx, y + gp + s / 2 + 18, '9 bp', { below: 1, size: N ? 13 : 14.5, color: '#a24334' })) })
+      k.text('…', W / 2, y, 22, '#8397a0', 'center', 800)
+      const bar = (a, b, yy, h, hue, g) => { if (g <= 0) return; const xa = X(a), xb = b === 200 ? X(200) : X(b); k.round(xa, yy, (xb - xa) * g, h, 3); k.fill(rgb(tint(hue, WHITE, 0.25))); k.stroke(rgb(tint(hue, INK, 0.25)), 1.4) }
+      const y1 = N ? 226 : 226, y2 = N ? 322 : 316, h = N ? 22 : 26, g1 = p(7.4, 10), g2 = p(21.4, 24); bar(100, 200, y1, h, k.DA, g1); bar(104, 195, y2, h, [232, 160, 60], g2)
+      k.shown(p(9.4, 10.6), () => { k.text(L('정렬한 조각', 'Aligned fragment'), W / 2, y1 + h / 2 + 0.5, N ? 14 : 16, '#17304f', 'center', 800); k.text('100', X(100), y1 - 13, 16, '#2c4f86', 'center', 800); k.text('200', X(200), y1 - 13, 16, '#2c4f86', 'center', 800); k.text('100 bp', W / 2, y1 - 13, 15, '#5d7177', 'center', 700) })
+      const ar = p(16, 18.6); if (ar > 0) [[100, 104, '+4'], [200, 195, '−5']].forEach(([a, b, w]) => { const xa = X(a), xb = X(b), yy = y1 + h + 22; k.dash([[xa, y1 + h + 4], [xa, yy + 8]], '#8fa1a8', 1.4, [4, 3]); k.arrow(xa, yy, mix(xa, xb, ar), yy, '#a8561a', 2.6); k.shown(ar, () => { k.text(w, a < 150 ? xb + 18 : xb - 18, yy, 17, '#a8561a', 'center', 800); k.dash([[xb, yy - 8], [xb, y2]], '#c98a3a', 1.6, [4, 3]) }) })
+      k.shown(p(24, 25.2), () => { k.text(L('조각 파일', 'Fragment file'), W / 2, y2 + h / 2 + 0.5, N ? 14 : 16, '#4c2f08', 'center', 800); k.text('104', X(104), y2 + h + 14, 16, '#8a4a12', 'center', 800); k.text('195', X(195), y2 + h + 14, 16, '#8a4a12', 'center', 800); k.text('91 bp', W / 2, y2 + h + 14, 15, '#5d7177', 'center', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 404] : [722, 400]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

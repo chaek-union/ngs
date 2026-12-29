@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 피크에서 세포 구성에 따라 달라지는 조각 수</title>
+</head>
+<body>
+<noscript><img src="ch21-mixture-v3.png" alt="같은 피크에서 세포 구성에 따라 달라지는 조각 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 조직에서 세포를 100개씩 고른다고 하자. 청록색이 가 유형, 회색이 나 유형이다.', 'Say 100 cells are taken from each of two tissues. Teal cells are type A and gray cells are type B.'],
+    [6, '이 피크와 겹치는 DNA 조각은 가 유형 100개에서 평균 40개, 곧 세포당 0.4개가 나오고 나 유형에서는 나오지 않는다고 가정한다.', 'Assume type A gives 40 fragments in this peak per 100 cells, or 0.4 per cell, and type B gives none.'],
+    [13, '가 유형이 25개인 조직 1에서는 평균 10개, 75개인 조직 2에서는 평균 30개가 나온다. 세포 하나하나의 성질은 같다.', 'Tissue 1 with 25 type A cells gives 10 on average, and tissue 2 with 75 gives 30. Each cell behaves the same.'],
+    [20, '가 유형만 100개씩 골라 비교하면 두 조직 모두 평균 40개다.', 'If 100 type A cells are taken from each tissue, both give 40 on average.'],
+  ]
+  function paint(c, t, view) {
+    const k = chromParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    ;[0, 1].forEach((m) => k.panel(narrow ? [6, 6 + m * 296, 338, 288] : [8 + m * 356, 8, 350, 342], false, (W, H) => {
+      const N = narrow, nA = m ? 75 : 25, q = seeded(m + 5), ord = Array.from({ length: 100 }, (_, i) => i).map((i) => [q(), i]).sort((a, b) => a[0] - b[0]).map((a) => a[1]), isA = new Set(ord.slice(0, nA)), TE = [62, 160, 146], GR = [176, 186, 192], cs = N ? 12.4 : 14
+      k.text(L(`조직 ${m + 1}`, `Tissue ${m + 1}`), 16, 23, 17, '#1f6f62', 'left', 800); const cell = (x, y, r, a, al) => k.shown(al, () => { k.disc(x, y, r); k.fill(rgb(tint(a ? TE : GR, WHITE, 0.35))); k.stroke(rgb(tint(a ? TE : GR, INK, 0.3)), 0.9); k.disc(x - r * 0.12, y, r * 0.42); k.fill(rgb(tint(a ? TE : GR, INK, 0.28))) })
+      const grid = (x0, y0, A, t0, dt) => { for (let i = 0; i < 100; i++) { const e = p(t0 + i * dt, t0 + 0.5 + i * dt); if (e > 0) cell(x0 + (i % 10 + 0.5) * cs, y0 + (Math.floor(i / 10) + 0.5) * cs, cs * 0.43 * (0.6 + 0.4 * e), A === 1 || isA.has(i), e) } }
+      const bits = (x0, y0, n, t0) => { for (let i = 0; i < n; i++) { const e = p(t0 + i * 0.05, t0 + 0.6 + i * 0.05); k.shown(e, () => k.straight(x0 + (i % 5) * (N ? 27 : 29), x0 + (i % 5) * (N ? 27 : 29) + (N ? 22 : 24), y0 + Math.floor(i / 5) * 14 + 8 * (1 - e), { w: 6.4, pitch: 12 })) } }
+      const gx = 16, y1 = 40, bx = N ? 184 : 186, x2 = W - 16; grid(gx, y1, 0, 0.1 + m * 0.4, 0.038)
+      k.shown(p(3.4, 4.6), () => k.text(L(`가 유형 ${nA}개`, `Type A: ${nA}`), bx, y1 + 12, N ? 15 : 16, '#1f6f62', 'left', 800)); k.shown(p(13.4 + m, 14.4 + m), () => k.text(`${nA} × 0.4 = ${nA * 0.4}`, bx, y1 + 38, 17, '#33484f', 'left', 800)); bits(bx, y1 + 58, nA * 0.4, 14 + m)
+      const yy = y1 + cs * 10 + (N ? 16 : 24); k.shown(p(6.2, 7), () => k.line([[16, yy], [W - 16, yy]], '#d5dfe2', 1.4)); const hs = p(6.4, 8) * (1 - p(19.4, 20.2)); k.shown(hs, () => { const Y = yy + (N ? 42 : 60); cell(46, Y, 19, 1, 1); k.text(L('가 유형 1개', '1 type A cell'), 76, Y - 13, N ? 14.5 : 16, '#1f6f62', 'left', 800); k.text(L('이 피크의 조각 0.4개', '0.4 fragments in this peak'), 76, Y + 12, N ? 14.5 : 16, '#33484f', 'left', 800); if (!N) { k.pile(90, W - 60, Y + 62, 38, (u) => Math.exp(-((u - 0.5) ** 2) / 0.012) * 0.95, k.DB) } })
+      const y2 = yy + (N ? 12 : 14), on = p(20, 21); if (on > 0) { const S = N ? 0.72 : 0.84; c.save(); c.translate(gx, y2); c.scale(S, S); grid(0, 0, 1, 20 + m * 0.3, 0.012); c.restore(); k.shown(p(21.4, 22.4), () => k.text('100 × 0.4 = 40', bx - (N ? 60 : 38), y2 + 9, 17, '#1f6f62', 'left', 800)); for (let i = 0; i < 40; i++) { const e = p(22 + i * 0.04, 22.6 + i * 0.04), wx = N ? 24.4 : 24, bx2 = bx - (N ? 60 : 38); k.shown(e, () => k.straight(bx2 + (i % 8) * wx, bx2 + (i % 8) * wx + wx - 4, y2 + 34 + Math.floor(i / 8) * 13, { w: 6, pitch: 11 })) } }
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 598] : [722, 358]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

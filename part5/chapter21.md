@@ -60,9 +60,9 @@ Tn5 단백질 2개가 결합해 이량체를 이룬다. 짧은 이중가닥 DNA�
 
 Tn5의 결정 구조 1MUS에서 두 위치에 결합한 금속은 마그네슘 이온과 마찬가지로 2단위의 양전하를 띠는 망가니즈 이온(Mn²⁺)이다([RCSB PDB 1MUS](https://www.rcsb.org/structure/1MUS)). 망가니즈 이온 하나는 DNA 말단의 3′ 산소와 직접 접촉하고 다른 하나는 그 옆에 놓여 있다. 결정 구조에서는 원자들의 상대적인 위치만 관찰할 수 있고 반응 도중 수소 이온이 어떻게 이동하는지는 이 구조만으로 드러나지 않는다. 금속 이온 2개가 관여하는 촉매 모형에서는 한쪽 이온이 어댑터의 3′-OH에서 수소 이온이 떨어져 나가기 쉽게 한다. 두 이온은 인산기의 산소와도 상호작용해 반응 원자들이 거의 일직선으로 배열되도록 돕는다. 어댑터의 3′ 산소가 P와 결합하면서 C 쪽 3′ 산소와 P 사이의 결합이 끊어지면 이 결합에 쓰이던 전자쌍이 C 쪽 산소에 남는다. 가까이 있는 금속 이온의 양전하가 이 음전하를 안정시킨다. C 쪽 산소가 수소 이온을 받으면 C에서 끝난 가닥에 3′-OH가 생기고 A 쪽에 남은 인산기에는 어댑터 끝의 당이 연결된다. 인산기와 에스터 결합을 이루던 당 하나가 다른 당으로 바뀌었으므로 이 반응은 에스터 교환 반응(transesterification)이다([IUPAC Gold Book: 에스터 교환 반응](https://goldbook.iupac.org/terms/view/15425)).
 
-<iframe src="../assets/animations/ch21-strand-transfer-v2.html" title="Tn5의 가닥 전달에서 바뀌는 인산기의 결합" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-strand-transfer-v3.html" title="Tn5의 가닥 전달에서 바뀌는 인산기의 결합" loading="lazy" style="display:block;width:100%;height:517px;margin:1.5em 0 1em;border:0">
 
-![C 쪽 당의 3′ 산소 대신 어댑터의 3′ 산소가 같은 인 원자에 결합하는 과정](../assets/animations/ch21-strand-transfer-v2.png)
+![C 쪽 당의 3′ 산소 대신 어댑터의 3′ 산소가 같은 인 원자에 결합하는 과정](../assets/animations/ch21-strand-transfer-v3.png)
 
 </iframe>
 
@@ -82,9 +82,9 @@ Tn5의 결정 구조 1MUS에서 두 위치에 결합한 금속은 마그네슘 �
 
 종이에 DNA 두 가닥을 나란히 그리면 아래 가닥에서 이웃한 인산기로 옮겨 갈 때 좌우 위치만 바뀐다. 실제 DNA에서는 당과 인산기로 이루어진 골격이 나선 축을 감고 돈다. 염기쌍 하나만 옆으로 가도 인산기가 나선 축에서 어느 쪽에 놓이는지, 인과 산소를 잇는 결합이 어느 방향을 향하는지가 모두 달라진다. 예를 들어 두 활성 부위에 9 bp 간격으로 맞는 인산기가 하나씩 놓여 있다고 가정해 보자. 아래 가닥에서 바로 옆의 인산기를 택하면 간격은 8 bp나 10 bp가 된다. 나선 모양을 그대로 유지하면서 이 인산기를 두 번째 활성 부위에 맞추려면 DNA를 길이 방향으로 밀고 나선 축을 중심으로 돌려야 한다. 그러면 위 가닥의 인산기도 함께 움직여 첫 번째 활성 부위에서 벗어난다. Tn5 이량체의 결정 구조에는 옮겨 갈 DNA의 두 끝만 보이고 이 두 끝이 붙을 표적 DNA는 들어 있지 않다([RCSB PDB 1MUH](https://www.rcsb.org/structure/1MUH)). 따라서 이 구조에서 두 활성 부위 사이의 거리를 재는 것만으로 9 bp라는 수를 얻을 수는 없고 표적 DNA가 결합할 때 DNA나 단백질의 모양이 달라질 수도 있다. 두 가닥의 절단 위치가 서로 영향을 받는 이유는 이량체와 이중나선의 구조에서 비롯하며 실제 간격이 몇 염기쌍인지는 반응 산물에서 드러난다.
 
-<iframe src="../assets/animations/ch21-helix-fit-v2.html" title="DNA 이중나선에서 두 인산기의 위치와 방향" loading="lazy" style="display:block;width:100%;height:625px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-helix-fit-v3.html" title="DNA 이중나선에서 두 인산기의 위치와 방향" loading="lazy" style="display:block;width:100%;height:576px;margin:1.5em 0 1em;border:0">
 
-![이중나선에서 한쪽 인산기를 옆 인산기로 바꾸어 맞출 때 반대쪽 인산기의 이동](../assets/animations/ch21-helix-fit-v2.png)
+![이중나선에서 한쪽 인산기를 옆 인산기로 바꾸어 맞출 때 반대쪽 인산기의 이동](../assets/animations/ch21-helix-fit-v3.png)
 
 </iframe>
 
@@ -109,9 +109,9 @@ Tn5의 결정 구조 1MUS에서 두 위치에 결합한 금속은 마그네슘 �
 
 왼쪽 조각의 위 가닥은 99번 C에서 끝나고 아래 가닥은 108번 C까지 이어지므로 아래 가닥의 염기 9개가 오른쪽으로 더 나와 있다. 오른쪽 조각은 반대로 아래 가닥이 109번 A에서 끝나고 위 가닥의 염기 9개가 100번 A까지 왼쪽으로 더 나와 있다. 두 조각 모두 짧은 쪽 가닥 끝에 Tn5가 표적 DNA를 자를 때 생긴 3′-OH가 있다. DNA 중합효소는 이 3′-OH에 새 뉴클레오타이드를 연결하며 이때 더 길게 뻗은 맞은편 가닥이 새로 합성할 가닥의 염기 순서를 결정하는 주형이 된다. 왼쪽 조각에서 주형은 아래 가닥이다. 아래 가닥의 100번 염기가 T이므로 중합효소는 그와 짝을 이룰 A를 위 가닥의 99번 C 다음에 붙인다. 방금 붙인 뉴클레오타이드에도 3′-OH가 있어 중합효소가 다음 뉴클레오타이드를 이어 붙인다. 이렇게 108번까지 합성하면 위 가닥에 원래 서열인 `AGTCCATGG`가 생긴다. 오른쪽 조각에서는 위 가닥이 주형이며 중합효소는 아래 가닥의 109번 A에서 시작해 왼쪽으로 합성을 진행한다. 위 가닥의 108번이 G이므로 아래 가닥에 처음 붙이는 염기는 C이고 100번까지 합성하면 오른쪽 조각에도 원래의 9 bp가 모두 채워진다(**그림21-7a**). 두 조각에서 가닥이 자라는 좌우 방향은 서로 반대지만 새 뉴클레오타이드는 언제나 가닥의 3′ 끝에 붙으므로 두 가닥 모두 5′에서 3′ 방향으로 자란다.
 
-<iframe src="../assets/animations/ch21-nine-bases-v2.html" title="두 DNA 조각에 같은 9 bp가 생기는 과정" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-nine-bases-v3.html" title="두 DNA 조각에 같은 9 bp가 생기는 과정" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![같은 9개 염기쌍의 두 가닥이 갈라진 뒤 중합효소가 각각의 짝을 채우는 과정](../assets/animations/ch21-nine-bases-v2.png)
+![같은 9개 염기쌍의 두 가닥이 갈라진 뒤 중합효소가 각각의 짝을 채우는 과정](../assets/animations/ch21-nine-bases-v3.png)
 
 </iframe>
 
@@ -181,9 +181,9 @@ BAM에는 한 조각에서 얻은 read 한 쌍이 2행에 나뉘어 있고 조�
 
 **그림 21-11. 이웃한 조각과 겹친 9 bp의 가운데로 옮긴 두 끝.** (a) 읽은 조각(파란색)이 왼쪽 이웃 조각과는 100번부터 108번까지, 오른쪽 이웃 조각과는 191번부터 199번까지 겹친다. 원 하나가 염기쌍이고 빨간 원이 가운데다. 두 구간 사이의 거리는 줄여 그렸다. (b) 보정하기 전과 뒤의 두 끝.
 
-<iframe src="../assets/animations/ch21-offsets-v2.html" title="Tn5 절단 위치를 보정한 조각의 좌표" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-offsets-v3.html" title="Tn5 절단 위치를 보정한 조각의 좌표" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![Tn5 절단 위치를 보정한 조각의 좌표](../assets/animations/ch21-offsets-v2.png)
+![Tn5 절단 위치를 보정한 조각의 좌표](../assets/animations/ch21-offsets-v3.png)
 
 </iframe>
 
@@ -197,9 +197,9 @@ Tn5가 두 가닥을 자르는 위치는 9 bp 어긋난다. 이 차이를 보정
 
 핵 안에서 뉴클레오솜 1개를 사이에 두고 Tn5가 왼쪽과 오른쪽에 1번씩 어댑터를 붙였다고 해 보자. 효소가 히스톤에 감긴 DNA에 직접 닿지 못했어도 두 어댑터 사이에는 히스톤을 감고 있던 DNA가 그대로 들어 있다. 시퀀싱할 때는 이미 히스톤이 떨어져 나갔으므로 양쪽에서 충분히 길게 읽으면 히스톤이 가렸던 부분의 서열도 얻는다.
 
-<iframe src="../assets/animations/ch21-atac-v2.html" title="ATAC-seq의 삽입 위치와 DNA 조각의 범위" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-atac-v3.html" title="ATAC-seq의 삽입 위치와 DNA 조각의 범위" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
 
-![ATAC-seq의 삽입 위치와 DNA 조각의 범위](../assets/animations/ch21-atac-v2.png)
+![ATAC-seq의 삽입 위치와 DNA 조각의 범위](../assets/animations/ch21-atac-v3.png)
 
 </iframe>
 
@@ -310,9 +310,9 @@ Cell Ranger ARC는 염색체 전체에서 401칸의 합이 0인 곳, 1인 곳, 2
 
 전사가 진행되는 방향을 하류라고 하고 그 반대 방향을 상류라고 한다. 두 유전자에서 모두 상류 20 bp에 삽입이 일어났더라도 전사 방향에 따라 한쪽은 시작점보다 염색체 좌표가 작고 다른 쪽은 클 수 있다. 첫 유전자에서는 염색체의 10,000번 염기에서 좌표가 커지는 쪽으로, 둘째 유전자에서는 50,000번에서 좌표가 작아지는 쪽으로 전사가 시작된다고 해 보자. 첫 유전자의 9,980번과 둘째 유전자의 50,020번은 모두 전사 시작점에서 상류로 20 bp 떨어져 있다. 각 좌표에서 전사 시작점의 좌표를 빼면 각각 −20과 +20이 나오므로 상류를 음수로, 하류를 양수로 표시하려면 둘째 유전자에서는 뺄셈으로 구한 값의 부호를 바꾼다(**그림21-18a**). 그러면 두 유전자가 서로 다른 염색체에 있더라도 두 위치에서 관측한 삽입 횟수를 −20에 함께 더하고 전사 시작점에서 관측한 횟수는 거리가 0인 열에 더한다. 이렇게 전사 시작점까지의 거리를 가로축에, 거리별 삽입 횟수의 합을 세로축에 놓으면 시작점 주위의 삽입 빈도 곡선이 완성된다. Cell Ranger ARC는 주석에 있는 전사 시작점 주위 2,000개 염기에서 모든 바코드의 삽입 횟수를 위치별로 합산한다([Cell Ranger ARC의 결과 요약 안내](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/tutorials/outputs/web-summary)). 이 범위에서 구한 최솟값이 0보다 크면 각 위치의 합을 최솟값으로 나누어 곡선에서 가장 낮은 부분의 높이가 1이 되도록 맞춘다.
 
-<iframe src="../assets/animations/ch21-starts-v2.html" title="전사 시작점에 맞춘 신호와 배경" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-starts-v3.html" title="전사 시작점에 맞춘 신호와 배경" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![전사 시작점에 맞춘 신호와 배경](../assets/animations/ch21-starts-v2.png)
+![전사 시작점에 맞춘 신호와 배경](../assets/animations/ch21-starts-v3.png)
 
 </iframe>
 
@@ -367,9 +367,9 @@ Cell Ranger ARC는 염색체 전체에서 401칸의 합이 0인 곳, 1인 곳, 2
 
 조직에서 얻은 전체 DNA 조각 중 한 피크와 겹친 조각의 비율이 두 조직에서 3배 차이가 난다고 해 보자. 같은 유형의 세포에서 Tn5가 DNA에 접근할 수 있는 정도가 그대로여도 조직에 섞인 세포의 비율에 따라 이런 차이가 생긴다. 두 조직이 모두 가 유형과 나 유형의 세포로 이루어져 있고 두 유형에서 세포당 전체 조각 수는 같다고 가정해 보자. 가 유형의 세포 100개에서 이 피크와 겹치는 조각이 평균 40개 나오고 나 유형에서는 하나도 나오지 않는다. 가 유형의 세포 1개에서 이 피크와 겹칠 것으로 기대하는 조각 수는 40을 100으로 나눈 0.4개다. 첫 조직의 세포 100개 중 가 유형이 25개라면 이 피크와 겹치는 조각 수의 기댓값은 25에 0.4를 곱한 10개다. 둘째 조직의 세포 100개 중 가 유형이 75개라면 기댓값은 30개로 늘어난다. 두 조직에서 얻은 전체 조각 수는 같으므로 이 피크와 겹치는 조각의 비율도 3배가 된다.
 
-<iframe src="../assets/animations/ch21-mixture-v2.html" title="같은 피크에서 세포 구성에 따라 달라지는 조각 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-mixture-v3.html" title="같은 피크에서 세포 구성에 따라 달라지는 조각 수" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![같은 피크에서 세포 구성에 따라 달라지는 조각 수](../assets/animations/ch21-mixture-v2.png)
+![같은 피크에서 세포 구성에 따라 달라지는 조각 수](../assets/animations/ch21-mixture-v3.png)
 
 </iframe>
 
