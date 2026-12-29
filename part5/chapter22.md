@@ -20,9 +20,9 @@ Fiber-seq의 출발점은 살아 있는 세포에서 핵막이 온전한 핵을 
 
 사람을 비롯한 포유류 유전체 DNA의 주된 내인성 메틸화는 시토신의 5번 탄소에 붙는 5mC이며 자연 상태의 6mA는 거의 존재하지 않는다. 따라서 Hia5를 처리한 뒤 검출되는 6mA는 배경 잡음이 매우 낮고 거의 전부가 처리 시점에 단백질이 비워 둔 열린 DNA의 좌표로 해석할 수 있다. 무엇보다 Hia5는 DNA의 인산다이에스터 골격을 자르지 않으므로 시료를 추출했을 때 10~20 kb 이상 긴 고분자 DNA가 그대로 유지된다.
 
-<iframe src="../assets/animations/ch22-hia5-stencil.html" title="Hia5가 열린 DNA 아데닌에만 6mA 스텐실을 찍는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch22-hia5-stencil-v2.html" title="Hia5가 열린 DNA 아데닌에만 6mA 스텐실을 찍는 과정" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![Hia5가 열린 DNA 아데닌에만 6mA 스텐실을 찍는 과정](../assets/animations/ch22-hia5-stencil.png)
+![Hia5가 열린 DNA 아데닌에만 6mA 스텐실을 찍는 과정](../assets/animations/ch22-hia5-stencil-v2.png)
 
 </iframe>
 
@@ -76,9 +76,9 @@ PacBio HiFi 경로에서는 Hia5 처리 DNA 양 끝에 머리핀 어댑터를 �
 
 ONT 경로에서는 같은 Hia5 처리 DNA에 나노포어 시퀀싱 어댑터와 모터 단백질을 붙여 R10.4.1 같은 나노포어 플로셀에 바로 흘려 넣는다. DNA 한 가닥이 나노포어의 좁은 감응 부위를 지날 때 그 안에 들어 있는 염기 조합(k-mer)에 6mA나 5mC가 포함되면 구멍을 흐르는 이온 전류의 크기와 파형이 정상 A, C와 미세하게 달라진다(**그림22-5b**). ONT의 오픈소스 신경망 베이스콜러 Dorado는 이 전류 신호에서 염기서열과 함께 각 아데닌의 6mA 확률과 CpG 시토신의 5mC 확률을 계산해 표준 SAM/BAM 파일의 `MM`과 `ML` 태그에 저장한다. 이후 `fibertools`가 PacBio BAM 파일과 똑같은 방식으로 ONT Dorado 출력 파일의 6mA 태그를 읽어 뉴클레오솜과 MSP를 추론한다([Jha et al. 2024](https://doi.org/10.1101/gr.279095.124)).
 
-<iframe src="../assets/animations/ch22-dual-platform.html" title="Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch22-dual-platform-v2.html" title="Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정](../assets/animations/ch22-dual-platform.png)
+![Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정](../assets/animations/ch22-dual-platform-v2.png)
 
 </iframe>
 
@@ -171,9 +171,9 @@ ATAC-seq에서도 여러 세포의 Tn5 절단점을 합산해 motif 가운데가
 
 **그림 22-9. 평균이 같은 두 시료의 동시 개방 비율.** **표22-3**의 분자를 한 줄에 하나씩 그렸다. 빨간 점은 열린 구간의 6mA이고, 닫힌 E와 P에는 뉴클레오솜이 놓여 있다. (a) 시료 가에서는 E가 열린 5분자와 P가 열린 5분자가 서로 다르다. (b) 시료 나에서는 같은 5분자에서 E와 P가 함께 열린다. 위쪽의 10분자 평균은 두 시료에서 똑같이 E 50%, P 50%다. (c) 함께 열린 분자의 비율을 한 눈금에 놓으면 시료 가는 0%, 시료 나는 50%로 갈린다. E와 P가 서로 독립적으로 열린다면 기대값은 25%다.
 
-<iframe src="../assets/animations/ch22-haplotype-coopen.html" title="평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch22-haplotype-coopen-v2.html" title="평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
 
-![평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율](../assets/animations/ch22-haplotype-coopen.png)
+![평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율](../assets/animations/ch22-haplotype-coopen-v2.png)
 
 </iframe>
 

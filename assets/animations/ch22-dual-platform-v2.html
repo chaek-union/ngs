@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정</title>
+</head>
+<body>
+<noscript><img src="ch22-dual-platform-v2.png" alt="Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'Hia5가 다섯 번째 염기 A에 메틸기를 붙인 가닥을 두 장비로 읽는다고 하자. 붉은 구슬이 6mA다.', 'Say a strand whose fifth base, A, was methylated by Hia5 is read on two instruments. The red bead marks 6mA.'],
+    [5, 'I은 PacBio다. 중합효소가 6mA 맞은편에 T를 넣기 전에 오래 머물러 펄스 사이의 간격이 길어진다.', 'I is PacBio. The polymerase waits longer before adding T opposite 6mA, so the gap between pulses grows.'],
+    [14, 'II는 ONT다. 6mA가 나노포어의 좁은 곳을 지날 때 전류가 메틸기 없는 A의 값(점선)과 달라진다.', 'II is ONT. As 6mA passes the narrow part of the pore, the current differs from that of plain A (dashed).'],
+    [22, '두 BAM 파일의 MM 태그에 같은 자리가 적힌다. A+a,1은 A를 하나 건너뛴 다음 A가 6mA라는 뜻이다.', 'Both BAM files record the same position in the MM tag. A+a,1 means skip one A, and the next A is 6mA.'],
+  ]
+  // 주형 5′-CATGAC-3′의 다섯째 A에 메틸기가 있다. 중합효소는 3′ 끝부터 지나간다.
+  const SEQ = 'CATGAC', M = 4, PW = [[16, 32], [92, 110], [130, 148], [166, 186], [202, 220], [240, 258]], LV = [0.34, 0.52, 0.8, 0.32, 0.7, 0.4]
+  function paint(c, t, view) {
+    const k = chromParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 356 : 408
+    const tags = (W, y, m) => { const q = p(22.4 + m * 0.5, 23.6 + m * 0.5), dx = 30, x0 = W / 2 - dx * 3; k.shown(q, () => { [...SEQ].forEach((b, i) => k.nt(b, x0 + dx * (i + 0.5), y, 25)); k.mark(x0 + dx * M + 1, y - 14, dx - 2, 28, p(25, 26), 6); k.me(x0 + dx * (M + 0.5) + 9, y - 6, { r: 4.5, up: 9 }); k.text("5′", x0 - 11, y, 13, '#5b7179', 'center', 700); k.text("3′", x0 + dx * 6 + 11, y, 13, '#5b7179', 'center', 700); k.text('MM:Z:A+a,1;', W / 2, y + 30, N ? 16 : 17, '#a43a30', 'center', 800) }) }
+    k.panel(N ? [6, 6, 338, HH] : [8, 8, 350, HH], false, (W, H) => {
+      const cx = W / 2, yb = N ? 172 : 196, h = N ? 118 : 132, ww = 268, pitch = 34, yt = yb - 74, yn = yt + 34
+      const u = 268 * p(5.4, 13.4), ph = PW.findIndex(([a, b]) => u < b), done = ph < 0 ? 6 : ph, inP = ph >= 0 && u >= PW[ph][0], pos = (() => { let s = 0; for (let i = 0; i < 6; i++) s += clamp((u - PW[i][1] + 2) / 10); return s })()
+      k.text('I', 18, 22, 18, '#1f5f59', 'left', 800); k.text('PacBio', 36, 22, 16, '#1f5f59', 'left', 800)
+      k.zmw(cx, yb, ww, h, { side: 30, glass: 12, arrows: false, inside: () => {
+        const X = (i) => cx + (i - pos) * pitch + (1 - p(0.2, 4.4)) * 210
+        k.polymerase(cx, yt + 22, 1, 1, 'back', { size: 0.5 })
+        k.ribbon([[X(-0.5), yt - 15], [X(5.5) + 60, yt - 15]], k.DA, false, 4)
+        for (let i = 0; i < 6; i++) { const b = SEQ[5 - i]; k.nt(b, X(i), yt, 25); if (5 - i === M) k.me(X(i), yt - 12, { r: 5.5, up: 12 }) }
+        if (done || inP) { const n = done + (inP ? 1 : 0); k.ribbon([[X(-0.5) - 0, yn + 15], [X(n - 0.5), yn + 15]], k.DB, false, 4); for (let i = 0; i < n; i++) k.nt(PAIR[SEQ[5 - i]], X(i), yn, 25) }
+        if (inP) { const b = PAIR[SEQ[5 - ph]], g = Math.sin(Math.PI * clamp((u - PW[ph][0]) / (PW[ph][1] - PW[ph][0]))); k.shown(g, () => { const G = c.createRadialGradient(X(ph), yn + 4, 2, X(ph), yn + 4, 46); G.addColorStop(0, rgb(tint(HUE[b], WHITE, 0.4), 0.95)); G.addColorStop(1, rgb(HUE[b], 0)); c.fillStyle = G; c.fillRect(X(ph) - 50, yn - 46, 100, 100) }) }
+        k.shown(0.42, () => k.polymerase(cx, yt + 22, 1, 1, 'front', { size: 0.5 }))
+      } })
+      const ys = N ? 262 : 300, x0 = cx - 134; k.shown(p(3.4, 4.8), () => { k.signal(x0, ys, 268, N ? 42 : 52, PW.map(([a, b], i) => [a, b, PAIR[SEQ[5 - i]], 0.9]), u, { noise: 3, size: 13.5 }) })
+      const e = p(9.2, 10.2); k.shown(e, () => { k.mark(x0 + 33, ys - (N ? 34 : 42), 58, N ? 36 : 44, 1, 5); k.text('IPD', x0 + 62, ys - (N ? 16 : 20), 15, '#a43a30', 'center', 800) })
+      tags(W, N ? 304 : 348, 0)
+    })
+    k.panel(N ? [6, 370, 338, HH] : [364, 8, 350, HH], false, (W, H) => {
+      const cx = W / 2, S = N ? 0.56 : 0.64, y = N ? 114 : 122, pitch = N ? 17 : 21, q = clamp((t - 14.4) / 6.4), pos = Math.min(5.2, 6 * q - 0.5) - (1 - p(0.4, 4.6)) * 2.4
+      k.text('II', 18, 22, 18, '#1f5f59', 'left', 800); k.text('ONT', 42, 22, 16, '#1f5f59', 'left', 800)
+      const yy0 = y + pitch * pos
+      k.pore(cx, y, { size: S, left: 12, right: W - 12, inside: () => { k.ions(cx, y, S, { n: 12, bias: 17 }); k.chain(SEQ, cx, yy0, pitch, { s: pitch - 3, top: -20, bottom: Math.min(yy0 + pitch, H - 150) }); k.me(cx + pitch * 0.4, yy0 - pitch * M + 3, { r: 5, up: 0 }) } })
+      c.save(); c.beginPath(); c.rect(0, 0, W, y - 112 * S); c.clip(); k.chain(SEQ, cx, yy0, pitch, { s: pitch - 3, top: -20 }); k.me(cx + pitch * 0.4, yy0 - pitch * M + 3, { r: 5, up: 0 }); c.restore()
+      const ys = N ? 268 : 308, x0 = cx - 134, st = LV.map((v, i) => [(i + 1) / 6, v]); k.shown(p(3.6, 5), () => { k.current(x0, ys, 268, N ? 52 : 60, st, q, { noise: 4 }); const e = p(18.6, 19.6), hh = N ? 52 : 60; k.shown(e, () => { k.dash([[x0 + (268 * 4) / 6 + 3, ys - hh * LV[1]], [x0 + (268 * 5) / 6 - 3, ys - hh * LV[1]]], '#a43a30', 2.2); k.mark(x0 + (268 * 4) / 6, ys - hh * 0.84, 268 / 6, hh * 0.84 + 1, 1, 5) }); for (let i = 0; i < 6; i++) k.shown(clamp(2 * (q * 6 - i - 0.4)), () => k.text(SEQ[i], x0 + (268 * (i + 0.5)) / 6, ys - 9, 13.5, '#33484f', 'center', 700)) })
+      tags(W, N ? 304 : 348, 1)
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 732] : [722, 424]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
