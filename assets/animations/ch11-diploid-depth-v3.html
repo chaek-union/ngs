@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X의 개수와 방향에 따른 깊이</title>
+</head>
+<body>
+<noscript><img src="ch11-diploid-depth-v3.png" alt="X의 개수와 방향에 따른 깊이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const CASES = [[[1], [1]], [[1], []], [[1], [1, 1]], [[1], [-1]]], SUM = [30, 15, 45, 30]
+  const cues = [
+    [0, '상동 염색체마다 평균 15배씩 읽었다. X가 1개씩이면 두 쪽의 read가 합쳐져 X도 양옆처럼 30배다.', 'Each homolog was read at 15×. With one X on each, reads from both add up and X is 30×, like its flanks.'],
+    [8, '한쪽에 X가 없으면 X의 깊이는 15배다.', 'If one homolog lacks X, its depth is 15×.'],
+    [13.4, '한쪽에 X가 2개 이어져 모두 3개면 45배다. 양옆의 1.5배다.', 'Two copies in a row on one homolog make three in all, so 45×. That is 1.5 times the flanks.'],
+    [20, 'X 하나가 뒤집혀도 개수는 2개여서 30배 그대로다. L 다음에 오는 염기를 읽어야 방향을 안다.', 'If one X is inverted there are still two copies, so depth stays 30×. The bases after L tell the direction.'],
+  ]
+  const START = [0.2, 8, 13.4, 20]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    CASES.forEach((pair, n) => {
+      const w = narrow ? 338 : 349, h = narrow ? 156 : 190
+      k.panel(narrow ? [6, 6 + n * (h + 6), w, h] : [8 + (n % 2) * 357, 8 + Math.floor(n / 2) * (h + 8), w, h], false, (W, H) => {
+        const T = START[n], on = p(T, T + 1.2), ux = narrow ? 50 : 54, lf = narrow ? 58 : 62, x0 = narrow ? 14 : 16, yh = narrow ? [22, 48] : [28, 60], w0 = narrow ? 11 : 13, XC = [232, 138, 84], hue = [READ, MATE]
+        const xr = x0 + (narrow ? 8 : 6), refY = H - (narrow ? 14 : 18), slab = narrow ? 19 : 24, a = xr + lf, b = a + ux, e = b + lf
+        const xshape = (x, y, d, ww, hh, col) => { const t0 = hh * 0.5; c.beginPath(); if (d > 0) { c.moveTo(x, y - hh / 2); c.lineTo(x + ww - t0, y - hh / 2); c.lineTo(x + ww, y); c.lineTo(x + ww - t0, y + hh / 2); c.lineTo(x, y + hh / 2) } else { c.moveTo(x + ww, y - hh / 2); c.lineTo(x + t0, y - hh / 2); c.lineTo(x, y); c.lineTo(x + t0, y + hh / 2); c.lineTo(x + ww, y + hh / 2) } c.closePath(); k.fill(rgb(tint(col, WHITE, 0.05))); k.stroke(rgb(tint(col, INK, 0.4)), 1.3) }
+        k.shown(on, () => {
+          pair.forEach((list, r) => {
+            const y = yh[r], flip = n === 3 && r === 1 ? p(T + 1, T + 3) : 1
+            k.ribbon([[x0 + 5, y], [x0 + lf - 5, y]], hue[r], false, w0); k.text('L', x0 + lf / 2, y, 12.5, '#fff', 'center', 800)
+            const q = list.length ? list.length * ux : 5; k.ribbon([[x0 + lf + q + 6, y], [x0 + 2 * lf + q - 5, y]], hue[r], false, w0); k.text('R', x0 + lf * 1.5 + q, y, 12.5, '#fff', 'center', 800)
+            if (!list.length) k.line([[x0 + lf - 2, y], [x0 + lf + 7, y]], '#8c97a6', 3)
+            list.forEach((d, i) => { const m = x0 + lf + ux * (i + 0.5), yy = y; c.save(); c.translate(m, yy); if (d < 0) c.rotate(Math.PI * flip); xshape(-ux / 2 + 2, 0, 1, ux - 4, w0 + 5, XC); c.restore(); k.text('X', m, yy, 13, '#4a2408', 'center', 800) })
+            // 뒤집힌 X에서 L 다음에 오는 염기
+            if (n === 3) k.shown(p(T + 3.4 + r * 0.8, T + 4.2 + r * 0.8), () => { const z = narrow ? 15 : 17, xx = x0 + 2 * lf + ux + (narrow ? 34 : 42); k.text('L', xx - z * 1.2, y, 13, '#4b6164', 'center', 800); [...(r ? 'AGGTT' : 'CCTGA')].forEach((bb, i) => k.tile(bb, xx + i * (z + 1), y, z)) })
+          })
+          // 기준 서열과 그 위에 쌓이는 깊이
+          k.ribbon([[xr + 4, refY], [e - 4, refY]], REF, false, narrow ? 6 : 7); c.fillStyle = rgb(XC); c.fillRect(a, refY - 4, ux, 8)
+        })
+        let nx = 0
+        pair.forEach((list, r) => {
+          const put = (sx, sy, sw, dx0, dw, level, T1, col) => { const f = p(T1, T1 + 1.2); if (f <= 0) return; const ty = refY - 8 - slab * (level + 1), xx = mix(sx, dx0, f), yy = mix(sy - 6, ty, f), ww = mix(sw, dw, f), hh = mix(10, slab - 2, f); k.shown(Math.min(1, f * 4), () => { k.round(xx + 1, yy, ww - 2, hh, 3); k.fill(rgb(tint(col, WHITE, 0.62))); c.save(); k.round(xx + 1, yy, ww - 2, hh, 3); c.clip(); const rnd = seeded(7 + level * 13 + r); for (let i = 0; i < 5; i++) { const l = ww * (0.45 + 0.4 * rnd()), s0 = xx + (ww - l) * rnd(); k.line([[s0, yy + 2 + (hh - 3) * (i + 0.5) / 5], [s0 + l, yy + 2 + (hh - 3) * (i + 0.5) / 5]], rgb(tint(col, INK, 0.1)), narrow ? 1.7 : 2.1) } c.restore() }) }
+          const T1 = T + (n === 3 ? 3 : 1.4) + r * 1, q = list.length ? list.length * ux : 5
+          put(x0, yh[r], lf, xr, lf, r, T1, hue[r]); put(x0 + lf + q, yh[r], lf, b, lf, r, T1, hue[r])
+          list.forEach((d, i) => { put(x0 + lf + ux * i, yh[r], ux, a, ux, nx++, T1 + 0.4 + i * 0.7, hue[r]) })
+        })
+        k.shown(p(T + 4, T + 4.8), () => {
+          const xl = e + (narrow ? 18 : 22), yx = refY - 8 - slab * SUM[n] / 30
+          k.text(L(`X ${SUM[n]}배`, `X ${SUM[n]}×`), xl, yx + (narrow ? -3 : -2), narrow ? 18 : 21, SUM[n] === 30 ? '#1f6a63' : '#a32d30', 'left', 800); k.text(L('양옆 30배', 'Flanks 30×'), xl, yx + (narrow ? 17 : 22), 13, '#5a7072', 'left', 700)
+        })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 652] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

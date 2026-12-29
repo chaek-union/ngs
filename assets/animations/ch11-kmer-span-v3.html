@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 후보를 구별하는 k-mer</title>
+</head>
+<body>
+<noscript><img src="ch11-kmer-span-v3.png" alt="두 후보를 구별하는 k-mer" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQS = [['AACCTGA', 'GCCTTC'], ['AACCTTC', 'GCCTGA']]
+  const PHASE = [[3, 0.6], [4, 9], [5, 16]]
+  const bag = (r, n) => SEQS[r].flatMap((s) => Array.from({ length: s.length - n + 1 }, (_, i) => s.slice(i, i + n))).sort()
+  const cues = [
+    [0, '두 후보에서 3-mer를 모두 뽑았다. 후보마다 9개이고 종류와 횟수가 같다.', 'All 3-mers from both candidates. Each gives nine, the same kinds the same number of times.'],
+    [9, '4염기씩 뽑아도 CCT 앞의 A와 뒤의 G를 한꺼번에 담지 못한다. 이번에도 7개가 모두 같다.', 'Four bases still cannot hold both the A before CCT and the G after it. Again all seven agree.'],
+    [16, '5염기면 A와 G가 한 k-mer에 들어간다. ACCTG는 후보 1에만 있다.', 'Five bases hold both A and G in one k-mer. ACCTG occurs only in candidate 1.'],
+    [22.4, '추가로 읽은 ACCTG가 후보 1을 지지한다.', 'The additional read, ACCTG, supports candidate 1.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 349, h = narrow ? 232 : 372
+    let stage = 0; while (stage < 2 && t >= PHASE[stage + 1][1]) stage++
+    const [n, T] = PHASE[stage]
+    ;[0, 1].forEach((r) => k.panel(narrow ? [6, 6 + r * (h + 8), w, h] : [8 + r * 357, 8, w, h], false, (W, H) => {
+      const dx = narrow ? 26 : 34, s = narrow ? 21 : 27, X = narrow ? 74 : 86, ys = narrow ? [28, 64] : [44, 92], at = (i) => X + dx * (i + 0.5), other = bag(1 - r, n)
+      k.text(L(`후보 ${r + 1}`, `Set ${r + 1}`), 12, narrow ? 28 : 44, 14.5, '#26383a', 'left', 800); k.text(`k = ${n}`, 12, narrow ? 64 : 92, 14, '#8a5a00', 'left', 800)
+      SEQS[r].forEach((q, j) => k.row(q, X, ys[j], dx, s, { hue: j ? ALT : READ }))
+      // 창이 한 염기씩 움직이며 k-mer를 뽑는다
+      const list = SEQS[r].flatMap((q, j) => Array.from({ length: q.length - n + 1 }, (_, i) => [q.slice(i, i + n), j, i])), sorted = [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)), gap = stage === 2 ? 0.75 : 0.5
+      const cur = Math.floor((t - T) / gap)
+      if (cur >= 0 && cur < list.length) { const [, j, i] = list[cur]; k.mark(X + i * dx + 1, ys[j] - s / 2 - 5, n * dx - 2, s + 11, 1, 6) }
+      const z = [narrow ? 17 : 21, narrow ? 17 : 21, narrow ? 19 : 23][stage], cols = [3, 2, narrow ? 2 : 1][stage], cw = W / cols, y0 = narrow ? 108 : 150, rh = [narrow ? 36 : 46, narrow ? 30 : 42, narrow ? 34 : 41][stage]
+      list.forEach((it, m) => {
+        const f = p(T + gap * m + 0.1, T + gap * m + 0.8); if (f <= 0) return
+        const d = sorted.indexOf(it), cx = cw * ((d % cols) + 0.5), cy = y0 + Math.floor(d / cols) * rh, only = !other.includes(it[0]), done = p(T + gap * list.length + 0.6, T + gap * list.length + 1.4)
+        const a = only ? 1 : 1 - (stage === 2 ? 0.55 : 0) * done
+        k.shown(a, () => { [...it[0]].forEach((b, e) => k.tile(b, mix(at(it[2] + e), cx + (e - (n - 1) / 2) * (z + 1.5), f), mix(ys[it[1]], cy, f), mix(s, z, f))) })
+        if (only) k.shown(done, () => { const hot = it[0] === 'ACCTG'; (hot ? k.mark : (x, y, ww, hh) => k.frame(x, y, ww, hh, '#a9b7bc', 1, 7, 1.6))(cx - (n / 2) * (z + 1.5) - 5, cy - z / 2 - 5, n * (z + 1.5) + 10, z + 10, 1, 7) })
+      })
+      const same = p(T + gap * list.length + 0.8, T + gap * list.length + 1.6)
+      if (stage < 2) k.shown(same, () => k.text(L(`${list.length}개 모두 같음`, `All ${list.length} the same`), W / 2, H - 18, 14.5, '#5a7072', 'center', 700))
+      else {
+        k.shown(p(20.4, 21.2), () => k.text(r ? L('ACCTG 없음', 'No ACCTG') : L('ACCTG 있음', 'Has ACCTG'), narrow ? W * 0.75 : W - 16, narrow ? y0 + 2 * rh : H - 18, 14.5, r ? '#a32d30' : '#1f6a63', narrow ? 'center' : 'right', 800))
+        if (!r) { const f = p(22.6, 24); k.shown(f, () => { const y = narrow ? H - 18 : H - 20, d = narrow ? 22 : 25, xx = narrow ? 118 : 88; k.text(L('추가 read', 'New read'), 12, y, 13.5, '#2c7358', 'left', 700); k.row('ACCTG', xx - (1 - f) * 60, y - 2, d, d - 3, { hue: MATE }) }) }
+      }
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 484] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

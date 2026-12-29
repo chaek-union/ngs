@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일치한 21-mer 비율로 구한 QV</title>
+</head>
+<body>
+<noscript><img src="ch11-merqury-qv-v3.png" alt="일치한 21-mer 비율로 구한 QV" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const random = seeded(12), SEQ = Array.from({ length: 61 }, () => 'ACGT'[Math.floor(random() * 4)]).join('')
+  const cues = [
+    [0, '조립 서열에서 21염기씩 잘라 같은 표본의 read에 있는지 찾는다. 틀린 염기가 하나라도 들면 찾을 수 없다.', 'Cut the assembly into 21-base pieces and look each up in reads of the same sample. One wrong base is enough to miss.'],
+    [9, '100만 개 중 997,902개를 찾고 2,098개를 못 찾았다. 약 477개 중 1개꼴이다.', 'Of one million, 997,902 were found and 2,098 were not. That is about 1 in 477.'],
+    [16, '21염기가 모두 맞을 확률이 0.997902이므로 염기 하나가 틀릴 확률은 약 1만분의 1이다.', 'All 21 bases are right with probability 0.997902, so the chance of one wrong base is about 1 in 10,000.'],
+    [22.6, '이 오류율을 QV로 바꾸면 약 40이다.', 'Expressed as QV, this error rate is about 40.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 456] : [8, 8, 706, 424], false, (W, H) => {
+      const n = SEQ.length, dx = narrow ? 5.1 : 10.8, X = (W - n * dx) / 2, y = narrow ? 56 : 54, h = narrow ? 18 : 22, err = 30
+      k.text(L('조립 서열', 'Assembly'), X, y - (narrow ? 32 : 32), 13.5, '#4b6164', 'left', 700)
+      k.ribbon([[X - 4, y + h / 2 + 3], [X + n * dx + 4, y + h / 2 + 3]], REF, false, 5)
+      ;[...SEQ].forEach((b, i) => { k.round(X + i * dx + 0.6, y - h / 2, dx - 1.2, h, 2); k.fill(rgb(tint(HUE[b], WHITE, 0.22))) })
+      k.round(X + err * dx - 1.5, y - h / 2 - 3, dx + 3, h + 6, 3); k.stroke('#c2453a', 2.4); k.text(L('틀린 염기', 'Wrong base'), X + (err + 0.5) * dx, y - h / 2 - 14, 12.5, '#a32d30', 'center', 700)
+      // 창이 오른쪽으로 옮겨 간다
+            const yw = y + (narrow ? 44 : 46), far = t < 8 ? clamp((t - 0.3) / 7) * 40 : mix(40, 20, p(8.2, 9.4)), sw = Math.round(far), hit = sw <= err && sw + 21 > err
+      c.save(); c.beginPath(); c.rect(X - 6, 0, n * dx + 12, H); c.clip()
+      k.mark(X + sw * dx, y - h / 2 - 6, 21 * dx, h + 15, 1, 5)
+      for (let i = 0; i < 21; i++) { const j = sw + i; if (j < 0 || j >= n) continue; k.round(X + j * dx + 0.6, yw - 8, dx - 1.2, 16, 2); k.fill(j === err ? '#c2453a' : rgb(tint(HUE[SEQ[j]], WHITE, 0.3))) }
+      c.restore()
+      k.shown(1 - p(8.8, 9.6), () => k.text(hit ? L('read에 없는 21-mer', '21-mer absent from the reads') : L('read에 있는 21-mer', '21-mer present in the reads'), W / 2, yw + 26, 14.5, hit ? '#a32d30' : '#1f6a63', 'center', 800))
+      // 477개 중 1개, 만 개 중 1개
+      const y1 = narrow ? 132 : 130, A = narrow ? [14, y1 + 36, 146, 146 * 9 / 9] : [34, y1 + 34, 212, 212], B = narrow ? [178, y1 + 36, 146, 146] : [330, y1 + 34, 212, 212]
+      const f1 = p(9.4, 10.8), f2 = p(16.4, 17.8)
+      k.shown(f1, () => { const [bx, by, bw, bh] = A; k.text(narrow ? '21-mer' : L('21-mer 약 477개 중 1개', '1 in about 477 21-mers'), bx, by - 18, 14, '#26383a', 'left', 800); const nx = 22, m = 477, r = bw / nx; void bh; for (let i = 0; i < m; i++) { const q = clamp((t - 9.6) * 420 - i); if (q <= 0) break; const xx = bx + (i % nx) * r, yy = by + Math.floor(i / nx) * r; c.fillStyle = i === 253 ? '#c22f2a' : rgb(tint(READ, WHITE, 0.45)); c.fillRect(xx + 0.6, yy + 0.6, r - 1.2, r - 1.2) } })
+      k.shown(f2, () => { const [bx, by, bw, bh] = B; k.text(narrow ? L('염기', 'Bases') : L('염기 10,000개 중 1개', '1 in 10,000 bases'), bx, by - 18, 14, '#26383a', 'left', 800); k.field(bx, by, bw, bh, 100, 100, [0.62, 0.42]) })
+      const yn = narrow ? y1 + 208 : 0
+      if (narrow) { k.shown(p(11, 12), () => { k.text(L('못 찾은 21-mer', 'Missing 21-mers'), A[0], yn, 13, '#5a7072', 'left', 700); k.text(L('477개 중 1개', '1 in 477'), A[0], yn + 22, 16, '#a32d30', 'left', 800) }); k.shown(p(18, 19), () => { k.text(L('틀린 염기', 'Wrong bases'), B[0], yn, 13, '#5a7072', 'left', 700); k.text(L('1만 개 중 1개', '1 in 10,000'), B[0], yn + 22, 16, '#a32d30', 'left', 800) }); k.shown(p(22.8, 23.8), () => k.text(L('QV 약 40', 'QV about 40'), W / 2, yn + 72, 25, '#1f6a63', 'center', 800)) }
+      else {
+        k.shown(p(14, 15), () => { k.arrow(A[0] + A[2] + 14, A[1] + 106, B[0] - 14, A[1] + 106, '#8c97a6', 2.4) })
+        k.shown(p(22.8, 23.8), () => { k.text('QV', 622, A[1] + 78, 20, '#1f6a63', 'center', 800); k.text(L('약 40', 'about 40'), 622, A[1] + 112, 25, '#1f6a63', 'center', 800) })
+        k.shown(p(11, 12), () => k.text(L('못 찾은 21-mer', 'Missing 21-mers'), A[0], A[1] + 230, 13.5, '#a32d30', 'left', 700)); k.shown(p(18, 19), () => k.text(L('틀린 염기', 'Wrong bases'), B[0], B[1] + 230, 13.5, '#a32d30', 'left', 700))
+      }
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 440]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

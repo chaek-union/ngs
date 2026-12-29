@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCT 다음에 올 염기를 결정하는 단서</title>
+</head>
+<body>
+<noscript><img src="ch11-overlap-v3.png" alt="CCT 다음에 올 염기를 결정하는 단서" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'AACCT의 끝과 CCT가 겹치는 read가 두 개 있다. 다음 염기는 G일 수도, T일 수도 있다.', 'Two reads overlap the end of AACCT by CCT. The next base could be G or T.'],
+    [8, '셋째 조각에서 ACCTG를 읽었다. CCT 양쪽의 염기가 한 read에 모두 들어 있다.', 'A third fragment reads ACCTG. The bases on both sides of CCT are in one read.'],
+    [14, '첫째 후보와는 다섯 염기가 모두 맞는다. 둘째 후보에서는 CCT 다음의 T가 어긋난다.', 'It matches the first candidate at all five bases. In the second, T after CCT disagrees.'],
+    [21, '이 read가 A와 G를 한 분자에서 확인했으므로 AACCTGA로 잇는다.', 'This read shows A and G on one molecule, so the pieces join as AACCTGA.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 349, h = narrow ? 212 : 330
+    ;[0, 1].forEach((r) => k.panel(narrow ? [6, 6 + r * (h + 8), w, h] : [8 + r * 357, 8, w, h], false, (W, H) => {
+      const dx = narrow ? 41 : 43, X = (W - 7 * dx) / 2, at = (i) => X + dx * (i + 0.5), s = narrow ? 30 : 33, NEXT = r ? 'CCTTC' : 'CCTGA', y0 = narrow ? 50 : 72, y1 = y0 + (narrow ? 48 : 58), y2 = y1 + (narrow ? 58 : 82), bad = r ? 1 : 0
+      k.text(L(`후보 ${r + 1}`, `Candidate ${r + 1}`), 14, narrow ? 17 : 24, 14.5, '#26383a', 'left', 800)
+      k.row('AACCT', X, y0, dx, s, { hue: READ })
+      const q = p(0.8 + r * 1.4, 3 + r * 1.4), off = (1 - q) * 70
+      k.shown(q, () => k.row(NEXT, X, y1, dx, s, { hue: r ? [142, 104, 168] : ALT, at: (i) => at(i + 2) + off }))
+      for (let i = 2; i < 5; i++) k.link(at(i), y0 + s / 2 + 4, y1 - s / 2 - 2, true, p(3.4 + r * 1.4, 4 + r * 1.4), 3)
+      // 셋째 read
+      const f = p(8.4, 10.6), up = p(14, 15.4)
+      k.shown(f, () => { k.row('ACCTG', X, y2, dx, s, { hue: MATE, at: (i) => at(i + 1) + (1 - f) * (r ? 80 : -80) }); if (!narrow) k.text(L('셋째 read', 'Third read'), at(1) - dx / 2, y2 + s / 2 + 18, 13.5, '#2c7358', 'left', 700) })
+      const seq = [null, 'A', 'C', 'C', 'T', NEXT[3]], mine = [null, 'A', 'C', 'C', 'T', 'G']
+      void up
+      for (let i = 1; i < 6; i++) { const on = p(14.4 + 0.5 * i + r * 0.2, 15 + 0.5 * i + r * 0.2), from = i === 1 ? y0 + s / 2 + 4 : y1 + s / 2 + 4; k.link(at(i), from, y2 - s / 2 - 2, seq[i] === mine[i], on, 3) }
+      k.shown(p(9.6, 10.4), () => { k.mark(at(1) - dx / 2 + 2, y2 - s / 2 - 5, dx - 4, s + 10, 1, 6); k.mark(at(5) - dx / 2 + 2, y2 - s / 2 - 5, dx - 4, s + 10, 1, 6) })
+      const yt = H - (narrow ? 20 : 26)
+      k.shown(p(18.6, 19.4), () => (r ? k.cross(W - 22, narrow ? 18 : 24, 7) : k.check(W - 24, narrow ? 17 : 24, 9)))
+      k.shown(p(21.4, 22.4), () => k.text(r ? L('T에서 어긋난다', 'T does not fit') : 'AACCTGA', W / 2, yt, r ? 14.5 : 18, r ? '#a32d30' : '#1f6a63', 'center', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 444] : [722, 346]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 contig를 이은 뒤의 scaffold N50</title>
+</head>
+<body>
+<noscript><img src="ch11-scaffold-length-v3.png" alt="두 contig를 이은 뒤의 scaffold N50" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'Contig 4개의 총길이는 15 Mb다. 절반인 7.5 Mb를 넘기는 contig는 4 Mb이므로 contig N50은 4 Mb다.', 'Four contigs total 15 Mb. The 4 Mb contig passes the halfway point of 7.5 Mb, so contig N50 is 4 Mb.'],
+    [7.6, '약 3,000 bp인 DNA 조각의 양 끝이 두 contig에 하나씩 맞는다. 600 bp와 400 bp를 빼면 간격은 약 2,000 bp다.', 'The two ends of a 3,000 bp fragment match one contig each. Subtract 600 and 400 bp, and the gap is about 2,000 bp.'],
+    [15.4, '이 간격에 N 2,000개를 넣어 이으면 scaffold는 10.002 Mb가 된다. 총길이의 절반인 7.501 Mb보다 길다.', 'Filled with 2,000 N, the joined scaffold is 10.002 Mb. That exceeds half the total, 7.501 Mb.'],
+    [22.4, 'Scaffold N50은 10.002 Mb로 커졌다. 그래도 간격 안의 염기는 아직 모른다.', 'Scaffold N50 rises to 10.002 Mb. The bases inside the gap are still unknown.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 420] : [8, 8, 706, 404], false, (W, H) => {
+      const x0 = narrow ? 14 : 34, u = (W - 2 * x0) / 15, x = (v) => x0 + v * u, w = narrow ? 13 : 16, y1 = 48, y2 = narrow ? 342 : 326, V = [150, 112, 176], NN = '#6d4a8c'
+      // contig 4개
+      let sum = 0
+      ;[[6, READ], [4, MATE], [3, ALT], [2, V]].forEach(([n, hue], i) => { const a = sum; sum += n; const f = p(0.1 + 0.4 * i, 1.6 + 0.4 * i); k.shown(f, () => { k.ribbon([[x(a) + w / 2, y1], [x(a + n) - w / 2 - 2, y1]], hue, false, w); k.text(`${n} Mb`, (x(a) + x(a + n)) / 2, y1 - w - 6, 14, '#26383a', 'center', 800) }) })
+      const half = (y, v, T, words, n50) => {
+        const f = p(T, T + 1.8); if (f <= 0) return
+        const yb = y + w / 2 + 9; k.line([[x(0), yb], [x(v * f), yb]], '#6d4a8c', 3); k.line([[x(v * f), yb - 5], [x(v * f), yb + 5]], '#6d4a8c', 3)
+        k.shown(p(T + 1.6, T + 2.2), () => { k.text(words, x(0), yb + 17, narrow ? 12.5 : 13.5, NN, 'left', 700); k.text(n50, W - x0, yb + 17, narrow ? 14.5 : 16, '#1f6a63', 'right', 800) })
+      }
+      half(y1, 7.5, 3, L('절반 7.5 Mb', 'Half, 7.5 Mb'), 'contig N50 4 Mb')
+      // 간격 확대
+      const box = narrow ? [12, 118, 314, 156] : [90, 116, 526, 146], on = p(7.4, 8.6)
+      k.shown(on, () => {
+        const [bx, by, bw, bh] = box; c.save(); c.globalAlpha *= 0.5; c.beginPath(); c.moveTo(x(6) - 4, y1 + w / 2 + 14); c.lineTo(x(6) + 4, y1 + w / 2 + 14); c.lineTo(bx + bw, by); c.lineTo(bx, by); c.closePath(); k.fill('#dfe7ea'); c.restore()
+        k.round(bx, by, bw, bh, 10); k.fill('#f8fafb'); k.stroke('#b9c5ca', 1.4)
+        const v = bw / 3800, g = (n) => bx + bw / 2 + (n - 1600) * v, yc = by + (narrow ? 104 : 98), gap = narrow ? 0 : 0
+        k.ribbon([[bx + w / 2 + 4, yc], [g(600) - w / 2, yc]], READ, false, w); k.ribbon([[g(2600) + w / 2, yc], [bx + bw - w / 2 - 4, yc]], MATE, false, w)
+        k.text('ctgA', bx + 12, yc + 22, 13.5, '#3a5aa6', 'left', 700); k.text('ctgB', bx + bw - 12, yc + 22, 13.5, '#2c7358', 'right', 700)
+        // DNA 조각과 양 끝 read
+        const f = p(8.8, 10.4), yf = by + (narrow ? 44 : 42); void gap
+        k.shown(f, () => { const dy = (1 - f) * -14; k.line([[g(0), yf + dy], [g(3000), yf + dy]], '#8c97a6', 3); k.read(g(0), g(150 + 60), yf + dy, { hue: READ, dir: 1, w: 8 }); k.read(g(3000 - 210), g(3000), yf + dy, { hue: MATE, dir: -1, w: 8 }); k.text(L('DNA 조각 약 3,000 bp', 'DNA fragment, about 3,000 bp'), (g(0) + g(3000)) / 2, yf - 20 + dy, 13.5, '#4b6164', 'center', 700) })
+        for (const n of [0, 3000]) k.shown(p(10.2, 11), () => k.dash([[g(n), yf + 9], [g(n), yc - 10]], '#a9b7bc', 1.4, [3, 3]))
+        k.shown(p(11, 11.8), () => { k.brace(g(0), g(600), yc - 14, '600', { dir: -1, size: 13 }); k.brace(g(2600), g(3000), yc - 14, '400', { dir: -1, size: 13 }) })
+        k.shown(p(12.4, 13.2), () => k.brace(g(600) + 3, g(2600) - 3, yc - 14, '2,000 bp', { dir: -1, size: 14, color: '#a34a18' }))
+        const N = narrow ? 9 : 14; for (let i = 0; i < N; i++) { const q = p(15.4 + 0.1 * i, 16 + 0.1 * i), xx = mix(g(600) + 14, g(2600) - 14, i / (N - 1)); k.shown(q, () => { k.round(xx - 7.5, yc - 8.5, 15, 17, 3); k.fill('#e3e7ea'); k.stroke('#9aa7ad', 1); k.text('N', xx, yc, 12, '#5a7072', 'center', 700) }) }
+        k.shown(p(22.6, 23.4), () => { k.mark(g(600) + 2, yc - 13, g(2600) - g(600) - 4, 26, 1, 6); k.text(L('염기를 모른다', 'Bases unknown'), (g(600) + g(2600)) / 2, yc + 26, 13.5, '#8a5a00', 'center', 800) })
+      })
+      // scaffold
+      const s = p(17, 18.6)
+      k.shown(s, () => {
+        const j = (1 - s) * 14; k.line([[x(6) - w * 0.6 - j, y2], [x(6) + w * 0.6 + j, y2]], '#8c97a6', w * 0.4); k.ribbon([[x(0) + w / 2 - j, y2], [x(6) - w / 2 - 3 - j, y2]], READ, false, w); k.ribbon([[x(6) + w / 2 + 3 + j, y2], [x(10) - w / 2 - 2 + j, y2]], MATE, false, w); k.ribbon([[x(10) + w / 2, y2], [x(13) - w / 2 - 2, y2]], ALT, false, w); k.ribbon([[x(13) + w / 2, y2], [x(15) - w / 2 - 2, y2]], V, false, w)
+        k.brace(x(0) + 3, x(10) - 4, y2 - w / 2 - 6, '10.002 Mb', { dir: -1, size: 14.5, color: '#26383a' }); k.text('3 Mb', x(11.5), y2 - w - 6, 14, '#26383a', 'center', 800); k.text('2 Mb', x(14), y2 - w - 6, 14, '#26383a', 'center', 800)
+      })
+      half(y2, 7.501, 19, L('절반 7.501 Mb', 'Half, 7.501 Mb'), 'scaffold N50 10.002 Mb')
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 420]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

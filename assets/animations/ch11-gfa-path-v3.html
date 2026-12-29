@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GFA에서 선택한 경로와 FASTA</title>
+</head>
+<body>
+<noscript><img src="ch11-gfa-path-v3.png" alt="GFA에서 선택한 경로와 FASTA" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const LINES = [['S', 'left', 'AACCT'], ['S', 'upper', 'TCAGG'], ['S', 'lower', 'CCTTC'], ['L', 'left +', 'upper −', '3M'], ['L', 'left +', 'lower +', '3M'], ['P', 'path1', 'left+,upper−', '3M']]
+  const cues = [
+    [0, 'GFA의 S 행에는 조각의 서열이, L 행에는 두 조각이 이어지는 방향과 겹침이 적혀 있다.', 'In GFA, S lines hold the sequences and L lines tell how two pieces join and overlap.'],
+    [6, '첫 L 행의 −는 TCAGG를 역상보로 바꾸라는 표시다. 그러면 CCTGA가 되어 CCT가 겹친다.', 'The minus in the first L line means reverse complement. TCAGG becomes CCTGA, which overlaps by CCT.'],
+    [13.6, '둘째 L 행의 lower는 적힌 그대로 읽는다. CCT 뒤에 TC가 온다.', 'In the second L line, lower is read as written. TC follows CCT.'],
+    [19, 'P 행은 첫 연결을 택했다. FASTA에는 그 경로의 AACCTGA만 남고 다른 길은 보이지 않는다.', 'The P line takes the first link. FASTA keeps only AACCTGA from that path. The other route is not shown.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const hot = t < 6 ? (t < 3 ? [0, 1, 2] : [3, 4]) : t < 13.6 ? [3] : t < 19 ? [4] : [5]
+    const paper = (W, H) => {
+      const x = narrow ? 14 : 16, y0 = narrow ? 34 : 50, dy = narrow ? 21 : 30, col = narrow ? [0, 30, 108, 238] : [0, 26, 88, 192]
+      k.text('GFA', x, narrow ? 14 : 22, 14.5, '#26383a', 'left', 800)
+      LINES.forEach((r, i) => k.shown(p(0.2 + 0.35 * i, 1 + 0.35 * i), () => {
+        const on = hot.includes(i); if (on) { k.round(x - 6, y0 + dy * i - (narrow ? 10 : 13), W - 2 * x + 12, narrow ? 20 : 26, 5); k.fill('#ffeeb5') }
+        r.forEach((s, j) => k.text(s, x + col[j === 3 ? 3 : j], y0 + dy * i, narrow ? 13 : 13.5, on ? '#26383a' : '#5a7072', 'left', j ? 700 : 800))
+      }))
+    }
+    k.panel(narrow ? [6, 6, 338, 156] : [8, 8, 244, 344], false, (W, H) => {
+      paper(W, H)
+      if (!narrow) k.shown(p(20, 21), () => { k.text('FASTA', 16, 262, 14.5, '#26383a', 'left', 800); k.text('>path1', 16, 290, 14, '#5a7072', 'left', 700); k.text('AACCTGA', 16, 314, 17, '#1f6a63', 'left', 800) })
+    })
+    k.panel(narrow ? [6, 170, 338, 262] : [260, 8, 454, 344], false, (W, H) => {
+      const dx = narrow ? 33 : 47, s = narrow ? 27 : 35, X = narrow ? 82 : 100, at = (i) => X + dx * (i + 0.5), y = narrow ? [94, 38, 152] : [140, 64, 216], V = [142, 104, 168], yp = narrow ? 222 : 304
+      const lab = (w, yy, color) => k.text(w, narrow ? 10 : 16, yy, narrow ? 13 : 14, color, 'left', 700)
+      const off = 1 - 0.65 * p(19.4, 20.4)
+      k.shown(p(0.6, 1.6), () => { lab('left+', y[0], '#3a5aa6'); k.row('AACCT', X, y[0], dx, s, { hue: READ }) })
+      // upper. 읽은 그대로에서 역상보로 뒤집힌다
+      const f = p(6.8, 9.6)
+      k.shown(p(1.2, 2.2), () => {
+        lab(f > 0.5 ? 'upper−' : 'upper', y[1], '#a34a18')
+        k.ribbon([[at(2) - dx * 0.42, y[1] + s / 2], [at(6) + dx * 0.42, y[1] + s / 2]], ALT, false, s * 0.2)
+        ;[...'TCAGG'].forEach((b, i) => { const q = clamp(f * 1.6 - (4 - i) * 0.15), wide = Math.abs(Math.cos(Math.PI * q)); c.save(); c.translate(mix(at(2 + i), at(6 - i), q), y[1] - 2 - Math.sin(Math.PI * q) * (narrow ? 10 : 14) * (i < 2 ? 1 : -1) * (i === 2 ? 0 : 1)); c.scale(Math.max(0.06, wide), 1); k.tile(q < 0.5 ? b : PAIR[b], 0, 0, s); c.restore() })
+      })
+      k.shown(p(1.8, 2.8) * off, () => { lab(t > 13.6 ? 'lower+' : 'lower', y[2], '#6d4a8c'); k.row('CCTTC', X, y[2], dx, s, { hue: V, at: (i) => at(i + 2) }) })
+      for (let i = 2; i < 5; i++) { k.link(at(i), y[1] + s / 2 + 5, y[0] - s / 2 - 3, true, p(10 + 0.3 * (i - 2), 10.6 + 0.3 * (i - 2)), 3); k.link(at(i), y[0] + s / 2 + 5, y[2] - s / 2 - 3, true, p(14.4 + 0.3 * (i - 2), 15 + 0.3 * (i - 2)) * off, 3) }
+      k.shown(p(11.4, 12.2) * (1 - p(13.4, 14)), () => k.mark(at(5) - dx / 2 + 2, y[1] - s / 2 - 6, 2 * dx - 4, s + 13, 1, 7)); k.shown(p(16, 16.8) * (1 - p(18.8, 19.4)), () => k.mark(at(5) - dx / 2 + 2, y[2] - s / 2 - 6, 2 * dx - 4, s + 13, 1, 7))
+      // 경로
+      const q = p(20, 22.4)
+      if (q > 0) { k.shown(clamp(q * 3), () => lab('path1', yp, '#1f6a63')); k.ribbon([[at(0) - dx * 0.42, yp + s / 2], [mix(at(0), at(6) + dx * 0.42, q), yp + s / 2]], [58, 142, 128], false, s * 0.22); [...'AACCTGA'].forEach((b, i) => { const g = p(20 + 0.35 * i, 21 + 0.35 * i); if (g > 0) k.tile(b, at(i), mix(y[i < 5 ? 0 : 1] - 2, yp - 2, g), s) }) }
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 438] : [722, 360]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

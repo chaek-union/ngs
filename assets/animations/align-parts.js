@@ -64,7 +64,37 @@ window.alignParts = (c, t, view) => {
   }
   /** n개의 read 더미에 쓸 양쪽 길이(0~1). 같은 seed는 같은 모양이다. */
   const spread = (n, seed) => { const r = seeded(seed); return Array.from({ length: n }, () => [r(), r(), r()]) }
+  /**
+   * 염기쌍을 펼쳐 그린 이중나선 조각. seq는 위 가닥을 왼쪽부터 적은 서열이고 (x, y)는 왼쪽 끝과 두 가닥의 가운데다.
+   * at(i)로 염기쌍마다 자리를 옮기고 cuts에 적은 번호 뒤에서는 골격을 끊는다.
+   */
+  function duplex(seq, x, y, dx, { size = dx / k.PITCH * 0.98, upper = REF, lower = ALT, faint = 0.12, letters = Math.max(11.5, 19 * size), at = (i) => x + dx * (i + 0.5), cuts = [], dim, cap = 5 } = {}) {
+    const n = seq.length, d = k.HALF * size, w = Math.max(3.4, 6.5 * size), edges = [0, ...cuts, n]
+    for (let e = 0; e < edges.length - 1; e++) {
+      const a = edges[e], b = edges[e + 1]; if (b <= a) continue
+      c.save(); if (dim) c.globalAlpha *= dim(a)
+      k.ribbon([[at(a) - dx / 2 - cap, y - d], [at(b - 1) + dx / 2 + cap, y - d]], upper, false, w); k.ribbon([[at(a) - dx / 2 - cap, y + d], [at(b - 1) + dx / 2 + cap, y + d]], lower, false, w)
+      c.restore()
+    }
+    ;[...seq].forEach((b, i) => {
+      c.save(); if (dim) c.globalAlpha *= dim(i)
+      c.save(); c.translate(at(i), y); c.scale(size, size); k.base(b, 0, 0, true, { letter: false, faint }); k.base(k.PAIR[b], 0, 0, false, { letter: false, faint }); c.restore()
+      k.text(b, at(i), y - 23 * size, letters, '#1d2b2d', 'center', 700); k.text(k.PAIR[b], at(i), y + 23 * size, letters, '#1d2b2d', 'center', 700)
+      c.restore()
+    })
+    return at
+  }
+  /** 네모 염기를 가닥 위에 늘어놓은 read 한 줄. dim(i)로 염기마다 진하기를 바꾼다. */
+  function row(seq, x, y, dx, s, { hue = READ, w = Math.max(3.4, s * 0.2), dim, at = (i) => x + dx * (i + 0.5), over = 0.42, letters } = {}) {
+    const n = [...seq].length; if (!n) return at
+    k.ribbon([[at(0) - dx * over, y + s / 2], [at(n - 1) + dx * over, y + s / 2]], hue, false, w)
+    ;[...seq].forEach((b, i) => { if (b === '-') return; c.save(); if (dim) c.globalAlpha *= dim(i); k.tile(b, at(i), y - s * 0.06, s); c.restore() })
+    return at
+  }
+  /** 가위표와 맞음표 */
+  const cross = (x, y, r = 6, color = '#c2453a', w = 2.6) => { for (const s of [-1, 1]) k.line([[x - r * s, y - r], [x + r * s, y + r]], color, w) }
+  const check = (x, y, r = 7, color = '#1f7a68', w = 3) => k.line([[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], color, w)
   /** 두 구간을 잇는 띠 */
   const band = (a0, a1, ya, b0, b1, yb, hue, alpha = 0.3) => { const m = (ya + yb) / 2; c.beginPath(); c.moveTo(a0, ya); c.lineTo(a1, ya); c.bezierCurveTo(a1, m, b1, m, b1, yb); c.lineTo(b0, yb); c.bezierCurveTo(b0, m, a0, m, a0, ya); c.closePath(); k.fill(rgb(hue, alpha)) }
-  return { ...k, REF, READ, MATE, ALT, chrom, nums, read, brace, record, field, bars, spread, band }
+  return { ...k, REF, READ, MATE, ALT, chrom, nums, read, brace, record, field, bars, spread, band, duplex, row, cross, check }
 }

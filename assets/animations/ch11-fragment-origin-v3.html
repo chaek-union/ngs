@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서로 다른 DNA 조각에서 겹쳐 읽힌 염기</title>
+</head>
+<body>
+<noscript><img src="ch11-fragment-origin-v3.png" alt="서로 다른 DNA 조각에서 겹쳐 읽힌 염기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQ = 'AACCTGA'
+  const cues = [
+    [0, '두 세포에서 얻은 DNA 분자에 똑같은 7 bp 구간이 있다. 두 분자는 서로 다른 곳에서 끊긴다.', 'DNA molecules from two cells share the same 7 bp stretch. They break at different places.'],
+    [7, '첫째 분자의 왼쪽 조각에서 AACCT를 읽는다.', 'The left piece of the first molecule reads AACCT.'],
+    [12.4, '둘째 분자의 오른쪽 조각에서 CCTGA를 읽는다.', 'The right piece of the second molecule reads CCTGA.'],
+    [18, '3~5번의 CCT는 두 분자에서 한 번씩 읽었다. 그래서 두 read가 겹친다.', 'CCT at 3 to 5 was read once from each molecule. That is why the two reads overlap.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 440] : [8, 8, 706, 444], false, (W, H) => {
+      const dx = narrow ? 31 : 52, X = narrow ? 54 : 162, s = narrow ? 26 : 32, size = narrow ? 0.6 : 0.82, ys = narrow ? [90, 214] : [84, 216], cut = [5, 2], keep = [[0, 5], [2, 7]], hues = [READ, ALT], at0 = (i) => X + dx * (i + 0.5), y5 = narrow ? [308, 368] : [318, 378]
+      ys.forEach((y, r) => {
+        const q = p(2.4 + r * 2, 4 + r * 2), snap = p(2 + r * 2, 2.6 + r * 2), gap = (narrow ? 18 : 42) * q, at = (i) => at0(i) + (r ? (i < 2 ? -gap : 0) : i > 4 ? gap : 0), gone = 1 - 0.68 * p(5.6 + 0, 6.8), dy = (1 - p(0, 1)) * 14
+        k.text(L(`분자 ${r + 1}`, `Molecule ${r + 1}`), narrow ? 10 : 20, narrow ? y - 68 : y, 14, r ? '#a34a18' : '#3a5aa6', 'left', 700)
+        k.shown(p(0, 0.8), () => k.duplex(SEQ, X, y + dy, dx, { size, upper: hues[r], lower: tint(hues[r], INK, 0.22), at, cuts: q > 0 ? [cut[r]] : [], dim: (i) => (i >= keep[r][0] && i < keep[r][1] ? 1 : gone) }))
+        k.nums([1, 2, 3, 4, 5, 6, 7], at, y - 46 * size - (narrow ? 13 : 14), { size: 12 })
+        k.shown(snap * (1 - p(4.4 + r * 2, 5 + r * 2)), () => k.scissors(X + dx * cut[r] + (r ? -gap / 2 : gap / 2), y - 2, narrow ? 0.7 : 0.85, 1 - p(2.2 + r * 2, 2.8 + r * 2)))
+        // 위 가닥을 읽는다
+        const T = r ? 12.6 : 7.2, seq = SEQ.slice(...keep[r])
+        ;[...seq].forEach((b, i) => {
+          const f = phase(t, T + 0.55 * i, T + 1.5 + 0.55 * i), col = keep[r][0] + i; if (f <= 0) return
+          k.tile(b, at0(col), mix(y - 23 * size, y5[r] - 2, f), mix(20, s, f))
+        })
+        k.shown(clamp((t - T - 0.4) * 2), () => { const n = clamp((t - T - 0.8) / (0.55 * 5)); k.ribbon([[at0(keep[r][0]) - dx * 0.42, y5[r] + s / 2], [mix(at0(keep[r][0]), at0(keep[r][1] - 1) + dx * 0.42, n), y5[r] + s / 2]], hues[r], false, s * 0.2); k.text(`read ${r + 1}`, narrow ? 10 : 20, y5[r], 14, r ? '#a34a18' : '#3a5aa6', 'left', 700) })
+        k.shown(p(T, T + 0.4) * (1 - p(T + 3.6, T + 4.2)), () => k.arrow(at(keep[r][0]) - dx * 0.4, y - 46 * size - (narrow ? 26 : 29), mix(at(keep[r][0]), at(keep[r][1] - 1) + dx * 0.4, clamp((t - T) / 3.4)), y - 46 * size - (narrow ? 26 : 29), '#e0a200', 2.6))
+      })
+      for (let i = 2; i < 5; i++) k.link(at0(i), y5[0] + s / 2 + 5, y5[1] - s / 2 - 5, true, p(18.4 + 0.4 * (i - 2), 19 + 0.4 * (i - 2)), 3)
+      k.shown(p(20, 20.8), () => { k.mark(at0(2) - dx / 2 + 1, y5[0] - s / 2 - 7, 3 * dx - 2, y5[1] - y5[0] + s + 16, 1, 8); k.text(L('두 분자에서 모두 읽은 3~5번', 'Positions 3 to 5, read from both'), at0(3), y5[1] + s / 2 + 28, 14.5, '#1f6a63', 'center', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 460]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

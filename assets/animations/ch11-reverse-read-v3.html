@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 가닥의 5′ 말단과 역상보 서열</title>
+</head>
+<body>
+<noscript><img src="ch11-reverse-read-v3.png" alt="두 가닥의 5′ 말단과 역상보 서열" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const TOP = 'CCTGA', FILE = 'TCAGG', FIRST = 'AACCT'
+  const cues = [
+    [0, '한 DNA의 두 가닥은 방향이 반대다. 위 가닥은 왼쪽에서, 아래 가닥은 오른쪽에서 읽기 시작한다.', 'The two strands of DNA run in opposite directions. The upper is read from the left, the lower from the right.'],
+    [6.4, '아래 가닥을 5′ 말단부터 읽어 파일에 적으면 TCAGG다.', 'Read from its 5′ end, the lower strand is written in the file as TCAGG.'],
+    [12.6, '마지막 G부터 거꾸로 짝이 되는 염기를 적는다. 이렇게 얻은 역상보 서열이 CCTGA다.', 'Starting from the last G, write the pairing base of each. The reverse complement is CCTGA.'],
+    [20.4, '이 방향으로 놓으면 처음 읽은 AACCT의 끝과 CCT가 겹친다.', 'Placed this way, it overlaps the end of the first read, AACCT, by CCT.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 420] : [8, 8, 706, 414], false, (W, H) => {
+      const dx = narrow ? 34 : 50, X = narrow ? 114 : 262, at = (i) => X + dx * (i + 0.5), s = narrow ? 28 : 34, y1 = narrow ? 66 : 80, y2 = narrow ? 172 : 184, y3 = narrow ? 262 : 268, y4 = y3 + (narrow ? 62 : 60), size = narrow ? 0.72 : 0.96, d = 46 * size, lx = narrow ? 12 : 20
+      const lab = (w, y, color = '#4b6164') => k.text(w, lx, y, narrow ? 13 : 14, color, 'left', 700)
+      lab(L('이중 가닥', 'Duplex'), y1)
+      k.duplex(TOP, X, y1, dx, { size, upper: READ, lower: MATE })
+      const f = p(0.4, 3), g = clamp((t - 3.2) / 2.8), tone = ['#3a5aa6', '#2c7358']
+      ;[[-1, 1, f], [1, -1, g]].forEach(([v, h, q], r) => {
+        const y = y1 + v * (d + 14), a = h > 0 ? at(0) - dx / 2 : at(4) + dx / 2, b = h > 0 ? at(4) + dx / 2 : at(0) - dx / 2
+        k.text('5′', a - h * 14, y, 13, tone[r], 'center', 800); k.text('3′', b + h * 14, y, 13, tone[r], 'center', 700)
+        if (q > 0.02) k.arrow(a, y, mix(a, b, q), y, tone[r], 2.4)
+      })
+      // 아래 가닥을 오른쪽부터 한 염기씩 옮겨 적는다
+      k.shown(p(6.4, 7.2), () => { lab(L('파일의 read', 'Read in file'), y2, '#2c7358'); k.ribbon([[at(0) - dx * 0.42, y2 + s / 2], [at(4) + dx * 0.42, y2 + s / 2]], MATE, false, s * 0.2); k.text('5′', at(0) - dx / 2 - 14, y2, 13, tone[1], 'center', 800); k.text('3′', at(4) + dx / 2 + 14, y2, 13, tone[1], 'center', 700) })
+      ;[...FILE].forEach((b, i) => { const q = p(7 + 0.9 * i, 8.3 + 0.9 * i); if (q > 0) k.tile(b, mix(at(4 - i), at(i), q), mix(y1 + d / 2, y2 - 2, q) + 0, s) })
+      k.shown(p(6.6, 7) * (1 - p(11.6, 12.4)), () => { const i = Math.min(4, Math.floor(clamp((t - 7) / 4.5) * 5)); k.mark(at(4 - i) - dx / 2 + 1, y1 + 2, dx - 2, d + 2, 1, 5) })
+      // 역상보
+      k.shown(p(12.6, 13.4), () => { if (narrow && L('', 'e')) { lab('Reverse', y3 - 8, '#2c7358'); lab('complement', y3 + 8, '#2c7358') } else lab(L('역상보 서열', 'Reverse complement'), y3, '#2c7358'); k.ribbon([[at(0) - dx * 0.42, y3 + s / 2], [at(4) + dx * 0.42, y3 + s / 2]], MATE, false, s * 0.2) })
+      ;[...FILE].forEach((b, i) => { const j = 4 - i, q = p(13.4 + 1.2 * j, 15.2 + 1.2 * j); if (q <= 0) return; const wide = Math.abs(Math.cos(Math.PI * q)); c.save(); c.translate(mix(at(i), at(j), q), mix(y2 - 2, y3 - 2, q)); c.scale(Math.max(0.06, wide), 1); k.tile(q < 0.5 ? b : PAIR[b], 0, 0, s); c.restore() })
+      // 첫 read
+      const on = p(20.4, 21.8)
+      k.shown(on, () => { lab(L('첫 read', 'First read'), narrow ? y4 + 34 : y4, '#3a5aa6'); k.row(FIRST, X - 2 * dx, y4, dx, s, { at: (i) => at(i - 2) - (1 - on) * 60 }) })
+      for (let i = 0; i < 3; i++) k.link(at(i), y3 + s / 2 + 5, y4 - s / 2 - 4, true, p(22.2 + 0.3 * i, 22.8 + 0.3 * i), 3)
+      k.shown(p(23.4, 24.2), () => k.mark(at(0) - dx / 2 + 1, y3 - s / 2 - 7, 3 * dx - 2, y4 - y3 + s + 16, 1, 8))
+      k.shown(p(24, 24.8), () => k.text(L('겹친 서열 CCT', 'Overlap CCT'), at(1), y4 + s / 2 + 26, 14.5, '#1f6a63', 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 430]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

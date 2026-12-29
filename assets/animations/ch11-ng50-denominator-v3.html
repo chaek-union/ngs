@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N50과 NG50의 분모</title>
+</head>
+<body>
+<noscript><img src="ch11-ng50-denominator-v3.png" alt="N50과 NG50의 분모" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SET = [[6, 4, 3, 2], [6, 4], [10, 3, 2]], N50 = [4, 6, 10], NG50 = [4, 4, 10], T = [0.4, 9.4, 17.6]
+  const cues = [
+    [0, '길이가 15 Mb인 유전체를 6, 4, 3, 2 Mb인 contig로 조립했다. 긴 순서로 더해 7.5 Mb를 넘기는 contig는 4 Mb다.', 'A 15 Mb genome is assembled into contigs of 6, 4, 3 and 2 Mb. Added from the longest, the 4 Mb one passes 7.5 Mb.'],
+    [9, '3 Mb와 2 Mb를 빼면 조립의 절반은 5 Mb로 줄어 N50이 6 Mb로 커진다. 유전체의 절반은 그대로여서 NG50은 4 Mb다.', 'Drop the 3 and 2 Mb contigs. Half the assembly is now 5 Mb, so N50 rises to 6. Half the genome is unchanged, so NG50 stays 4.'],
+    [17.2, '6 Mb와 4 Mb를 잘못 이으면 N50과 NG50이 모두 10 Mb로 커진다. 두 값만으로는 이 오류를 알 수 없다.', 'Join the 6 and 4 Mb contigs by mistake, and N50 and NG50 both rise to 10. Neither value reveals the error.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 430] : [8, 8, 706, 404], false, (W, H) => {
+      const x0 = narrow ? 14 : 34, u = (W - 2 * x0) / 15, x = (v) => x0 + v * u, HUES = { 6: READ, 4: MATE, 3: ALT, 2: [150, 112, 176], 10: READ }, y = (r) => (narrow ? 124 : 122) + r * (narrow ? 112 : 104), w = narrow ? 13 : 16, NG = '#1f6a63', NN = '#6d4a8c'
+      k.chrom(x(0), x(15), 34, narrow ? 18 : 22); k.text(L('유전체 15 Mb', '15 Mb genome'), x0, 60, 13.5, '#4b6164', 'left', 700)
+      k.shown(p(2.6, 3.6), () => { k.dash([[x(7.5), 18], [x(7.5), H - 16]], '#1f7a68', 1.8, [5, 4]); k.text(L('유전체의 절반 7.5 Mb', 'Half the genome, 7.5 Mb'), x(7.5) + 6, 60, narrow ? 12 : 13.5, NG, 'left', 700) })
+      SET.forEach((list, r) => {
+        let sum = 0; const total = list.reduce((a, b) => a + b, 0), half = total / 2, yy = y(r)
+        list.forEach((n, i) => {
+          const a = sum; sum += n
+          const f = p(T[r] + 0.35 * i, T[r] + 1.8 + 0.35 * i); if (f <= 0) return
+          const from = r ? y(r - 1) : yy + [18, -22, 26, -16][i], sx = r ? 0 : [3, -4, 2.4, -3][i] * (1 - f) * u, bad = r === 2 && !i, fold = bad ? p(18.6, 20.2) : 1, gap = bad ? (1 - fold) * u * 0.5 : 0
+          k.shown(f, () => {
+            const yy2 = mix(from, yy, f)
+            if (bad) { k.ribbon([[x(0) + w / 2, yy2], [x(6) - gap - w * 0.2, yy2]], READ, false, w); k.ribbon([[x(6) + gap + w * 0.2, yy2], [x(10) - w / 2 - 2, yy2]], MATE, false, w) } else k.ribbon([[x(a) + w / 2 + sx, yy2], [x(a + n) - w / 2 - 2 + sx, yy2]], HUES[n], false, w)
+            const words = bad ? '10 Mb' : `${n} Mb`; k.text(words, bad ? x(3) : (x(a) + x(a + n)) / 2 + sx + (n === 4 ? u * 0.75 : 0), yy2 - w - 5, 14, '#26383a', 'center', 800)
+          })
+        })
+        if (r === 2) k.shown(p(19.8, 20.6), () => { k.disc(x(6), yy, 11); k.fill('#fff'); k.stroke('#c2453a', 2); k.cross(x(6), yy, 5) })
+        // 조립의 절반까지 쓸고 간다
+        const sw = p(T[r] + 3, T[r] + 5), on = p(T[r] + 3, T[r] + 3.5)
+        k.shown(on, () => { const yb = yy + w / 2 + 9; k.line([[x(0), yb], [x(half * sw), yb]], '#6d4a8c', 3); k.line([[x(half * sw), yb - 5], [x(half * sw), yb + 5]], '#6d4a8c', 3); if (sw > 0.96) k.text(L(`조립의 절반 ${half} Mb`, `Half the assembly, ${half} Mb`), x(0), yb + 17, narrow ? 12 : 13.5, NN, 'left', 700) })
+        k.shown(p(T[r] + 5.2, T[r] + 6), () => { const yb = yy + w / 2 + (narrow ? 46 : 26); if (narrow) { k.text(`N50 ${N50[r]} Mb`, x0, yb + 2, 15, NN, 'left', 800); k.text(`NG50 ${NG50[r]} Mb`, x(7.5) + 8, yb + 2, 15, NG, 'left', 800) } else { k.text(`N50 ${N50[r]} Mb`, W - 238, yb, 16, NN, 'left', 800); k.text(`NG50 ${NG50[r]} Mb`, W - 124, yb, 16, NG, 'left', 800) } })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 442] : [722, 420]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

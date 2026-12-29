@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 염색체의 두 가닥과 상동 염색체 한 쌍</title>
+</head>
+<body>
+<noscript><img src="ch11-homolog-duplex-v3.png" alt="한 염색체의 두 가닥과 상동 염색체 한 쌍" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const ONE = 'AACTCAGGC', TWO = 'AACCCAGAC', FILE = 'GCCTGAGTT'
+  const cues = [
+    [0, '상동 염색체 ①과 ②는 저마다 이중 가닥 DNA다. 위아래로 마주 보는 것은 한 염색체의 두 가닥이다.', 'Homologs ① and ② are each double-stranded DNA. The strands facing each other belong to one chromosome.'],
+    [7, '①의 위 가닥은 AACTCAGGC, 오른쪽부터 읽은 아래 가닥은 GCCTGAGTT다.', 'The upper strand of ① reads AACTCAGGC. The lower, read from the right, is GCCTGAGTT.'],
+    [15, 'GCCTGAGTT를 역상보 서열로 바꾸면 위 가닥과 같다. 두 read는 염색체 하나에서 나왔다.', 'The reverse complement of GCCTGAGTT equals the upper strand. Both reads come from one chromosome.'],
+    [22, '①과 ②의 위 가닥을 비교하면 4번이 T와 C, 8번이 G와 A로 다르다.', 'Compare the upper strands of ① and ②. Position 4 is T or C, and position 8 is G or A.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 430] : [8, 8, 706, 436], false, (W, H) => {
+      const dx = narrow ? 31 : 56, X = narrow ? 44 : 138, at = (i) => X + dx * (i + 0.5), size = narrow ? 0.62 : 0.84, d = 46 * size, y = narrow ? [74, 190] : [80, 206], yr = narrow ? [286, 348] : [312, 374], s = narrow ? 26 : 34
+      k.nums([1, 2, 3, 4, 5, 6, 7, 8, 9], at, narrow ? 20 : 18, { size: 12.5, hot: t > 22 ? [3, 7] : [] })
+      ;[ONE, TWO].forEach((q, r) => {
+        const dy = (1 - p(0.2 + r * 0.8, 1.6 + r * 0.8)) * 18
+        k.shown(p(0.2 + r * 0.8, 1.4 + r * 0.8), () => {
+          k.text('①②'[r], narrow ? 20 : 46, y[r] + (narrow ? 0 : -8), narrow ? 21 : 24, r ? '#a34a18' : '#3a5aa6', 'center', 800)
+          if (!narrow) k.chrom(18, 104, y[r] + 24, 12, { hue: tint(r ? ALT : READ, WHITE, 0.2) })
+          k.duplex(q, X, y[r] + dy, dx, { size, upper: r ? ALT : READ, lower: tint(r ? ALT : READ, INK, 0.25) })
+        })
+      })
+      const lab = (w, yy, color) => (narrow ? k.text(w, X, yy + s / 2 + 15, 13, color, 'left', 700) : k.text(w, 18, yy, 14, color, 'left', 700))
+      const tone = rgb(tint(READ, INK, 0.4))
+      // 위 가닥
+      k.shown(p(6.8, 7.4), () => { lab(L('위 가닥 read', 'Upper read'), yr[0], '#3a5aa6'); k.ribbon([[at(0) - dx * 0.42, yr[0] + s / 2], [at(8) + dx * 0.42, yr[0] + s / 2]], READ, false, s * 0.2) })
+      ;[...ONE].forEach((b, i) => { const f = p(7.2 + 0.28 * i, 8.4 + 0.28 * i); if (f > 0) k.tile(b, at(i), mix(y[0] - d / 2, yr[0] - 2, f), mix(s * 0.7, s, f)) })
+      // 아래 가닥. 파일에 적힌 순서로 놓였다가 역상보로 바뀐다
+      k.shown(p(10.8, 11.4), () => { lab(t > 17 ? L('아래 가닥 read의 역상보', 'Lower read, reverse complement') .replace('아래 가닥 read의 역상보', narrow ? '아래 가닥 read의 역상보' : '역상보 서열').replace('Lower read, reverse complement', narrow ? 'Lower read, reverse complement' : 'Rev. comp.') : L('아래 가닥 read', 'Lower read'), yr[1], '#2c5a7a'); k.ribbon([[at(0) - dx * 0.42, yr[1] + s / 2], [at(8) + dx * 0.42, yr[1] + s / 2]], tint(READ, INK, 0.25), false, s * 0.2) })
+      ;[...FILE].forEach((b, i) => {
+        const f = p(11 + 0.28 * i, 12.2 + 0.28 * i); if (f <= 0) return
+        const q = p(15.4 + 0.18 * i, 17 + 0.18 * i), wide = Math.abs(Math.cos(Math.PI * q)), x = mix(mix(at(8 - i), at(i), f), at(8 - i), q), yy = mix(y[0] + d / 2, yr[1] - 2, f) + (i === 4 ? 0 : (i < 4 ? 1 : -1) * Math.sin(Math.PI * q) * s * 0.55)
+        c.save(); c.translate(x, yy); c.scale(Math.max(0.06, wide), 1); k.tile(q < 0.5 ? b : PAIR[b], 0, 0, mix(s * 0.7, s, f)); c.restore()
+      })
+      if (!narrow) for (let i = 0; i < 9; i++) k.link(at(i), yr[0] + s / 2 + 5, yr[1] - s / 2 - 4, true, p(18.8 + 0.15 * i, 19.3 + 0.15 * i), 2.6)
+      // ①과 ②의 차이
+      for (const i of [3, 7]) k.shown(p(22.2 + (i - 3) * 0.3, 23 + (i - 3) * 0.3), () => { for (const r of [0, 1]) k.mark(at(i) - dx / 2 + 2, y[r] - d - 4, dx - 4, d + 4, 1, 6) })
+      void tone
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 442] : [722, 452]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -17,9 +17,9 @@
 
 화살표는 각 가닥의 5′ 말단에서 3′ 말단을 향한다. 어느 가닥을 읽든 read는 5′ 말단부터 기록한다. 따라서 아래 가닥은 오른쪽 T부터 왼쪽 G까지 읽어야 한다. 이 순서로 파일에 적은 서열이 `TCAGG`다. 한 가닥의 서열을 거꾸로 놓고 각 염기를 상보적인 염기로 바꾼 서열을 역상보 서열(reverse complement)이라고 한다. `TCAGG`의 역상보 서열은 `CCTGA`다. 이 방향으로 놓으면 처음 읽은 `AACCT`의 끝과 CCT가 겹친다.
 
-<iframe src="../assets/animations/ch11-reverse-read-v2.html" title="두 가닥의 5′ 말단과 역상보 서열" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-reverse-read-v3.html" title="두 가닥의 5′ 말단과 역상보 서열" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![두 가닥의 5′ 말단과 역상보 서열](../assets/animations/ch11-reverse-read-v2.png)
+![두 가닥의 5′ 말단과 역상보 서열](../assets/animations/ch11-reverse-read-v3.png)
 
 </iframe>
 
@@ -33,9 +33,9 @@
 
 종이에 `AACCTGA`를 한 줄 적고 T와 G 사이를 자르면 왼쪽에는 `AACCT`, 오른쪽에는 `GA`가 남는다. 두 조각을 다시 맞댈 수는 있지만 겹치는 염기는 하나도 없다. 그런데 어떻게 한 조각에서 `AACCT`를 읽고 다른 조각에서 CCT로 시작하는 `CCTGA`도 읽을 수 있었을까? 시료에는 같은 사람의 세포가 여럿 들어 있다. 두 세포에서 DNA 분자를 1개씩 얻어 같은 염색체 구간을 비교했을 때 양쪽 모두 `AACCTGA`라고 해 보자. 첫째 분자는 T와 G 사이에서 끊겼고 둘째 분자는 2번째 A와 첫 C 사이에서 끊겼다. 여기서는 염기 7개만 확대해 표시하고 이 구간의 양 끝을 자르는 과정은 생략했다.
 
-<iframe src="../assets/animations/ch11-fragment-origin-v2.html" title="서로 다른 DNA 조각에서 겹쳐 읽힌 염기" loading="lazy" style="display:block;width:100%;height:480px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-fragment-origin-v3.html" title="서로 다른 DNA 조각에서 겹쳐 읽힌 염기" loading="lazy" style="display:block;width:100%;height:535px;margin:1.5em 0 1em;border:0">
 
-![서로 다른 DNA 조각에서 겹쳐 읽힌 염기](../assets/animations/ch11-fragment-origin-v2.png)
+![서로 다른 DNA 조각에서 겹쳐 읽힌 염기](../assets/animations/ch11-fragment-origin-v3.png)
 
 </iframe>
 
@@ -59,9 +59,9 @@ depth     1122211
 
 장비가 읽은 염기는 모두 10개다. 그중 3개 위치를 2번씩 읽었으므로 두 read가 덮은 구간의 길이는 5 + 5 − 3 = 7 bp다. 한 위치를 덮는 read 수를 그 위치의 시퀀싱 깊이(depth)라고 한다. 4번 염기는 2번 읽었고 6번 염기는 1번 읽었다. 맨 아래 줄에 적은 각 위치의 깊이를 더하면 장비가 읽은 염기 수 10이 나온다. 이 구간의 평균 깊이는 10을 7로 나눈 약 1.43배다.
 
-<iframe src="../assets/animations/ch11-column-depth-v2.html" title="두 read가 겹치는 구간의 깊이" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-column-depth-v3.html" title="두 read가 겹치는 구간의 깊이" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![두 read가 겹치는 구간의 깊이](../assets/animations/ch11-column-depth-v2.png)
+![두 read가 겹치는 구간의 깊이](../assets/animations/ch11-column-depth-v3.png)
 
 </iframe>
 
@@ -92,9 +92,9 @@ CCT가 2곳에 있고 양옆의 서열은 두 곳을 구별할 수 있을 만큼
 
 각 read를 점 1개로 표시하고 한 read의 끝과 다른 read의 시작이 겹치면 앞의 점에서 뒤의 점으로 화살표를 그린다. 이런 그래프를 중첩 그래프(overlap graph)라고 한다. 3개 이상의 염기가 겹칠 때만 점을 이으면 `AACCT`에서 나가는 화살표가 2개다. `GCCT`에서도 같은 두 점으로 화살표가 나간다.
 
-<iframe src="../assets/animations/ch11-overlap-v2.html" title="CCT 다음에 올 염기를 결정하는 단서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-overlap-v3.html" title="CCT 다음에 올 염기를 결정하는 단서" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![CCT 다음에 올 염기를 결정하는 단서](../assets/animations/ch11-overlap-v2.png)
+![CCT 다음에 올 염기를 결정하는 단서](../assets/animations/ch11-overlap-v3.png)
 
 </iframe>
 
@@ -108,9 +108,9 @@ CCT가 2곳에 있고 양옆의 서열은 두 곳을 구별할 수 있을 만큼
 
 한 번에 6,000 bp를 읽으면 1번보다 최대 1,000 bp 앞에서 시작해도 5,000번까지 읽을 수 있다. 양쪽 시작점을 포함해 한 염기씩 세면 가능한 위치는 1,001개다. 이 예에서 두 곳을 구별하려면 최소 5,000 bp를 읽어야 한다. 이 최소 길이를 S, read 길이를 L로 나타낼 수 있다. L이 S 이상이면 가능한 시작 위치는 L − S + 1개다. L이 S보다 짧으면 한 곳도 없다.
 
-<iframe src="../assets/animations/ch11-spanning-starts-v3.html" title="반복 서열을 가로지르는 read의 시작점" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-spanning-starts-v4.html" title="반복 서열을 가로지르는 read의 시작점" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
 
-![반복 서열을 가로지르는 read의 시작점](../assets/animations/ch11-spanning-starts-v3.png)
+![반복 서열을 가로지르는 read의 시작점](../assets/animations/ch11-spanning-starts-v4.png)
 
 </iframe>
 
@@ -150,9 +150,9 @@ AA -> AC -> CC -> CT -> TG -> GA
 
 맨 위의 AA에서 AC로 갈 때는 AA의 마지막 A와 AC의 첫 A가 겹치므로 C만 덧붙인다. 그다음부터도 화살표를 하나 지날 때마다 도착점의 마지막 염기만 덧붙인다. 오른쪽 위 GA까지 가면서 C, C, T, G, A를 차례로 더하면 처음의 `AACCTGA`가 된다. 그런데 CC를 지나 CT에 이른 경로는 둘이다. AC에서 왔든 GC에서 왔든 CT에서 TG로 갈 수 있다. 그래프만으로는 TG까지 읽은 분자가 어느 쪽에서 왔는지 알 수 없다.
 
-<iframe src="../assets/animations/ch11-shared-path-v2.html" title="한 분자에서 확인한 그래프 경로" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-shared-path-v3.html" title="한 분자에서 확인한 그래프 경로" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
 
-![한 분자에서 확인한 그래프 경로](../assets/animations/ch11-shared-path-v2.png)
+![한 분자에서 확인한 그래프 경로](../assets/animations/ch11-shared-path-v3.png)
 
 </iframe>
 
@@ -174,9 +174,9 @@ AA -> AC -> CC -> CT -> TG -> GA
 
 어느 후보에서나 CCT는 2번 나오고 나머지 서열은 1번씩 나온다. 4-mer를 뽑으면 `AACCTGA`에서 AACC, ACCT, CCTG, CTGA가 나온다. 이 중 ACCT에는 CCT 앞의 A가 들어 있고 CCTG에는 그 뒤의 G가 들어 있다. 염기를 4개씩 읽으면 CCT 앞뒤의 염기를 한꺼번에 담을 수 없다. 후보 2에서는 첫 구간에 ACCT가 있고 둘째 구간에 CCTG가 있다. 두 구간의 4-mer를 한데 모으면 두 후보에서 각 서열이 나온 횟수가 여전히 같다.
 
-<iframe src="../assets/animations/ch11-kmer-span-v2.html" title="두 후보를 구별하는 k-mer" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-kmer-span-v3.html" title="두 후보를 구별하는 k-mer" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![두 후보를 구별하는 k-mer](../assets/animations/ch11-kmer-span-v2.png)
+![두 후보를 구별하는 k-mer](../assets/animations/ch11-kmer-span-v3.png)
 
 </iframe>
 
@@ -208,9 +208,9 @@ AACCTGA
 
 FASTA 파일에 `>`로 시작하는 이름을 하나 더 적으면 둘째 후보도 저장할 수 있다. 하지만 `path1`의 7개 염기만으로는 원래 다른 조립 후보가 있었는지, 다른 경로를 뒷받침하는 read를 몇 번 관찰했는지 알 수 없다. GFA의 P 행에는 첫 L 행의 연결을 택했다고 적혀 있다. 이 기록만으로는 경로 전체를 한 분자에서 읽었다고 단정할 수 없다. 실제로 `ACCTG`를 읽었다면 CCT 앞의 A와 뒤의 G를 한 분자에서 함께 확인한 셈이다.
 
-<iframe src="../assets/animations/ch11-gfa-path-v2.html" title="GFA에서 선택한 경로와 FASTA" loading="lazy" style="display:block;width:100%;height:481px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-gfa-path-v3.html" title="GFA에서 선택한 경로와 FASTA" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![GFA에서 선택한 경로와 FASTA](../assets/animations/ch11-gfa-path-v2.png)
+![GFA에서 선택한 경로와 FASTA](../assets/animations/ch11-gfa-path-v3.png)
 
 </iframe>
 
@@ -224,9 +224,9 @@ GFA의 첫째 L 행을 따르면 `CCT` 뒤에 `GA`가, 둘째 L 행을 따르면
 
 첫째 염색체의 위 가닥에서 4번 염기가 T라면 마주 보는 아래 가닥의 염기는 A다. 한 분자의 두 가닥에서는 서로 마주 보는 염기끼리 짝을 이룬다. 둘째 염색체의 위 가닥에서 4번 염기는 무엇일까? 두 염색체의 위 가닥끼리는 서로 짝을 이루지 않는다. 첫째 염색체에서 T를 읽었다고 해서 둘째 염색체의 염기까지 알 수는 없다.
 
-<iframe src="../assets/animations/ch11-homolog-duplex-v2.html" title="한 DNA 분자의 두 가닥과 두 상동 염색체의 차이" loading="lazy" style="display:block;width:100%;height:541px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-homolog-duplex-v3.html" title="한 DNA 분자의 두 가닥과 두 상동 염색체의 차이" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
 
-![한 DNA 분자의 두 가닥과 두 상동 염색체의 차이](../assets/animations/ch11-homolog-duplex-v2.png)
+![한 DNA 분자의 두 가닥과 두 상동 염색체의 차이](../assets/animations/ch11-homolog-duplex-v3.png)
 
 </iframe>
 
@@ -253,9 +253,9 @@ position  123456789
 
 4번 열에는 T가 4번, C가 3번 나온다. 8번 열에는 G가 4번, A가 3번 나온다. 각 열에서 더 많이 읽은 염기를 택하면 `AACTCAGGC`가 된다. 이렇게 여러 read를 대조해 얻은 대표 서열을 컨센서스 서열(consensus sequence)이라고 한다. 같은 배열을 가로로 읽으면 분자마다 어떤 염기가 함께 있는지도 알 수 있다. 4번이 T인 분자 4개에서는 8번이 모두 G다. 4번이 C인 나머지 분자 3개에서는 8번이 모두 A다. 두 상동 염색체의 read를 한데 모아 각 열에서 가장 흔한 염기만 적으면 C와 A가 함께 있던 염색체의 서열을 놓친다.
 
-<iframe src="../assets/animations/ch11-base-pairs-by-read-v2.html" title="한 분자에서 함께 읽은 4번과 8번 염기" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-base-pairs-by-read-v3.html" title="한 분자에서 함께 읽은 4번과 8번 염기" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
 
-![한 분자에서 함께 읽은 4번과 8번 염기](../assets/animations/ch11-base-pairs-by-read-v2.png)
+![한 분자에서 함께 읽은 4번과 8번 염기](../assets/animations/ch11-base-pairs-by-read-v3.png)
 
 </iframe>
 
@@ -273,9 +273,9 @@ position  123456789
 
 두 상동 염색체의 서열은 몇 군데에서만 다르고 그 양옆으로는 길게 일치할 수 있다. 4번과 8번을 모두 포함하는 read는 T와 G를 읽은 것과 C와 A를 읽은 것으로 나뉜다. 두 염색체에 공통인 구간에서만 겹치는 read는 양쪽 모두와 이어진다. 이때 조립 그래프의 한 점에서 갈라진 경로들이 다른 한 점에서 다시 만난다. 두 점 사이에 바깥으로 이어지는 갈래가 없을 때 이런 구조를 버블(bubble)이라고 한다. 이 예에서는 두 갈래가 각각 한 사람의 두 상동 염색체에서 실제로 읽은 서열에 해당할 수 있다.
 
-<iframe src="../assets/animations/ch11-bubble-correction-v2.html" title="5번 염기를 보정해도 두 서열이 다른 이유" loading="lazy" style="display:block;width:100%;height:512px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-bubble-correction-v3.html" title="5번 염기를 보정해도 두 서열이 다른 이유" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![5번 염기를 보정해도 두 서열이 다른 이유](../assets/animations/ch11-bubble-correction-v2.png)
+![5번 염기를 보정해도 두 서열이 다른 이유](../assets/animations/ch11-bubble-correction-v3.png)
 
 </iframe>
 
@@ -289,9 +289,9 @@ position  123456789
 
 4번에서 T를 읽은 분자는 8번에 G가 있었을까, A가 있었을까? 앞에서 비교한 분자 7개 중 분자 4를 빼면 4번 열에는 T와 C가 3번씩, 8번 열에는 G와 A가 3번씩 나온다. 4번의 T와 8번의 G를 짝지으면 C와 A가 한 쌍이 된다. T와 A를 짝지으면 C와 G가 한 쌍이 된다. 어느 쪽으로 짝지어도 각 염기를 3번씩 쓴다. 두 위치 사이의 염기 3개는 분자 6개에서 모두 `CAG`다. 가운데 염기 3개까지 한꺼번에 읽으면 두 조합은 서로 다른 5개 염기서열로 갈린다.
 
-<iframe src="../assets/animations/ch11-phase-evidence-v2.html" title="4번과 8번 염기를 따로 셀 때와 함께 볼 때" loading="lazy" style="display:block;width:100%;height:529px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-phase-evidence-v3.html" title="4번과 8번 염기를 따로 셀 때와 함께 볼 때" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![4번과 8번 염기를 따로 셀 때와 함께 볼 때](../assets/animations/ch11-phase-evidence-v2.png)
+![4번과 8번 염기를 따로 셀 때와 함께 볼 때](../assets/animations/ch11-phase-evidence-v3.png)
 
 </iframe>
 
@@ -307,9 +307,9 @@ position  123456789
 
 두 부모의 DNA를 읽은 자료가 있으면 아이가 각 버블의 서열을 누구에게서 물려받았는지 알아낼 수 있다. 가령 아이가 물려받은 k-mer 중 두 부모를 비교했을 때 아버지에게만 있는 2개를 골랐다고 해 보자. 하나에 첫 버블의 T와 G가 들어 있고 다른 하나에 둘째 버블의 G가 들어 있다면 아이가 아버지에게서 물려받은 두 구간을 이을 수 있다. 부모 중 1명에게만 있는 k-mer라도 아이가 물려받지 않았다면 아이의 read에서 표지로 쓸 수 없다.
 
-<iframe src="../assets/animations/ch11-bubble-phase-v2.html" title="아버지에게서 물려받은 두 표지로 버블 잇기" loading="lazy" style="display:block;width:100%;height:492px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-bubble-phase-v3.html" title="아버지에게서 물려받은 두 표지로 버블 잇기" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![아버지에게서 물려받은 두 표지로 버블 잇기](../assets/animations/ch11-bubble-phase-v2.png)
+![아버지에게서 물려받은 두 표지로 버블 잇기](../assets/animations/ch11-bubble-phase-v3.png)
 
 </iframe>
 
@@ -337,9 +337,9 @@ position  123456789
 
 처음의 contig 4개 중 서로 다른 염색체에서 온 6 Mb와 4 Mb짜리를 잘못 이으면 어떻게 될까? 총길이는 여전히 15 Mb인데 10 Mb짜리 1개만으로 절반을 넘는다. N50과 NG50은 모두 10 Mb로 커진다. 기준 길이를 고정해도 두 서열이 실제로 이웃하는지는 알 수 없다. 잘못 이은 곳을 찾아 다시 두 구간으로 나누어 세면 두 값 모두 4 Mb로 돌아간다. 그러려면 먼저 10 Mb 중 어디에서 연결이 잘못됐는지 알아내야 한다.
 
-<iframe src="../assets/animations/ch11-ng50-denominator-v2.html" title="서열 누락과 잘못된 연결이 N50과 NG50에 미치는 영향" loading="lazy" style="display:block;width:100%;height:519px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-ng50-denominator-v3.html" title="서열 누락과 잘못된 연결이 N50과 NG50에 미치는 영향" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![서열 누락과 잘못된 연결이 N50과 NG50에 미치는 영향](../assets/animations/ch11-ng50-denominator-v2.png)
+![서열 누락과 잘못된 연결이 N50과 NG50에 미치는 영향](../assets/animations/ch11-ng50-denominator-v3.png)
 
 </iframe>
 
@@ -353,9 +353,9 @@ position  123456789
 
 DNA 조각의 왼쪽 끝에서 첫 contig가 끝나는 곳까지가 600 bp이고 둘째 contig의 시작부터 조각의 오른쪽 끝까지가 400 bp라고 하자. 이 조각에서 두 contig와 겹치는 부분이 모두 1,000 bp이므로 둘 사이의 간격은 약 2,000 bp로 추정할 수 있다. 여기서 600 bp와 400 bp는 DNA 조각의 양 끝이 정렬된 위치에서 각 contig의 안쪽 끝까지 잰 거리다. 양 끝에서 150 bp씩만 읽어도 두 서열이 각각 1곳에만 정렬되면 이 거리를 구할 수 있다. 여러 contig의 순서와 방향을 정하고 그 사이에 간격을 두어 이은 서열을 scaffold라고 한다. 간격이 얼마나 긴지는 추정했지만 그 안의 염기는 아직 모른다. 이 구간에 N을 2,000개 넣으면 scaffold 길이는 10.002 Mb가 된다. 나머지 3 Mb와 2 Mb짜리 contig도 각각 scaffold 1개로 세면 총길이는 15.002 Mb다.
 
-<iframe src="../assets/animations/ch11-scaffold-length-v2.html" title="Contig와 scaffold의 N50" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-scaffold-length-v3.html" title="Contig와 scaffold의 N50" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![Contig와 scaffold의 N50](../assets/animations/ch11-scaffold-length-v2.png)
+![Contig와 scaffold의 N50](../assets/animations/ch11-scaffold-length-v3.png)
 
 </iframe>
 
@@ -375,9 +375,9 @@ s1	6002001	10002000	3	W	ctgB	1	4000000	-
 
 첫 줄의 `ctgA`와 셋째 줄의 `ctgB`는 각각 contig 1개다. 마지막 열은 각 contig의 방향을 나타낸다. `ctgA`의 `+`는 원래 방향대로 놓았다는 뜻이고 `ctgB`의 `-`는 역상보 서열로 바꿔 놓았다는 뜻이다. 그래야 한 조각의 양 끝에서 읽은 서열이 서로 마주 본다. 따라서 scaffold의 6,002,001번째 염기는 `ctgB`의 마지막인 4,000,000번째 염기와 상보적이다. 원래 파일의 맨 끝이 G라면 scaffold에는 C를 적는다.
 
-<iframe src="../assets/animations/ch11-agp-orientation-v2.html" title="역방향으로 이은 ctgB의 첫 염기" loading="lazy" style="display:block;width:100%;height:479px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-agp-orientation-v3.html" title="역방향으로 이은 ctgB의 첫 염기" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![역방향으로 이은 ctgB의 첫 염기](../assets/animations/ch11-agp-orientation-v2.png)
+![역방향으로 이은 ctgB의 첫 염기](../assets/animations/ch11-agp-orientation-v3.png)
 
 </iframe>
 
@@ -393,9 +393,9 @@ Scaffold에서 6,000,001번부터 6,002,000번까지는 N이 2,000개 연속으�
 
 동원체에는 길이가 약 2 kb인 단위가 수없이 이어져 있었다. 이 반복 구간을 DXZ1이라고 한다. 단위가 모두 똑같다면 50개를 이어서 읽더라도 전체 중 어디에 있는 50개인지 알 수 없다. 실제로는 일부 단위에서 염기 1개가 달랐고 길이나 내부 구조가 다른 단위도 간간이 나타났다. 두 구간에 모두 짧아진 단위와 내부 순서가 달라진 단위가 있다면 어느 구간에서 읽었는지 어떻게 구별할까? 예를 들어 그 사이에 보통 길이의 단위가 한 곳에는 7개, 다른 곳에는 12개 있다고 해 보자. 두 변화를 모두 읽은 분자에서 그 사이에 끼어 있는 단위를 세면 두 곳을 구별할 수 있다. 같은 곳을 읽은 분자끼리는 읽기 시작한 위치가 달라도 두 변화 사이의 거리가 같다. 실제 조립에서는 구조가 다른 단위의 종류와 그 사이에 놓인 단위의 수를 대조해 처음에 contig 6개를 얻었다. 그중 2개는 각각 짧은 팔과 긴 팔 쪽으로 이어졌다.
 
-<iframe src="../assets/animations/ch11-dxz1-spacing-v2.html" title="DXZ1 반복 안의 두 표지" loading="lazy" style="display:block;width:100%;height:471px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-dxz1-spacing-v3.html" title="DXZ1 반복 안의 두 표지" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![DXZ1 반복 안의 두 표지](../assets/animations/ch11-dxz1-spacing-v2.png)
+![DXZ1 반복 안의 두 표지](../assets/animations/ch11-dxz1-spacing-v3.png)
 
 </iframe>
 
@@ -439,9 +439,9 @@ X가 1개일 때도 그 방향이 달라질 수 있다. 양옆의 서열은 그�
 
 **표7-1**에서는 CCT 양옆의 서열을 잘못 짝지어도 조립 서열에 CCT가 2번 나온다. 두 곳의 반복 서열을 조립할 때 1번만 넣었다면 반복 구간 안에서 시작해 그 안에서 끝나는 read는 어디에 정렬될까? 유전체 1벌을 평균 30배 깊이로 고르게 읽었다고 하자. 길이가 10 kb인 똑같은 서열이 2곳에 있다. 1번째 구간의 가운데 염기를 덮는 read가 30개이고 2번째 구간에서 같은 위치를 덮는 read도 30개다. 각 read의 양 끝이 모두 반복 구간 안에 있다고 가정한다. 조립 서열에 이 구간이 1번만 나오면 60개가 같은 좌표에 정렬된다. 그 옆의 고유한 구간에서는 여전히 깊이가 30배다.
 
-<iframe src="../assets/animations/ch11-repeat-depth-v2.html" title="두 반복 구간을 합쳤을 때의 깊이" loading="lazy" style="display:block;width:100%;height:494px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-repeat-depth-v3.html" title="두 반복 구간을 합쳤을 때의 깊이" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
 
-![두 반복 구간을 합쳤을 때의 깊이](../assets/animations/ch11-repeat-depth-v2.png)
+![두 반복 구간을 합쳤을 때의 깊이](../assets/animations/ch11-repeat-depth-v3.png)
 
 </iframe>
 
@@ -457,9 +457,9 @@ X가 1개일 때도 그 방향이 달라질 수 있다. 양옆의 서열은 그�
 
 한쪽 상동 염색체에만 X가 2개 이어져 있으면 다른 쪽의 1개까지 합쳐 X는 모두 3개다. 이때 X에서 기대하는 깊이는 15 × 3 = 45배다. 양옆의 깊이인 30배로 나누면 1.5가 된다. 한쪽에서만 X가 빠지면 기대 깊이는 15배다. X 2개 가운데 1개의 방향만 뒤집히면 깊이가 달라질까?
 
-<iframe src="../assets/animations/ch11-diploid-depth-v2.html" title="상동 염색체에서 X의 개수와 깊이" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-diploid-depth-v3.html" title="상동 염색체에서 X의 개수와 깊이" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![상동 염색체에서 X의 개수와 깊이](../assets/animations/ch11-diploid-depth-v2.png)
+![상동 염색체에서 X의 개수와 깊이](../assets/animations/ch11-diploid-depth-v3.png)
 
 </iframe>
 
@@ -493,9 +493,9 @@ assembly   AAC ACA CAT ATG TGA
 
 2번에서 시작한 ACC는 마지막 염기가 바뀌었다. 3번에서 시작한 CCT는 가운데가, 4번에서 시작한 CTG는 첫 염기가 바뀌었다. 시작점이 다른 k-mer 3개에 모두 4번째 염기가 들어 있어 오류 1개가 3번 드러난다.
 
-<iframe src="../assets/animations/ch11-kmer-error-v2.html" title="염기 1개 오류가 바꾸는 k-mer 3개" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-kmer-error-v3.html" title="염기 1개 오류가 바꾸는 k-mer 3개" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![염기 1개 오류가 바꾸는 k-mer 3개](../assets/animations/ch11-kmer-error-v2.png)
+![염기 1개 오류가 바꾸는 k-mer 3개](../assets/animations/ch11-kmer-error-v3.png)
 
 </iframe>
 
@@ -513,9 +513,9 @@ Merqury는 같은 표본에서 얻은 정확도 높은 read를 k-mer로 나누�
 
 이 오류 확률을 E라고 할 때 Phred 척도의 품질값(quality value, QV)은 −10 log₁₀(E)다. 0.0001은 10의 마이너스 4제곱이므로 QV는 40이다. 오류율이 10분의 1로 줄어들 때마다 QV는 10씩 높아진다. 시퀀싱 장비가 염기 1개를 읽을 때 매기는 품질값과 척도는 같다. 다만 여기서 구한 QV는 조립한 서열 전체의 평균 오류율을 나타낸다. 오류가 한곳에 몰려 있어도 같은 평균값이 나올 수 있다.
 
-<iframe src="../assets/animations/ch11-merqury-qv-v2.html" title="21-mer 일치율로 구한 QV" loading="lazy" style="display:block;width:100%;height:504px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-merqury-qv-v3.html" title="21-mer 일치율로 구한 QV" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![21-mer 일치율로 구한 QV](../assets/animations/ch11-merqury-qv-v2.png)
+![21-mer 일치율로 구한 QV](../assets/animations/ch11-merqury-qv-v3.png)
 
 </iframe>
 
@@ -558,9 +558,9 @@ Merqury는 같은 표본에서 얻은 정확도 높은 read를 k-mer로 나누�
 
 어머니 쪽 회수율의 분모는 자녀가 어머니에게서 물려받은 표지의 총수다. 이 표지 100개 중 약 91개를 어머니 쪽 조립에서 찾았다. 정밀도의 분모는 어머니 쪽 조립에서 찾은 양쪽 부모의 표지를 모두 합한 수다. 이 가운데 100개를 보면 약 99개는 어머니 쪽이고 약 1개는 아버지 쪽이다. 이때 정밀도의 분자는 어머니 쪽 표지 수인 약 99개다. 원자료에 없고 조립에만 있는 k-mer는 부모별 표지가 될 수 없어 이 분모에서 빠졌다([Rhie et al. 2020](https://doi.org/10.1186/s13059-020-02134-9), 그림 6). 따라서 정밀도 99.1%만으로는 염기 오류율을 알 수 없다.
 
-<iframe src="../assets/animations/ch11-parental-markers-v2.html" title="어머니 쪽 표지의 회수율과 정밀도" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch11-parental-markers-v3.html" title="어머니 쪽 표지의 회수율과 정밀도" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![어머니 쪽 표지의 회수율과 정밀도](../assets/animations/ch11-parental-markers-v2.png)
+![어머니 쪽 표지의 회수율과 정밀도](../assets/animations/ch11-parental-markers-v3.png)
 
 </iframe>
 

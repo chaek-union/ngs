@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 분자를 보정한 뒤에도 남는 버블</title>
+</head>
+<body>
+<noscript><img src="ch11-bubble-correction-v3.png" alt="한 분자를 보정한 뒤에도 남는 버블" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQ = ['AACTCAGGC', 'AACTCAGGC', 'AACTCAGGC', 'AACTAAGGC', 'AACCCAGAC', 'AACCCAGAC', 'AACCCAGAC']
+  const cues = [
+    [0, '분자 4의 5번에서만 A를 읽었다. 판독 오류인지 보려고 4번과 8번 염기가 같은 분자를 찾는다.', 'Only molecule 4 reads A at position 5. To check for an error, find molecules with the same bases at 4 and 8.'],
+    [7, '분자 1, 2, 3이 T와 G로 같다. 세 분자의 5번은 모두 C이므로 분자 4의 A를 C로 고친다.', 'Molecules 1, 2 and 3 match with T and G. All three read C at 5, so the A in molecule 4 becomes C.'],
+    [15, '이제 분자 1~4가 한 서열로, 5~7이 다른 서열로 모인다. 앞의 AAC와 마지막 C는 양쪽이 같다.', 'Now molecules 1 to 4 share one sequence and 5 to 7 another. Both begin with AAC and end with C.'],
+    [21.6, '두 길은 4번에서 갈라졌다가 9번 C에서 다시 만난다. 오류를 고친 뒤에도 버블은 남는다.', 'The two paths split at 4 and meet again at C at 9. The bubble stays after the error is fixed.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const fix = p(11.4, 13)
+    k.panel(narrow ? [6, 6, 338, 266] : [8, 8, 366, 344], false, (W, H) => {
+      const dx = narrow ? 31 : 34, X = narrow ? 44 : 46, at = (i) => X + dx * (i + 0.5), s = narrow ? 24 : 26, y0 = narrow ? 42 : 48, dy = narrow ? 31 : 40, y = (r) => y0 + dy * r + (r > 3 ? 6 : 0), pick = p(7.2, 8.4)
+      k.nums([1, 2, 3, 4, 5, 6, 7, 8, 9], at, 17, { size: 12, hot: [3, 4, 7] })
+      SEQ.forEach((q, r) => k.shown(p(0.1 + 0.25 * r, 1.2 + 0.25 * r) * (r > 3 ? 1 - 0.6 * pick * (1 - p(15, 16)) : 1), () => {
+        k.text(String(r + 1), 22, y(r), 15, r === 3 ? '#a32d30' : '#4b6164', 'center', 800); k.row(r === 3 && fix > 0.5 ? SEQ[0] : q, X, y(r), dx, s, { hue: r > 3 ? ALT : READ })
+      }))
+      k.shown(p(2.4, 3.2) * (1 - fix), () => { const q = 1 + 0.06 * Math.sin(t * 4); k.round(at(4) - (dx / 2 - 1) * q, y(3) - s / 2 - 4, (dx - 2) * q, s + 9, 6); k.stroke('#c2453a', 2.6) })
+      for (const [i, T] of [[3, 7.6], [7, 8.4]]) k.shown(p(T, T + 0.7) * (1 - p(14.4, 15)), () => k.mark(at(i) - dx / 2 + 1, y(0) - s / 2 - 5, dx - 2, y(3) - y(0) + s + 12, 1, 7))
+      // 세 분자의 C가 내려온다
+      for (let r = 0; r < 3; r++) { const f = p(10 + 0.25 * r, 11.6 + 0.25 * r); if (f > 0 && f < 1) k.tile('C', at(4), mix(y(r), y(3) - 2, f), s) }
+      k.shown(fix, () => k.frame(at(4) - dx / 2 + 1, y(3) - s / 2 - 5, dx - 2, s + 11, '#1f7a68', 1, 6, 2.6))
+    })
+    k.panel(narrow ? [6, 280, 338, 176] : [382, 8, 332, 344], false, (W, H) => {
+      const dx = narrow ? 33 : 32, X = (W - 9.7 * dx) / 2, at = (i) => X + dx * (i + 0.5 + clamp(i - 7) * 0.7), s = narrow ? 25 : 26, m = H / 2 + (narrow ? 0 : 4), h = narrow ? 42 : 62, u = p(0.8, 4), v = p(2, 5.2), late = p(15.4, 16.4), w = 6
+      const path = (sg, a, b) => { const pts = []; for (let x = a; x <= b + 0.01; x += 0.1) { const q = clamp((x - 2.45) / 1), z = clamp((x - 7.3) / 0.75), e = (n) => n * n * (3 - 2 * n); pts.push([at(x), m + s / 2 + sg * h * (e(q) - e(z))]) } return pts }
+      if (u > 0) k.ribbon(path(-1, -0.4, mix(0, 8.4, u)), READ, false, w); if (v > 0) k.ribbon(path(1, 2.4, mix(2.5, 8.05, v)), ALT, false, w)
+      ;[...SEQ[0]].forEach((b, i) => { const mid = i > 2 && i < 8, f = clamp(u * 9 - i); if (f > 0) k.shown(f, () => k.tile(b, at(i), m - 2 - (mid ? h : 0), s)) })
+      ;[...SEQ[4]].forEach((b, i) => { if (i < 3 || i > 7) return; const f = clamp(v * 7 - (i - 2.5)); if (f > 0) k.shown(f, () => k.tile(b, at(i), m - 2 + h, s)) })
+      // 고치기 전에는 분자 4의 A가 갈래를 하나 더 만든다
+      const side = p(3.4, 4.6) * (1 - fix), ha = narrow ? 27 : 36
+      k.shown(side, () => { const y = m + s / 2 - h; k.ribbon([[at(3.4), y], [at(3.62), y - ha], [at(4.38), y - ha], [at(4.6), y]], [194, 69, 58], false, 4.5); k.tile('A', at(4), m - 2 - h - ha, s); k.text(L('분자 4', 'Molecule 4'), at(4) - s / 2 - 8, m - 2 - h - ha, 13, '#a32d30', 'right', 700) })
+      k.shown(Math.max(late, 0), () => { k.text(L('분자 1~4', 'Molecules 1 to 4'), at(5.5), m - h - s / 2 - 14, 13.5, '#3a5aa6', 'center', 700); k.text(L('분자 5~7', 'Molecules 5 to 7'), at(5), m + h + s / 2 + 22, 13.5, '#a34a18', 'center', 700) })
+      k.shown(p(22, 22.8), () => { for (const i of [3, 7]) for (const g of [-1, 1]) k.mark(at(i) - dx / 2 + 1, m - 2 + g * h - s / 2 - 5, dx - 2, s + 10, 1, 6); k.text(L('버블', 'Bubble'), at(5), m + 4, 17, '#26383a', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 462] : [722, 360]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
