@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직접 RNA 시퀀싱의 판독 방향</title>
+</head>
+<body>
+<noscript><img src="ch18-direct-rna-v2.png" alt="직접 RNA 시퀀싱의 판독 방향" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '길이가 2,000개 염기인 RNA를 가정하자. 꼬리 길이와 판독 오류는 무시한다.', 'Assume an RNA of 2,000 bases, ignoring its tail and any reading errors.'],
+    [5, 'RNA가 3′ 쪽부터 통로에 들어가면서 전류가 변한다.', 'The RNA enters the pore from its 3′ side, and the current changes.'],
+    [14, '3′ 끝부터 1,200개 염기를 읽고 판독이 중단되었다.', 'Reading stopped after 1,200 bases from the 3′ end.'],
+    [19, '5′ 쪽의 800개 염기는 관측하지 못했다. 첫 엑손이 이 구간에 있으면 구별하기 어렵다.', 'The 800 bases on the 5′ side were not seen. A first exon in that stretch is hard to tell apart.'],
+  ]
+  const r0 = seeded(18), LV = Array.from({ length: 60 }, (_, i) => [(i + 1) / 60, 0.15 + 0.75 * r0()])
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 426] : [8, 8, 706, 392], false, (W, H) => {
+      const q = 0.6 * p(4.6, 14), out = p(14.8, 17), sz = narrow ? 0.62 : 0.72, px = narrow ? 92 : 190, py = narrow ? 170 : 184, E = [['d', 0.4], ['b', 0.35], ['a', 0.25]], len = narrow ? 430 : 640
+      k.reader(px, py, sz, { parts: out >= 1 ? [] : E.map(([h, f]) => [k.EX[h], f * len]), q: q - 0.24 * out * 0 + 0, w: 6.5, reach: 700, left: 0, right: W, beat: q > 0 && q < 0.6 ? Math.sin(t * 9) : 0, wave: 5, motor: out < 1, under: out >= 1 ? () => k.ions(px, py, sz, { n: 10, r: 8, rate: 0.16 }) : undefined })
+      k.shown(1 - p(4.6, 5.6), () => { k.text('5′', W - 16, py - 116 * sz - (narrow ? 84 : 92), 14, '#5d7177', 'center', 800) })
+      k.text(L('나노포어', 'Nanopore'), px + 62, py + (narrow ? 62 : 72), 14, '#4b6164', 'left', 800)
+      // 전류
+      const cx = narrow ? 176 : 330, cw = W - cx - (narrow ? 14 : 28), cy = py + (narrow ? -14 : -6), ch = narrow ? 70 : 88; k.text(L('전류', 'Current'), cx, cy - ch - 14, 13.5, '#4b6164', 'left', 800); k.current(cx, cy, cw, ch, LV.map(([a, v]) => [a * 0.92, v]).concat([[1, 0.98]]), out > 0 ? 0.92 + 0.08 * out : (q / 0.6) * 0.92, { noise: 3.5, width: narrow ? 1.6 : 1.9 }); k.shown(out, () => k.text(L('판독 중단', 'Reading stops'), cx + cw, cy - ch - 14, 13.5, '#a32d30', 'right', 800))
+      // 읽은 구간
+      const yb = H - (narrow ? 78 : 74), x0 = narrow ? 24 : 50, w = W - 2 * x0, at = (b) => x0 + (w * b) / 2000
+      k.rna(x0, yb, [['a', w * 0.25], ['b', w * 0.35], ['d', w * 0.4]], { w: 10, teeth: 8, amp: 1, cap: true }); k.text('5′', x0 - 12, yb - 20, 13.5, '#5d7177', 'center', 800); k.text('3′', x0 + w + 2, yb - 20, 13.5, '#5d7177', 'center', 800); k.text(L('첫 엑손', 'First exon'), at(250), yb - 20, 13.5, '#3b66a4', 'center', 800)
+      if (q > 0.005) k.sread(at(2000), at(2000 - 2000 * q), yb + 26, { w: 9, hue: [104, 138, 206] })
+      k.shown(p(16, 17), () => k.text(L('1,200개 판독', '1,200 bases read'), at(1400), yb + 50, 15, '#3b66a4', 'center', 800)); k.shown(p(19.4, 20.6), () => { k.dash([[at(0), yb + 26], [at(790), yb + 26]], '#a32d30', 2); k.text(L('800개 미관측', '800 not seen'), at(400), yb + 50, 15, '#a32d30', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 438] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

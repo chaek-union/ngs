@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIGAR에 기록된 앞 엑손의 끝</title>
+</head>
+<body>
+<noscript><img src="ch18-cigar-v2.png" alt="CIGAR에 기록된 앞 엑손의 끝" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQ = 'AGGT'
+  const cues = [
+    [0, '두 정렬이 모두 유전체의 401번에서 시작한다고 하자. I에서 염기 100개를 세면 500번에 닿는다.', 'Say both alignments start at base 401. In I, counting 100 bases reaches base 500.'],
+    [6, '유전체에서 500개를 건너뛰고 1,001번부터 80개를 더 읽었다. 이 read의 길이는 180개 염기다.', 'It skips 500 bases of the genome and reads 80 more from base 1,001. This read is 180 bases long.'],
+    [12, 'II는 501번까지 읽은 뒤 499개를 건너뛴다. 뒤쪽 엑손의 시작은 같다.', 'II reads through base 501, then skips 499. The next exon starts at the same place.'],
+    [18, '보정한 뒤 같은 구조에 배정된 read 10개를 원래 정렬에서 찾는다. 8개는 500번에서, 2개는 501번에서 끝났다.', 'Take the ten reads assigned to one corrected structure. In the original alignments eight ended at 500 and two at 501.'],
+  ]
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 450] : [8, 8, 706, 400], false, (W, H) => {
+      const X = narrow ? 22 : 44, w = W - 2 * X, s0 = narrow ? 96 : 200, s1 = narrow ? 84 : 170, xa = X, xb = X + s0, xc = X + w - s1, xd = X + w, y = 52, PU = [150, 112, 176], BL = [92, 132, 200], one = narrow ? 5 : 7
+      k.dna(X - 14, y, [['N', 14], ['A', s0], ['N', xc - xb], ['C', s1], ['N', 14]], { h: 18, open: 3 }); for (const [q, x, al] of [['401', xa, 'center'], ['500', xb, 'center'], ['1,001', xc, 'center'], ['1,080', xd, 'center']]) { k.line([[x, y - 13], [x, y - 9]], '#4b6164', 1.4); k.text(q, x + (q === '1,080' && narrow ? -2 : 0), y - 22, 13.5, '#4b6164', al, 800) }
+      ;[[0.4, y + 44, 'I', 0, BL, '100M', '500N', '80M'], [12.2, y + (narrow ? 108 : 104), 'II', one, PU, '101M', '499N', '80M']].forEach(([a, yy, name, ex, hue, M1, N1, M2]) => { const f = p(a, a + 3.6), g = p(a + 5.6, a + 7), h = p(a + 6.8, a + 9); if (t < a) return; k.shown(p(a, a + 0.6), () => k.text(name, narrow ? 8 : 16, yy, 16, '#6d4c91', 'center', 800))
+        const xe = xb + ex; k.dna(xa, yy, [[hue, Math.max(1.2, (s0 + ex) * f)]], { h: 14, open: 2 }); if (f > 0.02 && f < 1) { k.disc(xa + (s0 + ex) * f, yy, 4.5); k.fill('#ffcd48'); k.stroke('#7a5a10', 1.3) } if (g > 0) k.arc(xe, mix(xe + 2, xc, g), yy, 12 * g, '#7d8f96', 1.8); if (h > 0) k.dna(xc, yy, [[hue, Math.max(1.2, s1 * h)]], { h: 14, open: 1 }); const col = rgb(tint(hue, INK, 0.3)), sz = narrow ? 14.5 : 16
+        k.shown(clamp(f * 6 - 5), () => k.text(M1, (xa + xe) / 2, yy + 22, sz, col, 'center', 800)); k.shown(g, () => k.text(N1, (xe + xc) / 2, yy + 22, sz, '#5d7177', 'center', 800)); k.shown(clamp(h * 6 - 5), () => { k.text(M2, (xc + xd) / 2, yy + 22, sz, col, 'center', 800) }) })
+      // 앞 엑손 끝의 염기
+      const dx = narrow ? 50 : 46, gx = narrow ? W / 2 - 2 * dx + 10 : 70, gy = narrow ? 258 : 252, s = narrow ? 24 : 26; k.shown(p(14, 15), () => { c.fillStyle = 'rgba(255,205,72,.36)'; k.round(gx + 2 * dx + 2, gy - 34, dx - 4, narrow ? 98 : 122, 6); c.fill(); for (let i = 0; i < 4; i++) { k.text(String(499 + i), gx + (i + 0.5) * dx, gy - 22, 13.5, i === 2 ? '#8a5a00' : '#4b6164', 'center', 800); k.nt(SEQ[i], gx + (i + 0.5) * dx, gy, s) }
+        ;[[2, BL, 'I'], [3, PU, 'II']].forEach(([n, hue, name], j) => { const yy = gy + (narrow ? 28 : 34) + j * (narrow ? 22 : 32), xe = gx + n * dx - 4; k.text(name, gx - 16, yy, 14.5, '#6d4c91', 'right', 800); k.dna(gx - 8, yy, [[hue, xe - gx + 8]], { h: narrow ? 13 : 16, open: 1, step: 1000 }); k.dash([[xe, yy], [gx + 4 * dx + 8, yy]], '#7d8f96', 1.8) }) })
+      // 같은 구조에 배정된 read 10개
+      const bx = narrow ? 24 : 372, bw = narrow ? W - 48 : W - bx - 34, by = narrow ? 346 : 228, rh = narrow ? 8.6 : 11.6; k.shown(p(18, 18.8), () => { const g = p(18.4, 22.4) * 10, e = bw * (narrow ? 0.34 : 0.36); for (let i = 0; i < 10; i++) { const a = clamp(g - i); if (!a) continue; const two = i > 7, yy = by + i * rh + (two ? 8 : 0), ex = two ? 6 : 0, hue = two ? PU : BL; k.shown(a, () => { k.line([[bx + e + ex, yy], [bx + bw * 0.62, yy]], '#7d8f96', 1.2); k.dna(bx + 20 * (1 - a), yy, [[hue, e + ex - 20 * (1 - a)]], { h: narrow ? 6.4 : 8.4, open: 2, step: 1000 }); k.dna(bx + bw * 0.62, yy, [[hue, bw * (narrow ? 0.09 : 0.14)]], { h: narrow ? 6.4 : 8.4, open: 1, step: 1000 }) }) }
+        k.shown(p(22, 23), () => { k.text(L('500번 8개', '500: eight'), bx + bw, by + 3.5 * rh, 14.5, '#2f5690', 'right', 800); k.text(L('501번 2개', '501: two'), bx + bw, by + 8.5 * rh + 8, 14.5, '#5f3f80', 'right', 800) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 462] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

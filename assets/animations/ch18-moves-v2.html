@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전류를 측정한 순서와 서열을 적는 순서</title>
+</head>
+<body>
+<noscript><img src="ch18-moves-v2.png" alt="전류를 측정한 순서와 서열을 적는 순서" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'RNA가 통로를 지나는 동안 전류를 20회 측정하고 측정값을 5개씩 묶었다.', 'As the RNA passes the pore, the current is measured 20 times and grouped in fives.'],
+    [8, '첫 묶음의 이동 값은 0이다. 이 구간에서는 새 염기를 판정하지 않았다.', 'The first group has a move value of 0. No new base was called there.'],
+    [13, '두 번째와 네 번째 묶음의 이동 값은 각각 1이다. 이 두 구간에서 염기 2개를 판정했다.', 'The second and fourth groups have a move value of 1. Two bases were called there.'],
+    [19, '먼저 판정한 염기를 A, 나중 염기를 G라고 하자. 직접 읽은 RNA의 3′ 쪽이 먼저 지나간다.', 'Call the first base A and the later one G. The 3′ side of the RNA goes through first.'],
+    [25, '5′에서 3′ 순서로 적으려면 나중에 읽은 G가 A보다 앞에 온다.', 'Written from 5′ to 3′, the G read later comes before the A.'],
+  ]
+  const LV = [[0.25, 0.62], [0.5, 0.3], [0.75, 0.84], [1, 0.52]], SEQ = 'CUAGCA'
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 398] : [8, 8, 706, 356], false, (W, H) => {
+      const px = narrow ? 70 : 120, py = narrow ? 140 : 192, sz = narrow ? 0.66 : 0.9, half = narrow ? 24 : 30, dy = narrow ? 24 : 30, m = p(0.4, 7.6) * 20, step = p(1.9, 2.4) + p(5.6, 6.1), now = m / 20
+      // 통로. 3′ 쪽이 아래에서 먼저 지나간다
+      k.motor(px, py - 116 * sz - 8 * sz, sz, 'back', Math.sin(t * 8)); k.pore(px, py, { size: sz, neck: half / sz - 6, bore: (dy / 2 + 3) / sz, left: 0, right: narrow ? 146 : 244, inside: () => { const y0 = py + dy + step * dy - 3 * dy * 0; k.ribbon([[px, -10], [px, narrow ? 272 : H + 10]], [92, 132, 200], false, 6); for (let i = 0; i < 6; i++) { const yy = py + (1 - i) * dy + step * dy, d = Math.abs(yy - py); k.nt(SEQ[i], px, yy, dy - 4, { alpha: clamp(2.4 - d / dy) * 0.75 + 0.25 }) } } }); k.motor(px, py - 116 * sz - 8 * sz, sz, 'front', Math.sin(t * 8))
+      k.text('5′', px + 10, 11, 13.5, '#5d7177', 'left', 800); k.text('3′', px + 14, narrow ? 262 : H - 14, 13.5, '#5d7177', 'left', 800)
+      // 전류
+      const x0 = narrow ? 158 : 282, w = W - x0 - (narrow ? 12 : 30), base = narrow ? 120 : 132, h = narrow ? 78 : 88, on = (i) => clamp(m / 5 - i)
+      for (let i = 0; i < 4; i++) { const g = i % 2, a = g ? p(13 + i, 13.8 + i) : i ? p(14, 14.8) : p(8, 8.8); c.fillStyle = g ? `rgba(130,170,220,${0.14 + 0.2 * a})` : 'rgba(120,140,150,.1)'; c.fillRect(x0 + (w * i) / 4 + 1, base - h - 10, w / 4 - 2, h + 12); k.shown(p(7.4, 8.2), () => k.text(narrow ? String(i + 1) : `${i * 5 + 1}~${i * 5 + 5}`, x0 + (w * (i + 0.5)) / 4, base + 14, 12.5, '#4b6164', 'center', 700)); k.shown(a, () => { const X = x0 + (w * (i + 0.5)) / 4, Y = base + (narrow ? 58 : 56); if (g) { k.disc(X, Y, 14); k.fill('#ffe28a') } k.text(String(g), X, Y + 0.5, 19, g ? '#26383a' : '#76878d', 'center', 800) }) }
+      k.current(x0, base, w, h, LV, now, { noise: 5, dots: Array.from({ length: 20 }, (_, i) => (i + 0.5) / 20), r: narrow ? 2.6 : 3.4, width: 1.8 }); k.text(L('전류', 'Current'), x0, base - h - 22, 13.5, '#4b6164', 'left', 800); k.shown(p(8, 8.8), () => k.text(L('이동 값', 'Move value'), x0, base + (narrow ? 34 : 34), 13.5, '#4b6164', 'left', 800))
+      // 판정한 염기와 적는 순서
+      const s = narrow ? 28 : 32, y1 = narrow ? 246 : 232, y2 = H - (narrow ? 58 : 48), xa = x0 + (w * 1.5) / 4, xg = x0 + (w * 3.5) / 4, mv = p(25.4, 28), xm = narrow ? W / 2 : x0 + w / 2, ax = xm + s / 2 + 1, gx = xm - s / 2 - 1
+      k.shown(p(14.2, 15), () => { k.line([[xa, base + (narrow ? 76 : 74)], [xa, y1 - s / 2 - 3]], '#7d9ec6', 1.6); k.nt('A', xa, y1, s) }); k.shown(p(16.2, 17), () => { k.line([[xg, base + (narrow ? 76 : 74)], [xg, y1 - s / 2 - 3]], '#7d9ec6', 1.6); k.nt('G', xg, y1, s) }); k.shown(p(19.2, 20.2), () => { k.text(L('먼저', 'First'), xa, y1 + s / 2 + 14, 14, '#1f6f62', 'center', 800); k.text(L('나중', 'Later'), xg, y1 + s / 2 + 14, 14, '#8a5a00', 'center', 800) })
+      if (mv > 0) k.shown(Math.min(1, mv * 4), () => { const e = (a, b) => mix(a, b, mv), bow = Math.sin(Math.PI * mv); if (mv >= 0.98) k.ribbon([[gx - s / 2 - 26, y2 - s / 2 - 2], [ax + s / 2 + 26, y2 - s / 2 - 2]], [92, 132, 200], false, 5); k.nt('A', e(xa, ax), e(y1, y2) + 8 * bow, s); k.nt('G', e(xg, gx) , e(y1, y2) - 26 * bow, s) }); k.shown(p(27.6, 28.6), () => { k.text('5′', gx - s / 2 - 40, y2, 15, '#5d7177', 'center', 800); k.text('3′', ax + s / 2 + 40, y2, 15, '#5d7177', 'center', 800); k.text(L('파일에 적힌 서열', 'Sequence in the file'), xm, y2 + s / 2 + 16, 14, '#4b6164', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 31,
+    size: ({ narrow }) => (narrow ? [350, 410] : [722, 372]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

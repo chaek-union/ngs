@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꼬리가 지나는 시간으로 추정한 길이</title>
+</head>
+<body>
+<noscript><img src="ch18-tail-rate-v2.png" alt="꼬리가 지나는 시간으로 추정한 길이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '꼬리가 통로를 지나는 동안에는 염기가 계속 A여서 전류가 거의 달라지지 않는다.', 'While the tail passes, every base in the pore is A and the current hardly changes.'],
+    [8, '이 구간에서 전류를 600번 측정했다. 염기 하나마다 몇 번 측정했는지는 이동 속도로 추정한다.', 'The current was measured 600 times here. How many fall on each base is estimated from the speed.'],
+    [14, '염기 하나에 10번씩이면 A는 60개다.', 'At 10 measurements per base, the tail has 60 A.'],
+    [20, '같은 600번이라도 염기 하나에 12번씩이면 A는 50개다.', 'With the same 600 but 12 per base, it has 50 A.'],
+  ]
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 468] : [8, 8, 706, 430], false, (W, H) => {
+      const px = narrow ? 70 : 110, py = narrow ? 148 : 158, sz = narrow ? 0.58 : 0.68, now = p(0.4, 7.4), len = narrow ? 500 : 640
+      k.reader(px, py, sz, { parts: [[k.ROLE.rta, len * 0.16], [k.ROLE.tail, len * 0.5], [k.ROLE.body, len * 0.34]], q: 0.05 + 0.75 * now, w: 6.5, reach: 700, left: 0, right: narrow ? W : 230, beat: now < 1 && now > 0 ? Math.sin(t * 9) : 0, wave: 4 })
+      // 전류: 어댑터, 꼬리, 몸통
+      const x0 = narrow ? 150 : 270, w = W - x0 - (narrow ? 12 : 26), base = narrow ? 142 : 150, h = narrow ? 62 : 72, r0 = seeded(5), st = []; for (let i = 0; i < 8; i++) st.push([0.02 * (i + 1), 0.15 + 0.3 * r0()]); st.push([0.76, 0.62]); for (let i = 0; i < 12; i++) st.push([0.78 + 0.02 * i, 0.2 + 0.75 * r0()])
+      k.shown(p(8, 9), () => { c.fillStyle = '#ffeeb8'; c.fillRect(x0 + w * 0.16, base - h - 6, w * 0.6, h + 8) }); k.current(x0, base, w, h, st, now, { noise: 4.5, width: 1.8 }); k.text(L('전류', 'Current'), x0, base - h - 20, 13.5, '#4b6164', 'left', 800); k.shown(p(8.4, 9.4), () => k.text(L('600번 측정', narrow ? '600 times' : '600 measurements'), x0 + w * 0.46, base - h + (narrow ? 50 : 56), 14, '#8a5a00', 'center', 800))
+      // 처음 60번을 나눈 모습과 전체 꼬리
+      const X = narrow ? 18 : 40, WW = W - 2 * X, dw = narrow ? WW : 290, rows = [[10, 60, narrow ? 288 : 312, 14], [12, 50, narrow ? 404 : 396, 20]]
+      rows.forEach(([n, total, y, at]) => k.shown(p(at, at + 0.8), () => { const g = p(at + 0.4, at + 3), m = 60 / n, noise = seeded(77), yy = y - (narrow ? 14 : 14); k.text(L(`염기 하나에 ${n}번`, `${n} per base`), X, y - 44, 14, '#33484f', 'left', 800)
+        const bw = dw / m; for (let i = 0; i < m; i++) { const on = clamp(g * m - i); c.fillStyle = i % 2 ? 'rgba(58,142,128,.13)' : 'rgba(58,142,128,.24)'; c.fillRect(X + i * bw, yy - 16, bw * on, 30) }
+        for (let j = 0; j < 60; j++) { const v = noise(); if (j / 60 > g) break; k.disc(X + (dw * (j + 0.5)) / 60, yy - 1 + 14 * (v - 0.5), narrow ? 1.7 : 1.9); k.fill('#26383a') }
+        for (let i = 0; i < m; i++) if (g * m - i >= 0.9) k.nt('A', X + (i + 0.5) * bw, yy + 28, narrow ? 20 : 22)
+        const X2 = narrow ? X : 366, W2 = narrow ? WW - 70 : W - X2 - 104, y2 = narrow ? yy + 58 : yy + 6, gg = p(at + 2.6, at + 4.6), wu = W2 / 60; if (gg > 0) k.rna(X2, y2, [['t', total * wu * gg]], { w: narrow ? 6 : 10, teeth: narrow ? 6 : 11, pitch: wu, amp: 0 }); k.shown(p(at + 3.8, at + 4.8), () => k.text(L(`A ${total}개`, `${total} A`), narrow ? W - 14 : W - 26, y2 + 4, narrow ? 17 : 20, '#1f6f62', 'right', 800)) }))
+      k.shown(p(14, 15), () => { k.text(L('처음 60번', 'First 60'), X + dw, rows[0][2] - 44, 13, '#5d7177', 'right', 700); if (!narrow) k.text(L('꼬리 전체', 'Whole tail'), 366, rows[0][2] - 44, 13, '#5d7177', 'left', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 480] : [722, 446]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

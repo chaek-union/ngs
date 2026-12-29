@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표본 3개의 read를 합쳐 만든 목록과 표본별 횟수</title>
+</head>
+<body>
+<noscript><img src="ch18-pool-v2.png" alt="표본 3개의 read를 합쳐 만든 목록과 표본별 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '같은 전사산물이 세 표본에 있고 read가 3개, 1개, 2개 나왔다고 하자.', 'Say the same transcript is in three samples and gave 3, 1 and 2 reads.'],
+    [6, '표본마다 기준 3개를 적용하면 첫 표본의 목록에만 이 전사산물이 오른다.', 'With a threshold of three in each sample, it is listed only for the first.'],
+    [13, '세 표본의 read를 합치면 6개다. 기준을 넘어 하나의 목록에 오른다.', 'Pooled, the three samples give six reads. That passes, and the transcript enters one list.'],
+    [20, '그 목록으로 표본별 read를 다시 세면 3개, 1개, 2개가 한 줄에 적힌다.', 'Counting each sample again with that list puts 3, 1 and 2 in one row.'],
+  ]
+  const N = [3, 1, 2], EXN = [[0, 0.26, 'a'], [0.4, 0.6, 'b'], [0.72, 1, 'd']]
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const HU = [[84, 156, 130], [222, 160, 70], [150, 112, 176]], WD = (i) => L(`표본 ${i + 1}`, `Sample ${i + 1}`)
+    k.panel(narrow ? [6, 6, 338, 456] : [8, 8, 706, 400], false, (W, H) => {
+      const X = narrow ? 10 : 34, cw = (W - 2 * X) / 3, tw = narrow ? 54 : 96, w = narrow ? 88 : 128, rh = 17, yb = narrow ? 158 : 150, col = (h) => (narrow ? h : h), read = (x, y, h, a = 1, ww = w) => k.spliced((v) => x + ww * v, EXN.map(([p0, q0]) => [p0, q0, h]), y, { h: 11, alpha: a, line: rgb(tint(h, INK, 0.1)) }), m = p(13.4, 16.4)
+      // 표본마다 튜브와 read
+      N.forEach((n, i) => { const cx = X + cw * (i + 0.5), tx = narrow ? cx : X + cw * i + 26, rx = narrow ? cx - w / 2 : X + cw * i + 62; k.text(WD(i), narrow ? cx : rx + w / 2, 20, 14.5, rgb(tint(HU[i], INK, 0.35)), 'center', 800); if (!narrow) k.tube(tx, 36, 0.62, tint(HU[i], WHITE, 0.45), 0.5 + 0.03 * Math.sin(t * 2 + i))
+        for (let r = 0; r < n; r++) { const g = p(0.4 + i * 0.9 + r * 0.6, 1.6 + i * 0.9 + r * 0.6); if (g > 0) read(rx, yb - 14 - r * rh - (1 - g) * 40, HU[i], g * (1 - 0.65 * m)) } k.line([[rx - 6, yb], [rx + w + 6, yb]], '#6b7f86', 1.4)
+        k.shown(p(6.2, 7), () => k.dash([[rx - 8, yb - 14 - 2 * rh - 9], [rx + w + 8, yb - 14 - 2 * rh - 9]], '#26383a', 1.6)); if (!i) k.shown(p(6.2, 7), () => k.text(L('기준 3개', 'Threshold 3'), rx + w / 2, yb - 14 - 2 * rh - 22, 13, '#26383a', 'center', 800)); k.shown(p(8 + i, 8.8 + i), () => k.text(n >= 3 ? L('목록에 오름', 'Listed') : L('목록에 없음', 'Not listed'), rx + w / 2, yb + 18, 14.5, n >= 3 ? '#1f6f55' : '#a32d30', 'center', 800)) })
+      k.shown(p(12.6, 13.4), () => k.line([[X, yb + 38], [W - X, yb + 38]], '#c7d1d5', 1.3))
+      // 합친 read
+      const px = narrow ? W / 2 - 66 : 70, pw = 132, pb = narrow ? 330 : H - 48; let z = 0; N.forEach((n, i) => { const cx = X + cw * (i + 0.5), rx = narrow ? cx - w / 2 : X + cw * i + 62; for (let r = 0; r < n; r++, z++) { const g = p(13.4 + z * 0.3, 15 + z * 0.3), idx = z; if (g > 0) read(mix(rx, px, g), mix(yb - 14 - r * rh, pb - 14 - idx * rh, g), HU[i], 1, mix(w, pw, g)) } }); k.shown(p(13, 14), () => { k.line([[px - 8, pb], [px + pw + 8, pb]], '#6b7f86', 1.4); k.dash([[px - 12, pb - 14 - 2 * rh - 9], [px + pw + 12, pb - 14 - 2 * rh - 9]], '#26383a', 1.6) }); k.shown(p(16.8, 17.6), () => k.text(L('합쳐서 6개', 'Six in all'), narrow ? px + pw + 14 : px + pw / 2, narrow ? pb - 60 : pb + 18, 15, '#1f6f55', narrow ? 'left' : 'center', 800))
+      // 하나의 목록
+      const lx = narrow ? 14 : 300, lw = W - lx - (narrow ? 14 : 30), ly = narrow ? 366 : 226, lh = narrow ? 82 : 136; k.shown(p(17.8, 18.8), () => { k.round(lx, ly, lw, lh, 8); k.fill('#fff'); k.stroke('#b7c5ca', 1.4); const tx = narrow ? lx + 10 : lx + 20, tww = narrow ? 84 : 130, yy = ly + lh * 0.7; k.text(L('전사산물', 'Transcript'), tx + tww / 2, ly + (narrow ? 20 : 30), 13.5, '#4b6164', 'center', 700); k.spliced((v) => tx + tww * v, EXN, yy, { h: 14 }); k.line([[lx + 8, ly + lh * 0.42], [lx + lw - 8, ly + lh * 0.42]], '#dbe2e5', 1.2)
+        const c0 = tx + tww + (narrow ? 8 : 20), cc = (lx + lw - c0 - 4) / 3; N.forEach((n, i) => { const cx = c0 + cc * (i + 0.5); k.text(narrow ? L(`표본 ${i + 1}`, `S${i + 1}`) : WD(i), cx, ly + (narrow ? 20 : 30), narrow ? 13 : 13.5, rgb(tint(HU[i], INK, 0.35)), 'center', 800); k.shown(p(20.4 + i * 0.9, 21.4 + i * 0.9), () => k.text(L(`${n}개`, `${n}`), cx, yy, narrow ? 19 : 23, rgb(tint(HU[i], INK, 0.35)), 'center', 800)) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

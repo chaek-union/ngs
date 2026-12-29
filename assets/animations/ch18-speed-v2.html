@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모터 단백질의 속도와 RNA 한 분자를 읽는 시간</title>
+</head>
+<body>
+<noscript><img src="ch18-speed-v2.png" alt="모터 단백질의 속도와 RNA 한 분자를 읽는 시간" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '길이가 2,000개 염기인 같은 RNA가 두 통로에 들어간다. I은 1초에 130개, II는 70개씩 지나간다.', 'The same 2,000-base RNA enters two pores. In I, 130 bases pass each second; in II, 70.'],
+    [11.5, '1초에 130개씩 지나가는 RNA는 약 15.4초에 끝나고 다음 분자가 들어온다.', 'At 130 bases per second the RNA is done in about 15.4 s, and the next molecule comes in.'],
+    [20, '1초에 70개씩 지나가는 RNA는 약 28.6초가 걸린다.', 'At 70 bases per second it takes about 28.6 s.'],
+  ]
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const s = 30 * p(0.4, 22.4) // 실제 시간(초)
+    k.panel(narrow ? [6, 6, 338, 392] : [8, 8, 706, 390], false, (W, H) => {
+      const sz = narrow ? 0.5 : 0.66, py = narrow ? 158 : 172, mid = W / 2, len = narrow ? 300 : 420
+      ;[[130, narrow ? 62 : 130, 'I', [92, 132, 200]], [70, mid + (narrow ? 62 : 130), 'II', [92, 132, 200]]].forEach(([v, px, name, hue], j) => {
+        const T1 = 2000 / v, first = s < T1, q = first ? (s * v) / 2000 : ((s - T1) * v) / 2000, x0 = j * mid, more = first || j === 0
+        c.save(); c.beginPath(); c.rect(x0, 0, mid, H); c.clip()
+        k.reader(px, py, sz, { parts: more ? [[first ? hue : [150, 112, 176], len]] : [], q: Math.min(1, q), w: 6, reach: 420, left: x0, right: x0 + mid, beat: more ? Math.sin(t * v * 0.12) : 0, wave: 4, under: more ? undefined : () => k.ions(px, py, sz, { n: 8, r: 8 }) }); c.restore()
+        k.text(name, x0 + (narrow ? 12 : 22), 22, 16, '#6d4c91', 'left', 800); k.text(L(`1초에 ${v}개`, `${v} bases/s`), x0 + (narrow ? 34 : 50), 22, 15, '#33484f', 'left', 800)
+        const n = Math.min(2000, Math.round(s * v)), tx = x0 + mid - (narrow ? 8 : 22); k.text(n.toLocaleString('en-US'), tx, py - (narrow ? 26 : 34), narrow ? 17 : 22, '#26383a', 'right', 800); k.text(L('개 염기', 'bases'), tx, py - (narrow ? 7 : 11), 13, '#4b6164', 'right', 700)
+      })
+      k.line([[mid, 10], [mid, py + 100]], '#c7d1d5', 1.4)
+      // 시간
+      const x0 = narrow ? 34 : 60, w = W - x0 - (narrow ? 18 : 40), at = (z) => x0 + (w * z) / 30, y1 = H - 94, y2 = H - 47, now = at(s)
+      ;[[y1, 130, 'I'], [y2, 70, 'II']].forEach(([y, v, name], j) => { const T1 = 2000 / v; k.text(name, x0 - 18, y, 15, '#6d4c91', 'center', 800); k.rna(at(0), y, [[[92, 132, 200], at(Math.min(s, T1)) - at(0)]], { w: 9, teeth: 6, amp: 0 }); if (!j && s > T1) k.rna(at(T1) + 6, y, [[[150, 112, 176], Math.max(0, now - at(T1) - 6)]], { w: 9, teeth: 6, amp: 0 })
+        if (s > T1) k.shown(clamp((s - T1) / 1.2), () => { k.text(j ? L('약 28.6초', 'About 28.6 s') : L('약 15.4초', 'About 15.4 s'), at(T1) - (j ? 0 : 4), y - 17, 14.5, '#3b66a4', 'right', 800); if (!j) k.text(L('다음 분자', 'Next molecule'), at(T1) + 10, y - 17, 14, '#6d4c91', 'left', 800) }) })
+      k.line([[at(0), H - 28], [at(30), H - 28]], '#6b7f86', 1.3); for (const z of [0, 10, 20, 30]) { k.line([[at(z), H - 28], [at(z), H - 23]], '#6b7f86', 1.3); k.text(L(`${z}초`, `${z} s`), at(z), H - 13, 12.5, '#4b6164', 'center', 700) }
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 404] : [722, 406]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

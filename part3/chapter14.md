@@ -42,9 +42,9 @@ PCR을 거치면 RNA 한 분자에서 온 복제본이 여러 개 읽힌다. 이
 
 위 가닥의 앞쪽 20개 염기와 아래 가닥의 가운데 20개 염기는 서로 상보적이어서 이중가닥을 이룬다. 아래 가닥의 3′ 끝에 있는 T 10개는 짝이 없이 튀어나와 있다. 이 T 10개는 A 60개 중 어느 10개와도 짝을 이룰 수 있다. 그러나 꼬리의 맨 끝에 있는 A 10개와 짝을 이룰 때만 RNA의 3′ 끝과 위 가닥의 5′ 끝이 빈틈없이 맞닿는다(**그림14-2b**).
 
-<iframe src="../assets/animations/ch18-rta.html" title="poly(A) 꼬리와 역전사 어댑터의 결합" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-rta-v2.html" title="poly(A) 꼬리와 역전사 어댑터의 결합" loading="lazy" style="display:block;width:100%;height:415px;margin:1.5em 0 1em;border:0">
 
-![poly(A) 꼬리와 역전사 어댑터의 결합](../assets/animations/ch18-rta.png)
+![poly(A) 꼬리와 역전사 어댑터의 결합](../assets/animations/ch18-rta-v2.png)
 
 </iframe>
 
@@ -66,9 +66,9 @@ PCR을 거치면 RNA 한 분자에서 온 복제본이 여러 개 읽힌다. 이
 
 역전사를 시작할 프라이머는 따로 넣지 않는다. 앞에서 꼬리와 짝을 이룬 아래 가닥의 T 10개가 프라이머가 된다. 역전사효소는 T의 3′ 끝에서 출발해 RNA를 주형으로 삼아 남은 꼬리와 몸통의 상보 가닥을 만든다. 길이가 2,000개 염기인 RNA에 A 60개의 꼬리가 달려 있었다면 아래 가닥의 끝에 꼬리의 나머지 50개와 몸통 2,000개를 더해 최대 2,050개를 새로 잇는다(**그림14-3b**). 효소가 5′ 끝까지 가지 못하고 멈추더라도 읽을 RNA 가닥의 길이는 그대로다.
 
-<iframe src="../assets/animations/ch18-motor.html" title="상보 가닥 합성과 모터 단백질이 붙은 어댑터" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-motor-v2.html" title="상보 가닥 합성과 모터 단백질이 붙은 어댑터" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![상보 가닥 합성과 모터 단백질이 붙은 어댑터](../assets/animations/ch18-motor.png)
+![상보 가닥 합성과 모터 단백질이 붙은 어댑터](../assets/animations/ch18-motor-v2.png)
 
 </iframe>
 
@@ -98,9 +98,9 @@ PCR을 거치면 RNA 한 분자에서 온 복제본이 여러 개 읽힌다. 이
 
 라이브러리를 넣기 전에 플로셀(flow cell)에는 테더(tether)가 든 용액을 흘려 넣는다. 테더는 물을 싫어하는 부분으로 막에 달라붙어 라이브러리 분자를 막 가까이에 붙잡아 둔다. 이 덕분에 분자를 감지하는 민감도가 약 1만 배 높아진다([옥스퍼드 나노포어 기술 문서](https://nanoporetech.com/document/chemistry-technical-document)). 막 근처에 모인 분자는 모터 단백질이 붙은 쪽부터 통로에 닿는다. 모터 단백질은 RNA의 3′ 말단 쪽에 붙어 있다. 그래서 어댑터가 먼저 통로에 들어가고 poly(A) 꼬리, RNA 몸통의 3′ 쪽이 차례로 뒤따른다(**그림14-4a**). 전사가 시작된 쪽인 5′ 말단은 맨 나중에야 통로에 이른다. RNA와 짝을 이루었던 cDNA 가닥은 통로를 지나지 않고 읽히지도 않는다. 꼬리를 제외한 길이가 2,000개 염기인 RNA에서 3′ 말단부터 1,200개 염기를 읽은 뒤 전류 기록이 끝났다고 해 보자. 판독 오류가 없다면 읽지 못한 800개 염기는 모두 5′ 쪽에 있다(**그림14-4b**).
 
-<iframe src="../assets/animations/ch18-direct-rna.html" title="직접 RNA 시퀀싱의 판독 방향" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-direct-rna-v2.html" title="직접 RNA 시퀀싱의 판독 방향" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![직접 RNA 시퀀싱의 판독 방향](../assets/animations/ch18-direct-rna.png)
+![직접 RNA 시퀀싱의 판독 방향](../assets/animations/ch18-direct-rna-v2.png)
 
 </iframe>
 
@@ -120,9 +120,9 @@ PCR을 거치면 RNA 한 분자에서 온 복제본이 여러 개 읽힌다. 이
 
 RNA 한 분자를 읽는 시간은 모터 단백질이 가닥을 풀어 보내는 속도에 달려 있다. 지금 쓰는 도라도의 직접 RNA 모델 이름은 `rna004_130bps`로 시작한다([도라도 모델 목록](https://software-docs.nanoporetech.com/dorado/latest/models/list/)). RNA004 시약에서 가닥이 1초에 염기 약 130개씩 지나간다는 뜻이다. 이전 시약인 RNA002의 모델 이름에는 `70bps`가 들어 있었다(**그림14-5a**, [Liu-Wei et al. 2024](https://doi.org/10.1186/s12864-024-10440-w)). 길이가 2,000개 염기인 RNA를 생각해 보자. 염기 2,000개를 130으로 나누면 약 15.4초다. 70으로 나누면 약 28.6초다(**그림14-5c**). 같은 분자를 절반 남짓한 시간에 읽으므로 통로 하나가 하루에 읽는 분자도 늘어난다.
 
-<iframe src="../assets/animations/ch18-speed.html" title="모터 단백질의 속도와 RNA 한 분자를 읽는 시간" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-speed-v2.html" title="모터 단백질의 속도와 RNA 한 분자를 읽는 시간" loading="lazy" style="display:block;width:100%;height:480px;margin:1.5em 0 1em;border:0">
 
-![모터 단백질의 속도와 RNA 한 분자를 읽는 시간](../assets/animations/ch18-speed.png)
+![모터 단백질의 속도와 RNA 한 분자를 읽는 시간](../assets/animations/ch18-speed-v2.png)
 
 </iframe>
 
@@ -142,13 +142,13 @@ RNA004 자료에서는 전류를 1초에 4,000번 측정한다([도라도 모델
 
 모든 read가 3′ 끝에서 출발하지만 5′ 끝까지 가는 read는 그 일부다. 중간에 멈추는 read가 있으면 3′ 끝에서 멀수록 그 위치를 지나간 read가 적다. 길이가 4,000개 염기인 전사산물 100분자를 읽는다고 해 보자. 가닥이 끊어졌거나 판독이 멈출 가능성은 어느 위치에서나 같고 염기 1,000개를 무사히 지나는 비율은 80%라고 가정한다. 3′ 끝에서 1,000번째 염기까지 읽은 read는 80개다. 2,000번째까지는 0.8을 2번 곱한 64개, 3,000번째까지는 51개, 5′ 끝까지는 41개가 남는다.
 
-<iframe src="../assets/animations/ch18-full-length.html" title="3′ 끝에서 출발한 read 100개가 멈춘 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-full-length-v2.html" title="3′ 끝에서 출발한 read 100개가 멈춘 위치" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![3′ 끝에서 출발한 read 100개가 멈춘 위치](../assets/animations/ch18-full-length.png)
+![3′ 끝에서 출발한 read 100개가 멈춘 위치](../assets/animations/ch18-full-length-v2.png)
 
 </iframe>
 
-가로줄 하나가 read 하나다. 오른쪽의 3′ 끝에서 함께 출발한 read 100개 가운데 41개만 왼쪽의 5′ 끝에 닿는다. 아래의 막대는 그 위치를 지나간 read의 수다.
+가로줄 하나가 read 하나다. 오른쪽의 3′ 끝에서 함께 출발한 read 100개 가운데 41개만 왼쪽의 5′ 끝에 닿는다. 아래의 파란 면은 그 위치를 지나간 read의 수다.
 
 이 전사산물에서 마지막 두 엑손의 연결이 3′ 끝에서 1,000개 염기 떨어진 곳에 있고 처음 두 엑손의 연결이 3,000개 염기 떨어진 곳에 있다고 해 보자. 앞의 것은 80번, 뒤의 것은 51번 관측된다(**그림14-6a**). 두 연결은 모든 분자에 똑같이 있었다. 관측한 횟수의 차이는 3′ 끝에서 떨어진 거리에서 왔으므로 첫 엑손이 덜 쓰였다고 해석하면 틀린다. 두 집단을 비교할 때도 한쪽 RNA가 더 많이 분해되어 있으면 5′ 쪽 엑손만 줄어든 것처럼 보인다.
 
@@ -176,9 +176,9 @@ Read가 잘린 원인은 하나가 아니었다. 라이브러리를 만들기 �
 
 **그림 14-7. 전류를 측정한 순서와 서열을 적는 순서.** (a) 전류는 3′ 쪽부터 측정하고 서열은 5′ 쪽부터 적는다. A, B, D는 엑손이고 어댑터 신호는 서열에서 뺐다. (b) 점 하나가 전류 측정 1번이고 5개가 1묶음이다. 이동 값이 1인 묶음에서 염기를 하나씩 판정하며 나중에 판정한 G를 A보다 앞에 적는다. 두 전류는 모의 자료다.
 
-<iframe src="../assets/animations/ch18-moves.html" title="전류 측정 순서와 RNA 서열의 방향" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-moves-v2.html" title="전류 측정 순서와 RNA 서열의 방향" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![전류 측정 순서와 RNA 서열의 방향](../assets/animations/ch18-moves.png)
+![전류 측정 순서와 RNA 서열의 방향](../assets/animations/ch18-moves-v2.png)
 
 </iframe>
 
@@ -198,9 +198,9 @@ RNA에는 U가 있지만 도라도가 내보낸 BAM 파일에는 T로 적혀 있
 
 **그림 14-8. 전류 기록에서 어댑터를 잘라 내고 두 분자를 나누는 과정.** (a) 한 분자의 전류 기록. 아래 숫자는 측정 횟수와 시간이다. (b) 앞 분자의 몸통이 끝난 뒤 어댑터와 꼬리의 신호가 다시 나타나면 그 앞에서 기록을 나눈다. 나눈 read에는 어댑터 구간이 없다. (c) 나누지 않은 read는 두 유전자에 걸쳐 정렬된다. 전류는 모의 자료이고 구간의 너비는 시간에 비례하지 않는다.
 
-<iframe src="../assets/animations/ch18-split.html" title="전류 기록 하나에 이어진 두 분자를 나누는 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-split-v2.html" title="전류 기록 하나에 이어진 두 분자를 나누는 위치" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![전류 기록 하나에 이어진 두 분자를 나누는 위치](../assets/animations/ch18-split.png)
+![전류 기록 하나에 이어진 두 분자를 나누는 위치](../assets/animations/ch18-split-v2.png)
 
 </iframe>
 
@@ -234,9 +234,9 @@ Read에 틀린 염기가 고르게 흩어져 있지는 않다. RNA의 한 구간
 
 그런데 U 7개가 지나갈 때는 다르다. 통로에 든 5개가 모두 U인 상태가 되고 나서 한 칸을 움직여도 여전히 U만 5개다. 한 칸 더 움직여도 마찬가지다. 가닥은 움직였는데 전류는 그대로다(**그림14-10a**). 프로그램은 이 평평한 구간이 이어진 시간으로 U가 몇 개 지났는지 추정해야 한다. 모터 단백질은 언제나 똑같은 속도로 움직이지 않으므로 이 추정은 빗나갈 수 있다. U 7개를 6개로 판정하면 염기 하나가 빠진 결실(deletion) 오류가 된다(**그림14-10b**).
 
-<iframe src="../assets/animations/ch18-homopolymer.html" title="U 7개가 지나는 동안의 전류" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-homopolymer-v2.html" title="U 7개가 지나는 동안의 전류" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![U 7개가 지나는 동안의 전류](../assets/animations/ch18-homopolymer.png)
+![U 7개가 지나는 동안의 전류](../assets/animations/ch18-homopolymer-v2.png)
 
 </iframe>
 
@@ -262,9 +262,9 @@ RNA의 3′ 끝에 붙은 긴 poly(A) 꼬리가 나노포어를 통과하는 동
 
 도라도의 poly(A) 길이 추정을 켜고 판정하면 염기서열과 별도로 `pt:i:60`과 같은 태그가 기록된다([도라도 poly(A) 추정 안내](https://software-docs.nanoporetech.com/dorado/latest/basecaller/polya_estimation/)). 60은 꼬리 길이의 추정값이다. 프로그램이 서열 끝에 A를 60개 기록했다는 뜻으로 읽으면 안 된다.
 
-<iframe src="../assets/animations/ch18-tail-rate.html" title="같은 전류 기록으로 추정한 두 꼬리 길이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-tail-rate-v2.html" title="같은 전류 기록으로 추정한 두 꼬리 길이" loading="lazy" style="display:block;width:100%;height:521px;margin:1.5em 0 1em;border:0">
 
-![같은 전류 기록으로 추정한 두 꼬리 길이](../assets/animations/ch18-tail-rate.png)
+![같은 전류 기록으로 추정한 두 꼬리 길이](../assets/animations/ch18-tail-rate-v2.png)
 
 </iframe>
 
@@ -282,9 +282,9 @@ RNA의 3′ 끝에 붙은 긴 poly(A) 꼬리가 나노포어를 통과하는 동
 
 세포의 RNA에는 4가지 염기 말고도 화학적으로 바뀐 염기가 있다. 세포 안 mRNA에서 가장 흔한 것은 아데노신에 메틸기가 붙은 N⁶-메틸아데노신(m⁶A)이다(**그림14-12a**). 메틸기가 붙어도 역전사효소는 대개 T를 짝지어 넣으므로 cDNA에서는 보통의 A와 구별되지 않는다(**그림14-12c**). 직접 RNA 시퀀싱에서는 메틸기가 달린 염기가 그대로 통로를 지나며 전류를 조금 바꾼다.
 
-<iframe src="../assets/animations/ch18-cdna.html" title="RNA의 화학적 변형과 cDNA 서열" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-cdna-v2.html" title="RNA의 화학적 변형과 cDNA 서열" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![RNA의 화학적 변형과 cDNA 서열](../assets/animations/ch18-cdna.png)
+![RNA의 화학적 변형과 cDNA 서열](../assets/animations/ch18-cdna-v2.png)
 
 </iframe>
 
@@ -306,9 +306,9 @@ RNA의 3′ 끝에 붙은 긴 poly(A) 꼬리가 나노포어를 통과하는 동
 
 이 방식대로 5,000개 염기짜리 인트론을 계산하면 5,002점이 깎인다. 길이가 1,200개 염기인 read로는 모든 염기가 맞아도 얻을 수 없는 점수다. 그래서 `splice` 설정은 갭이 길어져도 32점까지만 깎는다. 2점에 길이를 더한 값이 32점에 이르는 때는 갭이 30개 염기일 때다. 따라서 minimap2는 30개 염기 이상인 갭을 인트론으로 본다(**그림14-13b**, [Li 2018](https://doi.org/10.1093/bioinformatics/bty191)). 5,000개든 50,000개든 깎는 점수는 같다. 다만 기본 설정에서 찾는 인트론은 200,000개 염기까지다. 인트론을 건너뛰는 쪽이 유리한지는 건너편 엑손에서 몇 점을 얻는지에 달려 있다. 앞 엑손만 맞추고 나머지를 버린 정렬에 비해 뒤 엑손에서 염기 200개를 더 맞추면 200점을 얻고 32점을 잃어 168점이 높다. 뒤 엑손에서 맞는 염기가 20개뿐이면 12점이 낮아져 앞 엑손만 맞춘 정렬이 이긴다(**그림14-13c**).
 
-<iframe src="../assets/animations/ch18-splice.html" title="갭의 길이와 깎이는 점수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-splice-v2.html" title="갭의 길이와 깎이는 점수" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![갭의 길이와 깎이는 점수](../assets/animations/ch18-splice.png)
+![갭의 길이와 깎이는 점수](../assets/animations/ch18-splice-v2.png)
 
 </iframe>
 
@@ -352,9 +352,9 @@ A는 빠진 염기 2개로 4점이 깎이고 B는 깎이는 점수가 없다. �
 
 **그림 14-14. 밀린 접합부와 사라진 짧은 엑손.** (a) 1칸 밀려도 맞는 염기의 수가 같은 접합부. 선은 인트론이고 오른쪽 글자는 인트론의 양 끝 염기다. (b) 엑손의 마지막 GT가 read에서 빠졌을 때의 두 정렬. 점선 칸이 빠진 염기다. (c) 길이가 10개 염기인 엑손(빨강)을 찾은 정렬과 건너뛴 정렬. 오른쪽은 엑손의 길이에 따라 깎이는 점수이며 주황색 점이 10개 염기, 흰 점이 두 점수가 같은 15개 염기다. (d) 접합부가 8개인 전사산물의 read 10개. 접합부마다 93.8%씩 맞는다고 가정했으며 빨간 표시가 틀린 접합부다.
 
-<iframe src="../assets/animations/ch18-junction.html" title="길이가 10개 염기인 엑손이 정렬에서 사라지는 계산" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-junction-v2.html" title="길이가 10개 염기인 엑손이 정렬에서 사라지는 계산" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![길이가 10개 염기인 엑손이 정렬에서 사라지는 계산](../assets/animations/ch18-junction.png)
+![길이가 10개 염기인 엑손이 정렬에서 사라지는 계산](../assets/animations/ch18-junction-v2.png)
 
 </iframe>
 
@@ -394,9 +394,9 @@ RNA를 직접 읽었든 cDNA로 복사해 읽었든 정렬한 read에서 전사�
 
 서로 다른 RNA 10분자에서 같은 엑손의 끝을 읽었다고 해 보자. 8분자에서는 유전체의 500번 염기까지 정렬된 뒤 다음 엑손으로 건너뛰었고 2분자에서는 501번 염기까지 정렬됐다. 염기 1개 차이다. 2분자에서 실제로 염기 1개를 더 포함하도록 스플라이싱이 일어났을 수 있다. 그러나 10분자 모두 같은 위치에서 잘렸는데 2분자에서 염기를 잘못 판독한 탓에 정렬 위치가 염기 1개씩 밀렸을 수도 있다. 이 두 가능성을 구별할 때는 독립적으로 얻은 자료가 도움이 된다. FLAIR의 접합부 보정에는 주석에 있는 엑손의 시작점과 끝점이나 숏리드에서 확인한 접합부를 이용할 수 있다([FLAIR 공식 문서](https://flair.readthedocs.io/en/stable/modules.html)). 다른 자료에서는 앞 엑손이 모두 500번에서 끝난다는 근거를 얻었다면 501번까지 정렬됐던 read 2개의 끝을 500번으로 보정할 수 있다(**그림14-16a**).
 
-<iframe src="../assets/animations/ch18-flair.html" title="FLAIR의 엑손 끝 좌표 보정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-flair-v2.html" title="FLAIR의 엑손 끝 좌표 보정" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![FLAIR의 엑손 끝 좌표 보정](../assets/animations/ch18-flair.png)
+![FLAIR의 엑손 끝 좌표 보정](../assets/animations/ch18-flair-v2.png)
 
 </iframe>
 
@@ -422,13 +422,13 @@ RNA를 직접 읽었든 cDNA로 복사해 읽었든 정렬한 read에서 전사�
 
 잘못된 구조도 같은 규칙을 따른다. 어떤 유전자에서 정렬이 어긋나 같은 모양의 잘못된 구조가 read 100만 개에 하나꼴로 생긴다고 해 보자. 20만 개를 읽으면 평균 0.2개이므로 3개 이상 모일 확률이 0.1%뿐이다. 1,000만 개를 읽으면 평균 10개가 모이므로 거의 언제나 기준을 넘는다(**그림14-17b**). Read가 많은 자료에서 기준을 3개로 그대로 두면 이런 구조가 함께 늘어난다. FLAIR에는 1보다 작은 값을 주어 그 유전자의 read에서 차지하는 비율을 기준으로 삼는 방법도 있다([FLAIR 공식 문서](https://flair.readthedocs.io/en/stable/modules.html)). 예를 들어 0.05라면 유전자의 read가 1,000개일 때 50개가 있어야 한다.
 
-<iframe src="../assets/animations/ch18-support.html" title="Read를 늘릴 때 기준 3개를 넘을 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-support-v2.html" title="Read를 늘릴 때 기준 3개를 넘을 확률" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![Read를 늘릴 때 기준 3개를 넘을 확률](../assets/animations/ch18-support.png)
+![Read를 늘릴 때 기준 3개를 넘을 확률](../assets/animations/ch18-support-v2.png)
 
 </iframe>
 
-초록 선은 mRNA 10만 개 중 하나인 전사산물이고 붉은 선은 read 100만 개에 하나꼴로 생기는 잘못된 구조다. 쌓인 막대는 그만큼 읽었을 때 모이는 read의 평균 개수다.
+초록 선은 mRNA 10만 개 중 하나인 전사산물이고 붉은 선은 read 100만 개에 하나꼴로 생기는 잘못된 구조다. 쌓아 올린 read의 수는 그만큼 읽었을 때 모이는 평균 개수다.
 
 5′ 쪽이 잘린 직접 RNA read도 가짜 전사산물을 만든다. 온전한 분자가 A, B, D를 잇고 있어도 read가 B에서 끝나면 B와 D만 이은 구조로 보인다(**그림14-17c**). 이런 read가 3개 모이면 없던 짧은 전사산물이 목록에 오를 수 있다. FLAIR의 기본 설정은 더 긴 구조의 일부로 보이는 구조를 뺀다. FLAIR 3.0.1판에서는 엑손이 3개 이하인 일부 구조는 모두 빼고 4개 이상이면 read가 긴 구조의 1.2배를 넘을 때만 남긴다([FLAIR `filter_collapsed_isoforms.py`](https://github.com/BrooksLabUCSC/flair/blob/v3.0.1/src/flair/filter_collapsed_isoforms.py)). 직접 RNA 자료에서 분해된 조각이 전사산물로 잡히는 일을 줄이려면 `--annotation_reliant` 설정을 쓴다. 먼저 알려진 전사산물에 맞는 read를 배정하고 남은 read에서만 새 구조를 찾는 설정이다. `--stringent`를 함께 주면 첫 엑손과 마지막 엑손을 25개 염기 이상 읽은 read만 근거로 센다.
 
@@ -448,9 +448,9 @@ FLAIR의 전사산물 구조 파일과 read 대응표는 보정한 결과를 처
 
 **그림 14-18. CIGAR에 기록된 앞 엑손의 끝.** (a) 두 read의 정렬 구간과 유전체 좌표. 막대는 엑손, 점선은 인트론이며 인트론의 길이는 줄여 그렸다. (b) 앞 엑손의 끝을 염기 단위로 확대했다. M은 정렬된 염기, N은 건너뛴 염기다. 노란 배경의 501번 염기가 첫 read에서는 인트론이고 둘째 read에서는 엑손이다. (c) 보정된 구조 하나에 배정된 read 10개를 처음 정렬한 결과로 나누었다.
 
-<iframe src="../assets/animations/ch18-cigar.html" title="정렬에 따라 엑손 또는 인트론에 속하는 501번 염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-cigar-v2.html" title="정렬에 따라 엑손 또는 인트론에 속하는 501번 염기" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![정렬에 따라 엑손 또는 인트론에 속하는 501번 염기](../assets/animations/ch18-cigar.png)
+![정렬에 따라 엑손 또는 인트론에 속하는 501번 염기](../assets/animations/ch18-cigar-v2.png)
 
 </iframe>
 
@@ -490,9 +490,9 @@ FLAIR의 `quantify`는 read를 전사산물 서열에 정렬하고 read마다 �
 
 `--stringent`를 주면 첫 엑손과 마지막 엑손을 25개 염기 이상 읽은 read만 센다. D에서 끝난 read는 A에 닿지 않았으므로 빠지고 B 포함 비율은 60%가 된다. 설정 안내에는 전사산물의 80% 이상을 덮어야 한다는 조건도 적혀 있지만 3.0.1판의 코드는 이 조건을 확인하지 않는다. FLAIR를 처음 발표한 연구에서는 MAPQ가 1 이상인 정렬만 셌다. 그 방법으로도 두 전사산물에 똑같이 맞는 read는 빠진다. 합성 RNA의 read 21,456개 중 25.5%가 MAPQ 0으로 제외되었고 여기에는 품질이 낮은 read도 들어 있었다([Tang et al. 2020](https://doi.org/10.1038/s41467-020-15171-6)).
 
-<iframe src="../assets/animations/ch18-assign.html" title="구별되지 않는 read 10개를 배정하는 세 가지 방법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-assign-v2.html" title="구별되지 않는 read 10개를 배정하는 세 가지 방법" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
 
-![구별되지 않는 read 10개를 배정하는 세 가지 방법](../assets/animations/ch18-assign.png)
+![구별되지 않는 read 10개를 배정하는 세 가지 방법](../assets/animations/ch18-assign-v2.png)
 
 </iframe>
 
@@ -510,9 +510,9 @@ Read 30개는 그대로인데 D에서 끝난 10개를 어디에 더하느냐에 
 
 표본 3개의 read를 먼저 합치면 60만 개가 되고 이 전사산물의 read는 평균 6개다. 목록에 오를 확률은 약 94%로 높아진다(**그림14-21c**). 목록을 하나로 정한 다음에는 표본별 read를 다시 그 목록에 정렬해 센다. 그러면 표본 3개의 결과가 3개, 1개, 2개처럼 같은 줄에 나란히 적힌다(**그림14-21b**).
 
-<iframe src="../assets/animations/ch18-pool.html" title="표본 3개의 read를 합쳐 만든 목록과 표본별 횟수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch18-pool-v2.html" title="표본 3개의 read를 합쳐 만든 목록과 표본별 횟수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![표본 3개의 read를 합쳐 만든 목록과 표본별 횟수](../assets/animations/ch18-pool.png)
+![표본 3개의 read를 합쳐 만든 목록과 표본별 횟수](../assets/animations/ch18-pool-v2.png)
 
 </iframe>
 

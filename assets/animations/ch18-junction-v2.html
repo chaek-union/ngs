@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이가 10개 염기인 엑손이 정렬에서 사라지는 계산</title>
+</head>
+<body>
+<noscript><img src="ch18-junction-v2.png" alt="길이가 10개 염기인 엑손이 정렬에서 사라지는 계산" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const M = 'ACGTTGCAAG'
+  const cues = [
+    [0, '두 인트론 사이에 길이가 10개 염기인 엑손이 있다고 하자. read에는 이 엑손의 염기 10개가 들어 있다.', 'Say a 10-base exon sits between two introns. The read holds its ten bases.'],
+    [7, 'I은 엑손의 원래 위치에 놓은 정렬이다. 염기 10개가 맞아 10점을 얻고 인트론이 하나 늘어 32점이 깎인다.', 'In I, the bases are placed on the exon. Ten matches earn 10 points, and the extra intron costs 32.'],
+    [15, 'II는 엑손을 건너뛴 정렬이다. 염기 10개는 read에 끼어든 것으로 처리되어 12점이 깎인다.', 'In II, the exon is skipped. The ten bases are treated as an insertion and cost 12 points.'],
+    [22, '손해가 작은 쪽은 II다. 실제로 있던 엑손이 결과에서 사라진다.', 'II loses less. A real exon disappears from the result.'],
+  ]
+  function paint(c, t, view) {
+    const k = poreParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 436] : [8, 8, 706, 396], false, (W, H) => {
+      const X = narrow ? 14 : 34, w = W - 2 * X, dx = narrow ? 16 : 19.6, s = dx - 1.6, mw = 10 * dx, e = narrow ? 42 : 110, m0 = X + w / 2 - mw / 2, y = narrow ? 54 : 56, xr = X + w - e
+      k.text(L('유전체', 'Genome'), X, y - 28, 13.5, '#4b6164', 'left', 800); k.dna(X, y, [['A', e], ['N', m0 - X - e]], { h: 20, open: 3 }); k.dna(m0 + mw, y, [['N', xr - m0 - mw], ['C', e]], { h: 20, open: 3 }); for (let i = 0; i < 10; i++) k.nt(M[i], m0 + (i + 0.5) * dx, y, s); k.text(L('10개 염기 엑손', '10-base exon'), X + w / 2, y - 28, 14, '#8a5a00', 'center', 800)
+      // read 한 줄: 앞 엑손, 10개 염기, 뒤 엑손
+      const y0 = narrow ? 118 : 116, rw = 2 * e + mw, x0 = W / 2 - rw / 2, read = (ex1, ex2, mx, my, yy, a) => k.shown(a, () => { k.dna(ex1, yy, [['A', e]], { h: 15, open: 2 }); k.dna(ex2, yy, [['C', e]], { h: 15, open: 1 }); mx.forEach((q, i) => k.nt(M[i], q, my[i], s)) }), flat = (u) => Array.from({ length: 10 }, (_, i) => u + (i + 0.5) * dx)
+      const slide = (1 - p(0.4, 3.4)) * 60; k.shown(1 - 0.75 * p(6.6, 7.6), () => { read(x0 + slide, x0 + slide + e + mw, flat(x0 + slide + e), Array(10).fill(y0), y0, 1); k.text('Read', x0 + slide, y0 + 21, 13.5, '#3b5f9f', 'left', 800) })
+      // I. 원래 자리
+      const y1 = narrow ? 208 : 200, a = p(7.4, 10.4); k.shown(p(7, 7.8), () => { k.text('I', X, y1 - (narrow ? 26 : 26), 16, '#6d4c91', 'left', 800); const yy = mix(y0, y1, a), l = mix(x0, X, a), r = mix(x0 + e + mw, xr, a), mm = mix(x0 + e, m0, a); k.dash([[l + e, yy], [mm, yy]], '#7d8f96', 1.8); k.dash([[mm + mw, yy], [r, yy]], '#7d8f96', 1.8); read(l, r, flat(mm), Array(10).fill(yy), yy, 1)
+        const up = p(10.6, 12); for (let i = 0; i < 10; i++) k.shown(clamp(up * 10 - i), () => k.line([[m0 + (i + 0.5) * dx, y + s / 2 + 2], [m0 + (i + 0.5) * dx, y + s / 2 + 12]], '#2b8a6f', 2.2)) })
+      k.shown(p(12, 12.8), () => { k.text(L('10 − 32 = −22점', '10 − 32 = −22 points'), X + w / 2, y1 + 25, 16, '#33484f', 'center', 800) })
+      // II. 건너뛴 정렬
+      const y2 = narrow ? 350 : 338, b = p(15.4, 18.4), R = (narrow ? 34 : 36), lx = X + e, yy = mix(y0, y2, b); k.shown(p(15, 15.8), () => { k.text('II', X, y2 - 72, 16, '#6d4c91', 'left', 800); const l = mix(x0, X, b), r = mix(x0 + e + mw, xr, b), px = l + e, bend = p(16.4, 18.8), gap = narrow ? 22 : 24, cx = px + gap / 2, xs = [], ys = []
+        for (let i = 0; i < 10; i++) { const A = (i + 0.5) / 10, ang = Math.PI * 0.62 + A * Math.PI * 1.76, Rr = (mw * 1.06) / (1.76 * Math.PI); xs.push(mix(px + (i + 0.5) * dx, cx + Rr * Math.cos(ang), bend)); ys.push(mix(yy, yy - Rr * 0.93 - 13 + Rr * Math.sin(ang), bend)) }
+        if (b > 0.5) { k.dash([[px + gap * bend + mw * (1 - bend), yy], [r, yy]], '#7d8f96', 1.8); k.line([[px, yy], [xs[0], ys[0]]], '#5e88bd', 2); if (bend > 0.6) k.line([[xs[9], ys[9]], [px + gap, yy]], '#5e88bd', 2) } read(l, r, xs, ys, yy, 1) })
+      k.shown(p(19.4, 20.2), () => k.text(L('−(2 + 10) = −12점', '−(2 + 10) = −12 points'), X + w / 2 + (narrow ? 30 : 0), y2 + 25, 16, '#33484f', 'center', 800))
+      k.shown(p(22.2, 23.2), () => { k.frame(X - 9, y2 - (narrow ? 92 : 97), w + 18, narrow ? 136 : 140, '#2b8a6f', 1, 10, 2.4); k.text(L('선택된 정렬', 'Chosen'), X + w - 6, y2 - 72, 14.5, '#1f6f55', 'right', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 448] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
