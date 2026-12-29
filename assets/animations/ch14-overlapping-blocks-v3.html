@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>좌표가 겹치는 두 블록</title>
+</head>
+<body>
+<noscript><img src="ch14-overlapping-blocks-v3.png" alt="좌표가 겹치는 두 블록" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  // 두 염색체의 염기: 100, 160, 220, 240, 290번. 단편은 두 끝만 읽었다
+  const POS = [100, 160, 220, 240, 290], UP = ['A', 'T', 'T', 'A', 'C'], LO = ['G', 'C', 'A', 'G', 'G']
+  const cues = [
+    [0, '단편에서 함께 읽은 염기를 이어 염색체별 조합을 정한다. 두 단편이 160번의 T를 함께 읽어 100, 160, 290번이 한 블록이 된다.', 'Join bases read together on one fragment. Two fragments share the T at 160, so 100, 160 and 290 form one block.'],
+    [9.4, '220번과 240번은 다른 짧은 단편에서 함께 읽었다. 바깥쪽 위치와 이어 주는 단편은 없다.', 'Positions 220 and 240 were read together on another short fragment. No fragment links them to the outer positions.'],
+    [16.4, '그래서 안쪽 블록의 위아래를 바꾸어도 지금까지 읽은 단편과 모두 맞는다.', 'So flipping the inner block still agrees with every fragment read so far.'],
+    [22.6, '100번의 A와 같은 염색체에 있는 220번 염기가 T인지 A인지는 정할 수 없다.', 'Whether 220 is T or A on the chromosome with A at 100 cannot be decided.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 430] : [8, 8, 706, 432], false, (W, H) => {
+      const X = (q) => (narrow ? 38 : 76) + ((q - 100) * (narrow ? 254 : 536)) / 190, s = narrow ? 21 : 27, yu = narrow ? 62 : 66, yl = yu + (narrow ? 42 : 50), ym = (yu + yl) / 2, OUT = [128, 158, 206], OUT2 = [226, 160, 118], IN = [150, 112, 176], IN2 = [190, 168, 206]
+      const flip = p(17, 18.6) * (1 - p(20, 21.4)), ib = p(12.4, 13.4), xa = X(209), xb = X(251)
+      POS.forEach((q) => k.text(String(q), X(q), 18, narrow ? 12.5 : 13.5, '#5a7072', 'center', 700))
+      const gray = [176, 186, 192], linkO = [p(3.2, 4), p(7, 8)]
+      ;[[yu, OUT, UP], [yl, OUT2, LO]].forEach(([y, hue, seq], r) => {
+        k.ribbon([[X(100) - (narrow ? 20 : 40), y], [xa - 8, y]], linkO[1] > 0 ? tint(gray, hue, linkO[1]) : gray, false, 8); k.ribbon([[xb + 8, y], [X(290) + (narrow ? 20 : 40), y]], linkO[1] > 0 ? tint(gray, hue, linkO[1]) : gray, false, 8)
+        ;[0, 1, 4].forEach((i) => { const on = p(3 + (i === 4 ? 4 : i * 0.6), 3.8 + (i === 4 ? 4 : i * 0.6)); if (on > 0) k.shown(on, () => k.tile(seq[i], X(POS[i]), y, s)); else k.shown(1, () => { k.round(X(POS[i]) - s / 2, y - s / 2, s, s, 4); k.fill('#fff'); k.stroke('#9aa9b0', 1.2) }) }); void r
+      })
+      // 안쪽 블록은 가로축을 중심으로 뒤집힌다
+      const cs = Math.cos(Math.PI * flip)
+      ;[[-1, IN, UP], [1, IN2, LO]].forEach(([sg, hue, seq]) => { const y = ym + (sg * (yl - yu) * cs) / 2; k.ribbon([[xa, y], [xb, y]], ib > 0 ? tint(gray, hue, ib) : gray, false, 8); [2, 3].forEach((i) => { if (ib > 0) k.shown(ib, () => k.tile(seq[i], X(POS[i]), y, s)); else { k.round(X(POS[i]) - s / 2, y - s / 2, s, s, 4); k.fill('#fff'); k.stroke('#9aa9b0', 1.2) } }) })
+      if (t > 16.4 && t < 22.6) k.mark(xa - 4, yu - s / 2 - 7, xb - xa + 8, yl - yu + s + 14, 1, 9)
+      // 단편. 두 끝에서 40 bp씩 읽었다
+      const frag = (a, b, reads, y, bases, T, hue) => { const f = p(T, T + 1.4); if (f <= 0) return; k.shown(f, () => { const o = (1 - f) * 30, xx = (q) => Math.max(5, Math.min(W - 5, X(q))); k.line([[xx(a), y + o], [xx(b), y + o]], 'rgba(120,136,144,.65)', 2); reads.forEach(([u, v]) => k.ribbon([[xx(u), y + o], [xx(v), y + o]], hue, false, 9)); bases.forEach(([q, l]) => k.tile(l, X(q), y + o, s - 3)) }) }
+      const yf = yl + (narrow ? 48 : 56), df = narrow ? 34 : 38
+      frag(81, 180, [[81, 120], [141, 180]], yf, [[100, 'A'], [160, 'T']], 0.2, READ); frag(150, 310, [[150, 189], [271, 310]], yf + df, [[160, 'T'], [290, 'C']], 4.6, READ); frag(206, 254, [[206, 254]], yf + 2 * df, [[220, 'T'], [240, 'A']], 9.6, IN)
+      k.shown(p(6.2, 7) * (1 - p(9.4, 10.2)), () => k.mark(X(160) - s / 2 - 4, yf - s / 2 - 4, s + 8, df + s + 8, 1, 8))
+      // 가능한 두 배치
+      const yc = yf + 2 * df + (narrow ? 62 : 58), pair = (y, up, lo, sw, T) => k.shown(p(T, T + 1), () => { [[y, OUT, up], [y + (narrow ? 26 : 28), OUT2, lo]].forEach(([yy, hue, seq], r) => { k.ribbon([[X(100) - (narrow ? 14 : 20), yy], [xa - 6, yy]], hue, false, 6); k.ribbon([[xb + 6, yy], [X(290) + (narrow ? 14 : 20), yy]], hue, false, 6); k.ribbon([[xa, yy], [xb, yy]], (r ^ sw) ? IN2 : IN, false, 6); [...seq].forEach((b, i) => k.tile(b, X(POS[i]), yy, narrow ? 19 : 22)) }) })
+      pair(yc, ['A', 'T', 'T', 'A', 'C'], ['G', 'C', 'A', 'G', 'G'], 0, 22.8); pair(yc + (narrow ? 66 : 68), ['A', 'T', 'A', 'G', 'C'], ['G', 'C', 'T', 'A', 'G'], 1, 24)
+      k.shown(p(23.6, 24.4), () => k.text(L('두 배치 모두 가능', 'Both are possible'), narrow ? 14 : 24, yc - (narrow ? 23 : 24), 13, '#4b6164', 'left', 700))
+      void H
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 442] : [722, 448]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

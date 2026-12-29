@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 단편이 함께 읽은 160번의 T</title>
+</head>
+<body>
+<noscript><img src="ch14-bridge-v3.png" alt="두 단편이 함께 읽은 160번의 T" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '상동 염색체의 세 위치에서 염기가 서로 다르다. 어느 염기끼리 한 염색체에 있는지는 아직 모른다.', 'The two homologs differ at three positions. Which bases share a chromosome is not yet known.'],
+    [6.4, '한 단편에서는 100번의 A와 160번의 T를, 다른 단편에서는 160번의 T와 410번의 G를 함께 읽었다.', 'One fragment shows A at 100 and T at 160. Another shows T at 160 and G at 410.'],
+    [14, 'T가 있는 염색체는 1개뿐이다. 두 단편은 모두 그 염색체에서 왔다.', 'Only one chromosome has T, so both fragments came from it.'],
+    [20.6, '한쪽 염색체에는 A, T, G가, 다른 쪽에는 G, C, T가 있다. A와 G를 함께 읽은 단편은 없어도 된다.', 'One chromosome has A, T, G and the other G, C, T. No fragment had to show A and G together.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 344] : [8, 8, 706, 344], false, (W, H) => {
+      const X = (q) => (narrow ? 44 : 96) + ((q - 100) * (narrow ? 240 : 500)) / 310, s = narrow ? 28 : 34, yu = narrow ? 88 : 88, yl = yu + (narrow ? 64 : 70), HF = [128, 158, 206], HM = [226, 160, 118], xl = narrow ? 18 : 30, xr = W - xl
+      ;[100, 160, 410].forEach((q) => k.text(String(q), X(q), narrow ? 20 : 22, 14, '#5a7072', 'center', 700))
+      k.ribbon([[xl, yu], [xr, yu]], HF, false, 14); k.ribbon([[xl, yl], [xr, yl]], HM, false, 14)
+      // 아직 자리를 모르는 염기 두 개는 두 염색체 사이에서 오르내린다
+      const SITE = [[100, 'A', 'G', 16.8], [160, 'T', 'C', 14.6], [410, 'G', 'T', 18.4]]
+      SITE.forEach(([q, u, l, T], i) => { const f = p(T, T + 1.2), w = Math.cos(t * 1.7 + i * 1.3), a = mix(((yl - yu) / 2) * w, -(yl - yu) / 2, f), m = (yu + yl) / 2, sx = Math.sin(t * 1.7 + i * 1.3) * (narrow ? 15 : 19) * (1 - f); k.shown(p(0.05, 0.6), () => { k.tile(u, X(q) + sx, m + a, s); k.tile(l, X(q) - sx, m - a, s) }); if (f >= 1 && t < 20.6 && q === 160) k.mark(X(q) - s / 2 - 5, yu - s / 2 - 5, s + 10, s + 10, 1, 8) })
+      const frag = (a, b, reads, bases, y, T, go, yd) => { const f = p(T, T + 1.6), g = p(go, go + 1.6); if (f <= 0) return; const yy = mix(y, yd, g) + (1 - f) * 40; k.shown(f, () => { const xx = (v) => Math.max(5, Math.min(W - 5, X(v))); k.line([[xx(a), yy], [xx(b), yy]], 'rgba(120,136,144,.7)', 2.4); reads.forEach(([u, v]) => k.ribbon([[xx(u), yy], [xx(v), yy]], g > 0.5 ? HF : READ, false, 10)); bases.forEach(([q, l]) => k.tile(l, X(q), yy, s - 5)) }) }
+      const y1 = narrow ? 236 : 236, dy = narrow ? 52 : 52
+      frag(81, 180, [[81, 120], [141, 180]], [[100, 'A'], [160, 'T']], y1, 6.8, 99, y1); frag(141, 430, [[141, 180], [391, 430]], [[160, 'T'], [410, 'G']], y1 + dy, 9.8, 99, y1)
+      if (t > 12.2 && t < 20.6) k.mark(X(160) - s / 2 - 3, y1 - s / 2 - 3, s + 6, dy + s + 6, 1, 9)
+      // T에서 A와 G로 이어지는 연결
+      k.shown(p(16.6, 17.4), () => k.dash([[X(160) - s * 0.7, yu - s * 0.75], [X(100) + s * 0.6, yu - s * 0.75]], '#8a7a3a', 0.1))
+      k.shown(p(21, 22), () => { k.frame(xl - 12, yu - s / 2 - 8, xr - xl + 24, s + 16, '#1f6a63', 1, 14, 2.4) })
+      void H
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 356] : [722, 360]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

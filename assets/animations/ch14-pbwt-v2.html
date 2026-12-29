@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>셋째 위치와 넷째 위치에서 달라지는 이웃</title>
+</head>
+<body>
+<noscript><img src="ch14-pbwt-v2.png" alt="셋째 위치와 넷째 위치에서 달라지는 이웃" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQ = { U: '0111', S: '1011', V: '1100', R: '0010', X: '0011', Y: '1010' }, ORD = ['USVRXY']
+  for (let j = 0; j < 4; j++) { const o = [...ORD[j]]; ORD.push([...o.filter((n) => SEQ[n][j] === '0'), ...o.filter((n) => SEQ[n][j] === '1')].join('')) }
+  const HUES = { X: [104, 138, 206], Y: [104, 138, 206], R: [84, 152, 126], S: [150, 112, 176], U: [168, 180, 188], V: [168, 180, 188] }
+  const cues = [
+    [0, '3명의 염색체 6개를 네 위치에서 0과 1로 나타냈다. 한 열을 읽을 때마다 0인 줄을 위로, 1인 줄을 아래로 모은다.', 'Six chromosomes of three people are shown as 0 or 1 at four positions. After each column, rows with 0 move up and rows with 1 move down.'],
+    [9.6, '셋째 열까지 정렬하면 끝부분이 같은 줄이 이웃한다. X와 R은 001이, Y와 S는 101이 같다.', 'After three columns, rows with the same ending are neighbors. X and R share 001, and Y and S share 101.'],
+    [17, '넷째 열을 읽으면 1인 X와 0인 R이 갈라진다.', 'Reading the fourth column separates X, with 1, from R, with 0.'],
+    [22.4, '끝 세 칸을 비교하면 이제 X는 S와, Y는 R과 같다. 이렇게 고른 R과 S를 다음 계산에 쓴다.', 'Over the last three positions X now matches S and Y matches R. R and S are used in the next step.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 349, h = narrow ? 306 : 372
+    ;[0, 1].forEach((q) => k.panel(narrow ? [6, 6 + q * (h + 8), w, h] : [8 + q * 357, 8, w, h], false, (W, H) => {
+      const T0 = q ? 17.2 : 1.6, y0 = narrow ? 62 : 74, dy = narrow ? 39 : 48, s = narrow ? 27 : 31, dx = narrow ? 48 : 52, X0 = narrow ? 108 : 112, on = q ? p(16, 17) : 1, D = 2.5
+      k.shown(q ? p(15.8, 16.6) : 1, () => k.text(q ? L('넷째 열까지', 'After column 4') : L('셋째 열까지', 'After column 3'), 14, 18, 14.5, '#26383a', 'left', 800))
+      // step: 지금 보고 있는 열과 움직인 정도
+      let a = ORD[q ? 3 : 0], b = a, f = 0, col = -1
+      if (!q) for (let j = 0; j < 3; j++) { const u = T0 + j * D; if (t >= u) { a = ORD[j]; b = ORD[j + 1]; f = p(u + 0.9, u + 2.1); col = t < u + 2.3 ? j : -1 } } else if (t >= T0) { a = ORD[3]; b = ORD[4]; f = p(T0 + 1.2, T0 + 3); col = t < T0 + 3.2 ? 3 : -1 }
+      k.shown(on, () => {
+        k.nums(['1', '2', '3', '4'], (i) => X0 + dx * i, y0 - s / 2 - 14, { size: 13.5, hot: col >= 0 ? [col] : [] })
+        if (col >= 0) k.mark(X0 + dx * col - s / 2 - 5, y0 - s / 2 - 5, s + 10, dy * 5 + s + 10, 1, 8)
+        const done = q ? p(22.6, 23.6) : p(9.8, 10.8), end = q ? 3 : 2, PAIRS = q ? ['XS', 'YR'] : ['XR', 'YS']
+        // 같은 끝부분
+        PAIRS.forEach(([m, n]) => k.shown(done, () => { const i = Math.min(b.indexOf(m), b.indexOf(n)), y = y0 + dy * i; k.round(X0 + dx * (end - 2) - s / 2 - 6, y - s / 2 - 5, dx * 2 + s + 12, dy + s + 10, 9); k.fill(rgb(tint(HUES[n], WHITE, 0.72))); k.stroke(rgb(HUES[n]), 1.6); k.text(L('같음', 'Same'), W - (narrow ? 34 : 34), y + dy / 2, 13.5, rgb(tint(HUES[n], INK, 0.3)), 'center', 800) }))
+        ;[...a].forEach((n, i) => {
+          const j = b.indexOf(n), y = mix(y0 + dy * i, y0 + dy * j, f), intro = q ? 1 : p(0.05 + 0.18 * i, 0.7 + 0.18 * i), away = Math.sin(Math.PI * f) * (i === j ? 0 : (j < i ? -1 : 1) * (narrow ? 7 : 9)), far = q ? 0.4 : 0.4
+          k.shown(intro, () => { k.disc(36 + away, y, narrow ? 12.5 : 14); k.fill(rgb(tint(HUES[n], WHITE, n === 'U' || n === 'V' ? 0.35 : 0))); k.text(n, 36 + away, y + 0.5, 14.5, n === 'U' || n === 'V' ? '#33474f' : '#fff', 'center', 800); k.hap(SEQ[n], X0 + away, y, dx, s, { hue: HUES[n], w: 8, dim: (m) => done > 0.5 && (m > end || m < end - 2 || !PAIRS.some((z) => z.includes(n))) && far }) })
+        })
+      })
+      void H
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 634] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

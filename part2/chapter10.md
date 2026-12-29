@@ -15,7 +15,7 @@
 | C가 A와 함께 있음 | AC | GT |
 | T가 A와 함께 있음 | AT | GC |
 
-첫째 줄에서 AC와 GT를 각각 단편 1개에서 읽으면 A, G, C, T를 각각 1번씩 읽게 된다. 둘째 줄의 AT와 GC를 읽어도 위치별로 세면 결과가 같다. 각 조합을 6번씩 읽으면 어느 줄에서나 처음에 얻은 염기 수와 일치한다. 한쪽 염색체를 따라 여러 위치에서 보이는 allele의 조합을 haplotype이라고 한다. **표10-1**의 각 줄에는 haplotype이 2개씩 있다. 100번의 A와 160번의 T는 첫째 줄에서는 서로 다른 염색체에, 둘째 줄에서는 같은 염색체에 있다. 이처럼 서로 다른 위치의 allele이 두 염색체에 어떻게 나뉘어 있는지를 phase라고 한다. 어느 allele끼리 같은 염색체에 있는지 추정하는 과정이 haplotype phasing이다. 100번에서 A를 읽은 단편의 160번 염기가 C인지 T인지 알면 두 조합을 구별할 수 있다. 일루미나(Illumina)의 합성 과정에서 쓰는 phasing은 한 클러스터 안에서 일부 가닥이 다른 가닥보다 1주기 뒤처지는 현상을 가리킨다. **표10-1**에서는 모든 가닥에서 염기를 정확히 읽어도 위치별 개수만 남기면 두 줄을 구별할 수 없다.
+첫째 줄에서 AC와 GT를 각각 단편 1개에서 읽으면 A, G, C, T를 각각 1번씩 읽게 된다. 둘째 줄의 AT와 GC를 읽어도 위치별로 세면 결과가 같다. 각 조합을 6번씩 읽으면 어느 줄에서나 처음에 얻은 염기 수와 일치한다. 한쪽 염색체를 따라 여러 위치에서 보이는 allele의 조합을 haplotype이라고 한다. **표10-1**의 각 줄에는 haplotype이 2개씩 있다. 100번의 A와 160번의 T는 첫째 줄에서는 서로 다른 염색체에, 둘째 줄에서는 같은 염색체에 있다. 이처럼 서로 다른 위치의 allele이 두 염색체에 어떻게 나뉘어 있는지를 phase라고 한다. 어느 allele끼리 같은 염색체에 있는지 추정하는 과정이 haplotype phasing이다. 100번에서 A를 읽은 단편의 160번 염기가 C인지 T인지 알면 두 조합을 구별할 수 있다. 일루미나(Illumina)의 합성 과정에서 쓰는 phasing은 한 클러스터 안에서 일부 가닥이 다른 가닥보다 1사이클 뒤처지는 현상을 가리킨다. **표10-1**에서는 모든 가닥에서 염기를 정확히 읽어도 위치별 개수만 남기면 두 줄을 구별할 수 없다.
 
 ---
 
@@ -85,11 +85,11 @@ POS   REF  ALT  FORMAT   sample
 290    C    G   GT:PS    0|1:100
 ```
 
-PS가 100인 줄을 골라 왼쪽만 읽으면 A, T, C다. 100번과 290번 사이의 220번과 240번은 PS가 220이므로 따로 읽는다. 세로줄 왼쪽은 T와 A, 오른쪽은 A와 G다. 220번과 240번 두 줄의 좌우를 함께 바꾸면 이 두 조합은 그대로인데 100번의 A와 같은 쪽에 적힌 220번 염기가 T에서 A로 달라진다. 어느 쪽으로 적든 지금까지 읽은 모든 분자와 맞는다. 안쪽 블록의 두 위치 중 220번만 표시해 PS가 100인 위치들과 나란히 비교해 보자.
+PS가 100인 줄을 골라 왼쪽만 읽으면 A, T, C다. 100번과 290번 사이의 220번과 240번은 PS가 220이므로 따로 읽는다. 세로줄 왼쪽은 T와 A, 오른쪽은 A와 G다. 220번과 240번 두 줄의 좌우를 함께 바꾸면 이 두 조합은 그대로인데 100번의 A와 같은 쪽에 적힌 220번 염기가 T에서 A로 달라진다. 어느 쪽으로 적든 지금까지 읽은 모든 분자와 맞는다. 두 블록을 한 그림에 놓고 안쪽 블록을 뒤집어 보자.
 
-<iframe src="../assets/animations/ch14-overlapping-blocks-v2.html" title="220번 염기와 블록 번호 PS" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-overlapping-blocks-v3.html" title="220번 염기와 블록 번호 PS" loading="lazy" style="display:block;width:100%;height:546px;margin:1.5em 0 1em;border:0">
 
-![220번 염기와 블록 번호 PS](../assets/animations/ch14-overlapping-blocks-v2.png)
+![220번 염기와 블록 번호 PS](../assets/animations/ch14-overlapping-blocks-v3.png)
 
 </iframe>
 
@@ -101,9 +101,9 @@ PS가 100인 3곳만 읽으면 윗줄은 A T C다. 220번까지 넣어서 읽으
 
 `p01`에서 100번의 A와 160번의 T를 함께 읽었고 길이가 161 bp인 다른 단편에서는 160번의 T와 290번의 C를 함께 읽었다. 160번에는 C와 T가 1개씩 있으므로 염색체 2개 중 T가 있는 염색체는 1개뿐이다. 두 단편이 이 사람의 같은 구간에서 나왔고 정렬과 판독이 정확하다면 두 단편은 모두 T가 있는 염색체에서 왔다. 그래서 100번의 A와 290번의 C를 한 분자에서 직접 읽은 적이 없어도 같은 쪽에 적을 수 있다. 이제 410번에도 G와 T가 1개씩 있고 새 단편의 양 끝에서 160번의 T와 410번의 G를 읽었다고 해 보자. 100번과 160번, 410번만 보면 `p01`과 새 단편에서 160번의 T를 공통으로 읽었으므로 100번의 A와 410번의 G가 같은 염색체에 있다. 다른 쪽에는 차례로 G, C, T가 있어야 한다.
 
-<iframe src="../assets/animations/ch14-bridge-v2.html" title="두 단편에서 공통으로 읽은 160번의 T" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-bridge-v3.html" title="두 단편에서 공통으로 읽은 160번의 T" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![두 단편에서 공통으로 읽은 160번의 T](../assets/animations/ch14-bridge-v2.png)
+![두 단편에서 공통으로 읽은 160번의 T](../assets/animations/ch14-bridge-v3.png)
 
 </iframe>
 
@@ -157,13 +157,13 @@ p05       -    -    1    0    -
 
 다른 사람의 DNA에서 같은 두 위치를 읽었다고 해 보자. 100번에서는 A와 G, 160번에서는 C와 T를 읽었다. 단편별로 다시 묶어 보니 AT가 2개, GC가 2개, AC가 1개다. 상동 염색체는 2개인데 단편에서 읽은 조합은 3가지다. 마지막 AC에서 C를 T로 바꾸면 AT가 되고 A를 G로 바꾸면 GC가 된다. 어느 쪽으로 바꾸어도 염기 1개만 고치면 5개 분자를 모두 AT와 GC로 설명할 수 있다. AC를 정확히 읽었을 가능성도 따져 보아야 한다. 이 경우 다른 염색체에는 GT가 있어야 한다. 첫 단편의 AT를 AC에 맞추려면 T를, GT에 맞추려면 A를 고쳐야 한다. 두 번째 AT도 같은 방법으로 비교하고 GC를 읽은 2개 단편에서도 각각 고쳐야 할 염기 수를 센다.
 
-<iframe src="../assets/animations/ch14-conflicting-reads-v2.html" title="조합에 따라 달라지는 최소 교정 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-conflicting-reads-v3.html" title="조합에 따라 달라지는 최소 교정 수" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![조합에 따라 달라지는 최소 교정 수](../assets/animations/ch14-conflicting-reads-v2.png)
+![조합에 따라 달라지는 최소 교정 수](../assets/animations/ch14-conflicting-reads-v3.png)
 
 </iframe>
 
-마지막 단편에서 읽은 AC를 AT에 맞추려면 C를 바꾸고 GC에 맞추려면 A를 바꾼다. 어느 쪽이든 염기 1개만 바꾸면 된다. 노란 테두리로 표시한 마지막 단편의 C와 다른 AT의 T가 각각 두 가설에서 교정해야 할 염기다. GC를 AC로 만들려면 G를 A로, GT로 만들려면 C를 T로 바꾼다. AC와 GT를 가정하면 처음 4개 단편에서 1개씩 모두 4개를 고쳐야 하고 AT와 GC를 가정하면 마지막 단편에서 1개만 고치면 된다. 이런 식으로 모든 단편을 두 조합에 모순 없이 배정하는 데 필요한 최소 교정 수를 구하는 문제가 최소 오류 교정(minimum error correction, MEC)이다. 원래 파일의 염기는 그대로 두고 교정 수만 계산한다.
+마지막 단편에서 읽은 AC를 AT에 맞추려면 C를 바꾸고 GC에 맞추려면 A를 바꾼다. 어느 쪽이든 염기 1개만 바꾸면 된다. 그림에서는 고쳐야 할 염기에 가위표를 하고 고친 염기를 그 옆에 노란 테두리로 표시했다. GC를 AC로 만들려면 G를 A로, GT로 만들려면 C를 T로 바꾼다. AC와 GT를 가정하면 처음 4개 단편에서 1개씩 모두 4개를 고쳐야 하고 AT와 GC를 가정하면 마지막 단편에서 1개만 고치면 된다. 이런 식으로 모든 단편을 두 조합에 모순 없이 배정하는 데 필요한 최소 교정 수를 구하는 문제가 최소 오류 교정(minimum error correction, MEC)이다. 원래 파일의 염기는 그대로 두고 교정 수만 계산한다.
 
 단편 1개가 첫째 haplotype과 다른 칸 수를 d₁, 둘째와 다른 칸 수를 d₂라 하자. 읽지 않은 칸은 빼고 센다. 단편마다 두 값 중 작은 값인 min(d₁, d₂)를 구한 뒤에 더한다. 단편을 AT, AT, GC, GC, AC 순으로 놓으면 두 가설의 교정 수는 다음과 같다.
 
@@ -345,9 +345,9 @@ p06      .     T     HP:i:1   PS:i:100
 
 결과 1에서 세로줄 왼쪽의 501번은 C이고 503번은 G다. 가운데 502번의 G까지 읽으면 왼쪽의 코돈은 CGG이고 오른쪽은 TGA다. 이처럼 두 위치의 alternate allele인 T와 G가 서로 다른 염색체에 있는 배치를 trans라고 한다. 각 염색체에서 염기 1개씩만 바뀐 셈이다. 결과 2처럼 T와 G가 같은 염색체에 있는 배치를 cis라고 한다. 세로줄 왼쪽의 코돈은 참조 서열과 같은 CGA다. 오른쪽에서 501번의 T만 보면 TGA를 예상하지만 503번도 A에서 G로 바뀌었다.
 
-<iframe src="../assets/animations/ch14-stop-codon-v2.html" title="한 코돈의 두 유전변이와 종결 신호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-stop-codon-v3.html" title="한 코돈의 두 유전변이와 종결 신호" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![한 코돈의 두 유전변이와 종결 신호](../assets/animations/ch14-stop-codon-v2.png)
+![한 코돈의 두 유전변이와 종결 신호](../assets/animations/ch14-stop-codon-v3.png)
 
 </iframe>
 
@@ -436,9 +436,9 @@ CGA에서 보았듯이 따로 해석할 때 생겼던 종결 신호가 두 SNV�
 
 X와 Y의 이웃은 다른 사람의 haplotype 중에서 고른다. 셋째 열에서 X와 R은 001이 같고 Y와 S는 101이 같다. 넷째 열에서는 X와 S가 011로 끝나고 Y와 R이 010으로 끝난다. X와 U도 11로 끝나지만 둘째 열에서 값이 달라 S보다 1칸 덜 일치한다. 이웃한 두 줄이 몇 번째 열부터 일치하는지 배열(divergence array)에 기록해 두면 일치한 길이를 비교할 수 있다. 셋째 열과 넷째 열에서 X와 Y의 이웃을 하나씩 고른 순서가 R, S, S, R이다. 중복을 빼면 R과 S가 남는다. 후보 B에서 출발해 찾은 R과 S의 서열은 각각 0010과 1011로 후보 A의 두 haplotype과 같다.
 
-<iframe src="../assets/animations/ch14-pbwt.html" title="PBWT로 찾은 X와 Y의 이웃" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-pbwt-v2.html" title="PBWT로 찾은 X와 Y의 이웃" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![PBWT로 찾은 X와 Y의 이웃](../assets/animations/ch14-pbwt.png)
+![PBWT로 찾은 X와 Y의 이웃](../assets/animations/ch14-pbwt-v2.png)
 
 </iframe>
 
@@ -517,9 +517,9 @@ q의 근삿값 = 1 − 0.90483742
 
 지금 복사하는 줄을 빼면 K−1개가 남는다. 따라서 다른 줄로 옮길 확률은 q(K−1)/K다. K가 1이면 다시 뽑아도 같은 줄만 나오므로 옮길 확률은 0이다. K가 커질수록 같은 줄을 다시 뽑을 확률 q/K가 작아져 다른 줄로 옮길 확률은 q에 가까워진다.
 
-<iframe src="../assets/animations/ch14-transition.html" title="HMM에서 R에 남는 두 경우" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-transition-v2.html" title="HMM에서 R에 남는 두 경우" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![HMM에서 R에 남는 두 경우](../assets/animations/ch14-transition.png)
+![HMM에서 R에 남는 두 경우](../assets/animations/ch14-transition-v2.png)
 
 </iframe>
 
@@ -591,9 +591,9 @@ C × q/K는 1번만 계산해 K개 상태에 모두 쓴다. 각 상태에서 곱
 
 001이 나오고 셋째 위치에서 S일 확률에 그 상태에서 다음에 1이 나올 확률을 곱하면 0.04534918 × 0.95232823, 즉 약 0.04318730이다. R에 대해서도 계산하면 0.02166924다. 반올림하기 전의 두 값을 더하면 전방 계산에서 구한 0011의 확률 0.06485655와 같다. 따라서 0011을 관찰했을 때 셋째 위치에서 S를 복사했을 확률은 0.04318730 / 0.06485655, 즉 약 66.59%다.
 
-<iframe src="../assets/animations/ch14-forward.html" title="HMM의 전방 계산과 후방 계산" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-forward-v2.html" title="HMM의 전방 계산과 후방 계산" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![HMM의 전방 계산과 후방 계산](../assets/animations/ch14-forward.png)
+![HMM의 전방 계산과 후방 계산](../assets/animations/ch14-forward-v2.png)
 
 </iframe>
 
@@ -652,9 +652,9 @@ B를 뽑을 확률
 
 B를 뽑을 확률은 2.17%에서 68.75%로 높아졌다. 이때도 A가 뽑힐 수 있다. 난수가 0.31247보다 작으면 된다. 부모의 유전형으로 두 위치의 조합을 확정하고 그 결과를 haplotype scaffold로 만들어 `--scaffold`로 주면 A는 후보에서 빠진다. 이 경우에는 B만 남는다.
 
-<iframe src="../assets/animations/ch14-shapeit.html" title="SHAPEIT4의 haplotype 추정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch14-shapeit-v2.html" title="SHAPEIT4의 haplotype 추정" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![SHAPEIT4의 haplotype 추정](../assets/animations/ch14-shapeit.png)
+![SHAPEIT4의 haplotype 추정](../assets/animations/ch14-shapeit-v2.png)
 
 </iframe>
 
