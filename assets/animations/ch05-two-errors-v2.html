@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 19개와 T 1개, 오류를 고친 뒤 C 20개의 유전형 판정</title>
+</head>
+<body>
+<noscript><img src="ch05-two-errors-v2.png" alt="C 19개와 T 1개, 오류를 고친 뒤 C 20개의 유전형 판정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="ch05-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, seeded } = motion
+  const N = 20, BAD = 19, random = seeded(520), READ = Array.from({ length: N }, () => [random(), random(), random()]), BLUE = [134, 160, 208]
+  const cues = [
+    [0, '서로 다른 DNA 조각 20개에서 얻은 read를 참조 서열의 같은 위치에 맞추었다.', 'Reads from twenty different DNA fragments are lined up at the same position of the reference.'],
+    [8, 'C를 19번, T를 1번 읽었다. 이 자료로 판정한 유전형은 C/C다.', 'C was read 19 times and T once. The genotype called from these reads is C/C.'],
+    [14, '이 예에서는 나중에 T가 C를 잘못 읽은 결과였음을 확인했다. 잘못 읽은 T를 C로 고친다.', 'In this example, the T later proved to be a misread C. It is corrected to C.'],
+    [20, '이제 20개가 모두 C다. 잘못 읽은 염기는 1개에서 0개로 줄었지만 유전형 판정은 여전히 C/C다.', 'Now all 20 reads show C. Misread bases drop from 1 to 0, yet the genotype call is still C/C.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch05Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const hh = narrow ? 402 : 398, w = narrow ? 167 : 349
+    ;[0, 1].forEach((u) => k.panel([narrow ? 6 + u * 171 : 8 + u * 357, narrow ? 6 : 8, w, hh], false, (W, H) => {
+      const x = W / 2, dy = 14.4, top = 66, s = 14, reach = narrow ? 70 : 150, on = u ? p(14, 15) : 1, fix = p(16, 17.6)
+      k.text(u ? L('고친 뒤', 'After correction') : L('고치기 전', 'Before correction'), 12, 17, 14.5, '#26383a', 'left', 700)
+      k.ribbon([[8, 42], [W - 8, 42]], [92, 108, 122], false, 7); k.tile('C', x, 42, 20)
+      k.dash([[x, 54], [x, top + dy * N]], '#c5d1d5', 1.2, [3, 4])
+      READ.forEach(([a, b, e], i) => {
+        const q = u ? on : p(0.2 + i * 0.33, 1.5 + i * 0.33); if (q <= 0) return
+        const y = top + dy * i, l = reach * (0.42 + 0.56 * a), r = reach * (0.42 + 0.56 * b), shift = u ? 0 : (1 - q) * (i % 2 ? 1 : -1) * W * 0.8, bad = i === BAD, C = !bad || (u && fix > 0.5)
+        k.shown(q, () => {
+          k.ribbon([[x - l + shift, y], [x + r + shift, y]], BLUE, false, 5)
+          const wide = bad && u && fix > 0 && fix < 1 ? Math.abs(1 - 2 * fix) : 1
+          c.save(); c.translate(x + shift, y); c.scale(Math.max(0.05, wide), 1); k.tile(C ? 'C' : 'T', 0, 0, bad ? s + 3 : s); c.restore()
+        })
+      })
+      const yb = top + dy * BAD
+      k.shown(u ? p(14.6, 15.4) : p(7.6, 8.4), () => { k.round(x - 13, yb - 12, 26, 24, 6); k.stroke(u && fix > 0.5 ? '#1f7a68' : '#c22f2a', 2.8) })
+      const say = u ? p(18, 19) : p(8.4, 9.4), end = u ? p(19.6, 20.6) : p(10, 11)
+      k.shown(say, () => { const y = H - 26, t0 = u ? 'C 20' : 'C 19   T 1'; k.text(t0, narrow ? 12 : 16, y, narrow ? 14.5 : 18, u ? '#33507c' : '#a34a18', 'left', 700) })
+      k.shown(end, () => k.text(narrow ? 'C/C' : L('유전형 C/C', 'Genotype C/C'), W - (narrow ? 12 : 16), H - 26, narrow ? 17 : 18, '#1f6a63', 'right', 700))
+    }))
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 414] : [722, 414]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전압을 잠시 높였을 때의 표지 이동과 전류</title>
+</head>
+<body>
+<noscript><img src="ch05-step-v2.png" alt="전압을 잠시 높였을 때의 표지 이동과 전류" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="ch05-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, seeded } = motion
+  const REC = 21, UP = 13, DOWN = 15, HOP = [13.3, 14.4], SPIKE = 6.8, STRAND = [['T', 199], ['C', 200], ['C', 201], ['C', 202], ['G', 203]]
+  const random = seeded(511), POINT = Array.from({ length: 53 }, (_, i) => { const s = 0.4 + i * 0.4; return [s, 40 + 5 * (random() - 0.5) + (Math.abs(s - SPIKE) < 0.1 ? 22 : 0)] }).filter(([s]) => s < UP - 0.15 || s > DOWN + 0.25)
+  const cues = [
+    [0, '200번 C 표지가 통로 안에 있는 동안 전류를 여러 번 잰다. 진한 보라색 이동 조절 부위가 입구에 걸려 가닥이 머문다.', 'While the C reporter from position 200 sits in the pore, the current is measured many times. The dark purple translocation control element catches at the entrance and holds the strand.'],
+    [6.4, '전류가 잠깐 커졌다. 전압은 그대로이고 통로 안에는 아직 200번 표지가 있다.', 'The current jumps for a moment. The voltage has not changed, and reporter 200 is still in the pore.'],
+    [12.4, '이 그림에서는 전압을 잠시 높였을 때 201번 표지가 들어왔다. 그동안의 전류는 적지 않는다.', 'Here, reporter 201 moved in while the voltage was raised briefly. The current during that time is left out.'],
+    [17, '전압을 다시 낮춘 뒤의 전류는 200번 표지 때와 비슷하다. 두 표지가 모두 C이기 때문이다.', 'With the voltage lowered again, the current is much like that of reporter 200, because both reporters are C.'],
+    [23, '전압을 높인 시각은 알 수 있다. 두 기록만으로는 표지가 바뀌었는지 알기 어렵다.', 'The time of the voltage pulse is known. The two records alone do not tell whether the reporter changed.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch05Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 252], [6, 266, 338, 222]] : [[8, 8, 262, 372], [278, 8, 436, 372]]
+    const high = t > UP && t < DOWN, hop = p(...HOP), done = p(22.6, 23.6)
+    k.panel(boxes[0], false, (W, H) => {
+      const size = narrow ? 0.86 : 1.08, x = narrow ? 152 : 118, y = narrow ? 128 : 184, pitch = 92 * size, r = 14 * size
+      k.pore(x, y, {
+        size, neck: 14, bore: 17, left: -20, right: W + 20, inside: () => {
+          k.ions(x, y, size, { n: 14, neck: 14, bias: 13, rate: high ? 0.34 : 0.15, r: 5.6, top: 130, bottom: 112 })
+          const shake = (1.6 * Math.sin(5.1 * t) + 1.2 * Math.sin(8.3 * t + 1)) * size * (hop > 0 && hop < 1 ? 0.4 : 1), at = (i) => y + (i - 1 - hop) * pitch + shake
+          k.ribbon([[x, -20], [x, H + 20]], k.LINK, false, 4.6 * size)
+          STRAND.forEach(([b], i) => { const Y = at(i); k.stop(x, Y + 28 * size, 44 * size, 12 * size); if (i) k.seam(STRAND[i - 1][0], x, Y - 40 * size, 0.78 * size, Math.PI / 2); k.reporter(b, x, Y, r) })
+        },
+      })
+      const name = (n, on) => k.shown(on, () => { const X = narrow ? 250 : 200, Y = narrow ? 60 : 32; k.line([[X - 4, Y + 12], [x + r + 2, y - 3]], '#26383a', 1.6); k.text(L(`${n}번 C`, `C ${n}`), X, Y, 15.5, '#26383a', 'left', 700) })
+      name(200, 1 - p(13.2, 13.5)); name(201, p(14.3, 14.7))
+      k.shown(p(12.9, 13.2) * (1 - p(14.8, 15.2)), () => { const X = narrow ? 30 : 24; k.arrow(X, y + 60, X, y - 60, '#543e8c', 4) })
+      k.text(L('이동 조절 부위', 'Control element'), narrow ? 326 : W - 10, narrow ? 222 : H - 22, 13, '#4a367c', 'right', 700); k.line([[narrow ? (L('a', 'b') === 'a' ? 238 : 222) : (L('a', 'b') === 'a' ? 166 : 156), narrow ? 215 : H - 30], [x + 24 * size, y + 34 * size]], '#4a367c', 1.5)
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const X = narrow ? 14 : 62, w = W - X - (narrow ? 14 : 18), at = (s) => X + (w * s) / REC, now = Math.min(t, REC)
+      const v0 = narrow ? 64 : 112, vh = narrow ? 24 : 46, i0 = narrow ? 184 : 300, unit = narrow ? 1.35 : 2.1
+      k.shown(p(UP, UP + 0.2), () => { c.fillStyle = '#ece6f7'; c.fillRect(at(UP), narrow ? 32 : 46, (w * (Math.min(now, DOWN) - UP)) / REC, i0 - (narrow ? 32 : 46)) })
+      k.text(L('전압', 'Voltage'), narrow ? 14 : 14, narrow ? 18 : v0 - 4, 14, '#26383a', 'left', 700); k.text(L('전류', 'Current'), 14, narrow ? 92 : i0 - 40 * unit, 14, '#26383a', 'left', 700)
+      const volt = [[at(0), v0], [at(Math.min(now, UP)), v0]]; if (now > UP) volt.push([at(UP), v0 - vh], [at(Math.min(now, DOWN)), v0 - vh]); if (now > DOWN) volt.push([at(DOWN), v0], [at(now), v0])
+      if (now > 0) k.line(volt, '#543e8c', 3)
+      k.line([[X, i0], [X + w, i0]], '#8fa3ab', 1.4)
+      for (const part of [POINT.filter(([s]) => s < UP), POINT.filter(([s]) => s > DOWN)]) { const pts = part.filter(([s]) => s <= now).map(([s, v]) => [at(s), i0 - v * unit]); if (pts.length > 1) k.line(pts, '#5f7480', 1.4); for (const q of pts) { k.disc(...q, narrow ? 2.8 : 4); k.fill(k.rgb(k.tint(k.HUE.C, k.WHITE, 0.15))); k.stroke('#33507c', 1.2) } }
+      k.shown(p(SPIKE - 0.1, SPIKE + 0.6) * (1 - p(11.6, 12.4)), () => k.mark(at(SPIKE) - 11, i0 - 62 * unit - 13, 22, 26, 1, 8))
+      if (now < REC) k.line([[at(now), narrow ? 34 : 48], [at(now), i0]], '#ffcd48', 2)
+      k.shown(p(13, 13.6), () => k.text(L('이동', 'Move'), at((UP + DOWN) / 2), i0 - (narrow ? 20 : 30), narrow ? 12 : 13.5, '#543e8c', 'center', 700))
+      const mid = [UP / 2, (DOWN + REC) / 2]
+      ;[[200, 1 - done], [201, p(15, 16) * (1 - done)]].forEach(([n, on], i) => k.shown(on, () => k.text(L(`${n}번 C`, `C ${n}`), at(mid[i]), i0 + (narrow ? 16 : 22), 14, '#33507c', 'center', 700)))
+      k.shown(done, () => mid.forEach((m, i) => k.text(narrow ? L(i ? '다음 C?' : 'C 표지', i ? 'Next C?' : 'C reporter') : L(i ? '다음 C일까?' : 'C 표지', i ? 'The next C?' : 'C reporter'), at(m), i0 + (narrow ? 16 : 22), 15, i ? '#a34a18' : '#33507c', 'center', 700)))
+      if (!narrow) k.text(L('시간', 'Time'), X + w, H - 16, 13, '#55706e', 'right', 600)
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 494] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
