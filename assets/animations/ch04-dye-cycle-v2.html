@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세척, 촬영, 형광체 절단과 다음 플로</title>
+</head>
+<body>
+<noscript><img src="ch04-dye-cycle-v2.png" alt="세척, 촬영, 형광체 절단과 다음 플로" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch02-parts.js?v=1"></script>
+<script src="ch04-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, 'A를 흘린 뒤다. 첫 A에만 형광체가 달렸고 A 2개가 더 붙었다. 쓰이지 않은 dATP는 씻어 낸다.', 'After the A flow. Only the first A carries a dye, and two more A bases have joined. Unused dATP is washed away.'],
+    [6, '빛을 비추면 가닥에 남은 형광체가 빛난다. 카메라는 이 빛을 구슬의 자리에서 찍는다.', 'Under light, the dye left on the strand glows. The camera records it at the position of the bead.'],
+    [11, '연결기에 이황화 결합을 둔 예다. 황 원자 사이가 끊어지면 형광체가 떨어지고 연결기의 일부는 염기에 남는다.', 'In this example the linker holds a disulfide bond. When it breaks, the dye leaves and part of the linker stays on the base.'],
+    [18, '다음으로 T를 흘린다. 주형의 C와 짝이 맞지 않아 구슬은 어둡다. AAA와 3′ 수산기는 그대로 있다.', 'T flows next. It does not pair with C, so the bead stays dark. AAA and its 3′ hydroxyl are still there.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch04Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 254], [6, 268, 338, 176]] : [[8, 8, 366, 336], [382, 8, 332, 336]]
+    const glow = p(6.4, 7.2) * (1 - p(9.4, 10.2)), cut = p(13, 14.8), light = p(6, 6.8) * (1 - p(9.6, 10.4))
+    k.panel(boxes[0], false, (W, H) => {
+      const dx = 42, X = narrow ? 88 : 104, at = (i) => X + dx * (i + 0.5), tall = 0.84, yc = narrow ? 78 : 104, off = 23 * tall, half = k.HALF * tall, y1 = yc + half
+      k.ribbon([[-10, yc - half], [X + dx * 5 + 22, yc - half]], PART.navy, false, 6)
+      for (let i = 1; i <= 2; i++) { const x = X - dx * (i - 0.5); for (const [s, hue] of [[-1, [196, 204, 220]], [1, [226, 200, 218]]]) { k.round(x - dx / 2 + 2, s < 0 ? yc - half + 3 : yc + 1, dx - 4, half - 4, 2); k.fill(k.rgb(hue)); k.stroke(k.rgb(k.tint(hue, k.INK, 0.4)), 1) } }
+      k.oligo('TTTCA', X, yc - off, dx, { hue: null, size: dx / 47, tall, up: true }); k.ribbon([[-10, y1], [X + dx * 3 + 2, y1]], PART.plum, false, 6); k.oligo('AAA', X, yc + off, dx, { hue: null, size: dx / 47, tall })
+      k.text('3′-OH', X + dx * 3 + 28, y1, 13.5, '#8a3f72', 'center', 700)
+      if (cut < 1) k.shown(1 - cut, () => k.flag(at(0) + 4 + 60 * cut, y1 + 4 + 30 * cut, 14, 28, glow, 10))
+      if (cut > 0) k.line([[at(0) + 4, y1 + 4], [at(0) + 7, y1 + 13]], '#8d55c8', 2.4)
+      k.shown(light, () => { for (let i = 0; i < 4; i++) { const x = at(0) - 70 + i * 13, y = y1 + 70 + i * 6; k.arrow(x, y, x + 30, y - 22, '#3c93d8', 2.4) } })
+      // 용액 속 뉴클레오타이드: 처음에는 A, 다음 플로에는 T
+      for (let i = 0; i < 9; i++) { const [a, b, d, e] = k.DRIFT[i + 12], lane = i % 3 === 0 ? mix(14, yc - half - 18, b) : mix(y1 + 60, H - (narrow ? 20 : 96), b), out = p(3 + 1.6 * a, 4.6 + 1.6 * a); if (out < 1) k.shown(1 - out * 0.6, () => k.free('A', mix(30, W - 40, d) + 6 * Math.sin(t + 6 * e) + out * W, lane, 0.86, i % 4 === 1, 0.8 * Math.sin(0.6 * t + 6 * a))); const q = clamp((t - 18 - 1.4 * a) / 3.6); if (q > 0 && q < 1) k.shown(Math.min(1, 6 * q, 6 * (1 - q)), () => k.free('T', mix(-30, W + 40, q), lane, 0.86, i % 4 === 1, 0.6 * (d - 0.5))) }
+      const y = H - (narrow ? 36 : 48), s = narrow ? 54 : 68
+      ;[[narrow ? 120 : 130, 1, 7.4, L('4번째 A', 'Flow 4: A')], [narrow ? 220 : 240, 0, 22, L('5번째 T', 'Flow 5: T')]].forEach(([x, on, a, w]) => { k.shot(x, y, s, on, p(a, a + 0.9)); k.shown(p(a - 0.6, a), () => k.text(w, x, y - s / 2 - 11, 13, '#55706e', 'center', 700)) })
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      // 유라실 유도체의 연결기. 염기 쪽부터 형광체까지다.
+      const y = narrow ? 66 : 112, step = 18.4, x0 = 34, zig = (i) => [x0 + 22 + step * i, y + (i % 2 ? -9 : 9)]
+      const red = cut, fall = p(15.4, 17), dx = 64 * red, dy = 40 * red
+      k.text(L('염기와 형광체를 잇는 연결기', 'Linker between base and dye'), 14, 18, 14, '#26383a', 'left', 700)
+      const N = 3, O = 5, S1 = 8, S2 = 9
+      for (let i = 0; i < 8; i++) { const stay = i < N, a = i ? zig(i) : [x0 + 14, y], b = zig(i + 1), f = stay ? 0 : fall; if (f < 1) k.shown(1 - f, () => { const m = f * 34; k.line([[a[0], a[1] + m], [b[0], b[1] + m]], '#33484f', 2.4); if (i === 1) { k.line([[a[0] + 1, a[1] - 5], [b[0] + 1, b[1] - 5]], '#33484f', 1.7); k.line([[a[0] - 1, a[1] + 5], [b[0] - 1, b[1] + 5]], '#33484f', 1.7) } }) }
+      const s1 = zig(S1), s2 = [zig(S2)[0] + dx, zig(S2)[1] + dy]
+      if (red < 0.35) k.line([s1, s2], '#c08a00', 4.4)
+      const end = [Math.min(s2[0] + (narrow ? 62 : 68), W - 24 + 40 * red), s2[1] + 30]; k.shown(1 - p(16, 17.4), () => { k.wavy(s2[0], s2[1], end[0], end[1], 2.4, k.DYE, 4); k.spark(end[0], end[1], 13, glow) })
+      k.atom('U', x0, y, 17, [222, 130, 116]); k.atom('', ...zig(N), fall > 0.5 ? 14 : 12, [150, 180, 226]); k.text(fall > 0.5 ? 'NH2' : 'NH', zig(N)[0], zig(N)[1] + 0.5, 11.5, '#1d2b2d', 'center', 700); k.shown(1 - fall, () => { const m = fall * 34, a = zig(O); k.atom('O', a[0], a[1] + m, 9, [236, 150, 140]); k.atom('S', s1[0], s1[1] + m, 11.5, [240, 206, 90]) }); k.shown(1 - p(16, 17.4), () => k.atom('S', ...s2, 11.5, [240, 206, 90]))
+      k.shown(p(11, 11.8) * (1 - p(13, 13.6)), () => { const m = [(s1[0] + s2[0]) / 2, (s1[1] + s2[1]) / 2]; k.round(m[0] - 28, m[1] - 24, 56, 48, 9); k.stroke('#e0a800', 3); k.text(L('이황화 결합', 'Disulfide bond'), m[0], y - 40, 14.5, '#7a5600', 'center', 700) })
+      k.shown(p(14.4, 15.2) * (1 - p(16, 17)), () => k.text(L('끊어짐', 'Broken'), (s1[0] + s2[0]) / 2, y - 34, 14.5, '#a32d30', 'center', 700))
+      const y3 = y + (narrow ? 34 : 40), e = zig(N)[0] + 12
+      k.shown(p(17, 17.8), () => { k.line([[x0 - 16, y3 - 6], [x0 - 16, y3], [e, y3], [e, y3 - 6]], '#1f6a63', 2.2); k.text(L('염기에 남는 부분', 'What stays on the base'), x0 - 16, y3 + 17, 14.5, '#1f6a63', 'left', 700) })
+      // 형광체가 떨어지기 전과 뒤에 가닥에 남은 것
+      const y4 = H - (narrow ? 26 : 62)
+      k.shown(narrow ? 0 : p(18, 19), () => { k.text(L('가닥에 남은 것', 'On the strand'), 14, y4 - 40, 14, '#26383a', 'left', 700); k.ribbon([[14, y4 + 24], [178, y4 + 24]], PART.plum, false, 6); for (let i = 0; i < 3; i++) { const x = 40 + i * 44; k.oligo('A', x - 21, y4, 42, { hue: null, size: 0.88, tall: 0.8 }) } k.text('3′-OH', 208, y4 + 24, 13.5, '#8a3f72', 'center', 700); k.text(L('다음은 G', 'Next: G'), W - 14, y4 - 4, 15, '#7a5600', 'right', 700) })
+      k.shown(narrow ? p(18.6, 19.4) : 0, () => k.text(L('AAA는 그대로, 다음은 G', 'AAA stays; G is next'), 14, y4, 14.5, '#7a5600', 'left', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 450] : [722, 352]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A가 1개일 때와 3개일 때 구슬에 달리는 형광체의 수</title>
+</head>
+<body>
+<noscript><img src="ch04-bead-v2.png" alt="A가 1개일 때와 3개일 때 구슬에 달리는 형광체의 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch04-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const N = 60, rnd = seeded(21)
+  // 표지가 들어갈 자리: 60가닥에 6개, 180자리에 18개
+  const spread = (m) => new Set(Array.from({ length: m }, (_, i) => i * 10 + Math.floor(rnd() * 10)))
+  const ONE = spread(6), THREE = spread(18)
+  const cues = [
+    [0, '구슬에 같은 서열의 가닥이 1,000개 붙어 있다고 해 보자. 그림에는 60개만 그렸다. 한 서열에는 A가 1개, 다른 서열에는 3개 들어간다.', 'Suppose a bead holds 1,000 strands of one sequence. Only 60 are drawn. One sequence takes one A, the other takes three.'],
+    [7, 'A가 1개면 형광체가 들어갈 기회는 1,000번이다. 확률이 10%라면 형광체는 평균 100개다.', 'With one A per strand, a dye has 1,000 chances to get in. At 10%, the bead gets 100 dyes on average.'],
+    [12.4, 'A가 3개면 기회가 3,000번으로 늘고 형광체는 평균 300개가 된다. 형광체가 없는 가닥도 많다.', 'With three, the chances rise to 3,000 and the mean to 300 dyes. Many strands still have none.'],
+    [18, '구슬 전체의 빛을 모으면 A가 3개인 쪽이 더 밝다.', 'Add up the light from the whole bead, and the one with three A bases is brighter.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch04Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 214], [6, 228, 338, 214]] : [[8, 8, 349, 372], [365, 8, 349, 372]]
+    boxes.forEach((box, u) => k.panel(box, false, (W, H) => {
+      const cx = narrow ? 108 : W / 2, cy = narrow ? 108 : 160, r = narrow ? 34 : 46, L0 = narrow ? 14 : 20, w = narrow ? 11 : 15, n = u ? 3 : 1, set = u ? THREE : ONE, light = p(18, 19.2), grow = (i, j) => clamp((t - 1.2 - 1.3 * j - (i % 7) * 0.12) * 1.6)
+      const dots = []
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * 2 * Math.PI + 0.02 * Math.sin(1.4 * t + i), C = Math.cos(a), Sn = Math.sin(a)
+        k.line([[cx + C * r, cy + Sn * r], [cx + C * (r + L0 + 3 * w + 6), cy + Sn * (r + L0 + 3 * w + 6)]], '#8fa0bd', 1.3)
+        for (let j = 0; j < n; j++) { const g = grow(i, j); if (g <= 0) continue; const q = r + L0 + w * j, x0 = [cx + C * q, cy + Sn * q], x1 = [cx + C * (q + w * g), cy + Sn * (q + w * g)]; k.line([x0, x1], '#2f8d7c', narrow ? 3 : 3.8); if (g >= 1 && set.has(i * n + j)) dots.push([cx + C * (q + w * 0.6), cy + Sn * (q + w * 0.6)]) }
+      }
+      k.bead(cx, cy, r)
+      dots.forEach(([x, y]) => k.spark(x, y, narrow ? 4.4 : 5.6, 0.25 + 0.75 * light))
+      const tx = narrow ? 213 : 14
+      ;[...'A'.repeat(n)].forEach((b, i) => k.tile(b, (narrow ? 226 : 28) + i * 27, 26, 24))
+      if (!narrow) k.text(L(`가닥마다 A ${n}개`, `${n} A per strand`), 28 + n * 27 - 4, 26, 15, '#26383a', 'left', 700)
+      const at = u ? 12.4 : 7, s = narrow ? 60 : 84, sy = narrow ? 168 : 318, sx = narrow ? 296 : W - 60
+      k.shown(p(at, at + 0.8), () => { k.text(L('형광체가 들어갈 기회', 'Chances for a dye'), tx, narrow ? 56 : 288, 13, '#4b6164', 'left', 600); k.text(L(`${n},000번`, `${n},000`), tx, narrow ? 77 : 306, narrow ? 17 : 19, '#26383a', 'left', 700) })
+      k.shown(p(at + 1.8, at + 2.6), () => { k.text(L('형광체', 'Dyes'), tx, narrow ? 104 : 330, 13, '#4b6164', 'left', 600); k.text(L(`평균 ${n}00개`, `${n}00 on average`), tx, narrow ? 125 : 351, narrow ? 15 : 19, '#6f3aa8', 'left', 700) })
+      k.shot(sx, sy, s, u ? 1 : 0.36, p(18.4, 19.6))
+    }))
+  }
+  conceptAnimation({
+    seconds: 24,
+    size: ({ narrow }) => (narrow ? [350, 448] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

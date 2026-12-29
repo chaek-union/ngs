@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이웃한 두 형광체의 거리와 소광</title>
+</head>
+<body>
+<noscript><img src="ch04-quenching-v2.png" alt="이웃한 두 형광체의 거리와 소광" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch04-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '두 가닥에 U가 2개씩 들어갔고 U마다 형광체가 하나씩 달려 있다. 한쪽은 두 형광체가 떨어져 있고 다른 쪽은 가깝다.', 'Each strand took in two U bases, each with one dye. In one the dyes are apart, in the other they are close.'],
+    [6, '같은 빛을 비추면 형광체가 에너지를 흡수한다.', 'The same light shines on both, and the dyes absorb energy.'],
+    [10, '떨어져 있는 형광체는 흡수한 에너지의 일부를 빛으로 내보낸다.', 'Dyes that are apart give back part of that energy as light.'],
+    [15.6, '가까이 있는 형광체는 빛을 내지 않고 에너지를 잃는 일이 잦아진다. U의 수가 같아도 더 어둡게 찍힌다.', 'Dyes close together more often lose the energy without light. With the same number of U bases, the image is darker.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch04Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 220], [6, 234, 338, 220]] : [[8, 8, 349, 330], [365, 8, 349, 330]]
+    boxes.forEach((box, u) => k.panel(box, false, (W, H) => {
+      const dx = narrow ? 46 : 56, X = narrow ? 76 : W / 2 - 2 * dx, at = (i) => X + dx * (i + 0.5), tall = narrow ? 0.74 : 0.92, yc = narrow ? 70 : 92, off = 23 * tall, half = k.HALF * tall, y1 = yc + half, tone = [196, 204, 220], rose = [226, 200, 218]
+      k.text(u ? L('가까운 형광체', 'Dyes close together') : L('떨어진 형광체', 'Dyes apart'), 14, 17, 15, u ? '#a34a18' : '#2d6a6a', 'left', 700)
+      k.ribbon([[X - 24, yc - half], [X + 4 * dx + 24, yc - half]], PART.navy, false, 6.5); k.ribbon([[X - 24, y1], [X + 4 * dx + 24, y1]], PART.plum, false, 6.5)
+      for (const i of [0, 3]) for (const [s, hue] of [[-1, tone], [1, rose]]) { k.round(at(i) - dx / 2 + 2, s < 0 ? yc - half + 3 : yc + 1, dx - 4, half - 4, 2); k.fill(k.rgb(hue)); k.stroke(k.rgb(k.tint(hue, k.INK, 0.4)), 1) }
+      k.oligo('AA', X + dx, yc - off, dx, { hue: null, size: dx / 47, tall, up: true }); k.oligo('TT', X + dx, yc + off, dx, { hue: null, size: dx / 47, tall, letters: 0.1 }); for (const i of [1, 2]) k.text('U', at(i), yc + off, narrow ? 16 : 20, '#1d2b2d', 'center', 700)
+      const sway = 3 * Math.sin(1.3 * t), yd = y1 + (narrow ? 50 : 70), gap = u ? (narrow ? 11 : 13) : (narrow ? 62 : 78), mid = (at(1) + at(2)) / 2, spots = [[mid - gap + sway, yd], [mid + gap + sway * (u ? 1 : -1), yd + (u ? 1 : 0)]]
+      const come = p(6, 7.4), up = p(7.2, 8.4), last = p(10.4, 11.6), glow = u ? 0.24 * last * (0.5 + 0.5 * Math.sin(3 * t)) : last * (0.8 + 0.2 * Math.sin(3 * t)), hot = up * (1 - last)
+      spots.forEach(([x, y], i) => { k.wavy(at(1 + i), y1 + 3, x, y, 2.2, k.DYE, u ? 4 : 5); k.shown(hot, () => { k.disc(x, y, 17); k.stroke('#3c93d8', 2.6) }); k.spark(x, y, narrow ? 9 : 11, glow) })
+      // 비추는 빛
+      k.shown(come * (1 - p(9.6, 10.4)), () => { for (let i = 0; i < 5; i++) { const x = mid - (narrow ? 70 : 92) + i * (narrow ? 35 : 46), y = H - (narrow ? 12 : 20) - (((t * 26 + i * 9) % 30)); k.arrow(x, y, x, y - 26, '#3c93d8', 2.4) } })
+      const wave = (x, y, ang, hue, q) => { const n = 34, len = narrow ? 34 : 44, pts = Array.from({ length: n + 1 }, (_, i) => { const s = (i / n) * len + q * (narrow ? 26 : 40), o = 4.4 * Math.sin((i / n) * 6 * Math.PI); return [x + Math.cos(ang) * s - Math.sin(ang) * o, y + Math.sin(ang) * s + Math.cos(ang) * o] }); k.line(pts, hue, 2.4) }
+      // 형광으로 나가는 빛
+      if (last > 0) spots.forEach(([x, y], i) => { for (let j = 0; j < (u ? 1 : 2); j++) { const q = (t * 0.6 + j * 0.5 + i * 0.27) % 1; k.shown(last * Math.sin(Math.PI * q) * (u ? (i ? 0 : 0.45) : 1), () => wave(x + (i ? 14 : -14), y + 4, i ? 0.35 : Math.PI - 0.35, '#8d4fd0', q)) } })
+      // 빛을 내지 않고 잃는 에너지
+      if (u && last > 0) for (const s of [-1, 1]) for (let j = 0; j < 3; j++) { const q = (t * 0.7 + j / 3) % 1, r = 20 + 34 * q; k.shown(last * (1 - q), () => { c.beginPath(); c.arc(mid + sway + s * 6, yd, r, s > 0 ? -0.55 : Math.PI - 0.55, s > 0 ? 0.55 : Math.PI + 0.55); k.stroke('#d0502f', 3) }) }
+      const sx = narrow ? W - 34 : W - 52, sy = narrow ? H - 36 : H - 52, s = narrow ? 52 : 74; k.shot(sx, sy, s, u ? 0.3 : 1, p(18.4, 19.6))
+      k.shown(p(u ? 15.8 : 11.4, u ? 16.6 : 12.2), () => k.text(u ? L('빛을 내지 않고 에너지를 잃음', 'Energy lost without light') : L('빛으로 나옴', 'Given off as light'), 14, H - (narrow ? 14 : 20), narrow ? 13 : 14.5, u ? '#a34a18' : '#6f3aa8', 'left', 700))
+    }))
+  }
+  conceptAnimation({
+    seconds: 24,
+    size: ({ narrow }) => (narrow ? [350, 460] : [722, 346]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

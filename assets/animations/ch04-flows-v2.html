@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T, G, C, A를 차례로 흘려 AAAG를 읽는 6번의 플로</title>
+</head>
+<body>
+<noscript><img src="ch04-flows-v2.png" alt="T, G, C, A를 차례로 흘려 AAAG를 읽는 6번의 플로" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch04-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const FEED = 'TGCATG', COUNT = [0, 0, 0, 3, 0, 1], T0 = 0.2, D = 3.4, PAIRED = 'AAAG', DONE = [0, 0, 0, 3, 3, 4]
+  const cues = [
+    [0, '주형은 3′-TTTCA-5′이고 T, G, C, A를 차례로 흘려보낸다. 처음 세 염기는 주형의 T와 짝이 맞지 않아 붙지 않는다.', 'The template is 3′-TTTCA-5′, and T, G, C, A flow past in turn. The first three do not pair with T and wash away.'],
+    [10.2, '네 번째로 A를 흘리자 A 3개가 연달아 붙는다. 구슬이 밝아지고 3으로 기록한다.', 'With the fourth flow, A, three bases join in a row. The bead lights up and is recorded as 3.'],
+    [13.8, '다음에 필요한 염기는 G다. 다섯 번째에 온 T는 붙지 않아 0이다.', 'G is needed next. The fifth flow is T, so the count is 0.'],
+    [17.2, '여섯 번째에 G가 1개 붙는다. 흘려보낸 순서에 염기 수를 맞추면 AAAG를 읽을 수 있다.', 'In the sixth flow one G joins. Matching the counts to the flow order gives AAAG.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch04Parts(c, t, view), { PART } = k, { narrow, L } = view
+    k.ground()
+    const n = clamp((t - T0) / D / 6) * 6, now = Math.min(5, Math.floor(n)), f = n >= 6 ? 1 : n - now, joinAt = (j) => (now === 3 ? phase(f, 0.24 + 0.1 * j, 0.36 + 0.1 * j) : phase(f, 0.24, 0.36))
+    const boxes = narrow ? [[6, 6, 338, 196], [6, 210, 338, 210]] : [[8, 8, 706, 206], [8, 222, 706, 178]]
+    k.panel(boxes[0], false, (W, H) => {
+      const dx = narrow ? 33 : 54, tall = narrow ? 0.72 : 0.92, size = dx / 47, X = narrow ? 84 : 224, at = (i) => X + dx * (i + 0.5), yc = narrow ? 122 : 116, off = 23 * tall
+      const grown = now ? DONE[now - 1] : 0, add = COUNT[now], len = grown + (add ? [0, 1, 2].slice(0, add).reduce((s, j) => s + joinAt(j), 0) : 0)
+      k.placed(at(Math.min(4.3, len)) - (narrow ? 8 : 14), yc, 1, () => k.polymerase(0, 0, 1, 1, 'back', { size: narrow ? 0.42 : 0.6 }))
+      // 프라이머와 짝을 이룬 부분
+      k.ribbon([[-10, yc - k.HALF * tall], [X + dx * 5 + 24, yc - k.HALF * tall]], PART.navy, false, narrow ? 5 : 7)
+      for (let i = 1; i <= (narrow ? 2 : 4); i++) { const x = X - dx * (i - 0.5); for (const [s, hue] of [[-1, [196, 204, 220]], [1, [226, 200, 218]]]) { k.round(x - dx / 2 + 2, s < 0 ? yc - k.HALF * tall + 3 : yc + 1, dx - 4, k.HALF * tall - 4, 2); k.fill(k.rgb(hue)); k.stroke(k.rgb(k.tint(hue, k.INK, 0.4)), 1) } }
+      k.oligo('TTTCA', X, yc - off, dx, { hue: null, size, tall, up: true })
+      const tip = X + dx * len
+      k.ribbon([[-10, yc + k.HALF * tall], [tip + 3, yc + k.HALF * tall]], PART.plum, false, narrow ? 5 : 7)
+      const full = Math.floor(len + 1e-6); if (full) k.oligo(PAIRED.slice(0, full), X, yc + off, dx, { hue: null, size, tall })
+      // 흘러가는 뉴클레오타이드
+      const b = FEED[now], y0 = yc + k.HALF * tall
+      for (let i = 0; i < (narrow ? 8 : 13); i++) { const [a, d, e, g] = k.DRIFT[i], q = clamp((f - 0.02 - 0.2 * a) / 0.5); if (q <= 0 || q >= 1) continue; const lane = i % 2 ? mix(16, yc - k.HALF * tall - 22, d) : mix(y0 + 26, H - 12, d); k.shown(Math.min(1, 6 * q, 6 * (1 - q)), () => k.free(b, mix(-30, W + 40, q), lane + 5 * Math.sin(6 * q + 6 * e), narrow ? 0.66 : 0.9, i % 6 === 1, 0.5 * (g - 0.5))) }
+      for (let j = 0; j < add; j++) { const q = joinAt(j), e = grown + j; if (q > 0 && q < 1) { const s = clamp(q * 1.4); k.shown(q * 3, () => k.free(b, mix(at(e) + 60, at(e), s), mix(y0 + 62, yc + off, s), narrow ? 0.8 : 1.1, j === 0 && now === 3)) } }
+      // 첫 A의 형광체는 촬영한 뒤에 떨어진다.
+      if (now === 3 && joinAt(0) >= 1) { const cut = phase(f, 0.88, 1), glow = phase(f, 0.64, 0.7) * (1 - phase(f, 0.82, 0.88)); k.shown(1 - cut, () => k.flag(at(0) + 4 + 30 * cut, y0 + 3 + 14 * cut, 14, narrow ? 22 : 26, glow, narrow ? 7 : 9)) }
+      const word = L(`${now + 1}번째 플로`, `Flow ${now + 1}`); k.text(word, 14, 18, 15, '#26383a', 'left', 700); k.tile(b, 14 + (narrow ? 84 : 92), 18, 22)
+      k.text('3′', narrow ? 12 : 16, yc - k.HALF * tall - 13, 13, '#55706e'); k.text('5′', X + dx * 5 + (narrow ? 14 : 34), yc - k.HALF * tall - 13, 13, '#55706e')
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      const lx = narrow ? 0 : 84, cw = (W - lx - 12) / 6, s = narrow ? 46 : 60, xx = (i) => lx + cw * (i + 0.5), y1 = narrow ? 44 : 20, y2 = narrow ? 88 : 72, y3 = narrow ? 134 : 124, y4 = narrow ? 184 : 156
+      if (!narrow) { k.text(L('흘린 염기', 'Base fed'), 14, y1, 13, '#4b6164', 'left', 700); k.text(L('구슬 영상', 'Bead image'), 14, y2, 13, '#4b6164', 'left', 700); k.text(L('붙은 수', 'Count'), 14, y3, 13, '#4b6164', 'left', 700); k.text(L('읽은 서열', 'Read'), 14, y4, 13, '#4b6164', 'left', 700) } else k.text(L('플로마다 찍은 구슬과 붙은 염기 수', 'Bead image and count at each flow'), 14, 17, 13, '#4b6164', 'left', 700)
+      ;[...FEED].forEach((b, i) => {
+        const on = i < now ? 1 : i === now ? clamp(f * 8) : 0, dev = i < now ? 1 : i === now ? phase(f, 0.64, 0.74) : 0, num = i < now ? 1 : i === now ? phase(f, 0.78, 0.88) : 0
+        k.shown(0.25 + 0.75 * on, () => k.tile(b, xx(i), y1, 24)); k.shot(xx(i), y2 + (narrow ? 2 : 0), s, [0, 0, 0, 1, 0, 0.42][i], dev)
+        k.shown(num, () => k.text(COUNT[i], xx(i), y3, 22, COUNT[i] ? '#6f3aa8' : '#6d8285', 'center', 700))
+        const w = narrow ? 17 : 22; for (let j = 0; j < COUNT[i]; j++) k.shown(num, () => k.tile(b, xx(i) + (j - (COUNT[i] - 1) / 2) * w, narrow ? 176 : y4, w - 2))
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 24,
+    size: ({ narrow }) => (narrow ? [350, 426] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

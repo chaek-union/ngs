@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A의 수를 바꾸었을 때 플로와 염기 위치의 차이</title>
+</head>
+<body>
+<noscript><img src="ch04-space-v2.png" alt="A의 수를 바꾸었을 때 플로와 염기 위치의 차이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch04-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const FEED = 'TGCATGC', ROWS = [{ seq: 'AAAGC', n: [0, 0, 0, 3, 0, 1, 1] }, { seq: 'AAGC', n: [0, 0, 0, 2, 0, 1, 1] }]
+  const cues = [
+    [0, 'T, G, C, A 순으로 흘려 AAAGC를 읽었다. 네 번째 플로에서 A가 3개, 여섯 번째와 일곱 번째에서 G와 C가 붙었다.', 'T, G, C, A flow in turn and AAAGC is read: three A bases in flow 4, then G in flow 6 and C in flow 7.'],
+    [8, '네 번째 플로를 A 2개로 판정하면 어떻게 될까? G와 C가 붙는 플로는 그대로다.', 'What if flow 4 is called as two A bases? G and C still join in the same flows.'],
+    [14, '염기를 왼쪽부터 이어 쓰면 G와 C의 위치가 하나씩 앞당겨진다.', 'Written one after another from the left, G and C each move up by one position.'],
+    [20, '플로로 비교하면 두 기록이 다른 곳은 네 번째 하나뿐이다.', 'Compared by flow, the two records differ only at the fourth.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch04Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 280], [6, 294, 338, 146]] : [[8, 8, 440, 360], [456, 8, 258, 360]]
+    const lx = narrow ? 10 : 18, cw = narrow ? 45.4 : 57.6, xx = (i) => lx + cw * (i + 0.5), s = narrow ? 22 : 28, base = narrow ? [160, 264] : [194, 342], dy = s + 2
+    const start = (r, i) => (r ? 8.4 + i * 0.55 : 0.3 + i * 0.95)
+    k.panel(boxes[0], false, (W, H) => {
+      k.text(L('플로마다 붙은 염기', 'Bases joined in each flow'), 14, 17, 14.5, '#26383a', 'left', 700)
+      const lit = p(20, 21); k.shown(lit, () => { k.round(xx(3) - cw / 2 + 2, narrow ? 30 : 32, cw - 4, H - (narrow ? 36 : 38), 7); k.fill('#ffcd4855'); k.stroke('#e0a800', 2.8) })
+      ;[...FEED].forEach((b, i) => { k.text(i + 1, xx(i), narrow ? 40 : 44, 13, '#55706e', 'center', 700); k.shown(0.35 + 0.65 * clamp((t - start(0, i)) * 2), () => k.free(b, xx(i) + (narrow ? 8 : 9), narrow ? 59 : 68, narrow ? 0.72 : 0.92)) })
+      ROWS.forEach(({ n }, r) => k.shown(r ? p(8, 8.8) : 1, () => {
+        const y = base[r]; k.line([[lx, y - 14], [W - 14, y - 14]], '#8fa3ab', 1.6)
+        n.forEach((v, i) => {
+          const q = clamp((t - start(r, i)) * 1.8)
+          k.shown(q, () => k.text(v, xx(i), y, 17, v ? '#26383a' : '#9aabae', 'center', 700))
+          for (let j = 0; j < v; j++) { const g = clamp((t - start(r, i) - 0.12 * j) * 2.4); k.shown(g * 2, () => k.tile(FEED[i], xx(i), mix(y - 14 - 70, y - 14 - s / 2 - 2 - dy * j, g * g), s)) }
+        })
+      }))
+    })
+    k.panel(boxes[1], false, (W, H) => {
+      k.text(L('이어 쓴 염기서열', 'Written as a sequence'), 14, 17, 14.5, '#26383a', 'left', 700)
+      const dx = narrow ? 50 : 44, X = narrow ? 58 : 18, at = (i) => X + dx * (i + 0.5), ys = narrow ? [62, 114] : [168, 322], w = narrow ? 34 : 36
+      for (let i = 0; i < 5; i++) { k.text(i + 1, at(i), narrow ? 36 : 44, 13, '#55706e', 'center', 700); if (!narrow) k.dash([[at(i), 56], [at(i), H - 16]], '#d5dfe2', 1.2, [4, 4]) }
+      ROWS.forEach(({ seq }, r) => [...seq].forEach((b, i) => {
+        const a = (r ? 14.4 : 5.9) + i * 0.32, q = p(a, a + 0.8); k.shown(q, () => k.tile(b, mix(at(i) - 60, at(i), q), ys[r] - (narrow ? 0 : 14), w))
+      }))
+      k.shown(p(17, 18), () => { for (const [a, b] of [[3, 2], [4, 3]]) k.arrow(at(a) - 4, ys[0] + (narrow ? w / 2 : 12), at(b) + 6, ys[1] - (narrow ? w / 2 + 2 : 38), '#a32d30', 2.6) })
+      k.shown(p(18, 18.8), () => { if (!narrow) k.text(L('하나씩 앞당겨짐', 'One position earlier'), X, (ys[0] + ys[1]) / 2 - 14, 14, '#a32d30', 'left', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 446] : [722, 376]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAA를 읽을 때 일루미나와 울티마의 촬영 횟수</title>
+</head>
+<body>
+<noscript><img src="ch04-three-ends-v2.png" alt="AAA를 읽을 때 일루미나와 울티마의 촬영 횟수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="ch04-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const A1 = 1, SHOT = [7, 13.6, 19.8], CUT = [9, 15.6, 21.8], NEXT = [A1, 10.8, 17.2]
+  const cues = [
+    [0, '주형에 T가 3개 이어진다. 양쪽 모두 형광체가 달린 A가 먼저 붙는다. 일루미나의 A에는 3′ 끝을 막는 차단기도 있다.', 'The template has three T bases. An A with a dye joins first on both sides. The Illumina A also carries a blocker on its 3′ end.'],
+    [4, '울티마에서는 3′ 끝이 열려 있어 표지 없는 A 2개가 곧바로 더 붙는다. 그런 뒤에 처음 촬영한다.', 'The Ultima 3′ end is open, so two unlabeled A bases join right away. Only then comes the first image.'],
+    [9, '형광체를 떼어 낸다. 일루미나에서는 차단기도 떼어야 둘째 A가 붙는다.', 'The dye is removed. On the Illumina side the blocker must go too before a second A can join.'],
+    [17, 'AAA를 읽는 데 일루미나는 3사이클 동안 3번, 울티마는 한 번의 플로에서 1번 촬영했다.', 'To read AAA, Illumina took three images over three cycles. Ultima took one image in a single flow.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch04Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 224], [6, 238, 338, 224]] : [[8, 8, 349, 316], [365, 8, 349, 316]]
+    boxes.forEach((box, u) => k.panel(box, false, (W, H) => {
+      const dx = 42, X = narrow ? 92 : 98, at = (i) => X + dx * (i + 0.5), tall = 0.84, yc = narrow ? 92 : 120, off = 23 * tall, half = k.HALF * tall
+      const starts = u ? [A1, 4, 5.2] : NEXT, len = starts.reduce((s, a) => s + (t >= a + 1.3 ? 1 : 0), 0), tip = Math.min(4, starts.reduce((s, a) => s + p(a + 0.9, a + 1.4), 0))
+      k.text(u ? L('울티마', 'Ultima') : L('일루미나', 'Illumina'), 14, 18, 16, '#26383a', 'left', 700)
+      k.placed(at(tip) - 10, yc, 1, () => k.polymerase(0, 0, 1, 1, 'back', { size: 0.46 }))
+      k.ribbon([[-10, yc - half], [X + dx * 5 + 20, yc - half]], PART.navy, false, 6)
+      for (let i = 1; i <= 2; i++) { const x = X - dx * (i - 0.5); for (const [s, hue] of [[-1, [196, 204, 220]], [1, [226, 200, 218]]]) { k.round(x - dx / 2 + 2, s < 0 ? yc - half + 3 : yc + 1, dx - 4, half - 4, 2); k.fill(k.rgb(hue)); k.stroke(k.rgb(k.tint(hue, k.INK, 0.4)), 1) } }
+      k.oligo('TTTCA', X, yc - off, dx, { hue: null, size: dx / 47, tall, up: true })
+      k.ribbon([[-10, yc + half], [X + dx * tip + 2, yc + half]], PART.plum, false, 6)
+      if (len) k.oligo('A'.repeat(len), X, yc + off, dx, { hue: null, size: dx / 47, tall })
+      starts.forEach((a, i) => {
+        const q = p(a, a + 1.3), dyed = !u || i === 0; if (q <= 0) return
+        const cut = u ? CUT[0] : CUT[i], gone = p(cut, cut + 1), s = u ? SHOT[0] : SHOT[i], glow = p(s - 0.6, s - 0.1) * (1 - p(s + 0.9, s + 1.5)), x = mix(at(i) + 50, at(i), q), y = mix(yc + 100, yc + off, q)
+        if (q < 1) k.shown(q * 3, () => k.free('A', x, y, 1.05))
+        if (dyed && gone < 1) k.shown(Math.min(q * 3, 1 - gone), () => { const o = 34 * gone; if (u) k.flag(x + 4, y + half - off + 4 + o, 12, 26, glow, 9); else { k.wavy(x + 4, y + half - off + 4 + o, x + 16, y + half - off + 30 + o, 1.8, k.HUE.A); k.star(x + 16, y + half - off + 30 + o, 'A', glow, 9) } })
+        if (!u && gone < 1) k.shown(Math.min(q * 3, 1 - gone), () => k.blocker(x + dx / 2 + 6 + 26 * gone, y + half - off + 6 * gone))
+      })
+      // 촬영
+      const s = narrow ? 46 : 58, y = H - (narrow ? 34 : 50), n = u ? 1 : 3, x0 = 104
+      k.text(L('촬영', 'Images'), 14, y, 14, '#4b6164', 'left', 700)
+      for (let i = 0; i < n; i++) { const a = SHOT[i], dev = p(a, a + 0.8), x = x0 + i * (s + 9); if (u) k.shot(x, y, s, 1, dev); else k.photo(x - s / 2, y - s / 2, s, s, dev, [[0.5, 0.5, s * 0.55, k.GLOW.A, 1]]); if (!u) k.shown(clamp((t - NEXT[i]) * 2), () => { if (!narrow) k.text(L(`사이클 ${i + 1}`, `Cycle ${i + 1}`), x, y - s / 2 - 11, 13, '#55706e', 'center', 600) }); if (u && !narrow) k.text(L('A 플로', 'A flow'), x, y - s / 2 - 11, 13, '#55706e', 'center', 600) }
+      k.shown(p(u ? 8 : 20.8, u ? 9 : 21.8), () => k.text(L(`${n}번`, `× ${n}`), W - 16, y, 22, u ? '#6f3aa8' : '#1f6a63', 'right', 700))
+    }))
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 332]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
