@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 결과까지 걸린 시간과 그다음 결과 사이의 간격</title>
+</head>
+<body>
+<noscript><img src="ch34-pipeline-v2.png" alt="첫 결과까지 걸린 시간과 그다음 결과 사이의 간격" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '이온 무리 하나가 모으기, 조각내기, 비행을 5 ms씩 차례로 거친다고 하자. 색 하나가 한 분리 창의 이온 무리다.', 'Suppose each group of ions spends 5 ms in each of three steps: collection, fragmentation and flight. One color is one isolation window.'],
+    [7, '가 무리가 날아가는 동안 나 무리는 조각나고 다 무리는 모인다. 세 곳이 동시에 일한다.', 'While group A flies, group B is fragmented and group C is collected. All three places work at once.'],
+    [13, '첫 결과는 세 단계를 모두 마친 15 ms에 나온다.', 'The first result appears at 15 ms, after all three steps.'],
+    [17, '그다음부터는 20 ms, 25 ms처럼 5 ms마다 결과가 하나씩 나온다.', 'After that one result appears every 5 ms, at 20 ms, 25 ms and so on.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, ORG, GRN, VIO } = k, HU = [BLU, ORG, GRN, VIO, [230, 148, 164]], NM = [L('가', 'A'), L('나', 'B'), L('다', 'C'), L('라', 'D'), L('마', 'E')], ms = t < 13 ? mix(0, 15, clamp((t - 0.4) / 12.6)) : mix(15, 25, clamp((t - 14.4) / 11.6)), sm = Math.min(ms, 24.9), STEP = [L('모으기', 'Collect'), L('조각내기', 'Fragment'), L('비행', 'Fly')], who = (s) => { const i = Math.floor(sm / 5) - s; return i >= 0 && i < 5 ? i : -1 }, u = (sm % 5) / 5
+    k.panel(N ? [6, 6, 338, 180] : [8, 8, 706, 200], false, (W, H) => {
+      const cy = H / 2 + 12, X = N ? [14, 118, 226] : [44, 266, 478], BW = N ? [84, 88, 100] : [150, 150, 190], bh = N ? 104 : 124; STEP.forEach((s, i) => k.text(s, X[i] + BW[i] / 2, 20, N ? 15 : 17, '#33484f', 'center', 800))
+      k.trap(X[0], cy - bh / 2, BW[0], bh); k.gas(X[1], cy - bh / 2, BW[1], bh, { n: N ? 12 : 18, mouth: 40 }); k.rails(X[2], cy - bh / 2 + 27, X[2] + BW[2], cy - bh / 2 + 33, -1, { h: 7, gap: 3 }); k.rails(X[2], cy + bh / 2 - 27, X[2] + BW[2], cy + bh / 2 - 33, 1, { h: 7, gap: 3 }); if (!N) { k.arrow(X[0] + BW[0] + 20, cy, X[1] - 18, cy, '#4b7088', 3); k.arrow(X[1] + BW[1] + 16, cy, X[2] - 14, cy, '#4b7088', 3) }
+      const r = N ? 4 : 5.4, a = who(0), b = who(1), d = who(2)
+      if (a >= 0) for (let j = 0; j < 12; j++) { const f = clamp((u - j * 0.06) / 0.2); if (f <= 0) continue; const x = X[0] + BW[0] * (0.2 + 0.2 * (j % 4)), y1 = cy + bh / 2 - 16 - Math.floor(j / 4) * r * 3.6; k.pep(x, mix(cy - bh / 2 - 24, y1, f), [HU[a], HU[a], HU[a]], r * 0.8, { charge: 1, seed: j, alpha: clamp(f * 2) }) }
+      if (b >= 0) for (let j = 0; j < 6; j++) { const x = X[1] + BW[1] * (0.26 + 0.24 * (j % 3)), y = cy + (Math.floor(j / 2) - 1) * bh * 0.27, cut = clamp((u - 0.25 - j * 0.07) / 0.2), g = cut * r * 1.6; k.pep(x - g - r * 0.8, y, [HU[b], HU[b]], r * 0.8, { seed: j }); k.pep(x + g + r * 0.8, y, [HU[b]], r * 0.8, { charge: 1, seed: j }); k.burst(x, y, r * 2.4, cut > 0 && cut < 1 ? 1 - cut : 0) }
+      if (d >= 0) { const pt = (q) => [X[2] + 6 + (BW[2] - 14) * q, cy + (bh / 2 - 38) * k.zig(q * 6 * Math.PI)]; const P = []; for (let q = 0; q <= u; q += 0.008) P.push(pt(q)); if (P.length > 1) k.line(P, 'rgba(95,113,134,.5)', 1.5); for (let j = 0; j < 7; j++) { const q = clamp(u - (j - 3) * 0.012 * (0.4 + u)); k.orb(...pt(q), r * 0.85, HU[d], { line: 1 }) } }
+      ;[a, b, d].forEach((i, s) => { if (i >= 0) k.text(NM[i], X[s] + BW[s] / 2, H - 12, 16, rgb(tint(HU[i], INK, 0.45)), 'center', 800) })
+    })
+    // 걸린 시간의 기록
+    k.panel(N ? [6, 192, 338, 250] : [8, 214, 706, 226], false, (W, H) => {
+      const x0 = N ? 78 : 120, x1 = W - (N ? 16 : 40), X = (v) => mix(x0, x1, v / 25.6), rh = N ? 38 : 34, ry = N ? 24 : 20, pit = N ? 48 : 43, ya = ry + pit * 3 + 6
+      STEP.forEach((s, j) => { const y = ry + j * pit; k.text(s, x0 - 10, y + rh / 2, N ? 14 : 16, '#33484f', 'right', 800); NM.forEach((nm, i) => { const a = (i + j) * 5, e = Math.min(ms, a + 5); if (ms <= a) return; k.bar(X(a) + 1, y + rh, X(e) - X(a) - 2, rh, HU[i], { r: 2 }); if (e - a > 2) k.text(nm, (X(a) + X(e)) / 2, y + rh / 2, 17, '#1c2b33', 'center', 800) }) })
+      k.axis(x0, x1, ya, [0, 5, 10, 15, 20, 25].map((v) => [X(v), v])); k.text(L('시간(ms)', 'Time (ms)'), x0 - 12, ya + 14, 14, '#4b6164', 'right', 700); if (ms < 25) k.line([[X(ms), ry - 8], [X(ms), ya]], '#c8102e', 2)
+      ;[15, 20, 25].forEach((v, i) => { if (ms < v) return; const x = X(v); c.beginPath(); c.moveTo(x - 7, ya - 13); c.lineTo(x + 7, ya - 13); c.lineTo(x, ya - 1); c.closePath(); k.fill('#c8102e') })
+      k.shown(p(18, 19), () => k.brace(X(15), X(20), ya + 27, '5 ms', { dir: 1, color: '#c8102e', size: 15 }))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 448] : [722, 448]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

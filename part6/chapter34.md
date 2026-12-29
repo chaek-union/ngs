@@ -30,9 +30,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 **그림 34-3. 오비트랩의 왕복 운동과 유도 전류.** (a) 오비트랩을 긴 축을 따라 자른 모습. 이온(파란 선)은 가운데 전극을 돌면서 좌우로 왕복한다. 바깥 전극의 왼쪽 부분과 오른쪽 부분 사이에 흐르는 전류를 증폭해 읽는다. (b) m/z가 200인 이온과 800인 이온의 축 방향 위치. 점선 사이가 같은 시간이다.
 
-<iframe src="../assets/animations/ch34-orbitrap.html" title="오비트랩에서 축을 따라 왕복하는 두 이온" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-orbitrap-v2.html" title="오비트랩에서 축을 따라 왕복하는 두 이온" loading="lazy" style="display:block;width:100%;height:552px;margin:1.5em 0 1em;border:0">
 
-![m/z 200 이온이 축을 따라 두 번 왕복하는 동안 m/z 800 이온은 한 번 왕복한다.](../assets/animations/ch34-orbitrap.png)
+![m/z 200 이온이 축을 따라 두 번 왕복하는 동안 m/z 800 이온은 한 번 왕복한다.](../assets/animations/ch34-orbitrap-v2.png)
 
 </iframe>
 
@@ -44,9 +44,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 여러 m/z의 이온이 함께 진동하면 전류계에는 진동이 합쳐진 한 줄의 기록이 생긴다. 예를 들어 1초에 1,000번 진동하는 성분과 1,010번 진동하는 성분이 같은 시점에 출발했다고 가정하자. 설명을 위해 낮게 잡은 진동수다. 0.01초 동안 하나는 10번, 다른 하나는 10.1번 진동한다. 둘의 차이가 한 주기의 10분의 1에 그친다. 0.05초가 지나면 반 주기가 벌어져 한쪽이 꼭대기에 있을 때 다른 쪽은 바닥에 온다. 두 전류의 크기가 같다면 합쳐진 신호는 이 부근에서 작아진다. 0.1초가 지나면 한 주기만큼 차이가 나 두 성분이 다시 같은 방향으로 움직인다(**그림34-4a**).
 
-<iframe src="../assets/animations/ch34-phase.html" title="서로 가까운 진동수의 두 전류를 오래 기록하는 이유" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-phase-v2.html" title="서로 가까운 진동수의 두 전류를 오래 기록하는 이유" loading="lazy" style="display:block;width:100%;height:529px;margin:1.5em 0 1em;border:0">
 
-![진폭이 같고 진동수가 각각 1,000 Hz와 1,010 Hz인 두 전류가 같은 위상으로 출발하면 0.05초에 상쇄되고 0.1초에 다시 같은 방향이 된다.](../assets/animations/ch34-phase.png)
+![진폭이 같고 진동수가 각각 1,000 Hz와 1,010 Hz인 두 전류가 같은 위상으로 출발하면 0.05초에 상쇄되고 0.1초에 다시 같은 방향이 된다.](../assets/animations/ch34-phase-v2.png)
 
 </iframe>
 
@@ -88,9 +88,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 아스트랄 분석기에는 길쭉한 전극들이 마주 놓여 있다. 한쪽 끝으로 다가가는 양이온은 앞길을 가로막는 전기장 때문에 느려졌다가 반대 방향으로 돌아 나간다. 금속에 부딪히지 않고 방향이 바뀌는 이 구조를 이온 거울(ion mirror)이라 부른다. 장비 안에서 이온은 두 거울 사이를 비스듬히 오가며 거울의 길이 방향으로도 조금씩 전진한다. 두 거울 사이의 간격은 한쪽으로 갈수록 조금씩 좁아진다. 길이 방향의 운동이 점차 느려지고 끝 부근에서 방향이 바뀌어 되돌아오는 동안에도 두 거울 사이에서 왕복한다(**그림34-6b**). 마지막에는 검출기에 도달한다([Stewart et al. 2023](https://doi.org/10.1021/acs.analchem.3c02856), 원논문 그림 1과 분석기 설계 절).
 
-<iframe src="../assets/animations/ch34-mirrors.html" title="아스트랄의 두 이온 거울 사이를 오가는 비행" loading="lazy" style="display:block;width:100%;height:424px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-mirrors-v2.html" title="아스트랄의 두 이온 거울 사이를 오가는 비행" loading="lazy" style="display:block;width:100%;height:517px;margin:1.5em 0 1em;border:0">
 
-![이온은 비대칭으로 놓인 두 이온 거울 사이에서 방향을 바꾸며 길이 방향으로 나아갔다가 돌아와 검출기에 닿는다.](../assets/animations/ch34-mirrors.png)
+![이온은 비대칭으로 놓인 두 이온 거울 사이에서 방향을 바꾸며 길이 방향으로 나아갔다가 돌아와 검출기에 닿는다.](../assets/animations/ch34-mirrors-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 **그림 34-9. 세 단계를 겹쳐 처리할 때 결과가 나오는 간격.** 빨간 삼각형이 스펙트럼을 얻는 시각이다. (a) **표34-2**의 다섯 무리. (b) 이온을 모으는 데 8 ms가 걸리면 다른 두 곳이 비어 있는 시간이 생기고 결과도 8 ms 간격으로 나온다.
 
-<iframe src="../assets/animations/ch34-pipeline.html" title="첫 결과까지 걸린 시간과 그다음 결과 사이의 간격" loading="lazy" style="display:block;width:100%;height:424px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-pipeline-v2.html" title="첫 결과까지 걸린 시간과 그다음 결과 사이의 간격" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
 
-![이온 무리 하나가 세 단계를 모두 거치는 데 15 ms가 걸린다. 다음 무리가 5 ms 간격으로 출발하면 결과도 5 ms 간격으로 나온다.](../assets/animations/ch34-pipeline.png)
+![이온 무리 하나가 세 단계를 모두 거치는 데 15 ms가 걸린다. 다음 무리가 5 ms 간격으로 출발하면 결과도 5 ms 간격으로 나온다.](../assets/animations/ch34-pipeline-v2.png)
 
 </iframe>
 
@@ -164,9 +164,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 **그림 34-10. 목표 전하량과 최대 주입 시간.** (a) 1 ms에 전하가 5,000개씩 들어오는 구간(파란색)과 1,000개씩 들어오는 구간(주황색). 주입은 목표 전하량이나 최대 주입 시간 가운데 먼저 닿는 쪽에서 멈춘다. (b) 최대 주입 시간을 두지 않았을 때 목표 전하량(점선)까지 모은 이온. 다른 펩타이드(회색)가 네 배 더 많이 들어오면 2 ms 만에 목표에 이르고 찾는 펩타이드(주황색)는 5분의 1만 모인다.
 
-<iframe src="../assets/animations/ch34-charge-limit.html" title="전하량과 주입 시간 중 먼저 닿는 한계" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-charge-limit-v2.html" title="전하량과 주입 시간 중 먼저 닿는 한계" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![목표 전하가 1만 개일 때 빠른 유입은 2 ms에 목표에 닿고 느린 유입은 3 ms 한계에서 3천 개만 모은다.](../assets/animations/ch34-charge-limit.png)
+![목표 전하가 1만 개일 때 빠른 유입은 2 ms에 목표에 닿고 느린 유입은 3 ms 한계에서 3천 개만 모은다.](../assets/animations/ch34-charge-limit-v2.png)
 
 </iframe>
 
@@ -208,9 +208,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 **그림 34-12. 창 너비와 한 피크의 관측점 수.** **표34-3**의 세 조건. 왼쪽은 m/z 380~980 가운데 60 Th를 확대한 것이고 빨간 칸이 이 펩타이드가 든 창이다. 오른쪽의 빨간 점은 그 창을 관측한 시각이다. (a) 10 Th씩 60개. (b) 2 Th씩 300개. (c) 1 Th씩 600개.
 
-<iframe src="../assets/animations/ch34-revisit.html" title="스펙트럼 1,200개 중 한 창에 돌아온 네 번" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-revisit-v2.html" title="스펙트럼 1,200개 중 한 창에 돌아온 네 번" loading="lazy" style="display:block;width:100%;height:529px;margin:1.5em 0 1em;border:0">
 
-![초당 200개씩 300개 창을 도는 6초 동안 한 창은 0.5초, 2초, 3.5초, 5초에 네 번 측정된다.](../assets/animations/ch34-revisit.png)
+![초당 200개씩 300개 창을 도는 6초 동안 한 창은 0.5초, 2초, 3.5초, 5초에 네 번 측정된다.](../assets/animations/ch34-revisit-v2.png)
 
 </iframe>
 
@@ -222,9 +222,9 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 **그림 34-13. 같은 간격으로 재도 달라지는 넓이.** 빨간 점은 직접 관측한 값이고 흰 점은 0으로 놓은 양 끝이다. 점선은 실제 신호다. (a) 0초와 3초에 관측하면 꼭대기를 놓친다. (b) 2초와 5초에 관측하면 실제 넓이와 같다.
 
-<iframe src="../assets/animations/ch34-peak-area.html" title="같은 간격으로 두 번씩 재고도 달라지는 넓이" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-peak-area-v2.html" title="같은 간격으로 두 번씩 재고도 달라지는 넓이" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![3초 간격으로 삼각 피크를 읽으면 꼭대기를 놓칠 때 넓이 225, 꼭대기를 읽을 때 300을 얻는다.](../assets/animations/ch34-peak-area.png)
+![3초 간격으로 삼각 피크를 읽으면 꼭대기를 놓칠 때 넓이 225, 꼭대기를 읽을 때 300을 얻는다.](../assets/animations/ch34-peak-area-v2.png)
 
 </iframe>
 
