@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세포 판정에 쓰는 UMI 합계</title>
+</head>
+<body>
+<noscript><img src="ch06-cell-calling-v2.png" alt="세포 판정에 쓰는 UMI 합계" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const V = [1200, 700, 200]
+  const cues = [
+    [0, '세 바코드에서 UMI를 1,200개, 700개, 200개 세었다고 하자. 막대 길이가 UMI 합계다.', 'Say three barcodes have 1,200, 700 and 200 UMIs. Bar length is the UMI total.'],
+    [7, 'UMI가 많은 바코드들의 99백분위수가 10,000이라면 기준은 그 10분의 1인 1,000이다. 1,200개인 바코드는 곧바로 세포로 판정한다.', 'If the 99th percentile of the barcodes with the most UMIs is 10,000, the cutoff is a tenth of it, 1,000. The barcode with 1,200 is called a cell at once.'],
+    [15, '나머지 중에서는 500을 넘고, 배경을 추정한 바코드의 최댓값인 400도 넘는 것만 더 검사한다.', 'Of the rest, only those above 500 and also above 400, the largest total among the background barcodes, are tested further.'],
+    [21, '700개인 바코드는 유전자별 분자 수를 배경 RNA와 비교한다. 200개인 바코드는 검사하지 않고 제외한다.', 'The barcode with 700 is tested by comparing its molecules per gene with the background RNA. The one with 200 is left out without a test.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 396] : [8, 8, 706, 366], false, (W, H) => {
+      const x0 = narrow ? 14 : 126, sc = narrow ? 0.252 : 0.39, y0 = narrow ? 104 : 104, st = narrow ? 98 : 90, bh = narrow ? 26 : 30, Z = (v) => x0 + v * sc, yb = y0 + 2 * st + 32
+      V.forEach((v, i) => { const y = y0 + i * st, g = p(0.05 + i * 0.6, 3 + i * 0.7), dx = narrow ? 0 : 62, R = 36; if (!narrow) { k.drop(dx, y, R, { alpha: p(0, 0.8) }); if (i < 2) k.blood(dx - 6, y - 4, 19, { seed: i, alpha: p(0, 0.8) * (i ? p(21.6, 23) * 0 + 0 : p(9.6, 11)) }); for (let n = 0; n < [12, 7, 2][i]; n++) { const a = n * 2.4 + i, q = R * 0.74 * Math.sqrt((n + 0.6) / 12); k.mol(dx + Math.cos(a) * q, y + Math.sin(a) * q, 12, { seed: n, turn: a, w: 2.4, amp: 2, hue: [k.GX, k.GY, [130, 146, 156]][n % 3], alpha: p(0, 0.8) }) } }
+        // 막대 한 칸은 UMI 100개다
+        const n = v / 100; for (let j = 0; j < n; j++) { const e = clamp((g * v - j * 100) / 100); if (e <= 0) continue; const call = i === 0 ? p(11, 12) : i === 1 ? p(21.6, 22.8) : p(23.6, 24.8); k.round(Z(j * 100) + 0.8, y - bh / 2, 100 * sc * e - 1.6, bh, 2.5); k.fill(rgb(tint([176, 192, 200], [[96, 172, 150], [232, 178, 92], [206, 200, 198]][i], call))); k.stroke('rgba(60,84,94,.55)', 1) }
+        k.shown(clamp(g * 2 - 1), () => k.text(v.toLocaleString('en'), narrow ? x0 : Z(v) + 10, narrow ? y - 26 : y, 16, '#26383a', 'left', 800))
+        const [w, a, col] = [[L('세포', 'Cell'), 11.4, '#1f6f62'], [L('유전자별로 더 검사', 'Tested gene by gene'), 22, '#8a5a00'], [L('제외', 'Left out'), 24, '#7b5a52']][i]; k.shown(p(a, a + 1), () => k.text(w, narrow ? x0 + 56 : W - 20, narrow ? y - 26 : y, 15.5, col, narrow ? 'left' : 'right', 800)) })
+      const mark = (v, a, col, dash, lab, yy) => { const g = p(a, a + 1.4); if (g <= 0) return; if (narrow) V.forEach((_, i) => { const y = y0 + i * st, a1 = y - bh / 2 - 6, b1 = y + bh / 2 + 6; if (dash) k.dash([[Z(v), a1], [Z(v), mix(a1, b1, g)]], col, 2, [5, 4]); else k.line([[Z(v), a1], [Z(v), mix(a1, b1, g)]], col, 2.6) }); else if (dash) k.dash([[Z(v), 58], [Z(v), mix(58, yb, g)]], col, 2, [6, 5]); else k.line([[Z(v), 58], [Z(v), mix(58, yb, g)]], col, 2.6); k.shown(g, () => k.text(lab, Z(v) + (!narrow ? 0 : v === 400 ? 6 : v === 500 ? -6 : 0), yy, narrow ? 14 : 15, col, !narrow ? 'center' : v === 400 ? 'right' : v === 500 ? 'left' : 'center', 800)) }
+      mark(1000, 7.6, '#a8483a', 0, '1,000', 46); mark(500, 15.4, '#6d4c91', 1, '500', 46); mark(400, 16.8, '#4b6164', 1, '400', 46); k.shown(p(8.6, 9.8), () => k.text('10,000 ÷ 10', Z(1000), 24, 14, '#a8483a', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 408] : [722, 382]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

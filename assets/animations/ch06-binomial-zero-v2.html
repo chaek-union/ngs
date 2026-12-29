@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>처음의 분자 수와 0이 나올 확률</title>
+</head>
+<body>
+<noscript><img src="ch06-binomial-zero-v2.png" alt="처음의 분자 수와 0이 나올 확률" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '1분자를 놓칠 확률이 0.8이라고 하자. 처음에 X의 RNA가 2분자였다면 둘 다 놓칠 확률은 64%다.', 'Say a molecule is missed with a chance of 0.8. If a cell had two X RNAs, the chance of missing both is 64%.'],
+    [7, '1분자가 늘 때마다 확률에 0.8을 한 번 더 곱한다. 5분자를 모두 놓칠 확률은 약 32.8%다.', 'Each added molecule multiplies the chance by 0.8 again. Missing all five has a chance of about 32.8%.'],
+    [14, '10분자를 모두 놓칠 확률은 약 10.7%다. 10분자가 있던 세포에서도 0이 나올 수 있다.', 'Missing all ten has a chance of about 10.7%. Even a cell with ten molecules can show 0.'],
+    [21, '바코드 ‘다’의 X는 0이다. 이 0만으로는 처음에 몇 분자가 있었는지 알 수 없다.', 'X is 0 for barcode C. That 0 alone does not tell how many molecules there were at first.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 400] : [8, 8, 706, 396], false, (W, H) => {
+      const base = narrow ? 268 : 272, top = narrow ? 210 : 214, x0 = narrow ? 14 : 34, u = narrow ? 31.4 : 64, bw = narrow ? 21 : 38, A = [0.3, 1.7, 7.4, 8.6, 9.8, 14.4, 15.2, 16, 16.8, 17.6]
+      k.line([[x0 - 4, base], [x0 + 10 * u, base]], '#7b8c93', 1.6)
+      for (let i = 0; i < 10; i++) { const a = A[i], g = p(a, a + 1.3), q = 0.8 ** (i + 1), x = x0 + (i + 0.5) * u, hot = [1, 4, 9].includes(i), h = top * q * g; if (g <= 0) continue
+        k.round(x - bw / 2, base - h, bw, h, 3); k.fill(hot ? '#d9713f' : '#efc3aa'); k.stroke(hot ? '#96431c' : '#c98d6e', 1.2); if (i && !hot) k.line([[x - u + bw / 2, base - top * 0.8 ** i], [x + bw / 2, base - top * 0.8 ** i]], 'rgba(90,110,120,.35)', 1.2)
+        k.shown(g, () => { k.mol(x, base + 26, narrow ? 22 : 40, { seed: i, w: 3, amp: narrow ? 3 : 5, alpha: 0.6 }); k.cross(x, base + 26, narrow ? 5.5 : 7); k.text(i + 1, x, base + 52, narrow ? 14 : 15.5, hot ? '#96431c' : '#5d7177', 'center', 800) }); if (hot) k.shown(p(a + 1, a + 2), () => k.text(['64%', '32.8%', '10.7%'][[1, 4, 9].indexOf(i)], narrow ? (i === 9 ? W - 8 : x - bw / 2) : x, base - top * q - 14, narrow ? 15 : 18, '#96431c', narrow ? (i === 9 ? 'right' : 'left') : 'center', 800)) }
+      k.shown(p(1, 2), () => k.text(L('처음에 있던 RNA의 분자 수', 'RNA molecules at first'), x0 + 5 * u, base + 80, 14.5, '#33484f', 'center', 800))
+      const m = p(21.2, 22.6), cs = narrow ? 42 : 56, mx = narrow ? 194 : 480, my = narrow ? 44 : 52; k.shown(m, () => { k.text('X', mx - 14, my + cs / 2, 17, '#a34b1d', 'center', 800); ['a', 'b', 'c'].forEach((b, i) => { k.chip(b, mx + (i + 0.5) * cs, my - 17, { s: narrow ? 0.9 : 1 }); k.round(mx + i * cs + 1.5, my + 1.5, cs - 3, cs - 3, 6); k.fill(rgb(tint(k.GX, WHITE, 0.86))); k.stroke('#c2ced3', 1.3); k.text([2, 1, 0][i], mx + (i + 0.5) * cs, my + cs / 2, 21, '#26383a', 'center', 800) }); k.mark(mx + 2 * cs, my, cs, cs, 1, 7) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 412] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

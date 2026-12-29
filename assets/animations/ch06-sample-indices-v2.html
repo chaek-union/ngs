@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인덱스 쌍으로 나누는 두 라이브러리</title>
+</head>
+<body>
+<noscript><img src="ch06-sample-indices-v2.png" alt="인덱스 쌍으로 나누는 두 라이브러리" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const F = [[0, 'a'], [1, 'b'], [1, 'a'], [0, 'b']], SLOT = [0, 3, 2, 1]
+  const cues = [
+    [0, '이틀 동안 채취한 혈액으로 라이브러리를 하나씩 만들어 한 플로셀에서 함께 읽는다. DNA 조각을 2개씩 골랐다.', 'One library was made from blood taken on each of two days, and both are read on one flow cell. Two DNA fragments are picked from each.'],
+    [6, '조각의 양 끝 가까이에 있는 인덱스를 i7, i5 차례로 읽는다.', 'The indexes near the two ends of each fragment are read, first i7 and then i5.'],
+    [14, '인덱스 쌍이 같은 조각끼리 모으면 어느 날의 라이브러리에서 왔는지 알 수 있다.', 'Fragments with the same pair of indexes are gathered, which shows which day each came from.'],
+    [20, '세포 바코드 ‘가’는 두 라이브러리에 모두 있다. 다른 날에 같은 서열의 비드가 쓰였을 뿐 서로 다른 세포다.', 'Cell barcode A appears in both libraries. A bead with the same sequence was used on each day, but the cells are different.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 384] : [8, 8, 706, 392], false, (W, H) => {
+      const IDX = [[70, 122, 196], [206, 104, 84]], x0 = narrow ? 14 : 40, w = W - 2 * x0, wi = narrow ? 42 : 72, wb = narrow ? 40 : 62, gp = narrow ? 12 : 34, wc = w - 2 * wi - wb - 2 * gp, h = narrow ? 20 : 24, y0 = narrow ? 76 : 82, st = narrow ? 72 : 74, m = p(14.4, 18)
+      const lane = m; if (m > 0) [0, 1].forEach((d) => k.shown(m, () => { const y = y0 + d * 2 * st - st * 0.5 - (narrow ? 4 : 4); k.round(6, y - 4, W - 12, 2 * st - 4, 10); k.fill(rgb(tint(IDX[d], WHITE, 0.86))); k.stroke(rgb(tint(IDX[d], WHITE, 0.45)), 1.4); k.text(d ? L('둘째 날', 'Day 2') : L('첫날', 'Day 1'), 16, y + 11, 14.5, rgb(tint(IDX[d], INK, 0.35)), 'left', 800) }))
+      F.forEach(([d, b], i) => { const g = p(0.1 + i * 0.35, 1.8 + i * 0.35), yy = y0 + mix(i, SLOT[i], m) * st + (narrow ? 8 : 6), x = x0 + (1 - g) * (i % 2 ? 60 : -60); k.shown(g, () => { const seen7 = p(6.6 + i * 0.3, 8 + i * 0.3), seen5 = p(10 + i * 0.3, 11.4 + i * 0.3), bg = [196, 204, 210], xs = [x, x + wi, x + wi + gp, x + wi + gp + wb, x + wi + gp + wb + wc, x + wi + 2 * gp + wb + wc]; k.dna(x, yy, [[mixc(bg, IDX[d], seen5), wi, ''], [[222, 226, 228], gp, ''], [k.BC[b], wb, ''], [[238, 170, 128], wc, ''], [[222, 226, 228], gp, ''], [mixc(bg, IDX[d], seen7), wi, '']], { h, step: 6 }); const lab = (s, a, col = '#fff') => k.text(s, a, yy + 0.5, narrow ? 13 : 15, col, 'center', 800); lab(k.name(b), xs[2] + wb / 2); if (seen5 > 0.4) lab(d ? 'i5₂' : 'i5₁', xs[0] + wi / 2); if (seen7 > 0.4) lab(d ? 'i7₂' : 'i7₁', xs[5] + wi / 2)
+          // 읽는 중
+          for (const [a, q, left] of [[6.4 + i * 0.3, xs[5], 1], [9.8 + i * 0.3, xs[0], 0]]) { const e = clamp((t - a) / 1.8); if (e > 0 && e < 1) k.sread(q + wi, q + wi * (1 - e), yy + h / 2 + 11, { w: 7, hue: [110, 120, 128] }) } }) })
+      k.shown(p(2.4, 3.4) * (1 - m), () => { ;[['i5', x0 + wi / 2], [L('세포 바코드', narrow ? 'Barcode' : 'Cell barcode'), x0 + wi + gp + wb / 2], ['cDNA', x0 + wi + gp + wb + wc / 2], ['i7', x0 + w - wi / 2]].forEach(([s, q], z) => k.text(s, q, y0 - (narrow ? 34 : 32), narrow ? 13 : 14, '#4b6164', 'center', 800)) })
+      const f = p(20.4, 21.6); if (f > 0) F.forEach(([d, b], i) => { if (b === 'a') k.mark(x0 + wi + gp - 3, y0 + SLOT[i] * st + (narrow ? 8 : 6) - h / 2 - 4, wb + 6, h + 8, f, 6) })
+    })
+  }
+  const mixc = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q)
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 396] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

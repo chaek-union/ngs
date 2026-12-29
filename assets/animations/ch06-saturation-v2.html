@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2쌍을 더 읽을 때의 포화도</title>
+</head>
+<body>
+<noscript><img src="ch06-saturation-v2.png" alt="2쌍을 더 읽을 때의 포화도" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const F = [['a', 'P'], ['a', 'P'], ['a', 'P'], ['a', 'Q'], ['b', 'P'], ['b', 'P']], SET = [[...F, ['a', 'P'], ['a', 'P']], [...F, ['b', 'Q'], ['a', 'R']]], DUP = [[0, 1, 1, 0, 0, 1, 1, 1], [0, 1, 1, 0, 0, 1, 0, 0]]
+  const cues = [
+    [0, '한 유전자에 맞은 read 6쌍을 차례로 읽었다고 하자. 세포 바코드와 UMI가 앞에 나온 쌍과 같으면 중복이므로 체크 표시를 한다.', 'Say six read pairs of one gene are read in turn. A pair whose cell barcode and UMI came up before is a duplicate and gets a check.'],
+    [9, '중복은 2, 3, 6번째의 3쌍이다. 포화도는 3/6, 50%다.', 'The duplicates are pairs 2, 3 and 6. Saturation is 3/6, or 50%.'],
+    [14, 'I에서 2쌍을 더 읽자 이미 나온 ‘가’의 P만 나온다. 포화도는 5/8, 62.5%로 올라간다.', 'In I, two more pairs show only P of A again. Saturation rises to 5/8, or 62.5%.'],
+    [20, 'II에서는 처음 나오는 ‘나’의 Q와 ‘가’의 R이 나온다. 포화도는 3/8, 37.5%로 내려가고 검출한 분자는 5개가 된다.', 'In II, Q of B and R of A appear for the first time. Saturation falls to 3/8, or 37.5%, and five molecules are detected.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 408] : [8, 8, 706, 356], false, (W, H) => {
+      const RH = narrow ? 204 : 178, u = narrow ? 39.6 : 82, x0 = narrow ? 10 : 24, ch = narrow ? 84 : 78; k.line([[12, RH], [W - 12, RH]], '#d5dde0', 1.2)
+      SET.forEach((q, b) => { const Y = b * RH, y = Y + 44; k.shown(p(0, 0.6), () => k.text(b ? 'II' : 'I', narrow ? 12 : 24, Y + 22, 17, '#6d4c91', 'left', 800)); k.shown(p(12.4, 13.4), () => { const xx = x0 + 6 * u - (narrow ? 1 : 2); k.dash([[xx, y - 4], [xx, y + ch + 4]], '#8b9aa0', 1.8, [5, 4]); k.text(L('더 읽은 2쌍', '2 more pairs'), W - (narrow ? 12 : 26), Y + 22, 14, '#5d7177', 'right', 800) })
+        q.forEach(([bc, um], i) => { const a = i < 6 ? 0.05 + i * 1.3 : (b ? 20.4 : 14.4) + (i - 6) * 1.6, g = p(a, a + 0.9), e = p(a + 0.7, a + 1.5), x = x0 + i * u, d = DUP[b][i]; if (g <= 0) return; const dy = (1 - g) * -16; k.shown(g, () => { k.round(x, y + dy, u - (narrow ? 4 : 8), ch, 6); k.fill(d && e > 0 ? `rgba(58,142,128,${0.14 * e})` : 'rgba(120,140,150,.07)'); k.stroke(d && e > 0 ? '#5aa393' : '#cfd9dc', 1.3); const cx = x + (u - (narrow ? 4 : 8)) / 2; if (narrow) { k.chip(bc, cx, y + 17 + dy, { s: 0.94 }); k.chip(um, cx, y + 39 + dy, { s: 0.94 }) } else k.tag(cx - 33, y + 27 + dy, { bc, umi: um, s: 0.92, dt: 6, cdna: 14, hue: k.GX }) }); if (d) k.shown(e, () => k.check(x + (u - (narrow ? 4 : 8)) / 2, y + (narrow ? 66 : 57), narrow ? 9 : 10)) })
+        const m0 = p(9.4, 10.6), m1 = b ? p(23.4, 24.6) : p(17.4, 18.6), yy = y + ch + (narrow ? 26 : 32), v = b ? ['3/8 = 37.5%', 5] : ['5/8 = 62.5%', 3]; k.shown(m0, () => { k.text(L('포화도', 'Saturation'), narrow ? 12 : 24, yy, 14.5, '#33484f', 'left', 800); k.text('3/6 = 50%', narrow ? 92 : 112, yy, 16.5, m1 > 0 ? '#7b888d' : '#1f6f62', 'left', 800) }); k.shown(m1, () => { k.text('→', narrow ? 185 : 218, yy, 17, '#5d7177', 'center', 800); k.text(v[0], narrow ? 202 : 240, yy, 18, b ? '#a34b1d' : '#1f6f62', 'left', 800) })
+        k.shown(m0, () => { const y2 = narrow ? yy + 26 : yy, x2 = narrow ? 12 : W - 28, n = m1 > 0.5 ? v[1] : 3; k.text(L(`검출한 분자 ${n}개`, `Molecules detected ${n}`), x2, y2, 14.5, '#33484f', narrow ? 'left' : 'right', 800) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 420] : [722, 372]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

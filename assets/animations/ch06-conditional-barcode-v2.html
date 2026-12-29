@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 아홉 건과 서로 다른 두 분모</title>
+</head>
+<body>
+<noscript><img src="ch06-conditional-barcode-v2.png" alt="같은 아홉 건과 서로 다른 두 분모" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const r0 = seeded(31), A = Array.from({ length: 900 }, (_, i) => i).sort(() => 0), pickA = [57, 163, 241, 338, 402, 517, 634, 745, 861], pickB = [14, 47, 82]
+  const cues = [
+    [0, '원래 바코드를 아는 기록 1,000건이 있다고 하자. ‘가’에서 900건, ‘나’에서 100건이 나왔고 칸 하나가 1건이다.', 'Say the true barcode is known for 1,000 records, 900 from A and 100 from B. Each small square is one record.'],
+    [7, '‘가’의 끝 두 염기 GA를 GG로 잘못 읽은 기록은 900건 중 9건, 1%다.', 'The last two bases of A are GA. 9 of its 900 records, or 1%, were misread as GG.'],
+    [13, '‘나’의 끝 두 염기 AG를 GG로 잘못 읽은 기록은 100건 중 3건, 3%다.', 'The last two bases of B are AG. 3 of its 100 records, or 3%, were misread as GG.'],
+    [19, 'GG로 읽힌 기록만 모으면 12건이고 그중 9건, 75%가 ‘가’에서 왔다.', 'Gathering only the records read as GG gives 12, and 9 of them, or 75%, came from A.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 470] : [8, 8, 706, 374], false, (W, H) => {
+      const FA = narrow ? { x: 14, y: 62, c: 45, u: 6.6, h: 6.2 } : { x: 24, y: 72, c: 50, u: 8.4, h: 8.6 }, FB = narrow ? { x: 14, y: 254, c: 25, u: 6.6, h: 6.2 } : { x: 466, y: 72, c: 10, u: 17, h: 8.6 * 1.8 }
+      const field = (F, n, hue, pk, a, b) => { for (let i = 0; i < n; i++) { const g = clamp((t - a - (i / n) * 2.6) / 0.6); if (g <= 0) continue; const hot = pk.includes(i) ? p(b, b + 1) : 0, x = F.x + (i % F.c) * F.u, y = F.y + Math.floor(i / F.c) * F.h; c.save(); c.globalAlpha *= g * (1 - 0.0 * hot); c.fillStyle = hot > 0 ? '#ffcd48' : rgb(tint(hue, WHITE, 0.32)); c.fillRect(x, y, F.u - 1.8, F.h - 2.2); if (hot > 0) { c.strokeStyle = '#8a5a00'; c.lineWidth = 1.2; c.strokeRect(x - 0.6, y - 0.6, F.u - 0.6, F.h - 1) } c.restore() } }
+      field(FA, 900, k.BC.a, pickA, 0.05, 7.4); field(FB, 100, k.BC.b, pickB, 1.8, 13.4)
+      const z = narrow ? 19 : 22, head = (F, id, n, pair, bad, fr, a, x1) => { k.chip(id, F.x + 15, F.y - 24, { s: 1 }); k.text(L(`${n}건`, `${n}`), F.x + 40, F.y - 24, 15, '#33484f', 'left', 800); k.shown(p(a, a + 1), () => { const x = x1; [...pair].forEach((b, i) => k.nt(b, x + i * (z + 2), F.y - 24, z)); k.text('→', x + 2 * (z + 2) + 6, F.y - 24, 17, '#5d7177', 'center', 800); 'GG'.split('').forEach((b, i) => k.nt(b, x + 2 * (z + 2) + 30 + i * (z + 2), F.y - 24, z)); k.mark(x + 2 * (z + 2) + 30 + bad * (z + 2) - z / 2 - 1.5, F.y - 24 - z / 2 - 2.5, z + 3, z + 5, 1, 4) }); }
+      head(FA, 'a', 900, 'GA', 1, '', 7.2, narrow ? 116 : 150); head(FB, 'b', 100, 'AG', 0, '', 13.2, narrow ? 116 : 574)
+      k.shown(p(9.6, 10.8), () => k.text('9 / 900 = 1%', narrow ? 312 : FA.x + 420, narrow ? FA.y + 138 : FA.y - 24, 16, rgb(tint(k.BC.a, INK, 0.3)), 'right', 800)); k.shown(p(15.4, 16.6), () => k.text('3 / 100 = 3%', narrow ? 312 : FB.x + 168, narrow ? FB.y + 12 : FB.y + 172, 16, rgb(tint(k.BC.b, INK, 0.3)), 'right', 800))
+      // GG로 읽힌 기록만 모은다
+      const yy = narrow ? 356 : 276, w = narrow ? 25 : 40, gap = narrow ? 1.5 : 7, X = (i) => (narrow ? 15 : 78) + i * (w + gap) + w / 2 + (i > 8 ? (narrow ? 2 : 8) : 0), s = narrow ? 11 : 17
+      ;[...pickA.map((v) => [v, FA, 'a']), ...pickB.map((v) => [v, FB, 'b'])].forEach(([v, F, id], i) => { const m = p(19.2 + i * 0.16, 21 + i * 0.16); if (m <= 0) return; const x = mix(F.x + (v % F.c) * F.u, X(i), m), y = mix(F.y + Math.floor(v / F.c) * F.h, yy, m); k.shown(clamp(m * 3), () => { k.round(x - w / 2, y - 16, w, 32, 5); k.fill(rgb(tint(k.BC[id], WHITE, 0.1))); k.stroke(rgb(tint(k.BC[id], INK, 0.4)), 1.3); k.text('GG', x, y + 0.5, narrow ? 13 : 17, '#fff', 'center', 800) }) })
+      k.shown(p(22.4, 23.6), () => { const d = w / 2; k.extent(X(0) - d, X(8) + d, yy + 26, L('가 9건', 'A 9'), { below: 1, size: 14.5, color: rgb(tint(k.BC.a, INK, 0.3)) }); k.extent(X(9) - d, X(11) + d, yy + 26, L('나 3건', 'B 3'), { below: 1, size: 14.5, color: rgb(tint(k.BC.b, INK, 0.3)) }) }); k.shown(p(23.6, 24.8), () => k.text('9 / 12 = 75%', W / 2, narrow ? yy + 82 : yy + 74, 19, '#1f6f62', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 482] : [722, 390]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

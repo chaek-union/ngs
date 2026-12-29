@@ -10,9 +10,9 @@
 
 혈액에서 백혈구 4개를 골라 세포막을 터뜨리고 RNA를 한데 모았다고 해 보자. 단백질을 만드는 데 쓰이는 전령 RNA(messenger RNA, mRNA) 가운데 유전자 X에서 나온 것을 빠짐없이 세었더니 8분자였다. 세포 1개당 평균은 2분자다. 이 혈액에서 백혈구를 1개 더 꺼내면 그 안에도 X의 mRNA가 2분자쯤 있을까? 백혈구 4개에서 같은 합계가 나오는 경우가 여럿 있다. 표본 ‘가’에서는 세포마다 2분자씩 들어 있다고 해 보자. 표본 ‘나’에서는 세포 2개에 4분자씩 들어 있고 나머지 2개에는 한 분자도 없다. 어느 표본에서든 세포 4개의 RNA를 합치면 X의 mRNA가 8분자다. 주황색 가닥 1개가 X의 mRNA 1분자다. 오른쪽에 모인 가닥만 보고도 어느 표본에 X의 mRNA가 전혀 없는 세포가 있었는지 알 수 있을까?
 
-<iframe src="../assets/animations/ch06-cell-mixture.html?v=2" title="세포별 분자 수와 평균" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-cell-mixture-v2.html" title="세포별 분자 수와 평균" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![세포별 분자 수와 평균](../assets/animations/ch06-cell-mixture.png)
+![세포별 분자 수와 평균](../assets/animations/ch06-cell-mixture-v2.png)
 
 </iframe>
 
@@ -24,9 +24,9 @@
 
 혈액 속 백혈구 가운데 단핵구는 미생물이나 세포 잔해를 삼켜 분해할 수 있다. T세포 중에는 감염된 세포를 알아보고 죽이는 세포도 있다. 단핵구와 T세포는 하는 일에 따라 필요한 단백질이 다르고 많이 만드는 mRNA의 종류도 다르다. 혈액 표본 ‘가’와 ‘나’에서 백혈구를 4개씩 골랐더니 표본 ‘나’에서 검출된 유전자 X의 mRNA가 표본 ‘가’의 2배였다고 해 보자. 단핵구 1개에 든 X의 mRNA도 ‘나’에서 더 많았을까? ‘가’에는 단핵구 1개와 T세포 3개가 있고 ‘나’에는 단핵구 2개와 T세포 2개가 있다. 두 표본 모두 단핵구에는 X의 mRNA가 4분자씩 있고 T세포에는 한 분자도 없다고 가정해 보자. 콩팥 모양의 핵이 있는 세포가 단핵구다. 주황색 가닥이 4개씩 든 단핵구가 표본 ‘가’에는 1개, 표본 ‘나’에는 2개 보인다.
 
-<iframe src="../assets/animations/ch06-cell-composition.html?v=2" title="혈액 표본의 단핵구 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-cell-composition-v2.html" title="혈액 표본의 단핵구 비율" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![혈액 표본의 단핵구 비율](../assets/animations/ch06-cell-composition.png)
+![혈액 표본의 단핵구 비율](../assets/animations/ch06-cell-composition-v2.png)
 
 </iframe>
 
@@ -40,9 +40,9 @@
 
 한 사람의 T세포와 단핵구에는 대체로 같은 유전자들이 있다. 그런데도 어떤 유전자의 RNA는 한쪽 세포에 훨씬 많다. 세포가 유전자에 담긴 정보로 RNA나 단백질을 만드는 과정을 유전자 발현(gene expression)이라고 한다. 단백질을 암호화하는 유전자 X가 발현될 때는 세포핵에서 DNA의 염기서열을 RNA로 옮겨 적는 전사(transcription)가 일어난다. 전사를 얼마나 자주 시작할지는 그 유전자의 조절 부위에 어떤 단백질들이 결합하는지에 따라 달라진다. [RNA 중합효소 II](https://www.ncbi.nlm.nih.gov/books/NBK26887/)는 DNA 두 가닥이 잠시 벌어진 위치에서 한 가닥을 주형으로 쓴다. DNA와 RNA 가닥은 양 끝의 화학 구조가 서로 다르다. 당의 탄소에 붙인 번호에 따라 한쪽을 5′ 끝, 다른 쪽을 3′ 끝이라고 부른다. 중합효소는 주형을 3′에서 5′ 쪽으로 읽으며 새 RNA의 3′ 끝에 염기를 1개씩 덧붙인다. 새 RNA 가닥은 주형 가닥과 나란히 놓이되 방향이 반대여서 5′에서 3′ 쪽으로 자란다. 주형 가닥에서 왼쪽 두 번째 염기 A는 원래 다른 DNA 가닥의 T와 짝을 이룬다. 전사할 때 이 A와 짝을 이루는 RNA 염기는 무엇일까?
 
-<iframe src="../assets/animations/ch06-transcription.html?v=2" title="주형 DNA와 자라는 RNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-transcription-v2.html" title="주형 DNA와 자라는 RNA" loading="lazy" style="display:block;width:100%;height:415px;margin:1.5em 0 1em;border:0">
 
-![주형 DNA와 자라는 RNA](../assets/animations/ch06-transcription.png)
+![주형 DNA와 자라는 RNA](../assets/animations/ch06-transcription-v2.png)
 
 </iframe>
 
@@ -54,9 +54,9 @@
 
 한 세포가 유전자 X를 2번 전사해 만든 mRNA 2분자는 세포질로 나왔을 때 길이가 서로 다를 수 있다. 갓 전사한 RNA에는 성숙한 mRNA에 남을 구간 사이에 잘려 나갈 구간이 끼어 있다. 가공을 마치기 전의 RNA를 전구 mRNA(pre-mRNA)라고 한다. 성숙한 RNA에 남는 구간을 엑손(exon), 그 사이에서 잘려 나가는 구간을 인트론(intron)이라고 한다. 전구 mRNA에서 인트론을 제거하고 양쪽 엑손을 잇는 과정이 스플라이싱(splicing)이다. 이때 RNA와 단백질로 이루어진 복합체인 스플라이소솜(spliceosome)이 인트론을 잘라 내고 엑손을 잇는다. 유전자 X에 엑손이 3개 있다고 해 보자. 엑손 1의 끝은 엑손 2의 시작과 이어질 수도 있고 엑손 3의 시작과 바로 이어질 수도 있다. 주황색으로 표시한 엑손 2의 양옆에는 인트론이 하나씩 있다. 위쪽 가닥에서는 인트론 2개가 따로 떨어져 나간다. 아래쪽 가닥에서는 그 사이의 엑손 2까지 한꺼번에 떨어져 나간다.
 
-<iframe src="../assets/animations/ch06-rna-splicing.html?v=2" title="엑손 2를 남기거나 건너뛰는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-rna-splicing-v2.html" title="엑손 2를 남기거나 건너뛰는 과정" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![엑손 2를 남기거나 건너뛰는 과정](../assets/animations/ch06-rna-splicing.png)
+![엑손 2를 남기거나 건너뛰는 과정](../assets/animations/ch06-rna-splicing-v2.png)
 
 </iframe>
 
@@ -68,9 +68,9 @@
 
 유전자 X의 DNA에서 성숙한 mRNA에 남은 엑손을 찾아 차례로 이으면 mRNA 가운데 부분의 서열을 알 수 있다. 그런데 사람의 mRNA 대부분에는 3′ 끝에 A가 길게 이어진다. DNA 주형 가닥에서 마지막 엑손 바로 다음에 그만큼 많은 T가 연달아 나오지 않아도 이런 꼬리가 생긴다. 반대편 5′ 끝에도 DNA 주형에서 옮겨 적지 않은 염기가 1개 있다. 전사 중에 RNA 중합효소에서 먼저 빠져나오는 쪽이 5′ 끝이다. 이 끝에 인산기 3개를 사이에 두고 변형된 구아노신 1개가 붙어 5′ cap이 생긴다. 5′ cap은 RNA를 분해하는 효소로부터 5′ 끝을 보호하며 세포질에서 단백질 합성이 시작될 때 여러 단백질이 이 구조를 통해 mRNA를 알아본다. 위쪽 확대 그림에서 5′ cap에 적힌 숫자 7은 구아닌에 메틸기가 붙은 위치를 가리킨다. 아래쪽에는 RNA가 잘린 위치에 A가 1개씩 붙어 꼬리가 생기는 과정이 보인다.
 
-<iframe src="../assets/animations/ch06-rna-ends.html?v=2" title="mRNA의 5′ cap과 3′ 꼬리" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-rna-ends-v2.html" title="mRNA의 5′ cap과 3′ 꼬리" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![mRNA의 5′ cap과 3′ 꼬리](../assets/animations/ch06-rna-ends.png)
+![mRNA의 5′ cap과 3′ 꼬리](../assets/animations/ch06-rna-ends-v2.png)
 
 </iframe>
 
@@ -82,9 +82,9 @@
 
 세포질로 나온 mRNA 1분자를 리보솜이 여러 번 읽을 수 있으며 시간이 지나면 mRNA는 분해된다. 같은 시각에 두 세포에서 유전자 X의 성숙한 mRNA를 4분자씩 검출했다고 해 보자. 그 직전에 두 세포가 X를 비슷한 속도로 전사했을까? 처음에 성숙한 X의 mRNA가 4분자씩 있던 두 세포를 같은 시간 동안 관찰했다고 가정해 보자. 왼쪽 세포에서는 3분자가 새로 성숙하고 처음에 있던 3분자가 분해됐다. 오른쪽 세포에서는 1분자가 새로 성숙하고 처음에 있던 1분자가 분해됐다. 관찰을 마칠 때까지 남은 mRNA만 세면 이미 분해된 분자는 빠진다. 청록색 가닥은 처음부터 있던 mRNA이고 보라색 가닥은 관찰하는 동안 새로 성숙한 mRNA다. 마지막에 남은 가닥 4개 가운데 보라색은 왼쪽에 3개, 오른쪽에 1개다.
 
-<iframe src="../assets/animations/ch06-rna-turnover.html" title="두 세포에 남은 X의 mRNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-rna-turnover-v2.html" title="두 세포에 남은 X의 mRNA" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![두 세포에 남은 X의 mRNA](../assets/animations/ch06-rna-turnover.png)
+![두 세포에 남은 X의 mRNA](../assets/animations/ch06-rna-turnover-v2.png)
 
 </iframe>
 
@@ -96,9 +96,9 @@
 
 세포 1,000개를 크기가 같은 액적 1,000개에 나누어 담는다고 해 보자. 세포마다 액적을 1개씩 차지하면 1,000개를 모두 따로 조사할 수 있다. 실제로는 세포가 떠 있는 수용액이 가느다란 통로를 따라 흐르다가 기름을 만나 조금씩 끊어지면서 액적이 생긴다. 같은 액적에 세포가 몇 개 들어갈지는 수용액이 끊어지는 동안 세포가 몇 개 지나가느냐에 달려 있다. 세포 2개가 잇따라 지나간 뒤에 수용액이 끊어지면 그 액적에 세포 2개가 함께 들어가고 적어도 1개는 빈 액적으로 남는다. 이 경우에도 액적당 평균 세포 수는 1개여서 평균만으로는 세포가 1개씩 든 액적을 몇 개 얻었는지 알 수 없다. 세포 3개가 지나가는 동안 액적이 3개 생긴다고 해 보자. 가장 먼저 떨어져 오른쪽으로 흘러간 액적에는 세포가 1개 들어 있다. 가운데 액적은 비어 있고 마지막으로 떨어지는 액적에는 세포 2개가 함께 들어간다.
 
-<iframe src="../assets/animations/ch06-droplet-formation.html" title="액적이 떨어지는 순간" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-droplet-formation-v2.html" title="액적이 떨어지는 순간" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![액적이 떨어지는 순간](../assets/animations/ch06-droplet-formation.png)
+![액적이 떨어지는 순간](../assets/animations/ch06-droplet-formation-v2.png)
 
 </iframe>
 
@@ -112,9 +112,9 @@
 
 첫 세포만 들어올 확률은 1/1,000에 999/1,000을 999번 곱한 값이다. 다른 999개 가운데 어느 하나가 혼자 들어올 확률도 같다. 따라서 세포가 꼭 1개 들어올 확률은 방금 구한 값의 1,000배다. 1,000과 1/1,000을 곱하면 1이어서 (999/1,000)의 999제곱이 남는다. 소수 셋째 자리까지 반올림하면 이 확률도 0.368이다. 처음 두 막대의 높이가 같다. 액적당 평균 세포 수가 1개일 때 포아송 분포에서는 빈 액적과 세포가 1개 든 액적이 같은 비율로 생긴다.
 
-<iframe src="../assets/animations/ch06-poisson-count.html" title="액적 1개에 든 세포 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-poisson-count-v2.html" title="액적 1개에 든 세포 수" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
 
-![액적 1개에 든 세포 수](../assets/animations/ch06-poisson-count.png)
+![액적 1개에 든 세포 수](../assets/animations/ch06-poisson-count-v2.png)
 
 </iframe>
 
@@ -128,9 +128,9 @@
 
 두 학생이 현미경으로 똑같은 액적 1,000개를 관찰했다고 해 보자. 빈 액적이 368개이고 세포가 2개 이상 함께 든 액적, 곧 multiplet이 264개였다. 실험 기록을 맞춰 보니 한 학생은 세포가 2개 이상 든 액적이 26.4%, 다른 학생은 41.8%라고 적었다. 첫 학생은 액적 1,000개를 모두 셌고 둘째 학생은 세포가 보이는 액적 632개만 셌다. 두 학생이 센 264개는 어느 쪽에도 들어 있다. 264를 1,000으로 나누면 26.4%이고 632로 나누면 약 41.8%다. 액적이 1,000개일 때 주황색으로 표시한 액적은 위아래 모두 264개다. 아래 막대에서는 빈 액적을 빼고 남은 632개가 전체 길이에 해당한다.
 
-<iframe src="../assets/animations/ch06-poisson-denominator.html" title="분모에 따라 달라지는 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-poisson-denominator-v2.html" title="분모에 따라 달라지는 비율" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
 
-![분모에 따라 달라지는 비율](../assets/animations/ch06-poisson-denominator.png)
+![분모에 따라 달라지는 비율](../assets/animations/ch06-poisson-denominator-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@
 
 3′ v3.1 키트의 프라이머에서 시퀀싱 프라이머(sequencing primer)가 붙을 위치와 T가 이어지는 구간 사이에는 28염기가 있다([Chromium Next GEM 3′ v3.1 이중 인덱스 키트 설명서](https://cdn.10xgenomics.com/image/upload/v1722285481/support-documents/CG000315_ChromiumNextGEMSingleCell3__GeneExpression_v3.1_DualIndex__RevF.pdf#page=15)). 5′ 쪽부터 처음 16염기는 같은 비드에서 나온 프라이머끼리 서열이 같으며 이 부분이 세포 바코드(cell barcode)다. 그다음 12염기는 한 비드에서 풀려난 프라이머끼리도 서열이 다를 수 있고 분자를 구별하는 이 무작위 서열을 UMI(unique molecular identifier)라고 한다. 같은 액적에 서열이 똑같은 X의 RNA가 2분자 있어도 서로 다른 프라이머에서 합성을 시작하면 대개 UMI가 다르다. 역전사가 끝나면 기름을 걷어 내고 여러 액적에서 만든 cDNA를 한데 모아 복제해도 되며 DNA를 복제할 때 RNA에서 옮겨 적은 서열과 프라이머에 있던 두 표지를 함께 복제한다. 같은 비드에서 풀려난 두 프라이머의 세포 바코드는 모두 ‘가’다. 같은 RNA 서열을 옮겨 적은 두 가닥을 구별하는 표지는 바코드 옆의 UMI여서 위쪽 가닥에는 P가, 아래쪽 가닥에는 Q가 붙어 있다.
 
-<iframe src="../assets/animations/ch06-primer-release.html?v=2" title="프라이머에서 자라는 cDNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-primer-release-v2.html" title="프라이머에서 자라는 cDNA" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![프라이머에서 자라는 cDNA](../assets/animations/ch06-primer-release.png)
+![프라이머에서 자라는 cDNA](../assets/animations/ch06-primer-release-v2.png)
 
 </iframe>
 
@@ -162,9 +162,9 @@
 
 세포핵에서 유전자 X를 전사할 때는 DNA를 주형으로 RNA를 만들었다. 액적에서는 역전사효소(reverse transcriptase)가 RNA를 주형으로 DNA를 합성하며 이 과정을 [역전사(reverse transcription)](https://www.ncbi.nlm.nih.gov/books/NBK21116/)라고 한다. 전사와 역전사에서 새 가닥은 모두 5′에서 3′ 쪽으로 자라고 역전사효소는 주형인 mRNA를 3′에서 5′ 쪽으로 읽는다. 전사할 때 예로 든 9염기 5′-AUGCUAGCU-3′가 poly(A) 꼬리 바로 앞에 있다고 해 보자. RNA의 5′ 끝은 왼쪽에 있고 3′ 끝은 오른쪽에 놓인다. 프라이머는 RNA와 반대 방향으로 짝을 이루므로 오른쪽 꼬리에 붙은 프라이머의 3′ 끝은 왼쪽을 향한다. 프라이머에서 T가 이어지는 부분만 그려 보면 꼬리 바로 앞의 U 아래에 역전사효소가 처음 덧붙이는 DNA 염기가 놓인다.
 
-<iframe src="../assets/animations/ch06-reverse-strand.html?v=2" title="역전사 때 DNA가 자라는 방향" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-reverse-strand-v2.html" title="역전사 때 DNA가 자라는 방향" loading="lazy" style="display:block;width:100%;height:405px;margin:1.5em 0 1em;border:0">
 
-![역전사 때 DNA가 자라는 방향](../assets/animations/ch06-reverse-strand.png)
+![역전사 때 DNA가 자라는 방향](../assets/animations/ch06-reverse-strand-v2.png)
 
 </iframe>
 
@@ -178,9 +178,9 @@
 
 같은 cDNA에서 나온 복제물 2개가 각각 poly(A) 꼬리에서 200염기와 220염기 떨어진 곳에서 잘렸다고 해 보자. 각 복제물에서 표지가 있는 쪽을 남기고 잘린 위치부터 꼬리를 향해 90염기씩 읽는다. 긴 조각에서 처음 읽은 20염기는 짧은 조각에 없고 그다음 70염기는 두 조각에서 모두 읽힌다. 두 read의 시작 위치는 20염기 차이지만 세포 바코드와 UMI는 같다. 유전자 X에서 첫 엑손만 다르고 마지막 500염기가 같은 전사산물 2종이 만들어진다면 방금 읽은 90염기는 어느 쪽에서도 나올 수 있다. 긴 cDNA를 만들 때까지는 서로 다른 첫 엑손의 서열이 남아 있었지만 90염기를 읽은 구간에는 그 서열이 없다. 이 90염기가 유전자 X에만 일치하면 X의 분자 수는 셀 수 있어도 두 전사산물이 각각 얼마나 있었는지는 알 수 없다. 주황색 절단선에서 시작하는 화살표 2개가 초록색으로 표시한 70염기만큼 겹친다. 왼쪽 20염기는 긴 조각에서만, 오른쪽 20염기는 짧은 조각에서만 읽히며 두 조각의 오른쪽 끝에는 같은 세포 바코드 ‘가’와 UMI P가 남아 있다.
 
-<iframe src="../assets/animations/ch06-staggered-cuts.html" title="절단 위치와 두 read의 겹침" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-staggered-cuts-v2.html" title="절단 위치와 두 read의 겹침" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![절단 위치와 두 read의 겹침](../assets/animations/ch06-staggered-cuts.png)
+![절단 위치와 두 read의 겹침](../assets/animations/ch06-staggered-cuts-v2.png)
 
 </iframe>
 
@@ -196,9 +196,9 @@
 
 세포 바코드와 UMI가 모두 같은 read를 한데 모은다. UMI가 P인 read 5개 중 3개는 ‘가’에, 2개는 ‘나’에 모인다.
 
-<iframe src="../assets/animations/ch06-chromium.html" title="10x Chromium의 세포 바코드와 UMI별 분자 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-chromium-v2.html" title="10x Chromium의 세포 바코드와 UMI별 분자 수" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![10x Chromium의 세포 바코드와 UMI별 분자 수](../assets/animations/ch06-chromium.png)
+![10x Chromium의 세포 바코드와 UMI별 분자 수](../assets/animations/ch06-chromium-v2.png)
 
 </iframe>
 
@@ -210,9 +210,9 @@
 
 같은 세포에서 유전자 X의 RNA 2분자를 포획했다고 해 보자. 두 분자에 같은 UMI가 붙으면 세포 바코드와 유전자까지 모두 같아 두 기록을 구별하기 어렵다. 서로 다른 분자에 우연히 같은 UMI가 붙는 일을 UMI 충돌(UMI collision)이라고 한다. UMI를 2염기로만 만들면 첫 위치에 A가 오는 서열은 AA, AC, AG, AT 4가지이고 C, G, T가 올 때도 각각 4가지씩 만들 수 있다. AC와 CA는 같은 2염기를 써도 순서가 달라 서로 다른 표지다. 두 위치에 올 수 있는 염기가 각각 4가지이므로 UMI는 모두 4 × 4 = 16가지다. 첫째 염기가 A인 행과 둘째 염기가 C인 열이 만나는 칸이 AC이며 여기에 염기를 1개 더 붙이면 ACA, ACC, ACG, ACT가 된다.
 
-<iframe src="../assets/animations/ch06-umi-space.html" title="2염기로 만드는 UMI 16가지" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-umi-space-v2.html" title="2염기로 만드는 UMI 16가지" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
 
-![2염기로 만드는 UMI 16가지](../assets/animations/ch06-umi-space.png)
+![2염기로 만드는 UMI 16가지](../assets/animations/ch06-umi-space-v2.png)
 
 </iframe>
 
@@ -224,9 +224,9 @@
 
 같은 세포에서 나온 X의 RNA 4분자에 2염기짜리 UMI를 붙인다고 해 보자. 첫째와 셋째에 AC가 붙고 둘째와 넷째에 GT가 붙었다고 하면 충돌이 일어난 실험을 세면 1번이고 같은 표지를 받은 분자끼리 짝을 지으면 2쌍이다. 실험을 여러 번 했을 때 적어도 1쌍의 UMI가 겹치는 실험은 얼마나 될까? 첫 분자에 AC가 붙으면 둘째 분자가 AC를 피할 확률은 15/16이고 둘째에 GT가 붙었다면 셋째는 AC와 GT 2칸을 피해야 한다.
 
-<iframe src="../assets/animations/ch06-umi-collision.html" title="4분자에서 UMI가 겹칠 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-umi-collision-v2.html" title="4분자에서 UMI가 겹칠 확률" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![4분자에서 UMI가 겹칠 확률](../assets/animations/ch06-umi-collision.png)
+![4분자에서 UMI가 겹칠 확률](../assets/animations/ch06-umi-collision-v2.png)
 
 </iframe>
 
@@ -238,7 +238,7 @@
 
 ## 표본 인덱스와 세포 바코드
 
-서로 다른 날에 채취한 혈액으로 라이브러리 2개를 만들어 한 플로셀에서 읽었다고 해 보자. 첫날 혈액으로 만든 라이브러리에는 표본 인덱스(sample index) 1쌍을, 둘째 날 혈액으로 만든 라이브러리에는 다른 1쌍을 붙였다. 인덱스를 읽으면 어느 날 채취한 혈액인지 구별할 수 있지만 첫날 혈액에 있던 수천 개 세포의 cDNA에는 모두 같은 인덱스가 붙는다. 그중 어느 세포에서 나온 분자인지 구별할 때는 세포 바코드가 필요하다. 서로 다른 라이브러리에서 똑같은 세포 바코드가 나올 수도 있으며 다른 날 사용한 새 비드에 같은 바코드 서열이 들어 있을 수 있으므로 같은 바코드가 나왔다는 사실만으로는 이틀에 걸쳐 한 세포를 추적했다고 할 수 없다. **표17-1**은 Chromium 3′ v3.1 이중 인덱스 라이브러리에서 한 DNA 조각의 각 구간을 읽는 데 권장하는 합성 주기 수를 나타낸다([Chromium Next GEM 3′ v3.1 이중 인덱스 키트 설명서](https://cdn.10xgenomics.com/image/upload/v1722285481/support-documents/CG000315_ChromiumNextGEMSingleCell3__GeneExpression_v3.1_DualIndex__RevF.pdf#page=51)).
+서로 다른 날에 채취한 혈액으로 라이브러리 2개를 만들어 한 플로셀에서 읽었다고 해 보자. 첫날 혈액으로 만든 라이브러리에는 표본 인덱스(sample index) 1쌍을, 둘째 날 혈액으로 만든 라이브러리에는 다른 1쌍을 붙였다. 인덱스를 읽으면 어느 날 채취한 혈액인지 구별할 수 있지만 첫날 혈액에 있던 수천 개 세포의 cDNA에는 모두 같은 인덱스가 붙는다. 그중 어느 세포에서 나온 분자인지 구별할 때는 세포 바코드가 필요하다. 서로 다른 라이브러리에서 똑같은 세포 바코드가 나올 수도 있으며 다른 날 사용한 새 비드에 같은 바코드 서열이 들어 있을 수 있으므로 같은 바코드가 나왔다는 사실만으로는 이틀에 걸쳐 한 세포를 추적했다고 할 수 없다. **표17-1**은 Chromium 3′ v3.1 이중 인덱스 라이브러리에서 한 DNA 조각의 각 구간을 읽는 데 권장하는 합성 사이클 수를 나타낸다([Chromium Next GEM 3′ v3.1 이중 인덱스 키트 설명서](https://cdn.10xgenomics.com/image/upload/v1722285481/support-documents/CG000315_ChromiumNextGEMSingleCell3__GeneExpression_v3.1_DualIndex__RevF.pdf#page=51)).
 
 **표 17-1. 한 DNA 조각에서 따로 읽는 4개 구간.**
 
@@ -249,11 +249,11 @@
 | Index 2 | 10 | 라이브러리의 i5 인덱스 |
 | Read 2 | 90 | 유전자를 찾을 때 쓸 cDNA 서열 |
 
-한 DNA 조각을 읽는 데 쓰는 합성 주기 138번 중 RNA에서 옮겨 적은 서열을 읽는 데는 최대 90번을 쓴다. 두 인덱스에 따라 자료를 라이브러리별로 나누면 보통 한 라이브러리에서 Read 1과 Read 2를 담은 FASTQ 파일을 따로 얻는다. 각 파일에는 같은 DNA 조각을 가리키는 이름이 1번씩 나오며 이름이 같은 두 기록을 read 1쌍으로 센다. 유전자 X를 3번 읽었다면 두 파일에서 이름이 일치하는 쌍을 3개 찾을 수 있다. 각 파일에 서열이 3줄씩 있으므로 두 파일을 합치면 6줄이다. 이 가운데 X의 서열을 읽은 것은 Read 2 파일의 3줄이고 Read 1 파일의 3줄에도 A, C, G, T가 적혀 있지만 모두 비드에서 나온 DNA의 서열이다. 첫날과 둘째 날 채취한 혈액에서 만든 DNA 조각을 2개씩 한 플로셀에서 읽었다고 해 보자. 첫날과 둘째 날의 라이브러리에 세포 바코드 ‘가’가 붙은 조각이 1개씩 있고 두 조각의 양 끝에는 서로 다른 i5와 i7 인덱스 쌍이 붙어 있다.
+한 DNA 조각을 읽는 데 쓰는 합성 138사이클 중 RNA에서 옮겨 적은 서열을 읽는 데는 최대 90사이클을 쓴다. 두 인덱스에 따라 자료를 라이브러리별로 나누면 보통 한 라이브러리에서 Read 1과 Read 2를 담은 FASTQ 파일을 따로 얻는다. 각 파일에는 같은 DNA 조각을 가리키는 이름이 1번씩 나오며 이름이 같은 두 기록을 read 1쌍으로 센다. 유전자 X를 3번 읽었다면 두 파일에서 이름이 일치하는 쌍을 3개 찾을 수 있다. 각 파일에 서열이 3줄씩 있으므로 두 파일을 합치면 6줄이다. 이 가운데 X의 서열을 읽은 것은 Read 2 파일의 3줄이고 Read 1 파일의 3줄에도 A, C, G, T가 적혀 있지만 모두 비드에서 나온 DNA의 서열이다. 첫날과 둘째 날 채취한 혈액에서 만든 DNA 조각을 2개씩 한 플로셀에서 읽었다고 해 보자. 첫날과 둘째 날의 라이브러리에 세포 바코드 ‘가’가 붙은 조각이 1개씩 있고 두 조각의 양 끝에는 서로 다른 i5와 i7 인덱스 쌍이 붙어 있다.
 
-<iframe src="../assets/animations/ch06-sample-indices.html" title="두 라이브러리에서 나온 같은 바코드" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-sample-indices-v2.html" title="두 라이브러리에서 나온 같은 바코드" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![두 라이브러리에서 나온 같은 바코드](../assets/animations/ch06-sample-indices.png)
+![두 라이브러리에서 나온 같은 바코드](../assets/animations/ch06-sample-indices-v2.png)
 
 </iframe>
 
@@ -263,9 +263,9 @@
 
 **그림17-2**에서 세포 바코드 ‘가’와 UMI P를 함께 읽은 횟수는 3번이다. ‘가’의 16염기가 `AACGTTCAGTACGTGA`이고 P의 12염기가 `GCTAACGTTCAG`라고 해 보자. 첫 번째 FASTQ 파일에서 두 서열을 이은 `AACGTTCAGTACGTGAGCTAACGTTCAG`를 검색했더니 똑같은 서열이 4줄 나온다. **그림17-2**에 없는 1쌍은 어디서 왔을까? 각 서열의 바로 윗줄에 적힌 이름을 차례로 r1, r2, r3, r4로 줄여 썼다. 왼쪽의 첫 번째 read(R1)는 4쌍 모두 28염기가 같으며 첫 염기부터 16번째까지는 세포 바코드, 17번째부터 28번째까지는 UMI다. 오른쪽에서 이름이 같은 두 번째 read(R2)를 찾으면 r1, r2, r3의 서열은 유전자 X에 맞고 r4의 서열만 유전자 Y에 맞는다.
 
-<iframe src="../assets/animations/ch06-read-pair.html" title="첫 28개 염기가 같은 read 4쌍" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-read-pair-v2.html" title="첫 28개 염기가 같은 read 4쌍" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![첫 28개 염기가 같은 read 4쌍](../assets/animations/ch06-read-pair.png)
+![첫 28개 염기가 같은 read 4쌍](../assets/animations/ch06-read-pair-v2.png)
 
 </iframe>
 
@@ -277,9 +277,9 @@
 
 유전자 X에서 나온 두 종류의 mRNA로 각각 cDNA를 만들었다고 해 보자. 한쪽은 엑손 2를 포함하고 다른 쪽은 엑손 2를 건너뛰었다. 두 번째 read에서 읽은 90염기가 모두 엑손 3에 속한다면 이 서열만으로는 어느 mRNA에서 cDNA를 만들었는지 알 수 없다. 가령 엑손 1과 3이 바로 이어지는 위치를 읽었다면 엑손 2를 건너뛴 mRNA에서 나온 서열임을 알 수 있다. 위의 두 줄은 엑손 3의 오른쪽 끝을 맞춰 그린 것이다. 아래쪽 전사산물이 엑손 2만큼 짧아도 90염기는 양쪽에 똑같이 맞는다. 이 서열이 X에만 있으면 read를 X에 배정할 수 있지만 맨 아래와 같이 유전자 Y의 엑손에도 같은 서열이 있을 수 있다.
 
-<iframe src="../assets/animations/ch06-shared-exon.html" title="엑손 3에 맞는 90염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-shared-exon-v2.html" title="엑손 3에 맞는 90염기" loading="lazy" style="display:block;width:100%;height:484px;margin:1.5em 0 1em;border:0">
 
-![엑손 3에 맞는 90염기](../assets/animations/ch06-shared-exon.png)
+![엑손 3에 맞는 90염기](../assets/animations/ch06-shared-exon-v2.png)
 
 </iframe>
 
@@ -300,9 +300,9 @@ AACGTTCAGTACGTGGGCTAACGTTCAG
 
 셋째 줄의 `+`는 서열과 품질 점수를 구분한다. 넷째 줄에도 `+`가 1개 있는데 여기서는 16번째 염기의 품질 점수를 나타낸다. 이 예에서는 FASTQ의 품질 점수 표기법 중 문자 번호에서 33을 빼는 방식을 썼다([NCBI SRA 제출 형식 문서](https://www.ncbi.nlm.nih.gov/sra/docs/submitformats/)). `+`의 문자 번호는 43이므로 점수는 10이고 바로 오른쪽의 `?`는 문자 번호가 63이므로 점수는 30이다. 일루미나의 품질 점수 기준에서 이 두 점수에 해당하는 오류 확률은 각각 10분의 1과 1,000분의 1이다([Illumina 품질 점수 해설](https://www.illumina.com/science/technology/next-generation-sequencing/plan-experiments/quality-scores.html)). 둘째 줄의 16번째와 17번째 염기는 모두 G다. 그중 품질 기호가 `+`인 쪽은 세포 바코드의 마지막 염기이고 `?`인 쪽은 UMI P의 첫 염기다. 16번째 위치의 G를 A로 바꾸면 바코드가 ‘가’와 일치하지만 품질 점수만으로는 원래 염기가 A였는지 알 수 없다.
 
-<iframe src="../assets/animations/ch06-fastq-quality.html?v=2" title="나란히 읽은 G 2개의 품질" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-fastq-quality-v2.html" title="나란히 읽은 G 2개의 품질" loading="lazy" style="display:block;width:100%;height:480px;margin:1.5em 0 1em;border:0">
 
-![나란히 읽은 G 2개의 품질](../assets/animations/ch06-fastq-quality.png)
+![나란히 읽은 G 2개의 품질](../assets/animations/ch06-fastq-quality-v2.png)
 
 </iframe>
 
@@ -316,9 +316,9 @@ UMI는 분자마다 무작위로 붙는다. 어느 분자에 어떤 UMI가 붙�
 
 세포 바코드 ‘가’와 ‘나’의 처음 14염기가 같다고 해 보자. 끝 2염기는 ‘가’가 GA, ‘나’가 AG인데 FASTQ 파일에는 목록에 없는 GG로 끝나는 바코드가 있다. ‘가’의 마지막 A를 G로 잘못 읽으면 GG가 되고 ‘나’의 끝에서 두 번째 A를 G로 잘못 읽어도 GG가 된다. 원래 바코드가 어느 쪽인지 확인할 수 있는 기록 1,000건을 예로 들어 보자. ‘가’에서 나온 900건 중 9건, ‘나’에서 나온 100건 중 3건을 GG로 읽었다. 잘못 읽은 비율은 ‘가’가 1%이고 ‘나’가 3%다. 그렇다면 파일에서 GG 1건을 골랐을 때 원래 바코드는 어느 쪽일 가능성이 더 클까? GG로 읽힌 12건을 원래 바코드에 따라 두 색으로 구분했으며 청록색 9칸은 ‘가’에서, 보라색 3칸은 ‘나’에서 온 기록이다.
 
-<iframe src="../assets/animations/ch06-conditional-barcode.html" title="같은 9건과 서로 다른 분모 2개" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-conditional-barcode-v2.html" title="같은 9건과 서로 다른 분모 2개" loading="lazy" style="display:block;width:100%;height:464px;margin:1.5em 0 1em;border:0">
 
-![같은 9건과 서로 다른 분모 2개](../assets/animations/ch06-conditional-barcode.png)
+![같은 9건과 서로 다른 분모 2개](../assets/animations/ch06-conditional-barcode-v2.png)
 
 </iframe>
 
@@ -330,9 +330,9 @@ UMI는 분자마다 무작위로 붙는다. 어느 분자에 어떤 UMI가 붙�
 
 끝 2염기를 GG로 읽은 기록 중 75%가 원래 ‘가’였다. 그런데 시료에 ‘가’가 훨씬 많았다면 이 비율도 달라지며 같은 GG를 읽고도 어떤 시료에서는 ‘가’로 고치고 다른 시료에서는 그대로 두기도 한다. 3줄 모두 ‘가’를 GG로 읽을 확률은 1%, ‘나’를 GG로 읽을 확률은 3%로 가정하고 바코드 ‘가’와 ‘나’의 빈도비만 달리했다.
 
-<iframe src="../assets/animations/ch06-bayes-barcode.html" title="바코드의 빈도와 사후확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-bayes-barcode-v2.html" title="바코드의 빈도와 사후확률" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![바코드의 빈도와 사후확률](../assets/animations/ch06-bayes-barcode.png)
+![바코드의 빈도와 사후확률](../assets/animations/ch06-bayes-barcode-v2.png)
 
 </iframe>
 
@@ -357,11 +357,11 @@ Read 쌍 r1부터 r4까지 4쌍에서 첫 번째 read의 28염기는 보정 후�
 
 Read r4의 두 번째 read가 Y에만 맞는데도 **표17-2**의 둘째 줄에서 Y에 더한 수는 0이다. 같은 P를 읽은 쌍이 X에 3쌍, Y에 1쌍이므로 X에서만 P를 센다. 위아래 두 경우에 r4는 모두 Y에 맞고 아래에서는 r3도 Y에 맞아 X와 Y에 2쌍씩 배정된다. 각 쌍을 한 유전자에 배정할 수 있어도 두 유전자에 배정한 쌍의 수가 같으면 어느 쪽에서도 P를 세지 않는다.
 
-<iframe src="../assets/animations/ch06-umi-conflict.html?v=2" title="두 유전자에서 읽은 UMI P" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-umi-conflict-v2.html" title="두 유전자에서 읽은 UMI P" loading="lazy" style="display:block;width:100%;height:503px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![두 유전자에서 읽은 UMI P](../assets/animations/ch06-umi-conflict.png)
+![두 유전자에서 읽은 UMI P](../assets/animations/ch06-umi-conflict-v2.png)
 
 </iframe>
 
@@ -386,9 +386,9 @@ Cell Ranger의 BAM(Binary Alignment Map) 파일에는 read가 유전체의 어�
 
 첫 줄의 r1, r2, r3과 둘째 줄의 r5는 모두 ‘가’에서 X를 읽은 쌍이다. 첫 줄에서는 P를 3번, 둘째 줄에서는 Q를 1번 읽었다. 맨 아래의 r7과 r8에서도 P가 나왔지만 바코드가 ‘나’이므로 따로 센다.
 
-<iframe src="../assets/animations/ch06-molecule-records.html?v=2" title="8쌍을 읽고 얻은 분자별 기록" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-molecule-records-v2.html" title="8쌍을 읽고 얻은 분자별 기록" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![8쌍을 읽고 얻은 분자별 기록](../assets/animations/ch06-molecule-records.png)
+![8쌍을 읽고 얻은 분자별 기록](../assets/animations/ch06-molecule-records-v2.png)
 
 </iframe>
 
@@ -409,9 +409,9 @@ Cell Ranger의 BAM(Binary Alignment Map) 파일에는 read가 유전체의 어�
 
 첫 줄의 `2 2 3`은 행이 2개, 열이 2개이고 값이 0이 아닌 칸이 3개라는 뜻이다. Matrix Market의 좌표 형식에서는 둘째 줄부터 한 줄에 1칸씩 행 번호, 열 번호, 값을 차례로 적는다([NIST Matrix Market 형식 명세](https://math.nist.gov/MatrixMarket/formats.html)). 맨 아래 줄 `1 2 1`은 첫째 행, 둘째 열의 값이 1이라는 뜻이며 `features.tsv.gz`의 첫째 줄에 적힌 유전자는 X, `barcodes.tsv.gz`의 둘째 줄에 적힌 바코드는 ‘나’여서 ‘나’에서 X를 1분자 검출한 기록이다. 왼쪽에서 P가 적힌 첫 줄과 마지막 줄은 모두 X 행에 1씩 보탠다. ‘가’ 열에서는 P와 Q를 1번씩 세므로 오른쪽 파일에는 `1 1 2`가 적히고 ‘나’ 열에서는 P만 1번 세므로 `1 2 1`이 적힌다.
 
-<iframe src="../assets/animations/ch06-matrix-market.html?v=2" title="4분자를 좌표로 기록하는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-matrix-market-v2.html" title="4분자를 좌표로 기록하는 법" loading="lazy" style="display:block;width:100%;height:436px;margin:1.5em 0 1em;border:0">
 
-![4분자를 좌표로 기록하는 법](../assets/animations/ch06-matrix-market.png)
+![4분자를 좌표로 기록하는 법](../assets/animations/ch06-matrix-market-v2.png)
 
 </iframe>
 
@@ -423,9 +423,9 @@ Cell Ranger의 BAM(Binary Alignment Map) 파일에는 read가 유전체의 어�
 
 **표17-3**에서 세포 바코드가 ‘가’인 쌍을 보면 X를 4번 읽어 2분자를 검출했다. 측정 직전 이 세포에 X의 mRNA가 4분자 있었다고 해 보자. 다른 세포에서 흘러나온 RNA는 없고 서로 다른 분자에 같은 UMI가 붙거나 염기를 잘못 읽는 일도 없었다고 가정해 보자. 첫째와 둘째 RNA에서는 각각 P와 Q가 붙은 cDNA를 얻었고 셋째 RNA는 프라이머에 붙지 못했으며 넷째 RNA에서는 S가 붙은 cDNA를 얻어 그 복제물도 라이브러리에 들어갔다. 처음 4쌍에서 P가 3번, Q가 1번 나왔다. 이때 셋째 줄과 넷째 줄의 ‘읽은 쌍’ 칸은 비어 있지만 넷째 줄에는 이미 S가 붙은 cDNA가 있어 같은 라이브러리에서 1쌍을 더 읽자 넷째 줄에 S가 처음 나타난다.
 
-<iframe src="../assets/animations/ch06-capture-loss.html?v=2" title="처음 2분자만 검출한 이유" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-capture-loss-v2.html" title="처음 2분자만 검출한 이유" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![처음 2분자만 검출한 이유](../assets/animations/ch06-capture-loss.png)
+![처음 2분자만 검출한 이유](../assets/animations/ch06-capture-loss-v2.png)
 
 </iframe>
 
@@ -437,9 +437,9 @@ S를 읽으면 **표17-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 발현 행렬의 Y 행과 ‘나’ 열이 만나는 칸에는 0이 적혀 있다. 액적 ‘나’에 들어간 세포에 Y의 RNA가 2분자 있었다고 해 보자. 둘 다 프라이머에 붙지 못했다면 라이브러리에 Y에서 유래한 DNA가 없지만 두 분자에서 모두 cDNA를 만들고 서로 다른 UMI를 붙였어도 다른 유전자의 복제물만 읽고 시퀀싱이 끝나면 두 UMI를 모두 놓쳐 0이 나올 수 있다. 이처럼 세포 안에 실제로 발현된 RNA가 포획이나 검출 과정에서 누락돼 0으로 기록되는 현상을 dropout이라고 하며 라이브러리에 cDNA가 남아 있는 경우에는 더 읽어 Y를 검출할 기회가 남아 있다. 계산을 단순하게 하려고 각 분자를 검출해 행렬에 1을 더할 확률을 1/2로 가정해 보자. 두 분자를 서로 독립적으로 검출한다면 둘 다 놓칠 확률은 1/2 × 1/2 = 1/4이고 둘 다 검출할 확률도 1/4이다. 세포마다 Y의 RNA 2분자를 파란색과 주황색으로 구별해 그렸다. 둘째 줄에서는 첫 분자만, 셋째 줄에서는 둘째 분자만 검출했지만 행렬의 Y 행에는 모두 1이 적히며 두 경우의 확률을 더하면 1분자만 검출할 확률은 1/4 + 1/4 = 1/2이다.
 
-<iframe src="../assets/animations/ch06-zero-counts.html?v=2" title="0인 세포를 뺀 뒤의 평균" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-zero-counts-v2.html" title="0인 세포를 뺀 뒤의 평균" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![0인 세포를 뺀 뒤의 평균](../assets/animations/ch06-zero-counts.png)
+![0인 세포를 뺀 뒤의 평균](../assets/animations/ch06-zero-counts-v2.png)
 
 </iframe>
 
@@ -451,9 +451,9 @@ S를 읽으면 **표17-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 유전자 X의 RNA가 2분자 있는 세포에서 첫째 분자를 검출하면 UMI P가, 둘째 분자를 검출하면 UMI Q가 기록된다고 해 보자. 1분자가 포획과 역전사, 증폭과 시퀀싱을 거쳐 발현 행렬에 기록될 확률을 0.2로 가정하고 두 분자의 검출 여부는 서로 독립이며 다른 세포에서 온 RNA나 UMI 충돌은 없다고 가정해 보자. 이때 X에 해당하는 칸에는 0, 1, 2 중 어느 수가 가장 자주 적힐까? P만 검출한 세포와 Q만 검출한 세포는 분자별 기록에서 구별할 수 있지만 발현 행렬에는 둘 다 1로 적힌다.
 
-<iframe src="../assets/animations/ch06-binomial-paths.html" title="2분자 중 1분자만 검출할 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-binomial-paths-v2.html" title="2분자 중 1분자만 검출할 확률" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![2분자 중 1분자만 검출할 확률](../assets/animations/ch06-binomial-paths.png)
+![2분자 중 1분자만 검출할 확률](../assets/animations/ch06-binomial-paths-v2.png)
 
 </iframe>
 
@@ -465,9 +465,9 @@ S를 읽으면 **표17-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 한 세포에 X의 RNA가 3분자 있고 1분자를 검출할 확률이 0.2라고 해 보자. 첫 분자만 검출하려면 나머지 2분자를 모두 놓쳐야 하므로 3분자를 서로 독립적으로 검출한다면 그 확률은 0.2 × 0.8 × 0.8이다. 둘째만 검출하거나 셋째만 검출할 확률도 같아 3분자 중 정확히 1분자를 검출할 확률은 3 × 0.2 × 0.8 × 0.8 = 0.384다. 처음에 n분자가 있고 각각을 같은 확률 p로 독립적으로 검출할 때 검출한 분자 수 K는 [binomial distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm)을 따른다. 정해진 횟수만큼 독립적으로 시도하고 매번 성공할 확률이 같을 때 성공한 횟수의 분포다. 어떤 k개를 검출할지 미리 정하면 그 k개만 검출할 확률은 p의 k제곱과 (1 − p)의 (n − k)제곱을 곱한 값이며 여기에 n개 중 k개를 고르는 방법의 수를 곱하면 P(K = k)를 얻는다. 1분자를 놓칠 확률이 0.8일 때 처음에 X의 RNA가 5분자 있던 세포와 10분자 있던 세포에서 각각 얼마나 자주 0이 나올까?
 
-<iframe src="../assets/animations/ch06-binomial-zero.html" title="처음의 분자 수와 0이 나올 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-binomial-zero-v2.html" title="처음의 분자 수와 0이 나올 확률" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![처음의 분자 수와 0이 나올 확률](../assets/animations/ch06-binomial-zero.png)
+![처음의 분자 수와 0이 나올 확률](../assets/animations/ch06-binomial-zero-v2.png)
 
 </iframe>
 
@@ -479,9 +479,9 @@ S를 읽으면 **표17-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 **그림17-2**에서 ‘가’의 X를 읽은 DNA 복제물 4개 중 2개만 무작위로 고른다고 해 보자. P가 붙은 복제물을 ①, ②, ③으로, Q가 붙은 복제물을 ④로 표시하고 한 번 고른 복제물은 다시 뽑지 않는다. ①을 먼저 골랐다면 남은 ②, ③, ④ 중 ④를 뽑아야 Q도 검출하고 반대로 ④를 먼저 골랐다면 다음에 무엇을 골라도 P와 Q가 모두 나온다. 고른 순서를 구별하지 않으면 가능한 조합은 ①②, ①③, ①④, ②③, ②④, ③④다. 각 조합을 뽑을 확률이 같고 ④가 들어 있는 조합은 6가지 중 3가지이므로 두 분자를 모두 검출할 확률은 1/2이다. 위쪽에는 P와 Q가 붙은 복제물이 각각 3개와 1개일 때, 아래쪽에는 2개씩일 때의 조합을 그렸으며 노란 테두리 안의 복제물 2개는 UMI가 같아 1분자로 센다.
 
-<iframe src="../assets/animations/ch06-umi-sampling.html?v=2" title="복제물 수와 두 분자의 검출 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-umi-sampling-v2.html" title="복제물 수와 두 분자의 검출 확률" loading="lazy" style="display:block;width:100%;height:503px;margin:1.5em 0 1em;border:0">
 
-![복제물 수와 두 분자의 검출 확률](../assets/animations/ch06-umi-sampling.png)
+![복제물 수와 두 분자의 검출 확률](../assets/animations/ch06-umi-sampling-v2.png)
 
 </iframe>
 
@@ -495,9 +495,9 @@ S를 읽으면 **표17-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 **그림17-2**에서 유전자 X를 읽은 6쌍에는 세포 바코드와 UMI의 조합이 3가지 있다. ‘가’에서 P를 3번 읽었으므로 두 번째와 세 번째는 중복이고 Q는 1번만 읽었다. ‘나’에서도 P를 2번 읽었지만 바코드가 ‘가’와 다르므로 두 번째만 중복이어서 6쌍 중 3쌍을 중복해서 읽었다. Cell Ranger의 시퀀싱 포화도(sequencing saturation)는 세포 바코드와 UMI가 유효하고 전사체에 확실하게 정렬된 read 중에서 세포 바코드, 유전자, UMI의 조합을 중복해서 읽은 비율이다([10x Genomics 시퀀싱 포화도 기술 문서](https://kb.10xgenomics.com/s/article/115003646912-How-is-sequencing-saturation-calculated)). 여기서는 바코드와 UMI를 모두 정확히 읽었고 각 쌍을 한 유전자에 확실하게 배정했다고 가정하므로 6쌍이 모두 이 조건을 만족해 포화도는 3/6 = 50%다. 위아래 두 줄은 처음 6쌍까지 같고 중복을 뜻하는 체크 표시도 2, 3, 6번째 칸에 있다. 같은 라이브러리에서 앞의 조건을 만족하는 2쌍을 더 읽었다고 해 보자. 위쪽에서는 ‘가’의 P가 2번 더 나오고 아래쪽에서는 ‘나’의 Q와 ‘가’의 R이 처음 나온다.
 
-<iframe src="../assets/animations/ch06-saturation.html?v=2" title="2쌍을 더 읽을 때의 포화도" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-saturation-v2.html" title="2쌍을 더 읽을 때의 포화도" loading="lazy" style="display:block;width:100%;height:468px;margin:1.5em 0 1em;border:0">
 
-![2쌍을 더 읽을 때의 포화도](../assets/animations/ch06-saturation.png)
+![2쌍을 더 읽을 때의 포화도](../assets/animations/ch06-saturation-v2.png)
 
 </iframe>
 
@@ -509,9 +509,9 @@ S를 읽으면 **표17-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 혈액에서 분리한 세포 가운데 한 종류가 유전자 X의 RNA를 많이 만든다고 해 보자. 발현 행렬을 보면 다른 종류의 세포에서도 X의 RNA가 1~2분자씩 검출된다. 이 세포들도 X를 발현했을까? 세포를 분리하는 동안 일부 세포가 손상되면 RNA가 주위 용액으로 흘러나오며 이렇게 용액에 떠 있는 RNA를 ambient RNA라고 한다. 용액이 작은 액적으로 나뉠 때 이 RNA도 여러 액적에 흩어져 들어가므로 비드에서 풀려난 프라이머가 이 RNA에 붙으면 세포가 없는 액적에서도 cDNA가 만들어질 수 있다. 주황색 가닥은 X의 RNA다. 오른쪽 액적에서 맨 위의 가닥은 세포막이 터지기 전부터 세포 밖에 있었고 나머지 2분자는 세포 안에서 나왔지만 이 RNA로 만든 cDNA 3가닥에는 모두 바코드 ‘나’가 붙는다.
 
-<iframe src="../assets/animations/ch06-ambient-rna.html" title="빈 액적에 들어간 RNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-ambient-rna-v2.html" title="빈 액적에 들어간 RNA" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![빈 액적에 들어간 RNA](../assets/animations/ch06-ambient-rna.png)
+![빈 액적에 들어간 RNA](../assets/animations/ch06-ambient-rna-v2.png)
 
 </iframe>
 
@@ -525,9 +525,9 @@ SoupX는 세포 종류별로 그 세포가 발현하지 않을 것으로 예상�
 
 용액 속 RNA의 30%가 X라면 빈 액적에서 검출한 200분자 가운데 X는 평균 60분자다. 두 액적에서 각각 200분자씩 검출했는데 첫째 액적에서는 X가 61분자, 둘째 액적에서는 3분자였다고 해 보자. 첫째 액적에는 용액에 흔한 다른 RNA들도 많았고 둘째 액적에서는 용액에 드문 RNA 몇 종류가 수십 분자씩 나왔다. 분자 수가 적다는 이유로 두 액적을 모두 제외하면 둘째 액적에 세포가 있었더라도 놓치게 된다. 한 칸은 RNA 1분자이고 한 줄은 40칸이다. 둘째 줄 가운데에 그은 검은 세로선은 용액에서 예상한 X 60분자를 표시하며 청록색으로 표시한 X는 첫째 액적에서 이보다 1분자 많고 둘째 액적에서 57분자 적다.
 
-<iframe src="../assets/animations/ch06-ambient-profile.html?v=2" title="두 액적의 RNA 200분자" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-ambient-profile-v2.html" title="두 액적의 RNA 200분자" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![두 액적의 RNA 200분자](../assets/animations/ch06-ambient-profile.png)
+![두 액적의 RNA 200분자](../assets/animations/ch06-ambient-profile-v2.png)
 
 </iframe>
 
@@ -541,9 +541,9 @@ EmptyDrops는 액적에서 검출한 RNA가 모두 용액에서 왔다고 가정
 
 바코드 ‘나’에서 검출한 RNA 10분자 중 7분자가 유전자 X에서 나왔다고 해 보자. 주위 용액에서는 X의 RNA가 30%이고 다른 유전자의 RNA가 70%다. 용액에서 우연히 들어온 RNA만으로 10분자 중 7분자가 X인 결과를 얼마나 자주 볼 수 있을까? 검출한 RNA가 모두 용액에서 왔다는 가정을 귀무가설(null hypothesis)이라고 한다. 여기서는 유전자를 X와 나머지 두 부류로 나누고 용액 속 X의 비율이 일정하다고 가정해 보자. 모의실험에서는 한 번에 10분자를 서로 독립적으로 뽑으며 1분자를 뽑을 때마다 X가 나올 확률은 0.3이다. 10분자를 다 뽑으면 X가 몇 개였는지 세고 같은 실험을 반복한다. 가로축의 7 위에 있는 막대는 10분자 중 정확히 7분자가 X였던 횟수를 나타내고 오른쪽 3개 막대는 각각 8, 9, 10분자가 X였던 횟수다.
 
-<iframe src="../assets/animations/ch06-null-sampling.html" title="빈 액적에서 검출한 X의 분자 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-null-sampling-v2.html" title="빈 액적에서 검출한 X의 분자 수" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![빈 액적에서 검출한 X의 분자 수](../assets/animations/ch06-null-sampling.png)
+![빈 액적에서 검출한 X의 분자 수](../assets/animations/ch06-null-sampling-v2.png)
 
 </iframe>
 
@@ -559,9 +559,9 @@ EmptyDrops는 액적에서 검출한 RNA가 모두 용액에서 왔다고 가정
 
 바코드 ‘나’의 p-value는 0.011이었다. 여기에 가상의 바코드 4개를 더해 p-value를 작은 순서대로 쓰면 0.011, 0.018, 0.033, 0.048, 0.210이다. 각각을 0.05와 비교하면 4개가 남지만 5개를 함께 검정하면 몇 개가 남을까?
 
-<iframe src="../assets/animations/ch06-fdr-ranks.html" title="5개 바코드의 순위와 검정 기준" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-fdr-ranks-v2.html" title="5개 바코드의 순위와 검정 기준" loading="lazy" style="display:block;width:100%;height:464px;margin:1.5em 0 1em;border:0">
 
-![5개 바코드의 순위와 검정 기준](../assets/animations/ch06-fdr-ranks.png)
+![5개 바코드의 순위와 검정 기준](../assets/animations/ch06-fdr-ranks-v2.png)
 
 </iframe>
 
@@ -575,9 +575,9 @@ Benjamini–Hochberg 방법([Benjamini & Hochberg 1995](https://doi.org/10.1111/
 
 X의 RNA가 61분자였던 액적과 3분자였던 액적에서 UMI 합계는 똑같이 200이었다. Cell Ranger 10.1의 세포 판정 절차에서는 두 액적 모두 유전자별 분자 수를 비교하기 전에 제외될 수 있다([Cell Ranger 10.1 알고리즘 문서](https://www.10xgenomics.com/support/software/cell-ranger/10.1/algorithms-overview/cr-gex-algorithm)). Cell Ranger는 먼저 OrdMag라는 방법으로 UMI 합계가 큰 바코드를 고른다. 세포를 N개 회수할 것으로 예상했다면 UMI 합계가 큰 순서로 바코드 N개를 추린 뒤 이들 바코드에서 UMI 합계의 99백분위수, 곧 합계가 큰 쪽에서 1% 부근에 해당하는 값을 구한다. 이 값이 10,000이면 그 10분의 1인 1,000을 넘는 바코드를 세포로 판정하고 예상 세포 수를 미리 지정하지 않았을 때는 N을 바꿔 가며 이 기준을 넘는 바코드 수가 N에 가까워지는 값을 찾는다. 막대 3개는 UMI 합계가 각각 1,200개, 700개, 200개인 바코드를 나타내며 맨 위의 막대만 1,000을 넘는다. 나머지 두 막대 중에서 400과 500에 그은 점선을 모두 넘는 막대는 어느 쪽일까?
 
-<iframe src="../assets/animations/ch06-cell-calling.html?v=2" title="세포 판정에 쓰는 UMI 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-cell-calling-v2.html" title="세포 판정에 쓰는 UMI 수" loading="lazy" style="display:block;width:100%;height:479px;margin:1.5em 0 1em;border:0">
 
-![세포 판정에 쓰는 UMI 수](../assets/animations/ch06-cell-calling.png)
+![세포 판정에 쓰는 UMI 수](../assets/animations/ch06-cell-calling-v2.png)
 
 </iframe>
 
@@ -589,9 +589,9 @@ Cell Ranger는 첫 단계에서 세포로 판정하지 않은 바코드 중 일�
 
 `cellranger count`로 유전자 발현 자료를 분석하면 두 종류의 발현 행렬을 얻는다([Cell Ranger 10.1 발현 행렬 문서](https://www.10xgenomics.com/support/software/cell-ranger/10.1/analysis/outputs/cr-outputs-mex-matrices)). `raw_feature_bc_matrix`에는 정해진 바코드 목록에 속하면서 read가 1번이라도 나온 바코드가 들어 있고 `filtered_feature_bc_matrix`에는 세포가 든 것으로 판정한 바코드만 남는다. 두 폴더에는 각각 `barcodes.tsv.gz` 파일이 있으며 이 파일에서 바코드가 적힌 순서가 행렬의 열 순서다. 첫 폴더에서 찾은 바코드가 둘째 폴더의 목록에 없다면 두 번째 행렬에서 그 바코드의 열 전체가 빠지고 그 뒤에 있던 열은 왼쪽으로 옮겨 간다. **표17-3**의 바코드 ‘가’와 ‘나’에서 X와 Y 외에 다른 유전자도 검출해 UMI 합계가 각각 1,200개라고 해 보자. 두 바코드 사이에 UMI 합계가 200개인 바코드를 1개 더 넣었을 때 세포 판정으로 가운데 열이 빠지면 바코드 ‘나’는 셋째 열에서 둘째 열로 옮겨 간다. 바코드 ‘나’와 Y가 만나는 칸에는 여전히 0이 적혀 있다.
 
-<iframe src="../assets/animations/ch06-filtered-columns.html?v=2" title="바코드를 걸러 낸 뒤의 열 번호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-filtered-columns-v2.html" title="바코드를 걸러 낸 뒤의 열 번호" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![바코드를 걸러 낸 뒤의 열 번호](../assets/animations/ch06-filtered-columns.png)
+![바코드를 걸러 낸 뒤의 열 번호](../assets/animations/ch06-filtered-columns-v2.png)
 
 </iframe>
 
@@ -603,9 +603,9 @@ Cell Ranger는 첫 단계에서 세포로 판정하지 않은 바코드 중 일�
 
 세포가 2개 들어간 액적을 doublet이라고 한다. 같은 액적에서 나온 cDNA에는 같은 세포 바코드가 붙으므로 바코드만으로는 각 RNA가 두 세포 중 어디에서 나왔는지 알 수 없다. 사람 세포 1개와 생쥐 세포 1개가 함께 들어갔다면 두 종의 염기서열 차이로 RNA의 출처를 구별할 수 있고 사람이나 생쥐 중 한 종에만 잘 맞는 서열을 골라 바코드마다 사람에서 온 분자와 생쥐에서 온 분자를 따로 센다. 사람과 생쥐의 세포를 같은 수만큼 섞었다고 해 보자. 액적 4개에는 모두 세포가 2개씩 들어갔지만 가운데 두 액적에서만 사람과 생쥐의 RNA가 함께 검출되고 양 끝 액적에서는 한 종의 RNA만 보인다. 이 결과만으로는 세포가 1개였는지 2개였는지 알 수 없다.
 
-<iframe src="../assets/animations/ch06-species-doublets.html?v=2" title="한 액적에서 검출한 두 종의 RNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-species-doublets-v2.html" title="한 액적에서 검출한 두 종의 RNA" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
 
-![한 액적에서 검출한 두 종의 RNA](../assets/animations/ch06-species-doublets.png)
+![한 액적에서 검출한 두 종의 RNA](../assets/animations/ch06-species-doublets-v2.png)
 
 </iframe>
 
@@ -619,9 +619,9 @@ Cell Ranger는 첫 단계에서 세포로 판정하지 않은 바코드 중 일�
 
 293T 세포에서 X의 RNA를 몇 분자 놓쳤는지 계산하려면 처음에 세포 안에 몇 분자가 있었는지 알아야 한다. 세포 대신 농도를 아는 합성 RNA를 넣으면 처음 분자 수를 추정할 수 있다. 여러 종류의 합성 RNA를 섞어 세포 대신 넣은 실험에서는 투입량과 검출량의 상관계수가 0.96으로 보고됐다([Zheng et al. 2017](https://doi.org/10.1038/ncomms14049), 논문 그림 2d). 이 표준 RNA는 External RNA Controls Consortium의 머리글자를 따서 ERCC RNA라고 부른다. 각 RNA의 농도와 혼합물을 희석한 배수로 액적 1개에 평균 몇 분자씩 들어갈지 계산하고 같은 종류의 RNA에서 검출한 UMI 수도 액적마다 세어 평균을 구했다. RNA 종류별로 구한 두 평균의 상관계수가 0.96이라는 사실은 처음에 넣은 RNA 100분자 중 96분자를 검출했다는 뜻일까? 3종류의 RNA를 액적마다 평균 100분자, 200분자, 400분자씩 넣고 각각 평균 8분자, 16분자, 32분자씩 검출했다고 해 보자. 그래프의 점 1개가 RNA 1종류를 나타내고 오른쪽의 첫 분수 8/100에서 8은 첫째 점의 세로축 값, 100은 가로축 값이다.
 
-<iframe src="../assets/animations/ch06-ercc-efficiency.html?v=2" title="RNA 투입량과 검출량의 관계" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-ercc-efficiency-v2.html" title="RNA 투입량과 검출량의 관계" loading="lazy" style="display:block;width:100%;height:452px;margin:1.5em 0 1em;border:0">
 
-![RNA 투입량과 검출량의 관계](../assets/animations/ch06-ercc-efficiency.png)
+![RNA 투입량과 검출량의 관계](../assets/animations/ch06-ercc-efficiency-v2.png)
 
 </iframe>
 

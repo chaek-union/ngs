@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여러 전사산물에 공통인 엑손의 read</title>
+</head>
+<body>
+<noscript><img src="ch06-shared-exon-v2.png" alt="여러 전사산물에 공통인 엑손의 read" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const LEFT = 'ACTG', RIGHT = 'ATCG'
+  const cues = [
+    [0, '유전자 X에서 전사산물 2종이 나왔다. I에는 엑손 2가 있고 II에는 없다.', 'Gene X gives two transcripts. I contains exon 2 and II does not.'],
+    [6, '두 번째 read의 90염기가 I의 엑손 3에 모두 맞는다. 서열의 가운데는 줄여서 나타냈다.', 'All 90 bases of read 2 fit exon 3 of I. The middle of the sequence is shortened here.'],
+    [12, 'II의 엑손 3에도 똑같이 맞는다. I과 II 중 어느 RNA인지는 몰라도 둘 다 X이므로 X에 배정할 수 있다.', 'They fit exon 3 of II just as well. Which RNA it was is unknown, but both come from X, so the read can go to X.'],
+    [20, '유전자 Y의 엑손에도 같은 서열이 있다면 X와 Y 가운데 고를 수 없다. 이 read는 어느 유전자에도 세지 않는다.', 'If an exon of gene Y has the same sequence, X and Y cannot be told apart. The read is then counted for neither.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 372] : [8, 8, 706, 394], false, (W, H) => {
+      const E = { 1: k.EX.a, 2: [232, 138, 84], 3: k.EX.b }, xr = W - (narrow ? 12 : 26), w3 = narrow ? 178 : 330, w1 = narrow ? 42 : 96, w2 = narrow ? 50 : 104, ys = narrow ? [128, 208, 306] : [142, 228, 330], s = narrow ? 16 : 23, dx = narrow ? 17.4 : 26, rx = xr - (narrow ? 10 : 22) - 9 * dx, ny = (y) => y + (narrow ? 20 : 25)
+      const seqs = (y, a) => k.shown(a, () => { ;[...LEFT].forEach((b, i) => k.nt(b, rx + (i + 0.5) * dx, y, s)); k.text('…', rx + 4.5 * dx, y, 17, '#33484f', 'center', 800); [...RIGHT].forEach((b, i) => k.nt(b, rx + (i + 5.5) * dx, y, s)) })
+      const row = (y, parts, a, n, name) => k.shown(a, () => { const W0 = parts.reduce((q, z) => q + z[1], 0), x = xr - W0 + (1 - a) * 30; k.rna(x, y, parts, { w: narrow ? 9 : 11, teeth: 0, amp: 0 }); let q = x; parts.forEach(([h, z, w]) => { if (w) k.text(w, q + (z > 150 ? (narrow ? 0 : 34) : z / 2), y - 17, narrow ? 13 : 14, rgb(tint(h, INK, 0.38)), z > 150 && narrow ? 'left' : 'center', 800); q += z }); k.text(n, narrow ? 10 : 22, y - (narrow ? 17 : 0), 17, '#6d4c91', 'left', 800) })
+      const N = (i) => (narrow ? `${i}` : L(`엑손 ${i}`, `Exon ${i}`)), yb = 0
+      const o = p(20.2, 21.6), hy = narrow ? 44 : 46
+      const f = p(11, 12) * 1; const by = o > 0 ? mix(ys[1], ys[2], o) : mix(ys[0], ys[1], p(12.4, 14.6)); if (f > 0) k.shown(f, () => { k.round(rx - 5, hy - s / 2 - 6, 9 * dx + 10, ny(by) + s / 2 + 6 - (hy - s / 2 - 6), 7); k.fill('rgba(255,205,72,.2)'); k.stroke('#e0a800', 1.8) })
+      row(ys[0], [[E[1], w1, N(1)], [E[2], w2, N(2)], [E[3], w3, N(3)]], p(0.1, 1.6), 'I'); row(ys[1], [[E[1], w1, N(1)], [E[3], w3, N(3)]], p(1.6, 3.2), 'II'); seqs(ny(ys[0]), p(2.8, 4.2)); seqs(ny(ys[1]), p(3.6, 5))
+      k.shown(p(3, 4), () => k.text(L('유전자 X', 'Gene X'), narrow ? 10 : 22, narrow ? ys[1] + 24 : ys[0] + 43, 14.5, '#a34b1d', 'left', 800))
+      if (o > 0) { row(ys[2], [[[178, 188, 194], narrow ? 60 : 130, ''], [k.GY, w3, '']], o, ''); k.text(L('유전자 Y', 'Gene Y'), narrow ? 10 : 22, narrow ? ys[2] - 20 : ys[2] + (narrow ? 0 : 0), 14.5, `rgba(47,98,54,${o})`, 'left', 800); seqs(ny(ys[2]), p(20.8, 22)); k.line([[10, (ys[1] + ys[2]) / 2 + 8], [W - 10, (ys[1] + ys[2]) / 2 + 8]], '#d5dde0', 1.2) }
+      // read
+      const a = p(5.8, 8.6), rxx = rx + (1 - a) * 120; k.shown(clamp(a * 2), () => { k.sread(rxx - 8, rxx + 9 * dx + (narrow ? 8 : 16), hy, { w: s * 1.02, hue: tint(READ, WHITE, 0.5) }); ;[...LEFT].forEach((b, i) => k.nt(b, rxx + (i + 0.5) * dx, hy, s * 0.86)); k.text('…', rxx + 4.5 * dx, hy, 17, '#33484f', 'center', 800); [...RIGHT].forEach((b, i) => k.nt(b, rxx + (i + 5.5) * dx, hy, s * 0.86)); k.text(L('R2 90염기', 'R2, 90 bases'), rxx - (narrow ? 14 : 20), hy, narrow ? 13.5 : 15, '#3f5f9c', 'right', 800) })
+      const v = p(16.6, 17.8) * (1 - p(20, 20.8)), z = p(22.8, 24); const say = (a, w, col) => k.shown(a, () => { k.text(w, narrow ? 10 : 22, narrow ? 18 : hy + 30, 15, col, 'left', 800) }); say(v, L('X에 1쌍', '1 pair for X'), '#1f6f62'); say(z, L('배정 보류', 'Not assigned'), '#a43d26')
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 384] : [722, 410]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 유전자에서 읽은 같은 UMI</title>
+</head>
+<body>
+<noscript><img src="ch06-umi-conflict-v2.png" alt="두 유전자에서 읽은 같은 UMI" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const CASE = [[0, 0, 0, 1], [0, 0, 1, 1]]
+  const cues = [
+    [0, 'read 쌍 r1부터 r4까지 모두 세포 바코드 ‘가’와 UMI P가 붙어 있다. R2가 어느 유전자에 맞는지 본다.', 'Read pairs r1 to r4 all carry cell barcode A and UMI P. R2 shows which gene each fits.'],
+    [6, 'I에서는 r1, r2, r3가 X에, r4가 Y에 맞는다. 쌍이 더 많은 X에만 P를 1분자로 센다.', 'In I, r1, r2 and r3 fit X and r4 fits Y. P counts as one molecule for X, which has more pairs.'],
+    [14, 'II에서는 r3도 Y에 맞는다고 하자. X와 Y가 2쌍씩이다.', 'In II, say r3 also fits Y. X and Y now have two pairs each.'],
+    [20, '어느 쪽이 맞는지 정할 수 없으므로 P를 X와 Y 어느 쪽에도 세지 않는다.', 'There is no way to choose, so P is counted for neither X nor Y.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 496] : [8, 8, 706, 412], false, (W, H) => {
+      const RH = narrow ? 246 : 204; k.shown(p(12.6, 13.6), () => k.line([[12, RH], [W - 12, RH]], '#d5dde0', 1.2))
+      CASE.forEach((G, j) => { const Y = j * RH, a = j ? 13.4 : 0, b = j ? 15 : 6.4; const on = p(a, a + 1); if (on <= 0) return; k.shown(on, () => { k.text(j ? 'II' : 'I', narrow ? 12 : 20, Y + 24, 17, '#6d4c91', 'left', 800)
+          const gx = narrow ? [12, 172] : [306, 508], gw = narrow ? 142 : 180, gy = Y + (narrow ? 206 : 150); [['X', k.GX], ['Y', k.GY]].forEach(([n, hue], i) => { k.line([[gx[i], gy], [gx[i] + gw, gy]], '#8b9aa0', 2); k.dna(gx[i], gy, [[hue, gw * 0.26, '']], { h: 17, step: 5 }); k.dna(gx[i] + gw * 0.42, gy, [[hue, gw * 0.58, '']], { h: 17, step: 5 }); k.text(L(`유전자 ${n}`, `Gene ${n}`), gx[i] + 2, gy + 24, 14.5, rgb(tint(hue, INK, 0.35)), 'left', 800) })
+          const cnt = [0, 0]; G.forEach((gi, i) => { const g = p(a + 0.1 + i * 0.4, a + 1.6 + i * 0.4), m = p(b + i * 0.8, b + 2.2 + i * 0.8), hue = gi ? k.GY : k.GX, q = cnt[gi]++, s = narrow ? 0.76 : 0.96, sx = narrow ? 42 : 80, sy = Y + (narrow ? 50 : 34) + i * (narrow ? 26 : 36), len = narrow ? 70 : 104; if (g <= 0) return; k.shown(g, () => { k.text(`r${i + 1}`, sx - 26 + (narrow ? 2 : 0), sy, 14.5, '#4b6164', 'left', 800); k.tag(sx, sy, { bc: 'a', umi: 'P', s, dt: 0, cdna: 0 }); k.sread(sx + 52 * s + 6, sx + 52 * s + 6 + len, sy, { w: 9, hue: m > 0 ? hue : [150, 160, 170] }) })
+            if (m > 0) { const w1 = gw * 0.4, tx = gx[gi] + gw * 0.46 + q * (gw * 0.06), ty = gy - 20 - q * 15, x0 = sx + 52 * s + 6; k.sread(mix(x0, tx, m), mix(x0 + len, tx + w1, m), mix(sy, ty, m), { w: 7, hue }) } })
+          const c0 = j ? 20.4 : 10.8; k.shown(p(c0, c0 + 1.2), () => { const y = gy + (narrow ? 24 : 24), n = [G.filter((v) => !v).length, G.filter((v) => v).length]; n.forEach((v, i) => k.text(L(`${v}쌍`, `${v} pair${v > 1 ? 's' : ''}`), gx[i] + gw - 2, y, 14.5, rgb(tint(i ? k.GY : k.GX, INK, 0.35)), 'right', 800)); const yy = Y + 24; if (j) { k.chip('P', W - (narrow ? 84 : 92), yy, { s: 1 }); k.line([[W - (narrow ? 97 : 105), yy + 12], [W - (narrow ? 71 : 79), yy - 12]], '#c0392b', 3); k.text(L('세지 않음', 'Not counted'), W - (narrow ? 104 : 112), yy, 14.5, '#a43d26', 'right', 800) } else { k.chip('P', W - (narrow ? 84 : 92), yy, { s: 1 }); k.text('X + 1', W - 16, yy, 16.5, '#a34b1d', 'right', 800); k.text(L('1분자', '1 molecule'), W - (narrow ? 104 : 112), yy, 14.5, '#33484f', 'right', 800) } }) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 508] : [722, 428]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

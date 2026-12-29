@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>액적이 떨어지는 순간</title>
+</head>
+<body>
+<noscript><img src="ch06-droplet-formation-v2.png" alt="액적이 떨어지는 순간" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '세포가 떠 있는 수용액이 가느다란 통로를 흐르다가 양옆에서 밀려오는 기름을 만나 끊어지면서 액적이 된다.', 'Water with cells in it flows down a thin channel. Oil pushes in from both sides and pinches it off into droplets.'],
+    [6, '세포 3개가 지나가는 동안 액적도 3개가 생겼다. 맨 앞 액적에는 1개, 가운데에는 0개, 마지막에는 2개가 들어간다.', 'Three droplets form while three cells pass. The first holds one cell, the middle none and the last two.'],
+    [15, '세포 1,000개를 액적 1,000개에 무작위로 나누면 혼자 들어가는 세포는 약 36.8%다.', 'If 1,000 cells are spread at random over 1,000 droplets, about 36.8% of cells are alone.'],
+    [21, '액적을 10,000개로 늘리면 약 90.5%가 혼자 들어간다. 대신 빈 액적이 늘어난다.', 'With 10,000 droplets about 90.5% are alone, but many more droplets are empty.'],
+  ]
+  const spread = (n, cells, seed) => { const r = seeded(seed), a = Array(n).fill(0); for (let i = 0; i < cells; i++) a[Math.floor(r() * n)]++; return a }, F1 = spread(48, 48, 21), F2 = spread(320, 32, 9)
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 404] : [8, 8, 706, 420], false, (W, H) => {
+      const cy = narrow ? 92 : 104, h = narrow ? 25 : 32, jx = narrow ? 92 : 196, rr = narrow ? 25 : 33, OIL = 'rgba(244,222,170,.75)', AQ = '#cfe6ee'
+      // 통로와 기름
+      c.fillStyle = OIL; c.fillRect(jx, cy - rr - 9, W - jx, 2 * rr + 18); c.fillRect(jx, 8, narrow ? 34 : 50, 2 * cy - 28); k.line([[0, cy - h / 2 - 7], [jx, cy - h / 2 - 7], [jx, 8]], '#8c9ba0', 2); k.line([[0, cy + h / 2 + 7], [jx, cy + h / 2 + 7], [jx, 2 * cy - 20]], '#8c9ba0', 2); const j2 = jx + (narrow ? 34 : 50); k.line([[j2, 8], [j2, cy - rr - 9], [W, cy - rr - 9]], '#8c9ba0', 2); k.line([[j2, 2 * cy - 20], [j2, cy + rr + 9], [W, cy + rr + 9]], '#8c9ba0', 2)
+      k.text(L('기름', 'Oil'), (jx + j2) / 2, 22, 14, '#8a6414', 'center', 800); k.text(L('수용액', 'Water'), narrow ? 34 : 56, cy + h / 2 + 24, 14, '#2f6d88', 'center', 800)
+      for (let i = 0; i < 6; i++) { const q = ((t * 0.32 + i / 3) % 1), s = i % 2 ? 1 : -1; k.shown(Math.sin(q * Math.PI) * 0.8, () => { k.line([[(jx + j2) / 2 + (i - 2.5) * 5, cy + s * (cy - 16) * (1 - q * 0.62)], [(jx + j2) / 2 + (i - 2.5) * 5 + 3 * q, cy + s * (cy - 16) * (1 - q * 0.62) - s * 12]], '#c99a3a', 2) }) }
+      // 액적: 정해진 시각에 끊어져 오른쪽으로 흐른다
+      const T0 = [3.2, 7.2, 11.4], gap = narrow ? 68 : 134, end = (i) => (narrow ? 288 : 640) - i * (narrow ? 70 : 150), px = jx + (narrow ? 42 : 58), speed = narrow ? 24 : 46
+      const pos = (i) => Math.min(end(i), px + Math.max(0, t - T0[i]) * speed), cells = [[0, 0, 0, 1], [2, -0.32, -0.12, 2], [2, 0.32, 0.16, 3]], next = T0.findIndex((q) => t < q), nose = next < 0 ? 0 : clamp(1 - (T0[next] - t) / 2.6)
+      // 물줄기
+      c.fillStyle = AQ; c.beginPath(); c.moveTo(0, cy - h / 2); c.lineTo(jx, cy - h / 2); const nx = jx + 14 + nose * (px - jx + 2), nk = (h / 2) * (1 - 0.75 * clamp((nose - 0.75) / 0.25)), R = 6 + nose * (rr - 6); c.lineTo(jx + 12, cy - nk); c.lineTo(jx + 12, cy + nk); c.lineTo(jx, cy + h / 2); c.lineTo(0, cy + h / 2); c.closePath(); c.fill(); if (next >= 0) k.drop(nx - 4, cy, Math.max(h / 2, R)); k.line([[0, cy - h / 2], [jx, cy - h / 2], [jx + 12, cy - nk]], '#6098ac', 1.4); k.line([[0, cy + h / 2], [jx, cy + h / 2], [jx + 12, cy + nk]], '#6098ac', 1.4)
+      ;[0, 1, 2].forEach((i) => { if (t >= T0[i]) { const w = clamp((t - T0[i]) / 0.8), x = pos(i); k.drop(x, cy, rr, { sx: 1 + 0.16 * (1 - w) * Math.cos((t - T0[i]) * 9) }) } })
+      cells.forEach(([i, a, b, s]) => { const inT = T0[i] - 1.1, x = t >= T0[i] ? pos(i) + a * rr : t > inT ? mix(jx - 6 + a * 24, px + a * rr, phase(t, inT, T0[i])) : jx - 6 + a * 24 - (inT - t) * speed * 0.95, y = cy + (t > inT ? b * rr * phase(t, inT, T0[i]) : b * 6); k.blood(x, y, narrow ? 10 : 13, { seed: s, alpha: x > -20 ? 1 : 0 }) })
+      k.shown(p(12.6, 13.6), () => ['1', '0', '2'].forEach((n, i) => k.text(narrow ? L(`${n}개`, n) : L(`세포 ${n}개`, `${n} cell${n === '1' ? '' : 's'}`), end(i), cy + rr + 24, 14, '#33484f', 'center', 800)))
+      // 액적 수에 따른 혼자 든 세포
+      const Y = narrow ? 204 : 208; k.shown(p(14.4, 15.4), () => k.line([[10, Y - 8], [W - 10, Y - 8]], '#d5dde0', 1.2))
+      ;[[F1, narrow ? 8 : 12, 15, '36.8%', L('액적 1,000개', '1,000 droplets')], [F2, narrow ? 20 : 32, 21, '90.5%', L('액적 10,000개', '10,000 droplets')]].forEach(([F, col, a, v, w], j) => { const w0 = narrow ? 148 : 316, X = narrow ? 12 + j * 156 : 22 + j * 346, u = w0 / col, rows = F.length / col, hh = narrow ? 130 : 142, rh = hh / rows, q = p(a, a + 2.4), d = Math.min(u, rh) * 0.44; k.shown(clamp(q * 3), () => k.text(w, X, Y + 10, 14, '#33484f', 'left', 800)); F.forEach((n, i) => { const g = clamp(q * 1.4 - (i / F.length) * 0.4); if (g <= 0) return; const x = X + (i % col + 0.5) * u, y = Y + 26 + (Math.floor(i / col) + 0.5) * rh; k.shown(g, () => { k.disc(x, y, d); k.fill(n === 1 ? '#ffe59c' : '#e3f0f4'); k.stroke(n === 1 ? '#c99200' : '#8fb4c2', d > 5 ? 1.2 : 0.7); for (let m = 0; m < Math.min(n, 4); m++) { const o = n > 1 ? d * 0.42 : 0, z = (m / n) * 6.28; k.disc(x + Math.cos(z) * o, y + Math.sin(z) * o, d * (n > 1 ? 0.34 : 0.46)); k.fill('#3f8e80') } }) }); k.shown(p(a + 2.4, a + 3.4), () => k.text(L(`혼자 든 세포 ${v}`, `Alone ${v}`), X + w0 / 2, Y + 26 + hh + 14, 15, '#8a5a00', 'center', 800)) })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 416] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

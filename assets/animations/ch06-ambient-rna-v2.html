@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈 액적에도 들어가는 용액 속 RNA</title>
+</head>
+<body>
+<noscript><img src="ch06-ambient-rna-v2.png" alt="빈 액적에도 들어가는 용액 속 RNA" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 액적에 용액이 나뉘어 들어갔다. 용액에는 다른 세포에서 흘러나온 X의 RNA가 떠 있어 두 액적에 1분자씩 들어갔다.', 'The suspension has been split into two droplets. It holds X RNA leaked from other cells, and one molecule entered each droplet.'],
+    [8, '세포가 든 액적에서는 막이 터져 X의 RNA 2분자가 더 나온다.', 'In the droplet with a cell, the membrane bursts and two more X RNAs come out.'],
+    [14, '비드에서 풀려난 프라이머가 RNA에 붙어 cDNA를 만든다. 세포가 없는 액적에서도 바코드 ‘가’가 붙은 cDNA가 생긴다.', 'Primers freed from the beads bind the RNA and cDNA is made. Even the droplet with no cell yields cDNA with barcode A.'],
+    [22, '‘나’의 X는 3으로 적힌다. 바코드와 UMI만으로는 용액에서 온 1분자를 가려낼 수 없다.', 'X is recorded as 3 for B. The barcode and UMI cannot tell which molecule came from the suspension.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 300] : [8, 8, 706, 388], false, (W, H) => {
+      const r = narrow ? 79 : 138, cy = narrow ? 118 : 162, CX = narrow ? [85, 253] : [184, 522], burst = p(8.4, 11), melt = p(14.2, 16.4), s = narrow ? 0.72 : 1.08, cd = narrow ? 42 : 76, w = 52 * s + 12 * s + cd, um = [['Q'], ['S', 'P', 'R']]
+      // 기름 속에 떠 있는 액적
+      k.round(4, 6, W - 8, cy * 2 - 12, 10); k.fill('rgba(238,214,150,.32)')
+      ;[0, 1].forEach((d) => { const cx = CX[d] + (1 - p(0, 2.4)) * (narrow ? -14 : -30), g = p(0, 0.9), bob = 2 * Math.sin(t * 0.9 + d); k.drop(cx, cy + bob, r, { alpha: g }); k.shown(g, () => {
+          const bx = cx - r * (d ? 0.42 : 0.3), by = cy + bob + r * 0.42; k.gel(bx, by, r * 0.24, { bc: d ? 'b' : 'a', melt, turn: t * 0.15 })
+          if (d) k.blood(cx + r * 0.3, cy + bob + r * 0.12, r * 0.4, { seed: 2, burst })
+          const list = d ? [[0.02, -0.62, 0], [0.18, -0.02, 1], [0.48, 0.3, 1]] : [[0.14, -0.36, 0]]; list.forEach(([x, y, inCell], i) => { const yT = cy + bob + (d ? (i - 1) * r * 0.42 : 0), xT = cx - w / 2 + 64 * s + cd / 2, a = p(16 + i * 0.7, 17.8 + i * 0.7), e = p(17.8 + i * 0.7, 19.8 + i * 0.7), rel = inCell ? burst : 0, wob = inCell && burst < 0.2 ? 0 : 1, X0 = cx + x * r + wob * 4 * Math.sin(t * 0.8 + i * 2), Y0 = cy + bob + y * r + wob * 3 * Math.cos(t * 0.7 + i), len = mix(inCell ? r * 0.36 : r * 0.5, cd + 10 * s, a)
+            k.mol(mix(X0, xT, a), mix(Y0, yT - 9 * s, a), len, { seed: i * 2 + d, w: narrow ? 2.8 : 4, amp: mix(len * 0.12, 2, a), turn: (1 - a) * (inCell ? 0.9 - i * 1.1 : -0.3), alpha: inCell && !rel ? 0.9 : 1 }); if (a > 0) k.tag(mix(xT - cd / 2 - 64 * s - r * 0.2, xT - cd / 2 - 64 * s, a), yT, { bc: d ? 'b' : 'a', umi: um[d][i], s, dt: 12, cdna: cd * e, hue: k.GX, alpha: a }) }) })
+        k.shown(p(22.2 + d * 0.8, 23.2 + d * 0.8), () => { const y = cy * 2 + (narrow ? 26 : 22); k.chip(d ? 'b' : 'a', CX[d] - (narrow ? 32 : 36), y, { s: narrow ? 1 : 1.15 }); k.text(`X ${d ? 3 : 1}`, CX[d] + (narrow ? 2 : 0), y, 19, '#a34b1d', 'left', 800) })
+        k.shown(clamp(p(1, 2) - p(13, 14)), () => k.text(d ? L('세포가 든 액적', 'Droplet with a cell') : L('세포가 없는 액적', 'Droplet with no cell'), CX[d], cy * 2 + (narrow ? 26 : 22), 14.5, '#33484f', 'center', 800)) })
+      // 용액에서 온 RNA
+      const q = p(24.4, 25.6); if (q > 0) [0, 1].forEach((d) => { const y = cy + 2 * Math.sin(t * 0.9 + d) - (d ? r * 0.42 : 0); k.mark(CX[d] - w / 2 - 6, y - 18 * s, w + 12, 32 * s, q, 6) }); k.shown(q, () => k.text(L('노란 테두리: 용액에서 온 RNA', 'Yellow frame: RNA from the suspension'), W / 2, cy * 2 + (narrow ? 50 : 46), 14, '#6b5200', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 312] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

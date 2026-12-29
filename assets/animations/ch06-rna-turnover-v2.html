@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 세포에서 만들어지고 분해되는 mRNA</title>
+</head>
+<body>
+<noscript><img src="ch06-rna-turnover-v2.png" alt="두 세포에서 만들어지고 분해되는 mRNA" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 세포에 X의 성숙한 mRNA가 4분자씩 있었다고 하자. 청록색 가닥이 처음부터 있던 mRNA다.', 'Say each of two cells starts with 4 mature mRNA molecules of X. The teal strands are the ones there from the start.'],
+    [6, '같은 시간 동안 세포 I에서는 3분자가 새로 성숙해 핵에서 나오고 처음에 있던 3분자가 분해된다. 새 mRNA는 보라색이다.', 'Over the same time, 3 new molecules mature in cell I and leave the nucleus, and 3 of the first ones are broken down. New mRNA is purple.'],
+    [13, '세포 II에서는 1분자가 새로 나오고 1분자가 분해된다.', 'In cell II one new molecule comes out and one is broken down.'],
+    [19, '남은 mRNA는 두 세포 모두 4분자다. 수만 세어서는 그동안 몇 분자가 새로 생겼는지 알 수 없다.', 'Both cells are left with 4 molecules. The count alone does not show how many were made in the meantime.'],
+  ]
+  function paint(c, t, view) {
+    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 290] : [8, 8, 706, 388], false, (W, H) => {
+      const TEAL = [52, 138, 128], VIO = [150, 104, 186], r = narrow ? 76 : 142, cy = narrow ? 128 : 178
+      ;[[3, 6.4, 1.9], [1, 13.4, 1.9]].forEach(([n, a, st], j) => { const x = narrow ? 84 + j * 158 : 180 + j * 346, hue = [200, 206, 188], g = p(0, 1.4); k.shown(g, () => { const path = new Path2D(); for (let i = 0; i <= 60; i++) { const q = (i / 60) * 2 * Math.PI, R = r * (1 + 0.022 * Math.sin(3 * q + j * 2 + t * 0.4) + 0.016 * Math.sin(5 * q + j)); path[i ? 'lineTo' : 'moveTo'](x + R * Math.cos(q), cy + R * Math.sin(q)) } path.closePath(); const gr = c.createRadialGradient(x - r * 0.3, cy - r * 0.4, r * 0.1, x, cy, r); gr.addColorStop(0, '#fbfdf9'); gr.addColorStop(1, '#dbe6dc'); c.fillStyle = gr; c.fill(path); c.strokeStyle = '#8aa79a'; c.lineWidth = 2.4; c.stroke(path)
+          const nr = r * 0.36; k.disc(x, cy, nr); const gn = c.createRadialGradient(x - nr * 0.3, cy - nr * 0.4, 2, x, cy, nr); gn.addColorStop(0, '#f0ebf7'); gn.addColorStop(1, '#c3b4dc'); k.fill(gn); k.stroke('#8a72b0', 2); for (let i = 0; i < 12; i++) { const q = (i / 12) * 2 * Math.PI; k.line([[x + (nr - 2) * Math.cos(q), cy + (nr - 2) * Math.sin(q)], [x + (nr + 2.5) * Math.cos(q), cy + (nr + 2.5) * Math.sin(q)]], '#fff', 3.2) } k.text(L('핵', 'Nucleus'), x, cy + (narrow ? 0 : 0), narrow ? 12.5 : 14, '#5b3f86', 'center', 800) })
+        k.text(j ? 'II' : 'I', x - r + (narrow ? 4 : 12), cy - r + (narrow ? 2 : 14), 17, '#6d4c91', 'center', 800)
+        const len = narrow ? 34 : 60, at = (i, m, off) => { const q = off + (i / m) * 2 * Math.PI; return [x + Math.cos(q) * r * 0.7, cy + Math.sin(q) * r * 0.7, q + Math.PI / 2] }
+        for (let i = 0; i < 4; i++) { const [X, Y, q] = at(i, 4, -0.95), cut = i < n ? p(a + 0.9 + i * st, a + 2.7 + i * st) : 0; if (cut < 1) k.mol(X + 2 * Math.sin(t + i), Y + 2 * Math.cos(t * 0.8 + i), len, { hue: TEAL, turn: q, seed: i, w: narrow ? 3.4 : 5, cut, alpha: p(0.6 + i * 0.4, 1.6 + i * 0.4) * (1 - clamp(cut * 2 - 1)) }) }
+        for (let i = 0; i < n; i++) { const [X, Y, q] = at(i, 4, -0.95 + 0.78), e = p(a + i * st, a + 2.4 + i * st); if (e > 0) k.mol(mix(x, X, e) + 2 * Math.sin(t + i) * e, mix(cy, Y, e), len * mix(0.5, 1, e), { hue: VIO, turn: q - 1.2 * (1 - e), seed: i + 5, w: narrow ? 3.4 : 5, alpha: clamp(e * 4) }) }
+        k.shown(p(19.4 + j * 0.4, 20.4 + j * 0.4), () => k.text(L('4분자', '4 molecules'), x, cy + r + (narrow ? 24 : 26), narrow ? 15.5 : 18, '#33484f', 'center', 800)) })
+      const ly = narrow ? 268 : 364; k.shown(p(2, 3), () => { const cxl = W / 2 - (narrow ? 104 : 124); k.mol(cxl, ly, 24, { hue: TEAL }); k.text(L('처음', 'First'), cxl + 20, ly, 14, '#1f6f62', 'left', 800) }); k.shown(p(6.4, 7.4), () => { const cxl = W / 2 + (narrow ? 14 : 14); k.mol(cxl, ly, 24, { hue: VIO, seed: 2 }); k.text(L('새로 성숙', 'Newly mature'), cxl + 20, ly, 14, '#6d3f9c', 'left', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 302] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
