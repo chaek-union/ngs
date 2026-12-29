@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항체와 결합할 수 있는 항원결정기와 가려진 항원결정기</title>
+</head>
+<body>
+<noscript><img src="ch24-epitope-v2.png" alt="항체와 결합할 수 있는 항원결정기와 가려진 항원결정기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '붉은 면이 단백질 P의 항원결정기다. 항체의 팔 끝이 다가오면 두 표면에 닿아 있던 물 분자가 밀려난다.', 'The red surface is the epitope of protein P. As the antibody tip approaches, water touching the two surfaces is pushed out.'],
+    [9, '항체의 O–H와 P의 C=O가 알맞은 거리에서 만나면 수소결합이 생긴다. 양전하와 음전하도 서로 끌어당긴다.', 'Where an O–H of the antibody meets a C=O of P at the right distance, a hydrogen bond forms. Opposite charges attract as well.'],
+    [18, '이웃 단백질이 같은 면을 덮고 있으면 P가 그대로 있어도 항체는 항원결정기에 닿지 못한다.', 'If a neighboring protein covers the same surface, the antibody cannot reach the epitope even though P is still there.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 312 : 396, S = (x) => 15 * Math.exp(-(((x - 175) / 34) ** 2)) + 4 * Math.sin(x / 21)
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const X = (v) => v * W / 350, ys = N ? 226 : 284, wob = m ? 5 * Math.abs(Math.sin(t * 1.5)) * p(8, 9) : 0, gap = m ? mix(N ? 118 : 146, N ? 78 : 92, p(4.4, 8)) + wob : mix(N ? 118 : 146, N ? 40 : 46, p(0.3, 8)), surf = (d) => Array.from({ length: 81 }, (_, i) => [X(20 + i * 3.875), ys - S(20 + i * 3.875) - d]), side = (hue, y0, y1, up, a = 1) => k.shown(a, () => { const g = c.createLinearGradient(0, up ? y1 : y0, 0, up ? y0 : y1); g.addColorStop(0, rgb(tint(hue, WHITE, 0.6))); g.addColorStop(1, rgb(hue)); c.fillStyle = g; c.fill(); c.strokeStyle = rgb(tint(hue, INK, 0.4)); c.lineWidth = 2; c.stroke() })
+      // P
+      const q = surf(0); c.beginPath(); c.moveTo(X(20), ys + 26); q.forEach((a) => c.lineTo(...a)); c.lineTo(X(330), ys + 26); c.quadraticCurveTo(X(330), H - 18, X(250), H - 16); c.lineTo(X(100), H - 16); c.quadraticCurveTo(X(20), H - 18, X(20), ys + 26); c.closePath(); side(k.PP, ys - 16, H, false); k.line(q.slice(16, 66), rgb(k.EPI), 6); k.text(L('단백질 P', 'Protein P'), W / 2, H - (N ? 31 : 38), 17, '#6a3c10', 'center', 800)
+      // 이웃 단백질
+      if (m) { const o = surf(4), top = surf(N ? 58 : 68); c.beginPath(); o.forEach((a, i) => (i ? c.lineTo(...a) : c.moveTo(...a))); top.reverse().forEach(([x, y], i) => c.lineTo(x, y + 14 * Math.cos(((x - W / 2) / W) * 5) * -0.5 + 6 * Math.sin(x / 30))); c.closePath(); side([164, 178, 186], ys - 80, ys, false, p(0.2, 1.6)); k.text(L('이웃 단백질', 'Neighbor protein'), W / 2, ys - (N ? 44 : 50), 16, '#33484f', 'center', 800) }
+      // 항체: 무거운 사슬과 가벼운 사슬의 가변 도메인
+      const f = surf(gap); for (const [a0, a1, hue, w] of [[0, 41, k.HC, 'VH'], [40, 81, k.LC, 'VL']]) { const r = f.slice(a0, a1), l = r[0][0], z = r.at(-1)[0], topp = Math.min(...f.map((a) => a[1])) - (N ? 74 : 104), y0t = N ? 44 : 50, top = Math.max(y0t, topp); c.beginPath(); c.moveTo(l + 14, top); r.forEach((a) => c.lineTo(...a)); c.lineTo(z - 14, top); c.quadraticCurveTo((l + z) / 2, top - 16, l + 14, top); c.closePath(); side(hue, top, ys - gap, true); k.text(w, (l + z) / 2, (top + ys - gap) / 2 - 6, 18, '#fff', 'center', 800) }
+      k.text(m ? L('II  가려진 항원결정기', 'II  Covered epitope') : L('I  드러난 항원결정기', 'I  Exposed epitope'), 16, 22, 16, '#1f5f59', 'left', 800)
+      // 물
+      if (!m) { const rr = seeded(4); for (let i = 0; i < 12; i++) { const x = 40 + rr() * 270, y0 = ys - S(x) - 16 - rr() * (N ? 60 : 76), d = x < 175 ? -1 : 1, u = p(1.4 + rr() * 2.4, 5.6 + rr() * 1.4); k.water(X(x) + d * u * 210, y0, 6.5, rr() * 6 + t * 0.8, { alpha: 1 - u * 0.4, hue: [120, 176, 222] }) }
+        const e = p(8.6, 9.8), xa = X(98), xb = X(256), at = (x, d) => ys - S((x * 350) / W) - d; k.shown(e, () => { const y1 = at(xa, gap), y2 = at(xa, 0); k.bond([xa, y1], [xa, y1 + 10]); k.bond([xa, y2], [xa, y2 - 8], { order: 2 }); k.bond([xa, y1 + 14], [xa, y2 - 12], { order: 'h', hue: [150, 74, 168], w: 5 }); k.atom('O', xa, y1 - 2, 10.5); k.atom('H', xa, y1 + 13, 8); k.atom('O', xa, y2 - 6, 10.5); k.atom('C', xa, y2 + 14, 9.5)
+          k.ball('+', xb, at(xb, gap) + 2, 12, { hue: k.EL.N, size: 18 }); k.ball('−', xb, at(xb, 0) - 2, 12, { hue: k.EL.O, size: 18 }); const pu = 0.5 + 0.5 * Math.sin(t * 4); k.shown(0.45 + 0.55 * pu, () => { for (const d of [-9, 0, 9]) k.line([[xb + d, at(xb, gap) + 17], [xb + d, at(xb, 0) - 17]], '#c2443a', 2.2) }) })
+        k.shown(p(10, 11), () => { k.text(L('수소결합', 'Hydrogen bond'), xa, ys + (N ? 36 : 44), 14.5, '#74359a', 'center', 800); k.text(L('전하의 인력', 'Attraction'), xb, ys + (N ? 36 : 44), 14.5, '#a43a30', 'center', 800) }) }
+      else k.shown(p(18.4, 19.4), () => k.link(W - 34, ys - (N ? 74 : 88), 11))
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 642] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

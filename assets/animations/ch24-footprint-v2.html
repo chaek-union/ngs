@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전사인자가 있을 때와 없을 때의 위치별 DNase I 절단</title>
+</head>
+<body>
+<noscript><img src="ch24-footprint-v2.png" alt="전사인자가 있을 때와 없을 때의 위치별 DNase I 절단" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '서열이 같은 DNA를 4분자씩 두 무리 준비하고 한쪽에만 전사인자 P를 넣었다고 하자. 4분자 가운데 3분자에 P가 붙었다.', 'Say we prepare two sets of four DNA molecules with the same sequence and add factor P to one set. P binds three of the four.'],
+    [7, '떠돌아다니는 DNase I이 DNA를 자른다. P가 덮은 곳에는 들어가지 못한다. 붉은 표시가 잘린 위치다.', 'Free DNase I cuts the DNA but cannot get in where P covers it. Red marks show the cuts.'],
+    [21, '위치마다 잘린 횟수를 세면 P가 없을 때는 모두 4번이다. P가 있으면 가운데 8개 위치에서 1번씩으로 줄어든다. 이 구간이 footprint다.', 'Count the cuts at each position. Without P every count is 4. With P the eight central positions drop to 1. That dip is the footprint.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 310 : 392, PU = [150, 112, 190]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  P를 넣은 DNA', 'II  DNA with P') : L('I  P가 없는 DNA', 'I  DNA without P'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const x0 = 44, d = (W - 66) / 20, X = (i) => x0 + (i + 0.5) * d, y0 = N ? 66 : 76, dy = N ? 34 : 42, base = H - (N ? 34 : 40), u = N ? 17 : 24, scan = (t - 7.4) / 0.62, bound = (r, i) => m === 1 && r > 0 && i >= 6 && i < 14
+      for (let r = 0; r < 4; r++) { const y = y0 + r * dy, e = p(0.1 + r * 0.25, 1.2 + r * 0.25); k.straight(x0, W - 22, y, { w: 9, alpha: e }); if (m && r > 0) { const q = p(2.4 + r * 0.7, 4.4 + r * 0.7); k.shown(q, () => k.blob(X(9.5), y - 6 - (1 - q) * 46, d * 4.4, N ? 13 : 15, { hue: PU, seed: r, amp: 0.05, label: 'P', size: 16 })) } }
+      const cnt = Array(20).fill(0); for (let i = 0; i < 20; i++) for (let r = 0; r < 4; r++) { const on = clamp((scan - i - ((r * 7 + i * 3) % 4) * 0.35) * 2.2); if (bound(r, i)) continue; cnt[i] += on; k.shown(on, () => { const y = y0 + r * dy; k.line([[X(i), y - 7], [X(i), y + 7]], '#fff', 4); k.line([[X(i), y - 7], [X(i), y + 7]], '#d23b34', 2.4) }) }
+      // 돌아다니는 DNase I
+      for (let r = 0; r < 4; r++) { const i = clamp(scan / 20) * 19.4, free = !bound(r, Math.round(i)), yy = y0 + r * dy, a = p(6.4, 7.4) * (1 - p(20, 21)); k.shown(a, () => k.enzyme(X(i) - 1, yy - (free ? 11 : 24) - 2 * Math.sin(t * 5 + r), 9.5, { hue: [226, 150, 74], alpha: 1, turn: Math.PI / 2 })) }
+      k.vaxis(x0 - 4, base, base - 4 * u - 4, [0, 2, 4].map((v) => [base - v * u, v]), { size: 14, grid: W - 20 }); for (let i = 0; i < 20; i++) k.bar(X(i) - d * 0.42, base, d * 0.84, cnt[i] * u, m && i >= 6 && i < 14 ? PU : [92, 150, 176]); k.line([[x0 - 4, base], [W - 20, base]], '#7d9098', 1.7)
+      k.text(L('잘린 횟수', 'Cuts'), 16, base - 4 * u - 17, 14, '#5b7179', 'left', 700); k.shown(p(21.4, 22.6), () => { k.brace(X(6) - d / 2, X(13) + d / 2, base + 9, '', m ? '#74489e' : '#5b7179'); k.text(m ? 'footprint' : L('4번씩', '4 each'), X(9.5), base + (N ? 22 : 25), 15, m ? '#74489e' : '#33484f', 'center', 800) })
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 638] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

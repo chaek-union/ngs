@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열</title>
+</head>
+<body>
+<noscript><img src="ch24-access-v2.png" alt="뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '보라색 DNA는 전사인자가 알아보는 서열이다. 감긴 동안에는 히스톤에 가려 전사인자가 들어갈 틈이 없다.', 'The purple DNA is a sequence a transcription factor recognizes. While it is wrapped, the histones leave no room for the factor.'],
+    [8, '열운동으로 히스톤과의 접촉 몇 개가 끊어지면 DNA의 끝이 들린다. 두 가닥은 염기쌍을 유지한 채 함께 움직인다.', 'Thermal motion breaks a few contacts with the histones and the DNA end lifts. The two strands move together, still paired.'],
+    [15, '안쪽을 향하던 면이 드러난 동안 전사인자가 들어와 결합한다. 다시 감기려는 DNA와 자리가 겹쳐 끝이 계속 들려 있을 수 있다.', 'While the inner face is exposed, the factor moves in and binds. It takes the space of the wrapped DNA, so the end may stay lifted.'],
+    [23, '서열이 끝에서 가까우면 접촉 몇 개만 풀려도 드러난다. 가운데에 가까운 서열(주황색)은 훨씬 긴 구간이 풀려야 한다.', 'A site near the end is exposed when only a few contacts break. A site near the middle (orange) needs a much longer stretch to unwrap.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 296 : 388, HB = N ? 352 : 388, PU = [150, 84, 176]
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      k.text(L('I  감긴 상태', 'I  Wrapped'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const s = N ? 1.85 : 2.3, x = W / 2, y = N ? 146 : 178, at = k.nucleosome(x, y, s, { yaw: 0.12 + 0.05 * Math.sin(t * 0.7), pitch: 0.34, tone: [176, 190, 198], site: [6, 15], siteHue: PU }), q = at(11)
+      // 다가왔다 튕겨 나가는 전사인자
+      const u = (t % 5) / 5, go = t < 23 ? Math.sin(Math.min(1, u * 1.15) * Math.PI) : 0, far = [W - 40, H - (N ? 52 : 62)], near = [q[0] + (N ? 34 : 42), q[1] + (N ? 36 : 44)]; k.blob(mix(far[0], near[0], go), mix(far[1], near[1], go), N ? 21 : 25, N ? 18 : 22, { hue: [240, 162, 92], seed: 2, turn: t * 0.6, label: 'TF', size: 15, color: '#3a2410' })
+      k.text(L('결합 서열', 'Binding site'), 20, H - 24, 15, '#74489e', 'left', 800)
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
+      k.text(L('II  끝이 잠시 풀린 상태', 'II  End briefly unwrapped'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const s = N ? 1.6 : 1.85, x = W * 0.4, y = N ? 190 : 210, bre = p(8.4, 12.6), wob = 0.05 * Math.sin(t * 1.3) * bre, deep = p(23.4, 25), at = k.nucleosome(x, y, s, { yaw: 0.12, pitch: 0.34, tone: [176, 190, 198], site: [6, 15], siteHue: PU, peel: bre * 0.78 + wob, site2: deep > 0.5 ? [67, 79] : null }), q = at(11), b = p(15.6, 18.6), far = [W - 34, H - 60]
+      const q0 = at(7), q1 = at(15), l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1, n = [-(q1[1] - q0[1]) / l, (q1[0] - q0[0]) / l], sg = (x - q[0]) * n[0] + (y - q[1]) * n[1] > 0 ? 1 : -1, near = [q[0] + n[0] * sg * 16, q[1] + n[1] * sg * 16]
+      k.shown(p(8, 9.4), () => k.blob(mix(far[0], near[0], b), mix(far[1], near[1], b), N ? 21 : 25, N ? 18 : 22, { hue: [240, 162, 92], seed: 2, turn: (1 - b) * t * 0.6 + 0.4, label: 'TF', size: 15, color: '#3a2410' }))
+      
+      k.shown(deep, () => { k.text(L('가운데에 가까운 서열', 'Site near the middle'), 20, H - 25.5, 15, '#9a4d12', 'left', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 666] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

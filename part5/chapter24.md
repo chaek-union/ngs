@@ -8,9 +8,9 @@ DNA의 120번 염기에 단백질이 붙어 있는지 알아보려고 그 단백
 
 100번과 101번 사이에서 DNA가 잘렸다고 해 보자. 100번의 A가 맞은편 가닥의 T와 떨어진 것이라면 두 염기가 다시 짝을 이루자마자 절단의 흔적이 사라질 것이다. 잘린 뒤에도 남는 흔적은 한 가닥을 따라가야 찾을 수 있다. DNA 이중나선의 안쪽에서는 A와 T 사이에 수소결합 2개가, G와 C 사이에는 3개가 생기며 서로 포개진 이웃 염기 사이의 상호작용도 이중나선을 안정하게 한다([세포생물학 교재의 DNA 이중나선 설명](https://www.ncbi.nlm.nih.gov/books/NBK26821/)). 두 가닥이 국소적으로 벌어졌다 닫히는 동안에도 각 가닥에서 염기가 나란히 늘어선 순서는 그대로다(**그림24-1a**). 염기 하나하나가 당에 붙어 있고 이웃한 당들이 인산기를 사이에 두고 공유결합으로 이어져 있기 때문이다. 당인 디옥시리보스의 탄소에는 염기의 원자 번호와 구별하려고 1′부터 5′까지 번호를 매기며 염기는 1′ 탄소에 붙어 있다. 당 고리에서 3′ 탄소를 찾아 산소를 따라가면 인산기의 인 원자가 나오고 여기서 다른 산소를 지나면 다음 당의 고리 밖으로 뻗은 5′ 탄소에 이른다. 인산기 1개가 에스터 결합 2개로 두 당을 이은 이 구조를 인산다이에스터 결합(phosphodiester bond)이라고 한다.
 
-<iframe src="../assets/animations/ch24-backbone.html" title="짝을 이룬 두 염기 사이의 수소결합과 한 가닥의 당-인산 골격" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-backbone-v2.html" title="짝을 이룬 두 염기 사이의 수소결합과 한 가닥의 당-인산 골격" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![짝을 이룬 두 염기 사이의 수소결합과 한 가닥의 당-인산 골격](../assets/animations/ch24-backbone.png)
+![짝을 이룬 두 염기 사이의 수소결합과 한 가닥의 당-인산 골격](../assets/animations/ch24-backbone-v2.png)
 
 </iframe>
 
@@ -26,9 +26,9 @@ DNA의 120번 염기에 단백질이 붙어 있는지 알아보려고 그 단백
 
 DNA 이중나선의 바깥쪽에 인산기가 늘어서 있다면 효소가 어느 인산기에나 다가갈 수 있을까? 세포핵 안에서 DNA는 여러 단백질과 결합해 염색질(chromatin)을 이룬다. 그중에는 이중나선의 한쪽 면에 바짝 붙어 DNA가 그 둘레를 감아 돌게 하는 단백질인 히스톤(histone)이 있다. 뉴클레오솜의 결정 구조에서 DNA를 잠시 걷어 내고 가운데 있는 단백질을 세어 보자([RCSB PDB 1KX5](https://www.rcsb.org/structure/1KX5)). 히스톤 H3 1분자와 H4 1분자가 짝을 이루고 이런 쌍 2개가 H3끼리 맞닿으면 4분자가 한데 모인다. 그 양쪽에 H2A와 H2B가 1쌍씩 놓여 모두 8분자가 되므로 이 덩어리를 히스톤 8량체(histone octamer)라고 한다(**그림24-2a**). 물속에서 DNA의 인산기는 음전하를 띠고 히스톤 표면에는 양전하를 띠는 라이신과 아르기닌 곁사슬이 많다. 두 전하 사이에 인력이 작용하고 단백질의 여러 원자가 DNA 골격의 산소와 직접 또는 물을 사이에 두고 수소결합을 맺는다. 이중나선이 휘어지려면 에너지가 들지만 여러 곳에서 이런 접촉을 맺으면 감긴 상태가 안정해진다.
 
-<iframe src="../assets/animations/ch24-nucleosome.html" title="히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-nucleosome-v2.html" title="히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA](../assets/animations/ch24-nucleosome.png)
+![히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA](../assets/animations/ch24-nucleosome-v2.png)
 
 </iframe>
 
@@ -44,9 +44,9 @@ DNA 이중나선의 바깥쪽에 인산기가 늘어서 있다면 효소가 어�
 
 뉴클레오솜에 감긴 DNA에서 단백질이 알아보는 짧은 서열을 찾았다고 해 보자. 이 서열이 8량체 표면을 향하고 있다면 단백질은 어떻게 결합할 수 있을까? 분자들은 열운동을 한다. DNA가 히스톤에 들어가거나 빠져나오는 끝에서는 히스톤과 맺었던 접촉 몇 개가 끊어졌다 다시 생긴다. 그 사이에 염기쌍을 유지한 이중나선의 일부가 그대로 들리면서 안쪽을 향하던 표면이 용액에 드러난다. 이처럼 감긴 DNA의 일부가 풀렸다 다시 감기는 현상을 뉴클레오솜 호흡(nucleosome breathing)이라고 한다.
 
-<iframe src="../assets/animations/ch24-access.html" title="뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-access-v2.html" title="뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열](../assets/animations/ch24-access.png)
+![뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열](../assets/animations/ch24-access-v2.png)
 
 </iframe>
 
@@ -62,9 +62,9 @@ DNA의 특정 서열에 결합해 전사를 조절하는 단백질을 전사인�
 
 **그림 24-3. 이중나선의 두 홈과 주홈에 드러난 염기쌍의 가장자리.** (a) 이중나선을 따라 넓은 주홈과 좁은 부홈이 번갈아 나타난다. (b) A-T 염기쌍(왼쪽)과 T-A 염기쌍(오른쪽)의 주홈 쪽 가장자리. 작은 회색 원은 당, 점선은 두 염기 사이의 수소결합이다. 부홈 쪽의 원자는 생략했다.
 
-<iframe src="../assets/animations/ch24-groove.html" title="주홈에서 아데닌을 알아보는 아스파라긴 곁사슬" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-groove-v2.html" title="주홈에서 아데닌을 알아보는 아스파라긴 곁사슬" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![주홈에서 아데닌을 알아보는 아스파라긴 곁사슬](../assets/animations/ch24-groove.png)
+![주홈에서 아데닌을 알아보는 아스파라긴 곁사슬](../assets/animations/ch24-groove-v2.png)
 
 </iframe>
 
@@ -76,9 +76,9 @@ DNA의 특정 서열에 결합해 전사를 조절하는 단백질을 전사인�
 
 전사인자 P가 120번 염기와 직접 수소결합을 맺는다고 해 보자. 119번과 121번 염기가 P와 직접 접촉하지 않더라도 그 곁의 인산기가 잘리지 않을 수 있다. DNA를 자르는 효소에도 부피가 있기 때문이다. 효소 안에서 반응이 일어나는 부분을 활성 부위(active site)라고 하며 인산기가 활성 부위에 들어가려면 그 둘레에 효소의 나머지 부분이 들어갈 공간도 필요하다. 이 효과를 따로 보려면 같은 서열의 DNA를 두 무리 준비했다고 가정해 보자. 한쪽에는 P가 없고 다른 쪽에서는 일부 DNA에 P가 붙어 있다. 양쪽 모두에서 자유롭게 돌아다니는 효소인 DNase I이 DNA를 드문드문 자르면 많은 분자를 포개고 각 위치에서 나온 말단 수를 센다.
 
-<iframe src="../assets/animations/ch24-footprint.html" title="전사인자가 있을 때와 없을 때의 위치별 DNase I 절단" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-footprint-v2.html" title="전사인자가 있을 때와 없을 때의 위치별 DNase I 절단" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![전사인자가 있을 때와 없을 때의 위치별 DNase I 절단](../assets/animations/ch24-footprint.png)
+![전사인자가 있을 때와 없을 때의 위치별 DNase I 절단](../assets/animations/ch24-footprint-v2.png)
 
 </iframe>
 
@@ -100,9 +100,9 @@ DNA의 특정 서열에 결합해 전사를 조절하는 단백질을 전사인�
 
 **그림 24-5. 히스톤 H3 꼬리의 두 라이신과 질소에 붙는 메틸기.** (a) 원 하나가 아미노산 1개이며 N말단의 알라닌이 1번이다. (b) 4번 라이신의 곁사슬 끝. 메틸기(CH₃)가 0개에서 3개까지 붙는 동안 질소의 양전하(+)는 그대로다.
 
-<iframe src="../assets/animations/ch24-methyl.html" title="라이신 곁사슬에 메틸기가 하나씩 붙을 때의 질소" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-methyl-v2.html" title="라이신 곁사슬에 메틸기가 하나씩 붙을 때의 질소" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![라이신 곁사슬에 메틸기가 하나씩 붙을 때의 질소](../assets/animations/ch24-methyl.png)
+![라이신 곁사슬에 메틸기가 하나씩 붙을 때의 질소](../assets/animations/ch24-methyl-v2.png)
 
 </iframe>
 
@@ -114,9 +114,9 @@ DNA의 특정 서열에 결합해 전사를 조절하는 단백질을 전사인�
 
 H3K4me3와 H3K27me3에서 곁사슬 끝만 떼어 놓으면 화학 구조가 같다. 어느 쪽이 4번인지 구별하려면 단백질이 라이신 말고도 다른 부분에 닿아야 한다. 사람 BPTF 단백질과 H3 꼬리의 복합체 구조에서 이 원리가 드러난다([RCSB PDB 2FUU](https://www.rcsb.org/structure/2FUU)). 단백질 안에서 독립된 구조와 기능을 갖는 부분을 도메인(domain)이라고 하며 BPTF의 PHD 도메인 표면에는 고리 모양의 곁사슬들이 둘러선 홈이 있다. H3K4me3의 끝이 이 홈에 들어가면 양전하를 띤 질소 주위와 방향족 고리의 전자 구름 사이에 인력이 작용한다. 이렇게 방향족 고리들이 변형된 라이신을 에워싼 구조를 방향족 케이지(aromatic cage)라고 한다. 라이신 옆을 보면 H3의 2번 아르기닌이 같은 단백질 표면의 다른 홈에 닿는다. 라이신이 들어갈 공간과 아르기닌이 들어갈 공간의 간격이 정해져 있으므로 두 아미노산이 꼬리에서 얼마나 떨어져 있는지도 중요하다. CBX7 단백질의 크로모도메인에 붙은 H3 조각에서는 27번 라이신 바로 앞에 26번 아르기닌이 있다([RCSB PDB 4X3K](https://www.rcsb.org/structure/4X3K)).
 
-<iframe src="../assets/animations/ch24-readers.html" title="두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-readers-v2.html" title="두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3](../assets/animations/ch24-readers.png)
+![두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3](../assets/animations/ch24-readers-v2.png)
 
 </iframe>
 
@@ -128,9 +128,9 @@ BPTF에는 H3의 첫 부분이, CBX7에는 27번 라이신 주위가 결합해 �
 
 세포 안의 단백질 대신 실험자가 고른 항체로 H3K4me3를 찾는다고 해 보자. 항체는 변형된 라이신과 그 양옆의 아미노산을 구별할 수 있다. 그런데 이 작은 부위에 항체가 붙은 다음에는 어떻게 DNA를 자르는 효소까지 곁에 둘 수 있을까? 면역글로불린 G(immunoglobulin G, IgG) 1분자를 Y자 모양으로 펴 보면 긴 폴리펩타이드 2개와 짧은 폴리펩타이드 2개가 보인다([Janeway의 IgG 구조 설명](https://www.ncbi.nlm.nih.gov/books/NBK27144/)). 한 줄로 이어진 아미노산 사슬 중 긴 쪽이 중쇄(무거운 사슬, heavy chain), 짧은 쪽이 경쇄(가벼운 사슬, light chain)다. 중쇄 하나를 따라가면 팔 끝에서 시작해 가운데를 지나 줄기의 끝까지 이어지고 경쇄 하나는 팔 하나의 길이만큼만 중쇄와 나란히 놓인다. 서로 다른 사슬의 시스테인 곁사슬에 있는 황 원자들이 이황화 결합(–S–S–)을 맺어 사슬들을 잇는다.
 
-<iframe src="../assets/animations/ch24-igg.html" title="IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-igg-v2.html" title="IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기](../assets/animations/ch24-igg.png)
+![IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기](../assets/animations/ch24-igg-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@ BPTF에는 H3의 첫 부분이, CBX7에는 27번 라이신 주위가 결합해 �
 
 전사인자 P에 결합하는 항체의 한쪽 팔 끝을 확대해 보자. 두 가변 도메인에서 짧은 고리가 각각 3개씩 항원 쪽으로 뻗으며 이 고리들의 모양과 곁사슬에 따라 어느 항원에 잘 붙는지가 달라진다. 항원 표면에서 항체가 알아보는 부분을 항원결정기(epitope)라고 한다. 아미노산 서열을 따라 멀리 떨어져 있던 두 부분도 단백질이 접히면서 이웃하면 하나의 항원결정기에 들어갈 수 있다. 항체에 결합하기 전에는 P의 표면에도 항체 표면에도 물 분자들이 닿아 있다. 두 표면이 맞물리면 일부 물이 밀려나고 그동안 물과 맺던 수소결합을 상대편 원자와 맺을 수 있다. 가령 항체의 O–H와 P의 C=O가 알맞은 각도와 거리에서 만나면 수소결합이 생긴다. 가까운 곳에 양전하를 띤 아미노기와 음전하를 띤 카복실기가 마주 서면 서로 끌어당기고 물과 접하던 비극성 표면이 맞닿는 효과도 결합에 기여한다.
 
-<iframe src="../assets/animations/ch24-epitope.html" title="항체와 결합할 수 있는 항원결정기와 가려진 항원결정기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-epitope-v2.html" title="항체와 결합할 수 있는 항원결정기와 가려진 항원결정기" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![항체와 결합할 수 있는 항원결정기와 가려진 항원결정기](../assets/animations/ch24-epitope.png)
+![항체와 결합할 수 있는 항원결정기와 가려진 항원결정기](../assets/animations/ch24-epitope-v2.png)
 
 </iframe>
 
@@ -160,9 +160,9 @@ BPTF에는 H3의 첫 부분이, CBX7에는 27번 라이신 주위가 결합해 �
 
 한 유전자의 전사가 시작되는 부근에는 전사에 필요한 단백질들이 모이는 DNA 구간이 있으며 이를 프로모터(promoter)라고 한다. 프로모터 하나에서 H3K4me3와 H3K27me3가 모두 검출되었다면 두 변형이 한 분자에 함께 있는 것일까? 사람 배아줄기세포에서 두 표지를 조사한 실험에서는 각 표지에 대한 항체로 염색질을 분리한 다음 원하는 프로모터의 DNA가 얼마나 들어 있는지 정량 PCR(qPCR)로 재었다([Pan et al. 2007](https://doi.org/10.1016/j.stem.2007.08.003)). 항체로 염색질을 골라내는 방법을 염색질 면역침강(chromatin immunoprecipitation, ChIP)이라고 한다. `NANOG` 프로모터에는 H3K4me3만 뚜렷했지만 여러 발달 유전자의 프로모터에서는 두 표지가 모두 검출되었다([Pan et al. 2007](https://doi.org/10.1016/j.stem.2007.08.003), 그림 4B). 어떤 세포에서는 같은 프로모터에 H3K4me3만 있고 다른 세포에서는 H3K27me3만 있다고 해 보자. 이 세포들을 섞은 뒤 항체별로 따로 골라도 두 표지가 모두 검출될 것이다. 두 표지가 같은 염색질 조각에 있는 경우와 어떻게 구별할 수 있을까?
 
-<iframe src="../assets/animations/ch24-bivalent.html" title="두 항체로 차례로 고른 염색질 조각에 남은 히스톤 표지" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-bivalent-v2.html" title="두 항체로 차례로 고른 염색질 조각에 남은 히스톤 표지" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![두 항체로 차례로 고른 염색질 조각에 남은 히스톤 표지](../assets/animations/ch24-bivalent.png)
+![두 항체로 차례로 고른 염색질 조각에 남은 히스톤 표지](../assets/animations/ch24-bivalent-v2.png)
 
 </iframe>
 
@@ -180,9 +180,9 @@ BPTF에는 H3의 첫 부분이, CBX7에는 27번 라이신 주위가 결합해 �
 
 전사인자 P에 IgG의 한쪽 팔이 붙어 있다고 해 보자. 이 팔을 따라 경첩을 지나면 줄기인 Fc가 나온다. 두 중쇄 중 하나에서 CH2와 CH3가 만나는 부분에 얕은 홈이 있다. 사람 IgG의 Fc와 단백질 A의 복합체 구조에서는 단백질 A(protein A)의 일부가 이곳에 닿는다([RCSB PDB 1FC2](https://www.rcsb.org/structure/1FC2)). 단백질 A의 나선 2개가 Fc 표면에 나란히 맞닿으며 이 접촉에는 P와 결합하는 두 가변 도메인이 필요하지 않다. 단백질 A를 IgG에 붙이기만 해서는 DNA가 잘리지 않는다. DNA를 자르는 효소인 미세구균 뉴클레아제(micrococcal nuclease, MNase)도 P 곁에 둘 방법이 필요하다. 단백질 A와 MNase가 서로 따로 움직인다면 단백질 A를 아무리 많이 P 곁에 모아도 MNase는 다른 곳으로 퍼져 나간다.
 
-<iframe src="../assets/animations/ch24-proteina.html" title="Fc에 결합한 단백질 A에서 MNase까지 이어지는 아미노산 사슬" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-proteina-v2.html" title="Fc에 결합한 단백질 A에서 MNase까지 이어지는 아미노산 사슬" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![Fc에 결합한 단백질 A에서 MNase까지 이어지는 아미노산 사슬](../assets/animations/ch24-proteina.png)
+![Fc에 결합한 단백질 A에서 MNase까지 이어지는 아미노산 사슬](../assets/animations/ch24-proteina-v2.png)
 
 </iframe>
 
@@ -196,9 +196,9 @@ Fab과 P, Fc와 단백질 A는 각각 맞닿은 표면에서 여러 비공유 �
 
 같은 DNA에 전사인자 P와 Q가 조금 떨어져 붙어 있다고 해 보자. P의 위치를 알고 싶다면 DNA를 먼저 자르는 편이 좋을까, P에 먼저 항체를 붙이는 편이 좋을까? 염색질을 먼저 잘게 나누고 P에 대한 항체로 P가 붙어 있는 조각을 골라내는 방식이 ChIP과 시퀀싱을 결합한 ChIP-seq의 원리다. 마침 P와 Q 사이에서 DNA가 잘렸다면 둘은 서로 다른 조각에 남는다. 두 단백질 바깥쪽에서만 잘렸다면 P를 골라내도 Q가 있던 위치의 서열까지 함께 읽게 된다. CUT&RUN에서는 염색질이 핵 안에 있을 때 P를 먼저 찾는다. P에 붙은 항체에 pA-MN이 결합하면 DNA를 자를 수 있는 효소가 P 근처에 모인다. 이번에는 항체만 바꾸어 보자.
 
-<iframe src="../assets/animations/ch24-tether.html" title="항체에 따라 달라지는 MNase의 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-tether-v2.html" title="항체에 따라 달라지는 MNase의 위치" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![항체에 따라 달라지는 MNase의 위치](../assets/animations/ch24-tether.png)
+![항체에 따라 달라지는 MNase의 위치](../assets/animations/ch24-tether-v2.png)
 
 </iframe>
 
@@ -216,9 +216,9 @@ Fab과 P, Fc와 단백질 A는 각각 맞닿은 표면에서 여러 비공유 �
 
 P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보자. P에서 오른쪽으로 몇 염기 떨어진 곳이 잘릴지 미리 계산할 수 있을까? P의 표면에서 출발해 DNA를 자르는 위치까지 따라가 보자. P에 결합한 Fab의 기울기가 정해져 있어도 경첩이 굽으면 Fc의 위치가 바뀌고 단백질 A에 이어진 사슬이 굽으면 MNase의 방향도 바뀐다. MNase 바깥쪽이 DNA에 닿았을 때 활성 부위가 반대 방향을 향하고 있다면 인산기는 활성 부위 안으로 들어가지 못한다.
 
-<iframe src="../assets/animations/ch24-reach.html" title="이웃 단백질에 따라 달라지는 MNase의 도달 범위" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-reach-v2.html" title="이웃 단백질에 따라 달라지는 MNase의 도달 범위" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![이웃 단백질에 따라 달라지는 MNase의 도달 범위](../assets/animations/ch24-reach.png)
+![이웃 단백질에 따라 달라지는 MNase의 도달 범위](../assets/animations/ch24-reach-v2.png)
 
 </iframe>
 
@@ -232,9 +232,9 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 용액에 떠 있는 pA-MN이 항체에 결합하기도 전에 DNA를 자른다고 해 보자. 그러면 P와 떨어진 곳에서도 DNA가 잘릴 것이고 잘린 말단에는 그때 효소가 어디에 붙어 있었는지 표시가 남지 않는다. 어떻게 하면 P 곁에 효소가 모인 다음에야 절단이 시작되게 할 수 있을까? MNase가 DNA를 자르려면 칼슘 이온(Ca²⁺)이 필요하다. MNase의 결정 구조에서는 활성 부위의 아스파트산 2개가 칼슘 이온 가까이 놓여 있다([RCSB PDB 2SNS](https://www.rcsb.org/structure/2SNS)). 아스파트산 곁사슬 끝의 카복실기에는 산소가 2개 있다. 이 산소에 있는 전자쌍을 칼슘 이온과 공유하면서 배위 결합을 맺을 수 있으며 단백질의 여러 원자가 이런 결합을 맺으면 칼슘 이온이 일정한 위치에 머문다.
 
-<iframe src="../assets/animations/ch24-calcium.html" title="MNase의 활성 부위에서 칼슘 이온과 만나는 산소" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-calcium-v2.html" title="MNase의 활성 부위에서 칼슘 이온과 만나는 산소" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![MNase의 활성 부위에서 칼슘 이온과 만나는 산소](../assets/animations/ch24-calcium.png)
+![MNase의 활성 부위에서 칼슘 이온과 만나는 산소](../assets/animations/ch24-calcium-v2.png)
 
 </iframe>
 
@@ -248,9 +248,9 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 5′에서 3′으로 이어지는 한 가닥에서 100번과 101번 사이를 다시 보자. 100번 당의 3′ 산소와 101번 당의 5′ 산소가 같은 인 원자에 연결되어 있다. 이 구조에 물 1분자가 반응하면 어느 산소가 인에서 떨어질까? 물과 반응해 결합이 끊어지는 반응을 가수분해(hydrolysis)라고 한다. MNase의 활성 부위에서는 물에서 온 산소가 인에 접근할 때 그 맞은편에 101번 당의 5′ 산소가 있다(**그림24-8a**). 들어오는 산소가 전자쌍을 내어 인과 결합하기 시작한다. 그동안 원래 인과 결합해 있던 4개 산소에 새 산소까지 5개가 인을 둘러싸는 짧은 순간을 거친다. 인과 5′ 산소 사이의 결합이 끊어지면서 그 결합의 전자쌍은 5′ 산소 쪽에 남는다.
 
-<iframe src="../assets/animations/ch24-hydrolysis.html" title="MNase가 끊는 인과 5′ 산소 사이의 결합" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-hydrolysis-v2.html" title="MNase가 끊는 인과 5′ 산소 사이의 결합" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![MNase가 끊는 인과 5′ 산소 사이의 결합](../assets/animations/ch24-hydrolysis.png)
+![MNase가 끊는 인과 5′ 산소 사이의 결합](../assets/animations/ch24-hydrolysis-v2.png)
 
 </iframe>
 
@@ -268,9 +268,9 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 한쪽 가닥만 끊어지고 염기는 빠지지 않은 상태를 닉(nick)이라고 한다. 맞은편 가닥을 따라가면 끊긴 곳 양옆이 아직 하나의 사슬로 이어져 있다. 한 가닥의 공유결합 1개를 가수분해했지만 이중가닥 DNA는 둘로 나뉘지 않았다. 위 가닥은 왼쪽에서 오른쪽으로 5′에서 3′으로 이어진다고 해 보자. 반대 방향으로 놓인 아래 가닥에서는 위 가닥이 끊어진 곳보다 2개 염기 오른쪽에서 인산다이에스터 결합이 끊어졌다. 위 가닥에서는 인산기가 왼쪽에 남지만 아래 가닥에서 3′ 끝을 찾아보면 이번에는 오른쪽 조각에 인산기가 남는다.
 
-<iframe src="../assets/animations/ch24-ends.html" title="어긋나게 끊어진 두 가닥에서 생기는 5′ 돌출부" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-ends-v2.html" title="어긋나게 끊어진 두 가닥에서 생기는 5′ 돌출부" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![어긋나게 끊어진 두 가닥에서 생기는 5′ 돌출부](../assets/animations/ch24-ends.png)
+![어긋나게 끊어진 두 가닥에서 생기는 5′ 돌출부](../assets/animations/ch24-ends-v2.png)
 
 </iframe>
 
@@ -288,9 +288,9 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 표적 P가 붙은 짧은 DNA가 양옆의 긴 DNA에서 떨어져 나왔다고 해 보자. P에 항체가, 그 항체에 pA-MN이 그대로 붙어 있다면 MNase도 이 조각과 함께 움직일 수 있다. 효소는 여전히 P 가까이에 있는데도 처음 P가 붙어 있던 곳과 아무 관계가 없는 DNA가 잘릴 수 있다. 왜 그럴까? 용액에서 DNA와 단백질로 이루어진 복합체에는 주변의 물 분자들이 쉴 새 없이 부딪친다. 짧은 순간마다 여러 방향에서 받은 힘의 합이 조금씩 달라져 복합체가 불규칙하게 움직이며 이를 브라운 운동(Brownian motion)이라고 한다. 같은 곳에서 출발한 복합체 여럿을 지켜보면 각자 다른 쪽으로 움직여 시간이 지나면서 넓게 퍼진다. 이런 움직임 때문에 농도가 높은 곳에서 낮은 곳으로 분자가 퍼지는 현상이 확산(diffusion)이다.
 
-<iframe src="../assets/animations/ch24-diffusion.html" title="온도가 다른 용액에서 같은 시간 동안 퍼진 복합체" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-diffusion-v2.html" title="온도가 다른 용액에서 같은 시간 동안 퍼진 복합체" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![온도가 다른 용액에서 같은 시간 동안 퍼진 복합체](../assets/animations/ch24-diffusion.png)
+![온도가 다른 용액에서 같은 시간 동안 퍼진 복합체](../assets/animations/ch24-diffusion-v2.png)
 
 </iframe>
 
@@ -304,9 +304,9 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 이미 풀려난 복합체가 이동하더라도 MNase가 더는 DNA를 자르지 못하게 할 방법이 있을까? 활성 부위에 필요한 칼슘 이온에 주목해 보자. 칼슘 이온은 단백질에 결합했다가 떨어지고 용액에서 다른 분자와도 결합한다. 용액에 남아 자유롭게 결합할 수 있는 칼슘 이온이 줄어들면 효소에서 1번 떨어진 위치에 다른 칼슘 이온이 들어올 기회도 줄어든다. 에틸렌다이아민테트라아세트산(EDTA)에는 가운데에 질소 원자 2개가 있고 두 질소에 각각 2갈래씩 곁가지가 달려 있다. 각 가지 끝의 카복실기에서 양성자가 떨어지면 가지 하나를 –CH₂–COO⁻로 쓸 수 있다. 카복실기 하나에 산소는 2개지만 그중 1개씩만 세어 보자. 산소 4개와 질소 2개가 전자쌍을 내어 같은 금속 이온에 배위 결합을 맺을 수 있다.
 
-<iframe src="../assets/animations/ch24-chelate.html" title="EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-chelate-v2.html" title="EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온](../assets/animations/ch24-chelate.png)
+![EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온](../assets/animations/ch24-chelate-v2.png)
 
 </iframe>
 
@@ -320,9 +320,9 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 P 왼쪽에서 DNA 이중가닥이 완전히 끊어졌다고 해 보자. 끊어진 쪽에는 새로운 말단이 생겼지만 오른쪽은 여전히 염색체와 이어져 있다. 여기서 핵을 가라앉히고 위에 남은 액체인 상층액(supernatant)을 떠내면 왼쪽에서 절단이 일어났다는 증거까지 핵과 함께 남을 수 있다. 오른쪽에서도 이중가닥이 끊어지면 P가 붙은 DNA는 양쪽의 긴 DNA에서 분리된다. 그래도 P가 다른 단백질을 통해 핵 안의 큰 구조물과 연결되어 있으면 조각이 쉽게 빠져나오지 못한다. 같은 시료를 원심분리한 뒤 가라앉은 침전물(pellet)과 상층액에서 DNA를 각각 꺼내 길이를 비교한 실험도 이루어졌다([Skene & Henikoff 2017](https://doi.org/10.7554/eLife.21856), 그림 1B).
 
-<iframe src="../assets/animations/ch24-release-v2.html" title="DNA의 양쪽 절단과 조각 회수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-release-v3.html" title="DNA의 양쪽 절단과 조각 회수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![DNA의 양쪽 절단과 조각 회수](../assets/animations/ch24-release-v2.png)
+![DNA의 양쪽 절단과 조각 회수](../assets/animations/ch24-release-v3.png)
 
 </iframe>
 
@@ -352,9 +352,9 @@ P 왼쪽에서 DNA 이중가닥이 완전히 끊어졌다고 해 보자. 끊어�
 
 MNase가 한 가닥을 끊어 놓은 닉을 다시 보자. 한 당의 3′ 끝에 인산기가 남았고 다음 당의 5′ 끝에는 수산기가 생겼다. 두 당 사이에 필요한 인산기는 이미 1개 있지만 보통의 DNA 연결효소(DNA ligase)는 이대로 두 끝을 잇지 못한다. 왜 인산기가 어느 쪽에 붙어 있는지가 중요할까? 연결 반응에 참여하는 두 원자를 먼저 찾자. 하나는 앞 당의 3′ 수산기에 있는 산소, 다른 하나는 뒤 당의 5′ 인산기에 있는 인이다. MNase가 만든 말단에는 자유로운 3′ 수산기가 없고 5′ 쪽에는 인산기가 없으므로 두 끝을 모두 바꾸어야 한다(**그림24-12a**).
 
-<iframe src="../assets/animations/ch24-repair.html" title="3′ 인산기와 5′ 수산기를 바꾸고 새 결합을 만드는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-repair-v2.html" title="3′ 인산기와 5′ 수산기를 바꾸고 새 결합을 만드는 과정" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![3′ 인산기와 5′ 수산기를 바꾸고 새 결합을 만드는 과정](../assets/animations/ch24-repair.png)
+![3′ 인산기와 5′ 수산기를 바꾸고 새 결합을 만드는 과정](../assets/animations/ch24-repair-v2.png)
 
 </iframe>
 
@@ -420,9 +420,9 @@ R2            <-----------------------------
 
 길이가 40 bp인 다른 DNA 조각에서도 R2의 시작 좌표가 111인데 `CIGAR`가 `30M` 대신 `10M2I18M`이라고 해 보자. 가운데의 `2I`는 read에는 있고 참조에는 없는 염기 2개가 끼어 있다는 뜻이다. Read에는 10 + 2 + 18 = 30개 염기가 있지만 참조에서는 10 + 18 = 28개 위치만 차지한다. 오른쪽 끝은 140번에서 138번으로 바뀐다([SAM 명세의 CIGAR 연산 표](https://samtools.github.io/hts-specs/SAMv1.pdf#page=8)). 2개 염기가 끼어든 위치는 참조 서열의 어느 두 염기 사이일까? 111번에서 10개 위치를 세면 120번이다. 그 뒤에 2개 염기가 끼어 있고 나머지 18개 염기가 121번부터 138번까지 이어진다. 같은 분자를 읽은 R1도 120번과 121번 사이를 지났으므로 같은 위치에 삽입을 표시하면 R1의 정렬도 달라져야 한다. R1에서 101번부터 120번까지 20개 염기를 읽고 삽입된 2개까지 읽으면 8개를 더 읽을 수 있다. 이때 `CIGAR`는 `20M2I8M`이고 마지막 염기는 참조의 128번에 정렬된다. 두 read의 바깥쪽 끝은 101번과 138번이므로 참조 서열에서는 38 bp에 걸쳐 있지만 원래 분자에는 삽입된 2개 염기가 더 있어 길이는 여전히 40 bp다.
 
-<iframe src="../assets/animations/ch24-insertion.html" title="두 read에 함께 보이는 2개 염기의 삽입" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-insertion-v2.html" title="두 read에 함께 보이는 2개 염기의 삽입" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![두 read에 함께 보이는 2개 염기의 삽입](../assets/animations/ch24-insertion.png)
+![두 read에 함께 보이는 2개 염기의 삽입](../assets/animations/ch24-insertion-v2.png)
 
 </iframe>
 
@@ -450,9 +450,9 @@ R1에서 삽입된 2개 염기를 A와 G 순으로 읽었다고 해 보자. 반�
 
 101번부터 140번까지 이어진 DNA 조각을 반으로 나눈다고 해 보자. 왼쪽 절반의 마지막 염기가 120번이고 오른쪽 절반의 첫 염기가 121번이므로 조각의 중심은 두 염기 사이에 있다. 양 끝 염기의 좌표를 더해서 2로 나누어도 (101 + 140) ÷ 2 = 120.5가 나오며 120.5는 120번과 121번 염기 사이의 경계를 나타내는 계산값이다. 같은 단백질을 인식하는 항체로 이 부근에서 조각을 2개 더 얻었다고 가정해 보자. 하나는 103번부터 142번까지, 다른 하나는 99번부터 138번까지다. **그림24-16a**에서 왼쪽 끝끼리 이으면 101번을 중심으로 양쪽 2 bp 범위에 모이고 오른쪽 끝끼리도 140번에서 같은 거리 안에 들어온다.
 
-<iframe src="../assets/animations/ch24-cutrun-v2.html" title="CUT&RUN 조각의 양 끝과 중심" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-cutrun-v3.html" title="CUT&RUN 조각의 양 끝과 중심" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![CUT&RUN 조각의 양 끝과 중심](../assets/animations/ch24-cutrun-v2.png)
+![CUT&RUN 조각의 양 끝과 중심](../assets/animations/ch24-cutrun-v3.png)
 
 </iframe>
 
@@ -479,9 +479,9 @@ R1에서 삽입된 2개 염기를 A와 G 순으로 읽었다고 해 보자. 반�
 | B1 | 101~150 | 50 | 125.5 |
 | B2 | 111~140 | 30 | 125.5 |
 
-<iframe src="../assets/animations/ch24-pairing.html" title="양 끝의 짝에 따라 달라지는 길이와 중심" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-pairing-v2.html" title="양 끝의 짝에 따라 달라지는 길이와 중심" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![양 끝의 짝에 따라 달라지는 길이와 중심](../assets/animations/ch24-pairing.png)
+![양 끝의 짝에 따라 달라지는 길이와 중심](../assets/animations/ch24-pairing-v2.png)
 
 </iframe>
 
@@ -495,9 +495,9 @@ R1에서 삽입된 2개 염기를 A와 G 순으로 읽었다고 해 보자. 반�
 
 이번에는 한 표본에서 조각을 1개만 읽었다고 해 보자. 101~140번의 40 bp 조각이다. 가운데인 120번을 지나는 DNA 조각은 분명히 1개지만 정렬 파일에서 120번을 읽은 기록을 찾으면 같은 이름인 `f1`이 2행 나온다. 위치별로 그 염기를 읽은 read 수를 세면 read 깊이(read depth)가 된다. R1은 101~130번에, R2는 111~140번에 정렬되었으므로 111~130번의 깊이가 2이고 양 바깥쪽 10개 염기씩에서는 깊이가 1이다(**그림24-17a**). 깊이를 모두 더하면 10 × 1 + 20 × 2 + 10 × 1 = 60이며 처음 두 read에 적혀 있던 염기 수와 맞는다.
 
-<iframe src="../assets/animations/ch24-depth-v2.html" title="CUT&RUN의 read 깊이와 조각 깊이, 말단 염기의 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-depth-v3.html" title="CUT&RUN의 read 깊이와 조각 깊이, 말단 염기의 위치" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![CUT&RUN의 read 깊이와 조각 깊이, 말단 염기의 위치](../assets/animations/ch24-depth-v2.png)
+![CUT&RUN의 read 깊이와 조각 깊이, 말단 염기의 위치](../assets/animations/ch24-depth-v3.png)
 
 </iframe>
 
@@ -541,9 +541,9 @@ R1에서 삽입된 2개 염기를 A와 G 순으로 읽었다고 해 보자. 반�
 
 **그림 24-19. 조각 깊이의 최댓값과 신호의 합.** 네모 하나는 깊이 1이 10 bp 동안 이어진 신호로 합에 10을 더한다. 가로축은 BED 좌표(a)와 구간 안의 위치(b)다. (a) 최댓값이 2이고 합이 80인 구간. (b) 최댓값이 4이고 합이 40인 구간.
 
-<iframe src="../assets/animations/ch24-area.html" title="두 구간의 조각 깊이와 신호의 합" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-area-v2.html" title="두 구간의 조각 깊이와 신호의 합" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![두 구간의 조각 깊이와 신호의 합](../assets/animations/ch24-area.png)
+![두 구간의 조각 깊이와 신호의 합](../assets/animations/ch24-area-v2.png)
 
 </iframe>
 
@@ -584,9 +584,9 @@ P에 대한 항체를 쓴 시료와 대조 IgG 시료에서 모두 신호가 낮
 
 사람 DNA 조각 중 관심 구간에서 나온 조각의 비율은 첫 시료에서 50 ÷ 100,000, 둘째 시료에서 100 ÷ 200,000이다. 두 시료 모두 사람 DNA 조각 100만 개당 500개다. 초파리 DNA 조각 1,000개당 관심 구간의 조각 수를 계산하면 어떻게 될까? 첫 시료에서는 50개다. 둘째 시료에서는 초파리 DNA 조각 400개와 관심 구간의 조각 100개를 읽었으므로 두 수에 각각 2.5를 곱하면 초파리 DNA 조각 1,000개당 250개다. 관심 구간에서 읽은 조각 수는 둘째 시료가 첫 시료의 2배다(**그림24-21a**). 사람 DNA 조각 수를 기준으로 하면 두 시료가 같고 초파리 DNA 조각 수를 기준으로 하면 둘째 시료가 첫 시료의 5배다(**그림24-21b**).
 
-<iframe src="../assets/animations/ch24-scale.html" title="같은 두 시료에서 사람 DNA와 초파리 DNA를 기준으로 삼은 결과" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-scale-v2.html" title="같은 두 시료에서 사람 DNA와 초파리 DNA를 기준으로 삼은 결과" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![같은 두 시료에서 사람 DNA와 초파리 DNA를 기준으로 삼은 결과](../assets/animations/ch24-scale.png)
+![같은 두 시료에서 사람 DNA와 초파리 DNA를 기준으로 삼은 결과](../assets/animations/ch24-scale-v2.png)
 
 </iframe>
 
@@ -604,9 +604,9 @@ P에 대한 항체를 쓴 시료와 대조 IgG 시료에서 모두 신호가 낮
 
 사람의 CTCF(CCCTC-binding factor)가 DNA에 붙은 위치를 세어 왔다. CTCF의 어느 부분이 DNA와 접촉할까? 사람 CTCF가 DNA에 결합한 구조에서는 비슷한 모양으로 접힌 작은 도메인 여러 개가 주홈을 따라 나란히 놓여 있으며 각 도메인 안에는 아연 이온(Zn²⁺)이 1개씩 있다([RCSB PDB 5KKQ](https://www.rcsb.org/structure/5KKQ)). 이런 구조를 아연 손가락(zinc finger)이라고 한다. CTCF에는 아연 손가락이 11개 있고 그중 5번째를 확대해 보면 구조가 뚜렷하다. 단백질의 381번과 384번 시스테인에는 곁사슬 끝에 황 원자가 있고 397번과 401번 히스티딘에는 고리 안에 질소 원자가 있다. 접히기 전의 사슬을 따라가면 384번과 397번은 한참 떨어져 있지만 접힌 상태에서는 황 2개와 질소 2개가 같은 아연 이온에 배위 결합을 맺는다. 시스테인(C) 2개와 히스티딘(H) 2개가 참여해 C₂H₂형이라고 부른다.
 
-<iframe src="../assets/animations/ch24-zinc.html" title="사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-zinc-v2.html" title="사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조](../assets/animations/ch24-zinc.png)
+![사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조](../assets/animations/ch24-zinc-v2.png)
 
 </iframe>
 
@@ -639,9 +639,9 @@ P에 대한 항체를 쓴 시료와 대조 IgG 시료에서 모두 신호가 낮
 
 참조 유전체에서 좌표가 커지는 쪽으로 AAGC라고 읽히는 짧은 서열을 떠올려 보자. 맞은편 가닥에는 차례로 TTCG가 마주 보고 있으며 맞은편 가닥을 5′에서 3′ 쪽으로 읽으려면 순서를 뒤집어 GCTT로 읽는다. 이 서열이 AAGC의 역상보 서열이다. 유전체의 다른 구간에서 좌표가 커지는 쪽으로 GCTT가 나타났다면 그곳의 반대 가닥에는 AAGC가 있다. CTCF의 19개 위치와 대조할 때도 두 방향의 서열을 모두 살핀다. 첫 구간에서는 좌표가 커지는 방향으로, 둘째 구간에서는 작아지는 방향으로 읽을 때 motif와 잘 맞았다고 해 보자. 첫 구간에서 motif의 5번째 위치는 중앙인 10번째보다 5 bp 왼쪽에 있고 둘째 구간에서는 그 5번째 염기가 5 bp 오른쪽에 있다. 모의 자료에서 첫 motif의 중앙 염기는 1,001번이고 DNA 조각은 989번에서 1,021번까지다. 두 끝의 좌표에서 1,001을 빼면 −12와 +20이 된다. 둘째 motif의 중앙은 3,001번이고 조각은 2,981번에서 3,013번까지다. 같은 방식으로 3,001을 빼면 −20과 +12이므로 이대로 두 구간을 포개면 상대 좌표 4곳에 말단이 1개씩 나타난다.
 
-<iframe src="../assets/animations/ch24-orientation.html" title="Motif의 방향에 따라 겹쳐 본 조각의 양 끝" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-orientation-v2.html" title="Motif의 방향에 따라 겹쳐 본 조각의 양 끝" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![Motif의 방향에 따라 겹쳐 본 조각의 양 끝](../assets/animations/ch24-orientation.png)
+![Motif의 방향에 따라 겹쳐 본 조각의 양 끝](../assets/animations/ch24-orientation-v2.png)
 
 </iframe>
 
@@ -667,9 +667,9 @@ P에 대한 항체를 쓴 시료와 대조 IgG 시료에서 모두 신호가 낮
 
 DNA가 핵 안에서 여러 번 접히면 염기서열을 따라 수십만 bp 떨어진 두 구간이 바로 옆에 놓일 수 있다. 결합 부위 앞뒤로 1 kb씩만 살펴보면 핵 안에서 그 부위와 가까운 다른 DNA 구간을 놓칠 수 있다. DNA의 한 구간 X에 전사인자 P가 인식하는 motif가 있고 P가 그 위치에 붙어 있다고 해 보자. 멀리 떨어진 구간 Y에는 다른 단백질이 붙어 있으며 두 단백질이 서로 결합하면 Y가 X 곁에 놓인다. 이때 P에 붙은 항체와 결합한 pA-MN은 Y 양옆에 드러난 DNA에도 닿을 수 있다(**그림24-24a**).
 
-<iframe src="../assets/animations/ch24-fold.html" title="DNA의 공간적 접촉과 CUT&RUN 절단 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-fold-v2.html" title="DNA의 공간적 접촉과 CUT&RUN 절단 위치" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![DNA의 공간적 접촉과 CUT&RUN 절단 위치](../assets/animations/ch24-fold.png)
+![DNA의 공간적 접촉과 CUT&RUN 절단 위치](../assets/animations/ch24-fold-v2.png)
 
 </iframe>
 

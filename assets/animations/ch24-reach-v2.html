@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이웃 단백질에 따라 달라지는 MNase의 도달 범위</title>
+</head>
+<body>
+<noscript><img src="ch24-reach-v2.png" alt="이웃 단백질에 따라 달라지는 MNase의 도달 범위" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 경우 모두 항체의 한쪽 팔이 P의 같은 자리에 붙어 있다. 한쪽에서는 이웃 단백질이 옆의 DNA를 덮고 있다.', 'In both cases one arm of the antibody holds the same spot on P. In one of them a neighbor covers the DNA nearby.'],
+    [6, '경첩과 사슬이 휘면서 MNase가 여러 곳에 닿는다. 활성 부위가 DNA에 닿을 때마다 아래에 붉은 표시를 하나 남긴다.', 'As the hinge and chain bend, MNase reaches many places. Each time its active site touches DNA, a red mark is left below.'],
+    [21, '이웃 단백질이 덮은 곳에는 표시가 쌓이지 않는다. 표시는 닿을 수 있는 자리이지 실제로 잘린 횟수가 아니다.', 'No marks build up where the neighbor covers the DNA. Marks show where the enzyme can reach, not how often it cuts.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 328 : 396, off = [62, 96, 78, 168, 112, 88, 138, 70, 104, 200, 84, 126, 96, 152, 112, 78, 178, 104, 138, 88], T0 = 6.4, dT = 0.72
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  이웃 단백질이 있을 때', 'II  With a neighbor protein') : L('I  DNA가 드러나 있을 때', 'I  DNA exposed'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const yd = H - (N ? 106 : 114), xp = 58, r = N ? 23 : 27, yb = yd - r - 3, s = N ? 1.05 : 1.3, z = (W - 90) / 260, c0 = 82, c1 = 148, hid = (o) => m === 1 && o > c0 - 8 && o < c1 + 8
+      k.straight(12, W - 12, yd, { w: 13 }); k.prot(xp, yb, r, { label: 'P', epi: -Math.PI / 2, wide: 0.45 })
+      const i = Math.floor((t - T0) / dT), u = clamp((t - T0) / dT - i), cur = off[clamp(i / 19) * 19 | 0], nxt = off[Math.min(19, Math.max(0, i + 1))], run = t < T0 ? 0 : i >= 19 ? 0 : 1, sm = u * u * (3 - 2 * u), o = t < T0 ? mix(150, off[0], p(5.4, T0)) : i >= 19 ? off[19] : mix(cur, nxt, sm), lift = run ? Math.sin(u * Math.PI) * 26 : t < T0 ? (1 - p(5.4, T0)) * 40 : 0, hidY = m === 1 ? 46 * clamp(Math.min(o - c0 + 26, c1 + 26 - o) / 24) : 0
+      const mx = xp + o * z, my = yd - 19 - Math.max(lift, hidY), hx = xp, hy = yb - r - 66 * s, f = Math.PI / 2 + 0.42 - (o - 60) * 0.0042, q = k.ab(hx, hy, s, { a1: Math.PI, a2: -0.5 - 0.1 * Math.sin(t * 0.9), fc: f, alpha: p(0.1, 1.2) }), dk = q.dock(1)
+      if (m) k.blob(xp + ((c0 + c1) / 2) * z, yd - 9, ((c1 - c0) / 2 + 4) * z, N ? 25 : 29, { hue: [164, 178, 186], seed: 3, amp: 0.05, label: L('이웃', 'Neighbor'), size: 14.5, color: '#33484f' })
+      k.shown(p(0.6, 1.8), () => k.pamn(dk[0], dk[1] + 4, mx, my, { s: N ? 0.85 : 1, turn: Math.PI / 2, aim: Math.PI / 2, sag: -16, r: N ? 17 : 19 }))
+      const n = {}; for (let j = 0; j < 20; j++) { const a = p(T0 + j * dT - 0.06, T0 + j * dT + 0.2); if (hid(off[j]) || a <= 0) continue; const b = Math.round((xp + off[j] * z) / 11); n[b] = (n[b] || 0) + 1; const x = b * 11, y = yd + 22 + n[b] * 13; k.shown(a, () => { k.disc(x, y, 5.2); k.fill('#d8483f'); k.stroke('#8f2a24', 1) }) }
+      k.line([[16, yd + 24], [W - 16, yd + 24]], '#c5d0d5', 1.4)
+      k.shown(p(21.4, 22.6), () => k.text(L('MNase가 닿을 수 있는 자리', 'Places MNase can reach'), W - 18, H - 18, 14.5, '#a43a30', 'right', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 674] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

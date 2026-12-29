@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3</title>
+</head>
+<body>
+<noscript><img src="ch24-readers-v2.png" alt="두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  // RCSB PDB 2FUU(A, B 사슬)와 4X3K(A, C 사슬)의 좌표(Å). 라이신의 NZ를 원점으로 옮기고 CA와 NZ를 잇는 축을 세웠다. 라이신 곁사슬과 둘레의 방향족 고리만 담았다.
+  const SITE = [{"lys":[[0.0,5.739,-0.0],[-0.265,4.354,0.607],[1.044,3.603,0.842],[0.739,2.125,1.136],[0.663,1.343,-0.184],[0.0,0.0,0.0],[-1.482,0.148,0.0],[0.466,-0.663,1.246],[0.356,-0.861,-1.135]],"rings":[[[-2.615,-3.62,1.188],[-1.719,-3.655,2.269],[-2.213,-4.111,-0.054],[-0.435,-4.173,2.104],[-0.926,-4.633,-0.209],[-0.038,-4.665,0.865]],[[0.428,-2.413,-3.539],[-0.499,-1.459,-4.004],[1.737,-2.007,-3.252],[-0.107,-0.122,-4.176],[2.116,-0.67,-3.428],[1.199,0.27,-3.889]],[[-3.402,1.725,-1.38],[-2.793,1.56,-2.617],[-4.176,0.713,-0.841],[-2.966,0.381,-3.312],[-4.34,-0.469,-1.533],[-3.742,-0.645,-2.776]],[[-1.954,0.464,3.134],[-1.767,-0.848,3.249],[-1.017,1.1,3.941],[-0.698,-1.06,4.095],[-0.204,0.142,4.553],[-0.802,2.431,4.176],[0.805,0.523,5.4],[0.191,2.821,5.009],[1.003,1.882,5.633]]]},{"lys":[[0.0,6.303,0.0],[0.609,4.901,0.088],[-0.402,3.826,0.485],[0.255,2.46,0.084],[-0.717,1.336,0.21],[0.0,0.0,0.0],[-1.072,-0.989,0.0],[0.869,-0.327,1.099],[0.73,-0.106,-1.299]],"rings":[[[3.791,2.206,-2.219],[4.302,0.979,-1.891],[3.583,3.109,-1.176],[4.661,0.707,-0.571],[4.014,2.885,0.12],[4.523,1.66,0.422]],[[-1.66,0.877,-3.798],[-2.724,0.922,-2.986],[-1.183,2.219,-3.868],[-2.952,2.199,-2.523],[-1.996,3.008,-3.046],[-0.13,2.832,-4.555],[-1.762,4.365,-2.855],[0.082,4.229,-4.393],[-0.718,4.938,-3.51]],[[0.287,-3.774,-2.474],[1.451,-3.302,-3.093],[0.574,-3.943,-1.127],[2.414,-3.202,-2.162],[1.926,-3.584,-0.944],[-0.157,-4.4,-0.014],[2.546,-3.649,0.303],[0.468,-4.426,1.228],[1.802,-4.091,1.374]]]}]
+  const cues = [
+    [0, 'BPTF에는 H3의 첫 부분이, CBX7에는 27번 라이신 둘레가 붙는다. 결정 구조에서 라이신 곁사슬(회색)만 골라 돌려 본다.', 'BPTF holds the start of H3; CBX7 holds the part around lysine 27. From the crystal structures we rotate just the lysine side chain (gray).'],
+    [9, '질소(파란색)에 붙은 메틸기 3개(붉은색)를 방향족 고리(초록색)가 에워싼다. BPTF에서는 4개, CBX7에서는 3개다.', 'Aromatic rings (green) surround the three methyls (red) on the nitrogen (blue): four rings in BPTF, three in CBX7.'],
+    [20, '라이신 옆이 다르다. 아르기닌(R)이 4번 라이신에서는 두 칸 앞에, 27번 라이신에서는 바로 앞에 있어 단백질이 둘을 가려낸다.', 'The neighbors differ. Arginine (R) lies two residues before lysine 4 but right before lysine 27, and the proteins tell them apart by this.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 318 : 396, KY = [236, 184, 72], RG = [110, 172, 150]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? 'II  CBX7 + H3K27me3' : 'I  BPTF + H3K4me3', 16, 22, 16, '#1f5f59', 'left', 800)
+      const { lys, rings } = SITE[m], s = N ? 15.5 : 21, yaw = (m ? -0.65 : -0.87) + t * 0.2, pit = 0.26 * Math.sin(yaw * 1.5), cx = W / 2, cy = N ? 218 : 268, P = (v) => { const [a, b, z] = k.spin(v, yaw, pit); return [cx + a * s, cy - b * s, z] }, list = []
+      const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1.69
+      rings.forEach((ring, i) => { const e = 0.16 + 0.84 * p(9.4 + i * 0.9, 10.6 + i * 0.9), Q = ring.map(P), ctr = Q.reduce((a, q) => [a[0] + q[0] / Q.length, a[1] + q[1] / Q.length, a[2] + q[2] / Q.length], [0, 0, 0]), hull = Q.slice().sort((a, b) => Math.atan2(a[1] - ctr[1], a[0] - ctr[0]) - Math.atan2(b[1] - ctr[1], b[0] - ctr[0]))
+        list.push([ctr[2] - 0.3, () => k.shown(e, () => { c.beginPath(); hull.forEach((q, j) => (j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fillStyle = rgb(RG, 0.34); c.fill() })])
+        ring.forEach((a, j) => { list.push([Q[j][2], () => k.ball('', Q[j][0], Q[j][1], N ? 4.4 : 5.6, { hue: RG, alpha: e })]); for (let h = 0; h < j; h++) if (near(a, ring[h])) list.push([Math.min(Q[j][2], Q[h][2]) - 0.1, () => k.bond(Q[j], Q[h], { w: N ? 4.4 : 5.4, hue: [70, 134, 112], alpha: e })]) }) })
+      const R = lys.map(P); lys.forEach((a, j) => { list.push([R[j][2] + 0.05, () => k.ball(j === 5 ? 'N' : '', R[j][0], R[j][1], j === 5 ? (N ? 10 : 12.5) : j > 5 ? (N ? 9.5 : 12) : N ? 6.5 : 8, { hue: j === 5 ? k.EL.N : j > 5 ? k.ME : k.EL.C, color: '#fff' })]); for (let h = 0; h < j; h++) if (near(a, lys[h])) list.push([Math.min(R[j][2], R[h][2]) - 0.05, () => k.bond(R[j], R[h], { w: N ? 5.4 : 7 })]) })
+      list.sort((a, b) => a[0] - b[0]).forEach((q) => q[1]())
+      // H3 꼬리
+      const seq = m ? 'KAARKSA' : 'ARTKQTA', st = m ? 23 : 1, K = m ? 4 : 3, A = m ? 3 : 1, d = 40, x0 = W / 2 - 3 * d, y = N ? 72 : 82; k.line([[x0, y], [x0 + 6 * d, y]], '#9fb0b8', 5)
+      for (let i = 0; i < 7; i++) { const ar = i === A ? p(20.4, 21.6) : 0; k.ball(seq[i], x0 + i * d, y, 14 * (1 + ar * 0.12), { hue: i === K ? KY : tint([184, 197, 204], [104, 150, 214], ar), size: 16, color: '#26383a' }); k.text(st + i, x0 + i * d, y - 25, 14, i === K ? '#8a5a00' : i === A && ar ? '#2f5a9e' : '#5b7179', 'center', 800) }
+      k.shown(p(21.4, 22.6), () => k.brace(x0 + A * d, x0 + K * d, y + 22, '', '#2f5a9e'))
+      k.line([[x0 + K * d, y + 16], [R[0][0], R[0][1] - 9]], '#c5a24a', 2)
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 660] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

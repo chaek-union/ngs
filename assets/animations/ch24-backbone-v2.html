@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>짝을 이룬 두 염기 사이의 수소결합과 한 가닥의 당-인산 골격</title>
+</head>
+<body>
+<noscript><img src="ch24-backbone-v2.png" alt="짝을 이룬 두 염기 사이의 수소결합과 한 가닥의 당-인산 골격" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 가닥은 서로 반대 방향으로 놓이고 마주 보는 염기 사이에 수소결합이 생긴다. A와 T 사이는 2개, G와 C 사이는 3개다.', 'The two strands run in opposite directions. Hydrogen bonds join facing bases: two between A and T, three between G and C.'],
+    [9, '두 염기가 떨어져도 각 가닥은 끊기지 않는다. 당과 인산기(노란색)가 공유결합으로 이어져 있기 때문이다.', 'When the bases part, neither strand breaks, because covalent bonds link its sugars and phosphates (yellow).'],
+    [17, '앞쪽 당의 3′ 탄소는 산소를 거쳐 인산기의 인(P)과 이어진다.', 'The 3′ carbon of one sugar is joined through an oxygen to the phosphorus (P) of the phosphate.'],
+    [22, '다음 당의 5′ 탄소도 산소를 거쳐 같은 인에 이어진다. 에스터 결합 2개로 두 당을 이은 구조가 인산다이에스터 결합이다.', 'The 5′ carbon of the next sugar joins the same phosphorus through another oxygen. These two ester bonds form the phosphodiester bond.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 306 : 396, HB = N ? 346 : 396, seq = 'TCAGAC', com = { A: 'T', T: 'A', G: 'C', C: 'G' }
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      k.text(L('I  마주 보는 두 가닥', 'I  Two facing strands'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const d = 46, x0 = W / 2 - d * 2.5, open = p(9.6, 11.6) * (1 - p(14.4, 16)), ym = (H + 34) / 2, G = N ? 86 : 112
+      for (const s of [-1, 1]) { const X = (i) => x0 + i * d, Y = (i) => ym + s * (G + open * (N ? 12 : 22) * Math.exp(-(((i - 2.5) / 1.5) ** 2))), e = p(0.1 + (s > 0 ? 0.6 : 0), 1.8 + (s > 0 ? 0.6 : 0))
+        k.shown(e, () => { for (let i = -0.5; i < 5.6; i += 1) { if (i >= 0) k.line([[X(i - 0.5), Y(i - 0.5)], [X(i + 0.5), Y(i + 0.5)]], '#8d9ba2', 4.5) }
+          k.line([[X(-0.42), Y(-0.42)], [X(0), Y(0)]], '#8d9ba2', 4.5); k.line([[X(5), Y(5)], [X(5.42), Y(5.42)]], '#8d9ba2', 4.5)
+          for (let i = 0; i < 6; i++) { const b = s < 0 ? seq[i] : com[seq[i]], x = X(i), y = Y(i), yb = y - s * (N ? 34 : 42); k.line([[x, y], [x, yb]], '#8d9ba2', 4); k.sugar(x, y, N ? 13.5 : 15, { turn: s > 0 ? Math.PI + 0.63 : 0.63, flip: 1 }); k.nt(b, x, yb, N ? 25 : 28); if (i < 5) k.phos((x + X(i + 1)) / 2, (y + Y(i + 1)) / 2 + s * 1, 7.5, { turn: s > 0 ? Math.PI / 2 : -Math.PI / 2 }) } })
+        const yq = Y(0); k.text(s < 0 ? '5′' : '3′', X(-0.42) - 13, yq, 15, '#33484f', 'center', 800); k.text(s < 0 ? '3′' : '5′', X(5.5) + 13, yq, 15, '#33484f', 'center', 800) }
+      for (let i = 0; i < 6; i++) { const q = p(2.6 + i * 0.6, 3.6 + i * 0.6) * clamp(1 - open * 2.2 * Math.exp(-(((i - 2.5) / 1.5) ** 2))), n = seq[i] === 'A' || seq[i] === 'T' ? 2 : 3, x = x0 + i * d, g = G - (N ? 34 : 42) - (N ? 15 : 17); k.shown(q, () => { for (let j = 0; j < n; j++) k.dash([[x + (j - (n - 1) / 2) * 7, ym - g], [x + (j - (n - 1) / 2) * 7, ym + g]], '#9a4aa8', 2.4, [4, 3]) }) }
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
+      k.text(L('II  한 가닥의 두 당 사이', 'II  Between two sugars of one strand'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const z = N ? 0.88 : 1, X = (v) => W / 2 + (v - 175) * z, Y = (v) => 40 + (v - 40) * z * (N ? 0.98 : 1), a = p(0.2, 1.6), r1 = k.sugar(X(104), Y(112), 36 * z, { turn: 0.0, alpha: a }), r2 = k.sugar(X(214), Y(296), 36 * z, { turn: 0.0, alpha: a })
+      const P = [X(178), Y(210)], o3 = [X(112), Y(196)], c5 = [X(258), Y(232)], o5 = [X(226), Y(204)], c51 = [X(46), Y(82)], e1 = p(17.4, 19.4), e2 = p(22.4, 24.4), g3 = r1[3], c4 = r2[4]
+      void c5; k.shown(a, () => {
+        const c5b = [X(150), Y(262)], o5b = [X(128), Y(232)]; void c5b; void o5b
+        k.bond(r1[4], c51, { w: 5 }); k.atom('C', ...c51, 11 * z, { word: '5′' }); k.bond(r1[1], [X(166), Y(84)], { w: 5 }); k.nt('A', X(176), Y(78), 30 * z)
+        // 앞 당의 3′ 탄소 → 산소 → 인
+        k.bond(g3, o3, { w: 5 }); k.bond(o3, P, { w: 5 }); k.atom('C', ...g3, 11 * z, { word: '3′' }); k.atom('O', ...o3, 11.5 * z)
+        // 인 → 산소 → 다음 당의 5′ 탄소
+        const O5 = [X(196), Y(236)], C5 = [X(150), Y(262)]; k.bond(P, O5, { w: 5 }); k.bond(O5, C5, { w: 5 }); k.bond(C5, c4, { w: 5 })
+        k.bond(P, [X(196), Y(174)], { w: 5, order: 2 }); k.bond(P, [X(218), Y(204)], { w: 5 }); k.atom('O', X(196), Y(172), 11 * z); k.atom('O', X(220), Y(204), 11 * z); k.text('−', X(236), Y(196), 17, '#a43a30', 'center', 800)
+        k.atom('O', ...O5, 11.5 * z); k.atom('C', ...C5, 11 * z, { word: '5′' }); k.atom('P', ...P, 15 * z)
+        k.bond(r2[1], [X(276), Y(268)], { w: 5 }); k.nt('G', X(286), Y(262), 30 * z); k.bond(r2[3], [X(196), Y(352)], { w: 5 }); k.atom('C', ...r2[3], 11 * z, { word: '3′' }); k.atom('O', X(196), Y(356), 11 * z)
+        for (const [q, l, dx, dy] of [[r1[1], '1′', 0, 0], [r2[1], '1′', 0, 0]]) k.atom('C', q[0] + dx, q[1] + dy, 10 * z, { word: l })
+        const ring = (A1, B1, C1, e, col) => k.shown(e, () => k.line([A1, B1, C1], rgb(col, 0.55), 15)), red = [255, 205, 72]
+        c.save(); c.globalCompositeOperation = 'multiply'; ring(g3, o3, P, e1 * (1 - p(21, 22) * 0.35), red); ring(P, O5, C5, e2, red); c.restore()
+        k.shown(e1, () => k.text(L('3′ 쪽', '3′ side'), X(76), Y(200), 15, '#a8561a', 'right', 800)); k.shown(e2, () => k.text(L('5′ 쪽', '5′ side'), X(118), Y(262), 15, '#a8561a', 'right', 800))
+      })
+      k.text(L('앞쪽 당', 'Sugar 1'), X(104), Y(118), 12.5, '#33484f', 'center', 800); k.text(L('다음 당', 'Sugar 2'), X(214), Y(302), 12.5, '#33484f', 'center', 800)
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 670] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
