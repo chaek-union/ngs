@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생쥐 앞뇌에서 p300 피크가 있던 후보 63개의 조직별 염색 결과</title>
+</head>
+<body>
+<noscript><img src="ch23-forebrain-v2.png" alt="생쥐 앞뇌에서 p300 피크가 있던 후보 63개의 조직별 염색 결과" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '앞뇌에 p300 피크가 있던 후보 서열은 63개다. 후보 서열이 활성을 띠는 조직은 생쥐 배아에서 파랗게 물든다.', 'There were 63 candidates with a p300 peak in the forebrain. Tissue where a candidate is active turns blue in the mouse embryo.'],
+    [9, '앞뇌에서 염색이 재현된 후보는 49개, 다른 조직에서만 재현된 후보는 6개다. 나머지 8개는 재현되지 않았다.', 'Staining was reproduced in the forebrain for 49 candidates and only in other tissues for 6. For the other 8 it was not.'],
+    [17, '어느 조직에서든 재현된 후보는 55개로 63개의 약 87%다. 앞뇌로 한정하면 49개로 약 78%다.', 'Counting any tissue gives 55, about 87% of the 63. Counting only the forebrain gives 49, about 78%.'],
+  ]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 392 : 404, HB = N ? 300 : 404, BL = [38, 96, 190], PU = [150, 104, 186], SKIN = [244, 214, 200]
+    const body = new Path2D('M16,-4 C24,-12 18,-24 8,-25 C0,-30 -10,-26 -10,-17 C-13,-10 -20,0 -17,11 C-15,22 -4,28 5,24 C11,22 14,16 10,13 C9,18 3,18 0,13 C4,12 9,6 6,0 C9,1 13,0 16,-4 Z')
+    const embryo = (x, y, s, kind, dye, alpha = 1) => k.shown(alpha, () => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = rgb(SKIN); c.fill(body); c.save(); c.clip(body); const spot = (a, b, rx, ry, r = 0) => { c.save(); c.globalAlpha *= dye; const g = c.createRadialGradient(a, b, 0, a, b, Math.max(rx, ry)); g.addColorStop(0, rgb(BL)); g.addColorStop(0.75, rgb(BL)); g.addColorStop(1, rgb(BL, 0)); c.fillStyle = g; c.beginPath(); c.ellipse(a, b, rx, ry, r, 0, 6.29); c.fill(); c.restore() }; if (kind === 0) spot(15, -17, 9, 9.5); if (kind === 1) spot(-13, 6, 6, 12, 0.1); c.restore(); c.strokeStyle = rgb(tint(SKIN, INK, 0.4)); c.lineWidth = Math.min(2, 1.1 / s); c.stroke(body); if (s > 0.9) { c.beginPath(); c.ellipse(-2, 4, 4.5, 3, 0.5, 0, 6.29); c.fillStyle = rgb(tint(SKIN, INK, 0.1)); c.fill(); c.stroke() } c.beginPath(); c.arc(11, -9, s > 0.9 ? 1.9 : 1.6, 0, 6.29); c.fillStyle = '#3a4a52'; c.fill(); c.restore() })
+    const kind = (i) => (i < 49 ? 0 : i < 55 ? 1 : 2)
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      k.text(L('I  후보 63개를 시험한 배아', 'I  Embryos for 63 candidates'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const d = (W - 32) / 9, dy = N ? 48 : 50, y0 = 62
+      for (let i = 0; i < 63; i++) { const kd = kind(i); embryo(16 + d * (i % 9 + 0.5), y0 + Math.floor(i / 9) * dy, 0.72, kd, p(2 + (i % 9) * 0.15 + Math.floor(i / 9) * 0.5, 4 + (i % 9) * 0.15 + Math.floor(i / 9) * 0.5), p(0.05 + i * 0.03, 0.8 + i * 0.03)) }
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
+      k.text(L('II  염색이 재현된 후보', 'II  Candidates with reproduced staining'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const y = N ? 74 : 104, col = ['#1f55a8', '#74489e', '#5b7179'], w = [L('앞뇌', 'Forebrain'), L('다른 조직만', 'Others only'), L('재현 안 됨', 'Not seen')]
+      ;[49, 6, 8].forEach((n, i) => { const cx = W * (0.19 + 0.31 * i), e = p(9 + i * 1.6, 10.2 + i * 1.6); embryo(cx, y, N ? 1.25 : 1.75, i, p(1 + i * 0.5, 4 + i * 0.5), p(0.1, 1)); k.text(w[i], cx, y + (N ? 48 : 64), 14.5, col[i], 'center', 800); k.shown(e, () => k.text(n, cx, y + (N ? 70 : 90), 22, col[i], 'center', 800)) })
+      const bw = W - 44, u = bw / 63, row = (yy, name, val, a, parts) => k.shown(p(a, a + 1), () => { k.text(name, 22, yy - 23, 15, '#33484f', 'left', 700); k.text(val, W - 22, yy - 23, 17, '#1f5f59', 'right', 800); k.hbar(22, yy, bw, 20, [224, 231, 234]); let x = 22; const g = p(a + 0.4, a + 2); for (const [n, hue] of parts) { k.hbar(x, yy, u * n * g, 20, hue); x += u * n * g } })
+      row(N ? 194 : 268, L('어느 조직에서든', 'Any tissue'), '55/63 ≈ 87%', 17.4, [[49, BL], [6, PU]]); row(N ? 260 : 348, L('앞뇌에서', 'Forebrain'), '49/63 ≈ 78%', 20.6, [[49, BL]])
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 710] : [722, 420]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

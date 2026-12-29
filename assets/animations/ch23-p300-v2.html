@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이</title>
+</head>
+<body>
+<noscript><img src="ch23-p300-v2.png" alt="36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'DNA 조각의 한쪽 끝에서 36 bp를 읽었다. 하나는 좌표가 커지는 방향(파란색), 다른 하나는 작아지는 방향(빨간색)이다.', 'We read 36 bp from one end of each fragment: one toward larger coordinates (blue), the other toward smaller ones (red).'],
+    [7, '조각의 길이를 300 bp로 보고 읽은 방향으로 늘린다. 1,051번부터 1,300번까지 250 bp에서 두 조각이 겹쳐 높이가 2가 된다.', 'Taking fragments as 300 bp, we extend each read. The two overlap over 250 bp, from 1,051 to 1,300, so the height is 2.'],
+    [16, '생쥐 앞뇌의 두 p300 피크에는 read가 30개와 37개 있다. 가장 높은 곳(점선)을 덮은 조각(보라색)은 둘 다 20개다.', 'Two p300 peaks in mouse forebrain hold 30 and 37 reads. In both, 20 fragments (purple) cover the highest point (dashed).'],
+  ]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 268 : 392, HB = N ? 372 : 392, FW = [70, 118, 200], RV = [212, 84, 76], ON = [152, 108, 186], OFF = [186, 197, 203]
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      k.text(L('I  두 read의 연장', 'I  Extending two reads'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const X = (v) => mix(26, W - 26, (v - 995) / 361), ya = N ? 78 : 108, yb = N ? 112 : 158, ax = N ? 222 : 316, e = p(7.6, 10.2), q = p(10.6, 11.8), h = N ? 26 : 38, w = N ? 15 : 18
+      k.shown(q, () => { c.fillStyle = 'rgba(255,205,72,.3)'; c.fillRect(X(1051), ya - 16, X(1300) - X(1051), ax - ya + 16); k.text('250 bp', (X(1051) + X(1300)) / 2, ya - 27, 16, '#7a5a00', 'center', 800) })
+      for (const [y, hue, a, b, dir, T] of [[ya, FW, 1001, 1036, 1, 0.1], [yb, RV, 1350, 1315, -1, 1.8]]) { const end = a + dir * mix(35, 299, e); if (e > 0.01) k.hbar(Math.min(X(b), X(end)), y, Math.abs(X(end) - X(b)), w, tint(hue, WHITE, 0.6)); const g = p(T, T + 2.2); k.hbar(dir > 0 ? X(a) : mix(X(a), X(b), g), y, Math.abs(X(b) - X(a)) * g, w, hue); k.shown(p(T + 1.8, T + 2.8) * (1 - p(7, 7.6)), () => k.text('36 bp', X(a) + dir * 56, y + 0.5, 15, rgb(tint(hue, INK, 0.2)), dir > 0 ? 'left' : 'right', 800)); k.shown(p(9.8, 10.8), () => k.text('300 bp', (X(1001) + X(1350)) / 2, y + 0.5, 14, rgb(tint(hue, INK, 0.35)), 'center', 800)) }
+      k.axis(X(1001), X(1350), ax, [1001, 1051, 1300, 1350].map((v, i) => [X(v) + [4, 9, -9, -4][i], v.toLocaleString('en')]), { size: 13 })
+      k.shown(p(9, 10.4), () => { const pts = [[X(1001), ax], [X(1001), ax - h], [X(1051), ax - h], [X(1051), ax - 2 * h], [X(1300), ax - 2 * h], [X(1300), ax - h], [X(1350), ax - h], [X(1350), ax]]; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); k.fill('rgba(75,154,138,.35)'); k.line(pts, '#2f7d6e', 2); const s = p(12.2, 14.6) * 10; for (let i = 0; i < s; i++) { const x = X(1051 + i * 25); k.disc(x, ax - 2 * h, 3.6); k.fill('#1f6f62') } k.text('2', X(1175), ax - h, 21, '#17594f', 'center', 800); k.text('1', X(1026), ax - h / 2, 15, '#17594f', 'center', 800); k.text('1', X(1325), ax - h / 2, 15, '#17594f', 'center', 800) })
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
+      k.text(L('II  생쥐 앞뇌의 두 p300 피크', 'II  Two p300 peaks in mouse forebrain'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const y0 = N ? 256 : 270, top = N ? 60 : 68, dy = (y0 - top) / 20
+      ;[[10, L('14번 염색체', 'Chr 14'), 30], [17, L('9번 염색체', 'Chr 9'), 37]].forEach(([off, name, tot], m) => { const cx = W * (m ? 0.73 : 0.27), rr = seeded(9 + m * 5), w = 38
+        k.dash([[cx, top - 14], [cx, y0 + 2]], '#5f3f88', 1.8)
+        for (let i = 0; i < 20; i++) { const e = p(0.4 + i * 0.12 + m * 0.5, 1.3 + i * 0.12 + m * 0.5), hot = p(16.6 + i * 0.08, 17.2 + i * 0.08), x = cx - w / 2 + (rr() - 0.5) * 32; k.shown(e, () => k.hbar(x, y0 - 6 - i * dy, w, dy * 0.68, tint(OFF, ON, hot))) }
+        for (let i = 0; i < off; i++) { const s = i % 2 ? 1 : -1, r = Math.floor(i / 2), e = p(1 + i * 0.12 + m * 0.5, 1.9 + i * 0.12 + m * 0.5), a = 37.5 + rr() * 3; k.shown(e, () => k.hbar(s > 0 ? cx + a : cx - a - w, y0 - 6 - r * dy, w, dy * 0.68, OFF, { alpha: 1 })) }
+        k.straight(cx - 78, cx + 78, y0 + 9, { w: 8 }); k.text(name, cx, y0 + 34, 15, '#33484f', 'center', 800); k.shown(p(19, 20.2), () => { k.text(L(`가장 높은 곳 20`, 'Highest 20'), cx, y0 + 57, 15.5, '#6a4594', 'center', 800); k.text(L(`전체 ${tot}`, `All ${tot}`), cx, y0 + 79, 15.5, '#51666e', 'center', 700) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 658] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

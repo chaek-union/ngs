@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>narrowPeak 5, 7, 8, 9번 열의 뜻</title>
+</head>
+<body>
+<noscript><img src="ch23-scores-v2.png" alt="narrowPeak 5, 7, 8, 9번 열의 뜻" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '일곱째 열의 6.0은 피크 꼭대기에 겹친 조각 수가 배경의 6배라는 뜻이다.', 'The 6.0 in column 7 means that the fragments stacked at the summit are 6 times the background.'],
+    [8, '여덟째 열의 5는 p값에서 1을 10으로 나눈 횟수다. 1을 다섯 번 나누면 0.00001이다.', 'The 5 in column 8 is how many times 1 is divided by 10 to get the p-value. Five divisions give 0.00001.'],
+    [16, '아홉째 열의 3은 q값이다. 1을 10으로 세 번 나누면 0.001이다.', 'The 3 in column 9 is for the q-value. Three divisions by 10 give 0.001.'],
+    [22, '다섯째 열의 30은 아홉째 열의 3에 10을 곱한 값으로, 브라우저에서 피크를 얼마나 진하게 칠할지 정한다.', 'The 30 in column 5 is 10 times the 3 in column 9. It sets how dark the peak is drawn in a browser.'],
+  ]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 448] : [8, 8, 706, 408], false, (W, H) => {
+      const N = narrow, S = N ? 15 : 16.5, cols = ['chr1', '1000', '1200', 'Y', '30', '.', '6.0', '5', '3', '73'], cw = N ? [40, 40, 40, 20, 24, 14, 30, 18, 18, 28] : [62, 66, 66, 38, 46, 32, 54, 38, 38, 48], tw = cw.reduce((a, b) => a + b, 0), bx = (W - tw) / 2; k.round(bx - 10, 18, tw + 20, 52, 7); k.fill('#eef3f5'); k.stroke('#cfdade', 1.2)
+      let x = bx; const at = {}; cols.forEach((v, i) => { const hot = i === 6 ? p(0.4, 1.4) * (1 - p(7.6, 8.4)) : i === 7 ? p(8.2, 9) * (1 - p(15.4, 16.2)) : i === 8 ? p(16.2, 17) : i === 4 ? p(23.4, 24.2) : 0; k.mark(x + 1, 38, cw[i] - 2, 28, hot, 5); k.text(i + 1, x + cw[i] / 2, 29, 12.5, '#7b8f97', 'center', 700); k.text(v, x + cw[i] / 2, 52.5, N ? 13.5 : 17, '#26383a', 'center', 700); at[i] = x + cw[i] / 2; x += cw[i] })
+      // 배경의 6배
+      const yA = N ? 188 : 192, XA = N ? [70, 170] : [110, 236], u = N ? 14 : 15; k.straight(N ? 22 : 40, N ? 316 : 320, yA + 9, { w: 9 }); [[1, [150, 162, 168], L('배경', 'Background')], [6, [104, 142, 208], L('꼭대기', 'Summit')]].forEach(([n, hue, w], j) => { for (let i = 0; i < n; i++) { const e = p(0.6 + j * 1.2 + i * 0.6, 1.6 + j * 1.2 + i * 0.6); k.shown(e, () => k.hbar(XA[j] - 30, yA - 3 - u * (i + 0.5) - (1 - e) * 24, 60, u * 0.76, hue)) } k.text(w, XA[j], yA + 28, S, rgb(tint(hue, INK, 0.35)), 'center', 800) }); k.shown(p(5.6, 6.8), () => k.text(L('6배', '6-fold'), XA[1] + (N ? 78 : 80), yA - 44, 21, '#2f4f8c', 'center', 800))
+      // 1을 10으로 나눈 횟수
+      const lx0 = N ? 40 : 396, lx1 = N ? W - 40 : W - 48, LX = (v) => mix(lx0, lx1, v / 5), rows = [['p', 5, 8.6, N ? 272 : 138, [92, 122, 196], '0.00001'], ['q', 3, 16.6, N ? 342 : 222, [150, 106, 180], '0.001']]
+      rows.forEach(([w, n, T, y, hue, val]) => k.shown(p(T - 0.6, T + 0.4), () => { k.text(w, lx0 - 20, y, 20, rgb(tint(hue, INK, 0.15)), 'center', 800); k.line([[lx0, y], [lx1, y]], '#dbe4e7', 5); const g = p(T + 0.6, T + 1 + n * 0.85), v = n * g; k.line([[lx0, y], [LX(v), y]], rgb(hue), 5); for (let i = 0; i <= 5; i++) { k.disc(LX(i), y, 5); k.fill(i <= v + 0.02 ? rgb(hue) : '#dbe4e7'); if (i > 0 && i <= n) k.shown(clamp(v - i + 1), () => k.arc(LX(i - 1), LX(i), y - 7, 9, rgb(hue), 1.6)) } k.shown(p(T + 0.6, T + 1.4), () => k.text('1', LX(0), y + 19, S, '#33484f', 'center', 800)); k.shown(p(T + n * 0.85, T + n * 0.85 + 1), () => { k.text(val, LX(n), y + 20, S, rgb(tint(hue, INK, 0.2)), n === 5 ? 'right' : 'center', 800); k.text(L(n === 5 ? '다섯 번' : '세 번', `${n} times`), (LX(0) + LX(n)) / 2, y + 20, 14.5, '#5b7179', 'center', 700) }) }))
+      // 브라우저의 진하기
+      const e = p(22.4, 23.6), yB = N ? 416 : 330, xb = N ? 22 : 90, wb = N ? W - 44 : W - 180; k.shown(e, () => { k.text('3 × 10 = 30', N ? W / 2 : W / 2, yB - (N ? 30 : 44), S + 2, '#6a4594', 'center', 800); k.straight(xb, xb + wb, yB + (N ? 6 : 10), { w: 7 }); const f = p(24, 26), q = (0.16 + 0.3 * f); k.round(xb + wb * 0.36, yB - 14, wb * 0.28, N ? 14 : 16, 4); k.fill(rgb([60, 74, 96], q)); k.stroke('rgba(60,74,96,.7)', 1.2); if (!N) k.text(L('브라우저에 표시한 피크 Y', 'Peak Y in a browser'), W / 2, yB + 36, 14.5, '#5b7179', 'center', 700) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 460] : [722, 424]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

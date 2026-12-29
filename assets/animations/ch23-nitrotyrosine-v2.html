@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NGF의 니트로타이로신과 항체 4종의 점 블롯 결과</title>
+</head>
+<body>
+<noscript><img src="ch23-nitrotyrosine-v2.png" alt="NGF의 니트로타이로신과 항체 4종의 점 블롯 결과" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'NGF의 52번 아미노산은 타이로신이다. 고리에서 수산기(OH) 옆에 있는 수소(H) 자리에 니트로기(NO₂)가 들어간다.', 'Residue 52 of NGF is tyrosine. A nitro group (NO₂) takes the place of the hydrogen (H) next to the hydroxyl (OH) on the ring.'],
+    [8, '막에 네 시료를 점으로 떨어뜨리고 항체를 넣는다. 12G8과 4C6은 변형 NGF에서만 점을 남긴다.', 'Four samples are spotted on a membrane and probed. 12G8 and 4C6 leave a spot only on modified NGF.'],
+    [16, '니트로타이로신 항체는 변형 BSA에도 붙는다. 변형 BSA에도 니트로타이로신이 있다는 뜻이다.', 'The nitrotyrosine antibody also binds modified BSA, so modified BSA does contain nitrotyrosine.'],
+    [22, 'NGF 항체는 변형 전후의 NGF에 모두 붙는다. 두 조건을 다 갖춘 변형 NGF에만 12G8과 4C6이 붙은 것이다.', 'The NGF antibody binds NGF before and after modification. 12G8 and 4C6 bind only the sample that meets both conditions.'],
+  ]
+  const HIT = [[0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 1], [1, 1, 0, 0]], TIME = [9.6, 12.4, 16.8, 22.6]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 300 : 372
+    k.panel(N ? [6, 6, 338, HH] : [8, 8, 350, HH], false, (W, H) => {
+      const cx = W / 2 - 14, cy = N ? 130 : 162, R = N ? 38 : 46, V = Array.from({ length: 6 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 3; return [cx + R * Math.cos(a), cy + R * Math.sin(a)] }), bond = (a, b, w = 6) => { k.line([a, b], '#5d6d73', w); k.line([a, b], '#c2ccd0', w * 0.4) }, Y = N ? 254 : 312
+      k.text('I  NGF', 16, 22, 16, '#1f5f59', 'left', 800)
+      const g = c.createLinearGradient(0, Y - 20, 0, H); g.addColorStop(0, rgb(tint(k.PP, WHITE, 0.55))); g.addColorStop(1, rgb(k.PP)); c.beginPath(); c.moveTo(22, H + 10); c.bezierCurveTo(20, Y - 10, 90, Y - 26, cx, Y - 14); c.bezierCurveTo(cx + 70, Y - 26, W - 18, Y - 8, W - 24, H + 10); c.closePath(); c.fillStyle = g; c.fill(); c.strokeStyle = rgb(tint(k.PP, INK, 0.4)); c.lineWidth = 2; c.stroke()
+      const sw = Math.sin(t * 1.1) * 2; bond([cx, Y - 12], [cx + 10, Y - 34]); bond([cx + 10, Y - 34], V[3]); k.ball('C', cx + 10, Y - 34, 11, { size: 12 })
+      for (let i = 0; i < 6; i++) { bond(V[i], V[(i + 1) % 6]); if (i % 2 === 0) { const a = V[i], b = V[(i + 1) % 6], s = 0.78; k.line([[cx + (a[0] - cx) * s, cy + (a[1] - cy) * s], [cx + (b[0] - cx) * s, cy + (b[1] - cy) * s]], '#5d6d73', 2.6) } }
+      const top = [cx, V[0][1] - (N ? 32 : 38)], ortho = [V[1][0] + (N ? 38 : 46), V[1][1] - (N ? 20 : 24)], go = p(2, 4.6), come = p(3.2, 6.6)
+      bond(V[0], top); bond(top, [top[0] + 22, top[1] - 12], 5); k.ball('O', ...top, 14); k.ball('H', top[0] + 24, top[1] - 13, 9.5, { size: 12 })
+      if (come < 1 || go < 1) k.shown(1 - go, () => bond(V[1], ortho)); k.shown(come, () => bond(V[1], ortho)); V.forEach((v) => k.ball('', v[0], v[1], 9.5, { hue: k.ACID.C }))
+      k.ball('H', ortho[0] + go * 60, ortho[1] - go * (N ? 60 : 80), 10.5, { size: 13, alpha: 1 - p(4, 5) })
+      const nx = ortho[0] + (1 - come) * 90, ny = ortho[1] + (1 - come) * 90 + sw * (1 - come); k.shown(p(0.4, 1.4), () => { bond([nx, ny], [nx + 6, ny - 28], 5); bond([nx, ny], [nx + 27, ny + 11], 5); k.ball('O', nx + 6, ny - 29, 12.5); k.ball('O', nx + 28, ny + 12, 12.5); k.ball('N', nx, ny, 13) })
+      k.shown(p(6.6, 7.6), () => k.text(L('니트로기 NO₂', 'Nitro group NO₂'), W - 12, ortho[1] + (N ? 48 : 54), 15, '#3d5f9c', 'right', 800))
+      k.text(t < 6.6 ? L('52번 타이로신', 'Tyrosine 52') : L('52번 니트로타이로신', 'Nitrotyrosine 52'), cx, H - (N ? 18 : 26), 16, '#5b3410', 'center', 800)
+    })
+    k.panel(N ? [6, 312, 338, HH] : [364, 8, 350, HH], false, (W, H) => {
+      const x0 = N ? 112 : 118, dx = N ? 53 : 55, y0 = N ? 92 : 112, dy = N ? 50 : 62, X = (j) => x0 + dx * (j + 0.5), Y = (i) => y0 + dy * (i + 0.5)
+      k.text(L('II  막에 떨어뜨린 시료', 'II  Samples on the membrane'), 16, 22, 16, '#1f5f59', 'left', 800)
+      c.save(); c.shadowColor = 'rgba(60,80,90,.25)'; c.shadowBlur = 8; c.shadowOffsetY = 2; k.round(x0 - 2, y0 - 4, dx * 4 + 4, dy * 4 + 8, 4); k.fill('#fbfaf5'); c.restore(); k.stroke('#cfcabb', 1.4)
+      ;[['', 'NGF'], [L('변형', 'Mod.'), 'NGF'], ['', 'BSA'], [L('변형', 'Mod.'), 'BSA']].forEach((w, j) => { if (w[0]) k.text(w[0], X(j), y0 - 36, 13.5, '#3d5f9c', 'center', 800); k.text(w[1], X(j), y0 - 18, 14.5, '#33484f', 'center', 800) })
+      ;[['12G8'], ['4C6'], [L('니트로타이로신', 'Nitrotyrosine'), L('항체', 'antibody')], ['NGF', L('항체', 'antibody')]].forEach((w, i) => k.shown(p(TIME[i] - 1.2, TIME[i] - 0.4), () => w.forEach((v, z) => k.text(v, x0 - 10, Y(i) + (z - (w.length - 1) / 2) * 16, 13.5, i < 2 ? '#17594e' : '#33484f', 'right', 800))))
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const e = p(6.6 + j * 0.3 + i * 0.1, 7.4 + j * 0.3 + i * 0.1); k.shown(e, () => { k.disc(X(j), Y(i), 14); k.fill('#f1eee3'); k.stroke('#d9d4c4', 1.2) })
+        const T = TIME[i], fly = p(T, T + 1.2), hit = HIT[i][j]; if (t > T && t < T + 4) k.shown(Math.min(1, (t - T) * 3) * (1 - p(hit ? T + 2.4 : T + 1.4, hit ? T + 3.4 : T + 2.4)), () => k.igg(X(j) + (hit ? 0 : p(T + 1.2, T + 2.4) * 16), Y(i) - 13 - (1 - fly) * 26 - (hit ? 0 : p(T + 1.2, T + 2.4) * 16), 0.24, Math.PI, { loops: false }))
+        if (hit) { const d = p(T + 1.2, T + 2.8); k.shown(d, () => { const g = c.createRadialGradient(X(j), Y(i), 1, X(j), Y(i), 14); g.addColorStop(0, '#1d2b2d'); g.addColorStop(0.72, '#33474c'); g.addColorStop(1, 'rgba(90,110,116,.35)'); k.disc(X(j), Y(i), 14); k.fill(g) }) } }
+      k.mark(X(1) - dx / 2 + 2, y0 - 2, dx - 4, dy * 4 + 4, p(25, 26), 6)
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 618] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

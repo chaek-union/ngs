@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가닥별 시작점의 두 피크와 63 bp 이동</title>
+</head>
+<body>
+<noscript><img src="ch23-strands-v2.png" alt="가닥별 시작점의 두 피크와 63 bp 이동" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'P의 결합 서열(노란 띠)을 포함한 조각들을 한쪽 끝에서만 읽는다. 왼쪽 끝을 읽은 read는 파란색, 오른쪽 끝을 읽은 read는 붉은색이다.', 'Fragments containing the P binding site (yellow band) are read from one end only. Reads from the left end are blue, and those from the right end are red.'],
+    [8, '여러 후보 부위에서 read가 시작한 위치를 가닥별로 센다. FoxA1 자료에서는 두 꼭대기가 126 bp 떨어져 있었다.', 'Read starts from many candidate sites are counted by strand. In the FoxA1 data the two peaks were 126 bp apart.'],
+    [16, '그 절반인 63 bp씩 읽은 방향으로 옮기면 두 꼭대기가 0에서 포개진다.', 'Moving each set by half of that, 63 bp, in its reading direction makes the two peaks meet at 0.'],
+    [23, '옮긴 거리는 평균에서 구한 값이다. 조각마다 읽지 않은 반대쪽 끝이 어디였는지는 여전히 모른다.', 'The shift comes from an average. For each fragment, the position of the unread end is still unknown.'],
+  ]
+  const rnd = seeded(12), FRG = Array.from({ length: 6 }, (_, i) => [-63 + (rnd() - 0.5) * 44, 63 + (rnd() - 0.5) * 44, i % 2 ? -1 : 1])
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 440] : [8, 8, 706, 440], false, (W, H) => {
+      const N = narrow, FW = [84, 124, 206], RV = [212, 82, 74], cx = W / 2, u = (N ? 292 : 560) / 260, X = (b) => cx + b * u, pale = [[202, 210, 216], [220, 226, 230]], S = N ? 15 : 16, G = (b, m) => Math.exp(-((b - m) ** 2) / (2 * 24 * 24))
+      c.fillStyle = 'rgba(255,205,72,.3)'; c.fillRect(X(-5), 18, X(5) - X(-5), 128)
+      FRG.forEach(([a, b, d], i) => { const y = 30 + i * 21, q = p(0.1 + i * 0.4, 1.8 + i * 0.4), g = p(1.8 + i * 0.5, 4 + i * 0.5), sh = (1 - q) * (i % 2 ? 80 : -80); k.straight(X(a) + sh, X(b) + sh, y, { w: 8, hues: pale, alpha: q }); if (g > 0) d > 0 ? k.read(X(a), X(a + 36 * g), y, { hue: FW, w: 9, dir: 1 }) : k.read(X(b - 36 * g), X(b), y, { hue: RV, w: 9, dir: -1 }) })
+      const y1 = 254, y2 = 392, h1 = 66, h2 = 82, up = p(8.4, 12), gph = (m, y, h, hue, al, lw = 2.8) => { const pts = []; for (let b = -130; b <= 130; b += 2) pts.push([X(b), y - h * G(b, m)]); k.shown(al, () => { c.beginPath(); c.moveTo(X(-130), y); pts.forEach((q) => c.lineTo(...q)); c.lineTo(X(130), y); c.closePath(); c.fillStyle = rgb(hue, 0.22); c.fill(); k.line(pts, rgb(hue), lw) }) }
+      k.shown(p(7.6, 8.6), () => { k.axis(X(-130), X(130), y1, [[X(-63), '−63'], [X(0), '0'], [X(63), '+63']], { size: 14 }) })
+      if (up > 0) { gph(-63, y1, h1 * up, FW, 1); gph(63, y1, h1 * up, RV, 1); k.shown(p(12, 13.2), () => { k.dash([[X(-63), y1], [X(-63), y1 - h1 - 6]], rgb(FW), 1.6); k.dash([[X(63), y1], [X(63), y1 - h1 - 6]], rgb(RV), 1.6); k.extent(X(-63), X(63), y1 - h1 - 10, '126 bp', { size: S, color: '#33484f' }); k.text(L('시작점 수', 'Read starts'), X(-130), y1 - h1 + (N ? -16 : 4), 14, '#5b7179', 'left', 800) }) }
+      const mv = p(17, 21), al = p(16.2, 17); if (al > 0) { k.shown(al, () => { k.axis(X(-130), X(130), y2, [[X(-63), '−63'], [X(0), '0'], [X(63), '+63']], { size: 14 }); k.text(L('옮긴 뒤', 'After the shift'), X(-130), y2 - h2 + 14, 14, '#5b7179', 'left', 800) }); const f = al; gph(-63 * (1 - mv), y2, h2, FW, f, 6.5); gph(63 * (1 - mv), y2, h2, RV, f); k.shown(p(17, 18), () => { const ya = y2 + 34; k.arrow(X(-63), ya, X(-6), ya, rgb(FW), 2.4); k.arrow(X(63), ya, X(6), ya, rgb(RV), 2.4); k.text('63 bp', X(-63) - 8, ya, 14.5, '#3a5aa6', 'right', 800); k.text('63 bp', X(63) + 8, ya, 14.5, '#a43a30', 'left', 800) }) }
+      k.shown(p(23.4, 24.6), () => FRG.forEach(([a, b, d], i) => { const y = 30 + i * 21; k.text('?', d > 0 ? X(b) + 12 : X(a) - 12, y, 17, '#8a6200', 'center', 800) }))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 456]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피크 후보 주변에서 추정한 배경과 위양성 발견율</title>
+</head>
+<body>
+<noscript><img src="ch23-background-v2.png" alt="피크 후보 주변에서 추정한 배경과 위양성 발견율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '대조 자료의 조각을 피크 후보 둘레 10 kb에 놓았다고 하자. 노란 바탕이 후보를 중심으로 한 1 kb다.', 'Say control fragments are placed on the 10 kb around a candidate peak. The yellow background is the central 1 kb.'],
+    [7, '1 kb, 5 kb, 10 kb에서 센 조각 수를 1 kb당 개수로 바꾸고, 유전체 전체의 평균 2개와 함께 비교한다.', 'Counts in 1, 5 and 10 kb are converted to fragments per 1 kb and compared with the genome-wide average of 2.'],
+    [15, '네 값 가운데 가장 큰 6개를 이 자리의 배경으로 쓴다.', 'The largest of the four values, 6, is used as the background here.'],
+    [20, 'FoxA1 피크 7,000개에서 잘못 고른 비율의 추정치는 주변 배경을 쓰자 41.2%에서 3.8%로, 대조 자료까지 쓰자 0.4%로 낮아졌다.', 'For 7,000 FoxA1 peaks, the estimated share of false ones fell from 41.2% to 3.8% with local background, and to 0.4% with control data as well.'],
+  ]
+  const CN = [1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 344 : 408, HB = N ? 262 : 408, RD = [210, 74, 66], GR = [140, 154, 162]
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      const x0 = 16, d = (W - 32) / 20, y = N ? 108 : 124, X = (i) => x0 + d * i
+      k.text(L('I  대조 자료의 조각', 'I  Control fragments'), 16, 22, 16, '#1f5f59', 'left', 800)
+      c.fillStyle = '#ffedb3'; c.fillRect(X(9), y - 62, d * 2, 66); k.straight(x0 - 4, W - x0 + 4, y + 8, { w: 8 }); let q = 0
+      CN.forEach((n, i) => { for (let j = 0; j < n; j++) { const e = p(0.2 + ((q * 7) % 30) * 0.16, 1 + ((q * 7) % 30) * 0.16); q++; k.shown(e, () => k.hbar(X(i) + 1.6, y - 8 - j * 14 - (1 - e) * 24, d - 3.2, 9.5, i > 8 && i < 11 ? [108, 128, 140] : GR)) } })
+      const rows = [['1 kb', 9, 2, '6 / 1', 6], ['5 kb', 5, 10, '20 / 5', 4], ['10 kb', 0, 20, '30 / 10', 3], [L('유전체', 'Genome'), 0, 0, L('평균', 'mean'), 2]], Y0 = N ? 172 : 204, dy = N ? 40 : 46, xb = 142, u = (W - xb - 46) / 6
+      rows.forEach(([w, a, n, f, v], i) => { const T = 7.4 + i * 1.7, e = p(T, T + 1), yy = Y0 + i * dy, big = i === 0 && t > 15.4; k.shown(e, () => { if (big) k.mark(10, yy - 17, W - 20, 34, p(15.4, 16.2), 8); k.text(w, 18, yy, 15, '#33484f', 'left', 800); k.text(f, xb - 12, yy, 14.5, '#5b7179', 'right', 700); k.hbar(xb, yy, u * v * p(T + 0.4, T + 1.6), 18, big ? RD : [122, 158, 206]); k.text(v, xb + u * v + 14, yy, 17, big ? '#a43a30' : '#33484f', 'center', 800) }); const br = n ? p(T, T + 0.8) * (1 - p(T + 1.5, T + 2.2)) : 0; k.shown(br, () => k.line([[X(a), y + 18], [X(a), y + 25], [X(a + n), y + 25], [X(a + n), y + 18]], '#a86a14', 2.4)) })
+      k.shown(p(16, 17), () => k.text(L('배경 6개/kb', 'Background 6 per kb'), W / 2, H - (N ? 18 : 24), 16, '#a43a30', 'center', 800))
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
+      k.text(L('II  FoxA1 피크 7,000개', 'II  7,000 FoxA1 peaks'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const rows = [[L('ChIP 자료, 유전체 평균', 'ChIP only, genome mean'), 41.2], [L('ChIP 자료, 후보 주변까지', 'ChIP only, plus local'), 3.8], [L('대조 자료, 후보 주변까지', 'With control, plus local'), 0.4]], y0 = N ? 62 : 86, dy = N ? 62 : 94, w = W - 36
+      rows.forEach(([n, v], i) => { const T = 20.2 + i * 1.7, e = p(T, T + 0.8), g = p(T + 0.5, T + 1.7), y = y0 + i * dy; k.shown(e, () => { k.text(n, 18, y, 14.5, '#33484f', 'left', 700); k.text(`${v}%`, W - 18, y, 18, '#a43a30', 'right', 800); k.hbar(18, y + (N ? 22 : 26), w, 20, [206, 216, 222]); k.hbar(18, y + (N ? 22 : 26), Math.max(2.2, (w * v) / 100) * g, 20, RD) }) })
+      k.shown(p(25.4, 26.6), () => k.text(L('7,000개의 0.4% ≈ 28개', '0.4% of 7,000 ≈ 28'), W / 2, H - (N ? 20 : 44), 17, '#a43a30', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 624] : [722, 424]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유리 항원 농도가 Kd와 9배 Kd일 때 결합 부위의 점유율</title>
+</head>
+<body>
+<noscript><img src="ch23-affinity-v2.png" alt="유리 항원 농도가 Kd와 9배 Kd일 때 결합 부위의 점유율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '항체의 결합 부위 100곳이 있다고 하자. 유리 항원(위쪽 주황색 구슬)의 농도가 Kd이면 평균 50곳에 항원이 붙는다.', 'Say there are 100 antibody binding sites. When the free antigen (orange beads at the top) is at Kd, 50 sites are occupied on average.'],
+    [9, 'II에서는 유리 항원의 농도를 9배로 높인다. 빈자리 한 곳에 항원이 붙는 빈도도 9배가 된다.', 'In II the free antigen is raised 9-fold. Each empty site is then filled 9 times as often.'],
+    [16, '항원 하나가 떨어지는 빈도는 그대로다. 붙은 곳이 빈 곳의 9배가 되면 다시 평형을 이룬다.', 'Each bound antigen still leaves at the same rate. Balance returns when occupied sites are 9 times the empty ones.'],
+    [23, '평형에서도 항원은 계속 붙고 떨어지지만 붙은 곳은 평균 50곳과 90곳으로 유지된다.', 'Antigens keep binding and leaving at equilibrium, but the averages stay at 50 and 90 occupied sites.'],
+  ]
+  const rnd = seeded(41), ORDER = Array.from({ length: 100 }, (_, i) => i).map((i) => [rnd(), i]).sort((a, b) => a[0] - b[0]).map((a) => a[1]), FREE = Array.from({ length: 36 }, () => [rnd(), rnd(), rnd(), rnd()])
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 318 : 372
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const d = N ? 21.5 : 24.5, x0 = 18, y0 = N ? 90 : 112, grow = p(9.4, 11.4), up = p(10.6, 17.4), f = m ? mix(0.5, 0.9, up) : 0.5, fill = p(0.3, 6.4)
+      k.text(m ? (t < 9.6 ? L('II  유리 항원 Kd', 'II  Free antigen Kd') : L('II  유리 항원 9 × Kd', 'II  Free antigen 9 × Kd')) : L('I  유리 항원 Kd', 'I  Free antigen Kd'), 16, 22, 16, '#1f5f59', 'left', 800)
+      // 유리 항원
+      k.round(14, 38, W - 28, N ? 36 : 46, 10); k.fill('#eaf3f6'); k.stroke('#cddde2', 1.2)
+      const nf = m ? 36 : 4; for (let i = 0; i < nf; i++) { const [a, b, u, v] = FREE[i], on = i < 4 ? 1 : p(9.4 + i * 0.05, 10.2 + i * 0.05); k.ball('', 26 + (W - 52) * (0.5 + 0.5 * Math.sin(t * (0.22 + 0.2 * u) + a * 6.28)), 38 + (N ? 18 : 23) + (N ? 10 : 14) * Math.sin(t * (0.5 + 0.4 * v) + b * 6.28), N ? 5 : 5.6, { hue: k.PP, alpha: on }) }
+      void grow
+      let bound = 0; for (let j = 0; j < 100; j++) { const i = ORDER[j], x = x0 + d * ((i % 10) + 0.5), y = y0 + d * (Math.floor(i / 10) + 0.5) + 2, T = 30, ph = (((t / T + j / 100) % 1) + 1) % 1, cut = f * (fill < 1 ? 1 : 1), inn = ph < cut, a = inn ? Math.min(1, ph * T / 0.9, (cut - ph) * T / 0.9 + 0.02) : 0, gate = clamp(fill * 1.15 * 100 - j > 0 ? (fill * 115 - j) / 8 : 0), al = a * gate; if (inn && gate > 0.5) bound++
+        k.disc(x - 3.9, y + 4.6, 4.7); k.fill(rgb(tint(k.HC, WHITE, 0.2))); k.stroke(rgb(tint(k.HC, INK, 0.3)), 1); k.disc(x + 3.9, y + 4.6, 4.7); k.fill(rgb(tint(k.LC, WHITE, 0.2))); k.stroke(rgb(tint(k.LC, INK, 0.3)), 1)
+        k.ball('', x, y - 3.2 - (1 - al) * 8, N ? 5 : 5.6, { hue: k.PP, alpha: al }) }
+      const X = x0 + d * 10 + (W - x0 - d * 10) / 2 + 2, Y = y0 + d * 5, n = m ? Math.round(mix(50, 90, up)) : 50; void bound
+      k.shown(p(5.6, 7), () => { k.text(L('붙은 곳', 'Occupied'), X, Y - 62, 14, '#94501a', 'center', 800); k.text(n, X, Y - 36, 26, '#b0531f', 'center', 800); k.text(L('빈 곳', 'Empty'), X, Y + 14, 14, '#4f656d', 'center', 800); k.text(100 - n, X, Y + 40, 26, '#4f656d', 'center', 800) })
+      k.shown(p(m ? 18 : 7.4, m ? 19.4 : 8.6), () => k.text(m ? '9 : 1' : '1 : 1', X, Y + 78, 17, '#1f5f59', 'center', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 654] : [722, 388]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

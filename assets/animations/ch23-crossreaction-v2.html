@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3K27ac 항체로 회수한 두 종류의 조각 수</title>
+</head>
+<body>
+<noscript><img src="ch23-crossreaction-v2.png" alt="H3K27ac 항체로 회수한 두 종류의 조각 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '히스톤 H3 꼬리의 두 자리다. 아세틸기(ac)가 붙은 라이신(K) 둘레의 서열 A, R, K, S가 서로 같다.', 'Two sites on the histone H3 tail are shown. The residues A, R, K and S around the acetylated lysine (K) are the same.'],
+    [7, 'H3K27ac를 인식하는 항체가 K에서 두 칸 뒤의 아미노산이 다른 H3K9ac에도 약하게 붙는다고 하자.', 'Say an antibody to H3K27ac also binds weakly to H3K9ac, which differs at the second residue after K.'],
+    [14, 'H3K27ac가 있는 조각은 100개 가운데 50개를 회수한다. H3K9ac가 있는 조각은 10,000개나 있어 1%만 회수해도 100개다.', 'It recovers 50 of the 100 fragments with H3K27ac. There are 10,000 with H3K9ac, so even 1% gives 100.'],
+    [23, '회수한 150개 가운데 H3K27ac가 있던 조각은 50개, 곧 3분의 1이다.', 'Of the 150 fragments recovered, 50 carried H3K27ac, which is one third.'],
+  ]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 300 : 400, RD = [206, 74, 66], BL = [84, 124, 196]
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      const rows = [['H3K27ac', 'AARKSAP', 27, N ? 106 : 140, RD], ['H3K9ac', 'TARKSTG', 9, N ? 236 : 310, BL]], dx = N ? 41 : 42, x0 = W / 2 - dx * 3
+      k.text('I', 16, 22, 16, '#1f5f59', 'left', 800)
+      k.shown(p(10, 11.4), () => { const ya = rows[0][3] + 24, yb = rows[1][3] - 24; k.dash([[x0 + dx * 5, ya], [x0 + dx * 5, yb]], '#c98a2c', 1.8) })
+      rows.forEach(([name, seq, n, y, hue], m) => { const X = (i) => x0 + dx * i, wv = (i) => 4 * Math.sin(i * 0.9 + t * 1.2 + m); k.text(name, 44, y - (N ? 62 : 76), 17, rgb(tint(hue, INK, 0.25)), 'left', 800)
+        k.line(Array.from({ length: 50 }, (_, i) => { const u = -0.9 + (i / 49) * 7.8; return [X(u), y + wv(u)] }), '#8a979c', 5)
+        ;[...seq].forEach((b, i) => { const e = p(0.2 + i * 0.35 + m * 0.4, 1 + i * 0.35 + m * 0.4), same = i >= 1 && i <= 4, hot = i === 5; k.ball(b, X(i), y + wv(i), N ? 15.5 : 16.5, { alpha: e, hue: same ? [126, 178, 168] : hot ? [230, 160, 74] : [176, 186, 192], size: 16, color: '#1d2b2d' }) })
+        const e = p(3.4 + m * 0.4, 5 + m * 0.4), yy = y + wv(3); k.shown(e, () => { k.line([[X(3), yy - 15], [X(3), yy - 34 - (1 - e) * 20]], '#5d6d73', 3); k.ball('ac', X(3), yy - 38 - (1 - e) * 20, 13, { hue, size: 13 }) }); k.text(`${n}`, X(3), y + (N ? 28 : 32), 14, '#5b7179', 'center', 800)
+        const ap = p(7.4 + m * 1.6, 10 + m * 1.6), S = N ? 0.62 : 0.8, wob = m ? 7 * Math.sin(t * 2.6) : 0; k.shown(ap, () => { k.igg(X(4) - 13 + wob, yy - 24 - 60 * S - (1 - ap) * 50 - Math.abs(wob) * 0.7, S, Math.PI + 0.72, { loops: false }) }) })
+    })
+    k.panel(N ? [6, 12 + HA, 338, N ? 330 : HA] : [364, 8, 350, HA], false, (W, H) => {
+      k.text('II', 16, 22, 16, '#1f5f59', 'left', 800)
+      const d = N ? 11.6 : 12.4, one = (x, y, hue, al) => k.shown(al, () => { k.straight(x - 9, x + 9, y, { w: 3.2, pitch: 8 }); k.disc(x, y, 4); k.fill(rgb(hue)); k.stroke('#fff', 0.8) }), rows = [[L('H3K27ac 조각 100개의 50%', '50% of 100 with H3K27ac'), 50, RD, N ? 52 : 60, 14.6], [L('H3K9ac 조각 10,000개의 1%', '1% of 10,000 with H3K9ac'), 100, BL, N ? 142 : 168, 18]]
+      rows.forEach(([w, n, hue, y, T], m) => { k.shown(p(T - 0.6, T + 0.4), () => k.text(w, 18, y, 15.5, rgb(tint(hue, INK, 0.3)), 'left', 800)); for (let i = 0; i < n; i++) { const e = p(T + 0.4 + i * (m ? 0.03 : 0.045), T + 1.1 + i * (m ? 0.03 : 0.045)); one(30 + (i % 10) * 24.5, y + 22 + Math.floor(i / 10) * d + (1 - e) * 10, hue, e) } k.shown(p(T + 2.6, T + 3.6), () => k.text(n, W - 32, y + 22 + (n / 10 - 1) * d * 0.5, 25, rgb(tint(hue, INK, 0.2)), 'center', 800)) })
+      const e = p(23.4, 25.4), yb = N ? H - 32 : H - 64, x0 = 18, w = W - 36; k.shown(p(23, 24), () => { k.hbar(x0, yb, (w / 3) * e, 24, RD); k.hbar(x0 + w / 3, yb, ((2 * w) / 3) * e, 24, BL); k.text('50/150 = 1/3', x0 + w / 6, yb + 0.5, 14, '#fff', 'center', 800); k.text('100/150', x0 + (2 * w) / 3, yb + 0.5, 14, '#fff', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 654] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

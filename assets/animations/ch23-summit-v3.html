@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>narrowPeak 파일의 시작 좌표와 꼭대기까지의 거리</title>
+</head>
+<body>
+<noscript><img src="ch23-summit-v3.png" alt="narrowPeak 파일의 시작 좌표와 꼭대기까지의 거리" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '피크 Y를 이루는 조각이 쌓인다고 하자. 피크 파일에서는 염색체의 첫 염기를 0번으로 센다.', 'Say fragments pile up to form peak Y. In a peak file the first base of a chromosome is numbered 0.'],
+    [7, '시작 좌표 1,000의 염기는 피크에 들어가고 끝 좌표 1,200의 염기는 들어가지 않는다. 그래서 길이는 200 bp다.', 'The base at the start, 1,000, belongs to the peak and the base at the end, 1,200, does not. The length is 200 bp.'],
+    [14, '마지막 열의 73은 첫 염기에서 꼭대기까지의 거리다. 꼭대기의 좌표는 1,000 + 73 = 1,073이다.', 'The 73 in the last column is the distance from the first base to the summit, so the summit is at 1,000 + 73 = 1,073.'],
+    [21, '첫 염기를 1번으로 세는 화면에서는 같은 염기가 1,074번이다.', 'On a display that numbers the first base 1, the same base is 1,074.'],
+  ]
+  const rnd = seeded(77), FR = Array.from({ length: 70 }, () => { const s = 1073 - 8 - rnd() * 64 - rnd() * 6, e = 1073 + 10 + rnd() * 78 + rnd() * 46; return [Math.max(1000, s), Math.min(1199, e)] }), CV = Array.from({ length: 201 }, (_, i) => FR.filter(([a, b]) => 1000 + i >= a && 1000 + i <= b).length), MX = Math.max(...CV)
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 388] : [8, 8, 706, 396], false, (W, H) => {
+      const N = narrow, x0 = N ? 26 : 70, x1 = W - (N ? 26 : 70), X = (b) => mix(x0, x1, (b - 1000) / 200), y = N ? 214 : 222, h = N ? 120 : 136, S = N ? 15 : 16.5, g = p(0.3, 6), smooth = (u) => { const i = u * 200, f = (j) => CV[Math.max(0, Math.min(200, Math.round(j)))]; let s = 0; for (let q = -7; q <= 7; q++) s += f(i + q); const peak = 0.12 * Math.exp(-((i - 73) ** 2) / 60); return (s / 15 / MX) * 0.9 + peak }
+      // 파일의 한 줄
+      const cols = ['chr1', '1000', '1200', 'Y', '30', '.', '6.0', '5', '3', '73'], cw = N ? [40, 40, 40, 20, 24, 14, 30, 18, 18, 28] : [62, 66, 66, 38, 44, 30, 52, 36, 36, 48], tw = cw.reduce((a, b) => a + b, 0), bx = (W - tw) / 2; k.round(bx - 10, 20, tw + 20, 36, 7); k.fill('#eef3f5'); k.stroke('#cfdade', 1.2); let x = bx; cols.forEach((v, i) => { const hot = i === 1 ? p(7.2, 8) * (1 - p(13, 13.8)) + p(17, 17.8) : i === 2 ? p(8.4, 9.2) * (1 - p(13, 13.8)) : i === 9 ? p(14.2, 15) : 0; k.mark(x + 1, 24, cw[i] - 2, 28, Math.min(1, hot), 5); k.text(v, x + cw[i] / 2, 38.5, N ? 13.5 : 17, '#26383a', 'center', 700); x += cw[i] })
+      // 피크
+      k.pile(x0, x1, y, h * Math.min(1, g * 1.15), smooth, [104, 142, 208], { n: 200 }); k.straight(x0 - 18, x1 + 18, y + 11, { w: 10 })
+      const e = p(7.4, 8.6), e2 = p(8.8, 10), ya = y + 34, tick = (b, w, col, al, yy) => k.shown(al, () => { k.line([[X(b), yy - 8], [X(b), yy]], col, 2); k.text(w, X(b), yy + 13, S, col, 'center', 800) })
+      tick(1000, '1,000', '#2f4f8c', e, ya); k.shown(e2, () => { k.dash([[X(1200), y - 34], [X(1200), ya]], '#8a979c', 1.8) }); tick(1200, '1,200', '#7d8a90', e2, ya); k.shown(p(10.4, 11.8), () => k.extent(X(1000), X(1200), ya + (N ? 34 : 36), '200 bp', { below: 1, size: S, color: '#33484f' }))
+      const s = p(14.6, 17), top = y - h - 14; k.shown(p(14.2, 15), () => { k.line([[X(1000), y], [X(1000), top + 8]], '#c9544a', 1.4); k.line([[X(1000), top + 14], [X(1000 + 73 * s), top + 14]], '#c9544a', 2.6) }); k.shown(p(16.4, 17.4), () => { k.text('73', (X(1000) + X(1073)) / 2, top + 1, S + 1, '#a43a30', 'center', 800); k.line([[X(1073), top + 8], [X(1073), y + 20]], '#c9544a', 2.8) }); tick(1073, '1,073', '#a43a30', p(17.4, 18.6), ya)
+      // 1번부터 세는 화면
+      const f = p(21.2, 22.6), yb = H - (N ? 40 : 42); k.shown(f, () => { k.text(L('첫 염기를 1번으로 셀 때', 'First base numbered 1'), N ? x0 - 8 : x0, yb - (N ? 26 : 28), 14.5, '#1f6f62', 'left', 800); k.line([[x0, yb], [x1, yb]], '#4b9a8a', 3); [[1000, '1,001'], [1073, '1,074'], [1199, '1,200']].forEach(([b, w]) => { k.disc(X(b), yb, b === 1073 ? 7 : 4.5); k.fill(b === 1073 ? '#ffcd48' : '#4b9a8a'); k.stroke('#1f6f62', 1.5); k.text(w, X(b), yb + 20, S, '#1f6f62', 'center', 800) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 400] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

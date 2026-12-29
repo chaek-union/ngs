@@ -14,9 +14,9 @@
 
 **그림 23-1. 항체의 두 팔과 한쪽 팔 끝의 결합면.** 파란색은 가벼운 사슬, 청록색은 무거운 사슬이다. (a) 점선으로 둘러싼 두 팔 끝에 결합 부위가 1개씩 있다. 두 무거운 사슬 사이의 가로선은 사슬을 잇는 이황화 결합이다. (b) 왼팔 끝을 확대한 모식도다. 두 사슬이 CDR 고리를 3개씩 내밀고 단백질 P에서 고리 6개와 마주 보는 면(붉은 선)이 항원결정기다.
 
-<iframe src="../assets/animations/ch23-recognition.html" title="항체의 왼팔 끝에 단백질 P가 결합하는 과정" loading="lazy" style="display:block;width:100%;height:364px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-recognition-v2.html" title="항체의 왼팔 끝에 단백질 P가 결합하는 과정" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![항체의 왼팔 끝에 단백질 P가 결합하는 과정](../assets/animations/ch23-recognition.png)
+![항체의 왼팔 끝에 단백질 P가 결합하는 과정](../assets/animations/ch23-recognition-v2.png)
 
 </iframe>
 
@@ -43,9 +43,9 @@ P가 항체의 팔 옆면에 닿았을 때는 그대로 지나간다. P가 돌�
 
 **그림 23-2. 항체와 항원이 맞닿는 면의 네 가지 상호작용.** (a) 단백질 P와 항체 사이의 상호작용. +와 −는 라이신과 아스파트산 곁사슬의 전하이고 회색 원은 서로 가까이 놓인 원자, 노란 원은 물과 잘 섞이지 않는 부분, 작은 하늘색 방울은 물 분자다. (b) R에서는 긴 곁사슬 때문에 항체가 기울어 수소가 산소에서 멀어진다. 원자의 크기와 거리는 모식적으로 그렸다.
 
-<iframe src="../assets/animations/ch23-contacts.html" title="곁사슬의 길이가 수소결합에 미치는 영향" loading="lazy" style="display:block;width:100%;height:364px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-contacts-v2.html" title="곁사슬의 길이가 수소결합에 미치는 영향" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![곁사슬의 길이가 수소결합에 미치는 영향](../assets/animations/ch23-contacts.png)
+![곁사슬의 길이가 수소결합에 미치는 영향](../assets/animations/ch23-contacts-v2.png)
 
 </iframe>
 
@@ -59,9 +59,9 @@ P가 항체의 팔 옆면에 닿았을 때는 그대로 지나간다. P가 돌�
 
 앞에서 살펴본 단백질 P에서 항체의 아스파트산과 마주 보는 라이신이 20번째 아미노산이고 항체와 수소결합을 하는 산소가 85번째 아미노산이라고 해 보자. 이렇게 멀리 떨어진 두 아미노산이 어떻게 항체의 한쪽 팔 끝에 함께 닿을까? 아미노산 사슬을 일렬로 펼쳐 놓으면 20번과 85번은 멀리 떨어져 있다. 물속에서 사슬이 접힐 때 20번을 지난 사슬이 굽어 되돌아오면 85번이 20번 바로 옆에 놓일 수 있다(**그림23-3a**). 이처럼 서열에서는 서로 먼 아미노산이 단백질 표면에서 한데 모여 이루는 항원결정기를 입체적 항원결정기(conformational epitope)라고 한다. 열을 가해 P의 접힌 구조를 풀면 20번과 85번은 다시 멀어진다. 항체가 라이신에 닿아도 85번 아미노산과는 수소결합을 하기 어렵다. 두 아미노산에 함께 닿아야 안정하게 결합하던 항체라면 아미노산 서열이 그대로여도 결합력이 약해진다.
 
-<iframe src="../assets/animations/ch23-fold-v2.html" title="단백질이 접히기 전과 후의 20번, 85번 아미노산" loading="lazy" style="display:block;width:100%;height:364px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-fold-v3.html" title="단백질이 접히기 전과 후의 20번, 85번 아미노산" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![단백질이 접히기 전과 후의 20번, 85번 아미노산](../assets/animations/ch23-fold-v2.png)
+![단백질이 접히기 전과 후의 20번, 85번 아미노산](../assets/animations/ch23-fold-v3.png)
 
 </iframe>
 
@@ -94,9 +94,9 @@ P가 항체의 팔 옆면에 닿았을 때는 그대로 지나간다. P가 돌�
 
 BSA의 타이로신에 니트로기가 붙지 않아서 점이 나타나지 않은 것은 아닐까? 같은 시료를 니트로타이로신에 대한 항체로 검사했을 때는 점이 나타났다(**표23-2**의 마지막 열, 셋째 줄). 이 대조 실험으로 변형 BSA에도 니트로타이로신이 들어 있음이 확인되었다.
 
-<iframe src="../assets/animations/ch23-nitrotyrosine.html" title="니트로기가 붙은 NGF와 BSA에 대한 항체 반응" loading="lazy" style="display:block;width:100%;height:364px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-nitrotyrosine-v2.html" title="니트로기가 붙은 NGF와 BSA에 대한 항체 반응" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![니트로기가 붙은 NGF와 BSA에 대한 항체 반응](../assets/animations/ch23-nitrotyrosine.png)
+![니트로기가 붙은 NGF와 BSA에 대한 항체 반응](../assets/animations/ch23-nitrotyrosine-v2.png)
 
 </iframe>
 
@@ -116,13 +116,13 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 **그림 23-5. 유리 항원의 농도와 결합 부위의 점유율.** (a) Kd가 100 nM인 항체와 1,000 nM인 항체의 계산 곡선이다. 두 값은 변형 NGF에 대한 12G8과 4C6의 겉보기 Kd다. 농도가 Kd와 같으면 점유율이 50%이고 Kd의 9배면 90%다. (b) 결합 부위 100곳 가운데 항원이 붙은 곳을 주황색으로 칠했다.
 
-<iframe src="../assets/animations/ch23-affinity.html" title="항원 농도에 따라 달라지는 결합 부위의 점유율" loading="lazy" style="display:block;width:100%;height:364px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-affinity-v2.html" title="항원 농도에 따라 달라지는 결합 부위의 점유율" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![항원 농도에 따라 달라지는 결합 부위의 점유율](../assets/animations/ch23-affinity.png)
+![항원 농도에 따라 달라지는 결합 부위의 점유율](../assets/animations/ch23-affinity-v2.png)
 
 </iframe>
 
-색이 사라지는 원에서는 항원이 떨어지고 새로 색이 나타나는 원에서는 항원이 결합한다. 평형에서도 개별 항원은 계속 붙고 떨어지지만 항원이 차지하는 결합 부위의 비율은 평균 50%와 90%로 유지된다.
+주황색 항원이 사라지는 자리에서는 항원이 떨어지고 새로 나타나는 자리에서는 항원이 결합한다. 평형에서도 개별 항원은 계속 붙고 떨어지지만 항원이 차지하는 결합 부위의 비율은 평균 50%와 90%로 유지된다.
 
 실제로 12G8과 4C6을 비교할 때는 변형 NGF를 표면에 고정해 놓고 그 위로 농도가 서로 다른 항체 용액을 흘렸다. 얇은 금속막에 빛을 비추면서 입사각을 바꾸다 보면 반사되는 빛의 세기가 유난히 약해지는 각도가 있다. 항체가 표면에 붙으면 그 부근의 굴절률이 달라져 반사광이 가장 약해지는 각도도 달라진다. 이 각도의 변화로 항체의 결합을 측정하는 방법이 [표면 플라스몬 공명(surface plasmon resonance, SPR)](https://cdn.cytivalifesciences.com/api/public/content/digi-47766-pdf#page=113)이다. 이렇게 측정한 겉보기 Kd는 12G8이 100 ± 20 nM, 4C6이 1,000 ± 100 nM이었다([Varela et al. 2026](https://doi.org/10.1073/pnas.2536562123), 원논문 그림 1F와 보충 그림 S1C). 1 nM은 용액 1 L에 물질이 10억분의 1몰 들어 있는 농도다. 점 블롯에서는 두 항체가 같은 시료에 반응했지만 12G8의 겉보기 Kd는 4C6의 10분의 1이었다(**그림23-5a**). IgG의 두 팔은 표면에 나란히 놓인 두 항원에 동시에 붙을 수 있어 한쪽 팔이 떨어져도 다른 팔이 붙어 있으면 떨어진 팔이 근처의 항원에 다시 결합할 수 있다. 이렇게 측정한 Kd는 한쪽 팔과 항원 1개의 결합만으로 구한 Kd와 달라질 수 있어 겉보기 Kd라고 부른다. 또 두 항체의 Kd가 10배 차이 나더라도 각각 농도를 충분히 높이면 두 항체 모두 표면에 있는 항원의 거의 전부에 결합할 수 있다.
 
@@ -134,9 +134,9 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 여기에 항체를 넣으면 항체의 팔 끝이 P 표면의 항원결정기에 붙는다. 항체와 P 사이의 결합은 P와 DNA 사이의 결합과 성질이 다르다. 항체는 여러 비공유 상호작용으로 P에 결합하고 P와 DNA 사이에는 항체를 넣기 전에 만든 가교가 있다. 항체에서 P가 떨어지거나 P와 DNA 사이의 가교가 끊어지면 항체를 분리할 때 DNA 조각을 잃을 수 있다. 반대로 가교를 많이 만들면 다른 단백질이 P의 항원결정기를 가린 채 고정될 수도 있다. 그러면 항체의 팔 끝에 있는 고리 6개가 항원결정기에 닿기 어렵다. P가 DNA에 단단히 고정되어 있어도 항체에 결합하는 P가 줄면 함께 회수하는 DNA의 양도 줄 수 있다([Thermo Fisher의 ChIP 안내서](https://documents.thermofisher.com/TFS-Assets/LSG/Application-Notes/Step-by-Step-Guide-to-Successful-ChIP-Assays.pdf)).
 
-<iframe src="../assets/animations/ch23-crosslinks.html" title="항체가 P에 결합할 때 함께 회수되는 DNA" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-crosslinks-v2.html" title="항체가 P에 결합할 때 함께 회수되는 DNA" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
-![항체가 P에 결합할 때 함께 회수되는 DNA](../assets/animations/ch23-crosslinks.png)
+![항체가 P에 결합할 때 함께 회수되는 DNA](../assets/animations/ch23-crosslinks-v2.png)
 
 </iframe>
 
@@ -156,9 +156,9 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 초음파(sonication)로 염색질을 잘게 잘랐더니 한 세포에서는 P에 연결된 DNA가 975번부터 1,174번까지 한 조각으로 남았다고 해 보자. 1,174에서 975를 뺀 값에 첫 염기 1개를 더하면 조각의 길이는 200 bp다. P가 1,160번 염기에 직접 닿은 적이 없어도 이 조각을 회수하면 1,160번 염기까지 함께 얻는다. 다른 세포에서는 P가 같은 위치에 붙어 있었지만 DNA가 1,144번 염기 바로 뒤에서 잘렸다. 이번에는 P와 연결된 조각에 1,160번 염기가 없다(**그림23-7a**). 두 세포에서 회수한 조각은 모두 P가 붙어 있던 위치를 포함하지만 주변의 염기는 DNA가 잘린 지점에 따라 한쪽 조각에만 남을 수 있다.
 
-<iframe src="../assets/animations/ch23-fragments.html" title="P와 함께 회수한 DNA 조각에 1,160번 염기가 남는 조건" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-fragments-v2.html" title="P와 함께 회수한 DNA 조각에 1,160번 염기가 남는 조건" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![P와 함께 회수한 DNA 조각에 1,160번 염기가 남는 조건](../assets/animations/ch23-fragments.png)
+![P와 함께 회수한 DNA 조각에 1,160번 염기가 남는 조건](../assets/animations/ch23-fragments-v2.png)
 
 </iframe>
 
@@ -178,9 +178,9 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 시험관 옆에 자석을 대면 자성 구슬이 관 벽에 모이고 구슬에 연결된 DNA도 관 벽으로 이동한다(**그림23-6d**). 나머지 DNA 조각은 대부분 액체에 남는다. 액체를 걷어 내고 새 용액으로 구슬을 씻는 동안 항체의 줄기가 구슬에 붙어 있어도 팔 끝에서 P가 떨어질 수 있다. 이때 세척액을 버리면 P에 가교된 DNA도 함께 잃는다. 구슬을 다 씻은 뒤에는 구슬에서 복합체를 떼어 낸다. 다시 자석을 대면 구슬만 관 벽에 모이고 복합체에 들어 있는 DNA는 액체에 남는다. 처음 자석을 댔을 때는 구슬을 남겨 두었지만 이번에는 액체를 모은다(**그림23-6e**).
 
-<iframe src="../assets/animations/ch23-magnetic-beads.html" title="구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-magnetic-beads-v2.html" title="구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치](../assets/animations/ch23-magnetic-beads.png)
+![구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치](../assets/animations/ch23-magnetic-beads-v2.png)
 
 </iframe>
 
@@ -208,9 +208,9 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 IgG 대조군에서 DNA가 거의 나오지 않아도 P 항체는 P와 닮은 단백질 R에 붙을 수 있다. 항체가 표적 외에 다른 항원에도 반응하는 현상을 교차반응(cross-reactivity)이라고 한다. 일반 IgG와 P 항체는 항원에 결합하는 부위가 서로 다르므로 일반 IgG로는 P 항체가 R에도 붙는지 확인할 수 없다.
 
-<iframe src="../assets/animations/ch23-control-samples.html" title="같은 염색질로 준비한 input, 일반 IgG 대조군, P에 대한 ChIP 시료" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-control-samples-v2.html" title="같은 염색질로 준비한 input, 일반 IgG 대조군, P에 대한 ChIP 시료" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![같은 염색질로 준비한 input, 일반 IgG 대조군, P에 대한 ChIP 시료](../assets/animations/ch23-control-samples.png)
+![같은 염색질로 준비한 input, 일반 IgG 대조군, P에 대한 ChIP 시료](../assets/animations/ch23-control-samples-v2.png)
 
 </iframe>
 
@@ -242,9 +242,9 @@ K27      A  A  R  K  S  A  P
 
 **그림 23-10. 약한 교차반응으로 회수되는 조각의 수.** H3K27ac에 대한 항체가 H3K9ac에도 약하게 결합한다고 가정한 계산이다. (a) 넓이가 조각 수에 비례한다. 큰 사각형의 눈금 한 칸이 100개다. (b) 빨간 원은 H3K27ac가 있던 조각, 파란 원은 H3K9ac가 있던 조각이다. 원 하나가 조각 1개다.
 
-<iframe src="../assets/animations/ch23-crossreaction.html" title="H3K27ac에 대한 항체가 H3K9ac에도 결합할 때 회수되는 DNA" loading="lazy" style="display:block;width:100%;height:364px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-crossreaction-v2.html" title="H3K27ac에 대한 항체가 H3K9ac에도 결합할 때 회수되는 DNA" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![H3K27ac에 대한 항체가 H3K9ac에도 결합할 때 회수되는 DNA](../assets/animations/ch23-crossreaction.png)
+![H3K27ac에 대한 항체가 H3K9ac에도 결합할 때 회수되는 DNA](../assets/animations/ch23-crossreaction-v2.png)
 
 </iframe>
 
@@ -262,9 +262,9 @@ H3K27ac가 있던 조각 100개 중 50개를 회수했으므로 회수율은 50%
 
 **그림 23-11. 두 시료의 PCR 주기 차이와 프로모터 DNA의 회수율.** 회색은 input, 빨간색은 면역침강 시료다. (a) 형광 세기가 기준값에 이른 주기를 점선으로 표시했다. 곡선은 모식도다. (b) 긴 막대가 10,000개이고 아래 짧은 막대의 폭은 같은 비율로 그린 200개와 100개다. 원 하나가 프로모터 DNA 1개다.
 
-<iframe src="../assets/animations/ch23-qpcr.html" title="두 시료의 qPCR 결과로 계산한 프로모터 DNA 회수율" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-qpcr-v2.html" title="두 시료의 qPCR 결과로 계산한 프로모터 DNA 회수율" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![두 시료의 qPCR 결과로 계산한 프로모터 DNA 회수율](../assets/animations/ch23-qpcr.png)
+![두 시료의 qPCR 결과로 계산한 프로모터 DNA 회수율](../assets/animations/ch23-qpcr-v2.png)
 
 </iframe>
 
@@ -278,9 +278,9 @@ P가 프로모터에 붙어 있었어도 항체가 P에 결합하지 못하면 �
 
 정량 PCR에 쓸 프라이머를 고르려면 어느 구간을 증폭할지 미리 정해야 한다. 면역침강으로 얻은 DNA 조각들이 유전체의 어디에서 왔는지 모른다면 각 조각의 염기서열을 읽어 위치를 찾을 수 있다. 이를 위해 DNA 조각마다 양 끝을 다듬고 공통 서열을 지닌 어댑터(adapter)를 붙인다. 그러면 가운데에 어떤 DNA가 들어 있어도 어댑터 서열에 맞는 프라이머를 써서 양 끝에서 DNA 합성을 시작할 수 있다. 시퀀싱을 위해 이렇게 준비한 DNA 분자들을 라이브러리(library)라고 한다([NEB의 ChIP-seq 라이브러리 제작 안내서](https://www.neb.com/en/-/media/nebus/files/manuals/manuale6240.pdf)). 면역침강으로 모은 DNA와 input에서 정제한 DNA로 라이브러리를 따로 만든다. 두 라이브러리를 한꺼번에 읽으려면 시료마다 다른 인덱스(index) 서열을 붙인 뒤 섞는다. 같은 프로모터의 서열을 두 시료에서 한 번씩 읽었더라도 인덱스를 비교하면 각 조각이 어느 시료에서 왔는지 구별할 수 있다.
 
-<iframe src="../assets/animations/ch23-library-index.html" title="같은 프로모터에서 나온 DNA에 붙인 서로 다른 시료 인덱스" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-library-index-v2.html" title="같은 프로모터에서 나온 DNA에 붙인 서로 다른 시료 인덱스" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![같은 프로모터에서 나온 DNA에 붙인 서로 다른 시료 인덱스](../assets/animations/ch23-library-index.png)
+![같은 프로모터에서 나온 DNA에 붙인 서로 다른 시료 인덱스](../assets/animations/ch23-library-index-v2.png)
 
 </iframe>
 
@@ -296,9 +296,9 @@ P가 프로모터에 붙어 있었어도 항체가 P에 결합하지 못하면 �
 
 시퀀싱할 때 같은 조각에서 얻은 두 read를 한 쌍으로 기록해 둔다. A에서 얻은 두 read는 참조 유전체의 같은 염색체에서 각각 1곳씩만 맞고 읽은 방향이 서로 마주 본다. 두 read 사이에 큰 결실이나 삽입이 없다면 원래 DNA 조각은 975번부터 1,174번까지 이어졌다고 추정할 수 있다. 양 끝의 위치로 추정한 조각의 길이는 200 bp이고 이 중 염기서열을 직접 읽은 부분은 양 끝을 합해 100 bp다.
 
-<iframe src="../assets/animations/ch23-ends-v2.html" title="양 끝을 읽어 추정한 조각 A의 길이" loading="lazy" style="display:block;width:100%;height:423px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-ends-v3.html" title="양 끝을 읽어 추정한 조각 A의 길이" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![양 끝을 읽어 추정한 조각 A의 길이](../assets/animations/ch23-ends-v2.png)
+![양 끝을 읽어 추정한 조각 A의 길이](../assets/animations/ch23-ends-v3.png)
 
 </iframe>
 
@@ -337,9 +337,9 @@ Fragments     1    2    3    2    1
 
 **그림 23-12. 같은 위치에서 센 read 수와 조각 수.** (a) **표23-4**의 조각 A, B, C다. 주황색은 양 끝에서 읽은 50 bp이고 흰색은 읽지 않은 구간이다. 노란 띠는 P가 인식하는 1,070~1,079번 염기다. (b) 위치마다 덮은 read 수. (c) 위치마다 덮은 조각 수. 하늘색 바탕은 조각 3개가 모두 겹치는 1,005~1,144번이다.
 
-<iframe src="../assets/animations/ch23-pileup.html" title="같은 위치에서 센 read 수와 조각 수" loading="lazy" style="display:block;width:100%;height:452px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-pileup-v2.html" title="같은 위치에서 센 read 수와 조각 수" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![같은 위치에서 센 read 수와 조각 수](../assets/animations/ch23-pileup.png)
+![같은 위치에서 센 read 수와 조각 수](../assets/animations/ch23-pileup-v2.png)
 
 </iframe>
 
@@ -357,9 +357,9 @@ A의 왼쪽 read와 마찬가지로 975번에서 시작하고 서열도 같은 r
 
 **그림 23-13. 양 끝의 위치로 구별하는 복제본과 다른 조각.** 주황색은 읽은 50 bp다. (a) 한 분자를 PCR로 복제하면 양 끝이 모두 같다. (b) 왼쪽 끝이 같아도 오른쪽 끝이 40 bp 다르면 서로 다른 분자다. (c) 두 세포의 DNA가 우연히 같은 두 곳에서 잘리면 위치만으로는 복제본과 구별할 수 없다.
 
-<iframe src="../assets/animations/ch23-duplicates.html" title="왼쪽 끝이 같은 조각 3개의 오른쪽 끝" loading="lazy" style="display:block;width:100%;height:431px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-duplicates-v2.html" title="왼쪽 끝이 같은 조각 3개의 오른쪽 끝" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![왼쪽 끝이 같은 조각 3개의 오른쪽 끝](../assets/animations/ch23-duplicates.png)
+![왼쪽 끝이 같은 조각 3개의 오른쪽 끝](../assets/animations/ch23-duplicates-v2.png)
 
 </iframe>
 
@@ -379,9 +379,9 @@ P가 붙어 있던 DNA 조각을 한쪽 끝에서만 읽으면 어떤 조각은 
 
 **그림 23-14. 가닥별 시작점의 두 피크와 63 bp 이동.** 파란색은 염기 번호가 커지는 방향, 빨간색은 작아지는 방향으로 읽은 read다. (a) 회색 선이 조각이고 노란 띠가 P의 결합 서열이다. (b) 가닥별로 센 시작점의 분포. (c) 두 분포를 63 bp씩 안쪽으로 옮긴 결과로, 겹친 두 곡선을 번갈아 칠했다. 곡선의 모양과 조각의 길이는 모식적으로 그렸고 126 bp는 FoxA1 자료에서 구한 값이다.
 
-<iframe src="../assets/animations/ch23-strands.html" title="두 가닥의 시작점 분포를 63 bp씩 옮겨 포개는 방법" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-strands-v2.html" title="두 가닥의 시작점 분포를 63 bp씩 옮겨 포개는 방법" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
 
-![두 가닥의 시작점 분포를 63 bp씩 옮겨 포개는 방법](../assets/animations/ch23-strands.png)
+![두 가닥의 시작점 분포를 63 bp씩 옮겨 포개는 방법](../assets/animations/ch23-strands-v2.png)
 
 </iframe>
 
@@ -406,9 +406,9 @@ P가 붙어 있던 DNA 조각을 한쪽 끝에서만 읽으면 어떤 조각은 
 | X | 120개와 40개 | 10개와 10개 | 1배 |
 | Y | 120개와 4개 | 10개와 1개 | 10배 |
 
-<iframe src="../assets/animations/ch23-chip-v2.html" title="ChIP-seq와 input에서 정렬한 조각 100만 개당 프로모터에 걸친 조각 수" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-chip-v3.html" title="ChIP-seq와 input에서 정렬한 조각 100만 개당 프로모터에 걸친 조각 수" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
 
-![ChIP-seq와 input에서 정렬한 조각 100만 개당 프로모터에 걸친 조각 수](../assets/animations/ch23-chip-v2.png)
+![ChIP-seq와 input에서 정렬한 조각 100만 개당 프로모터에 걸친 조각 수](../assets/animations/ch23-chip-v3.png)
 
 </iframe>
 
@@ -428,9 +428,9 @@ X에 걸친 조각은 ChIP과 input에서 모두 100만 개당 10개다. Y에 �
 
 **그림 23-16. 배경 평균에 따른 조각 수의 확률.** 포아송 분포로 계산한 확률이다. 노란 바탕의 빨간 막대를 모두 더하면 8개 이상을 얻을 확률이 된다. (a)에서는 이 막대들이 거의 보이지 않을 만큼 낮다. 배경 평균이 2개(a)일 때보다 6개(b)일 때 이 확률이 훨씬 크다.
 
-<iframe src="../assets/animations/ch23-poisson.html" title="배경 평균에 따라 조각을 8개 이상 얻을 확률" loading="lazy" style="display:block;width:100%;height:439px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-poisson-v2.html" title="배경 평균에 따라 조각을 8개 이상 얻을 확률" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![배경 평균에 따라 조각을 8개 이상 얻을 확률](../assets/animations/ch23-poisson.png)
+![배경 평균에 따라 조각을 8개 이상 얻을 확률](../assets/animations/ch23-poisson-v2.png)
 
 </iframe>
 
@@ -460,9 +460,9 @@ X에 걸친 조각은 ChIP과 input에서 모두 100만 개당 10개다. Y에 �
 
 **그림 23-17. 배경을 추정하는 범위와 FoxA1 피크의 위양성 발견율.** (a) 회색 막대는 대조 자료의 조각이고 노란 바탕이 피크 후보를 중심으로 한 1 kb다. 넓이가 다른 세 구간과 유전체 전체에서 1 kb당 조각 수를 구해 가장 큰 6개(빨간색)를 배경으로 쓴다. 조각 수는 설명을 위해 정했다. (b) **표23-6**의 추정치. 막대 전체가 피크 7,000개이고 빨간 부분이 위양성으로 추정한 비율이다.
 
-<iframe src="../assets/animations/ch23-background.html" title="배경 추정 방법에 따른 FoxA1 피크의 위양성 발견율" loading="lazy" style="display:block;width:100%;height:428px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-background-v2.html" title="배경 추정 방법에 따른 FoxA1 피크의 위양성 발견율" loading="lazy" style="display:block;width:100%;height:522px;margin:1.5em 0 1em;border:0">
 
-![배경 추정 방법에 따른 FoxA1 피크의 위양성 발견율](../assets/animations/ch23-background.png)
+![배경 추정 방법에 따른 FoxA1 피크의 위양성 발견율](../assets/animations/ch23-background-v2.png)
 
 </iframe>
 
@@ -480,9 +480,9 @@ X에 걸친 조각은 ChIP과 input에서 모두 100만 개당 10개다. Y에 �
 
 **그림 23-18. 좁은 결합 부위와 넓은 히스톤 변형 영역의 신호.** (a) 조각이 모두 전사인자 P의 결합 서열(노란색)을 포함한다. (b) 히스톤 변형(빨간 점)이 있는 이웃한 뉴클레오솜마다 조각이 나와 신호가 넓게 이어진다. (c) 셋째 구간의 신호 1이 이웃한 구간과 구한 중앙값에서는 8이 된다. 양 끝 구간은 이웃이 한쪽뿐이라 비워 두었다. (a)와 (b)는 모식도다.
 
-<iframe src="../assets/animations/ch23-median.html" title="이웃한 3개 구간의 중앙값으로 나타낸 피크 모양" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-median-v2.html" title="이웃한 3개 구간의 중앙값으로 나타낸 피크 모양" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![이웃한 3개 구간의 중앙값으로 나타낸 피크 모양](../assets/animations/ch23-median.png)
+![이웃한 3개 구간의 중앙값으로 나타낸 피크 모양](../assets/animations/ch23-median-v2.png)
 
 </iframe>
 
@@ -502,9 +502,9 @@ chr1 1000 1200 Y 30 . 6.0 5 3 73
 
 처음 3개 열에는 염색체 이름과 피크의 시작 좌표, 끝 좌표가 있다([UCSC Genome Browser의 피크 파일 명세](https://genome.ucsc.edu/FAQ/FAQformat.html#format12)). 이 파일에서는 염색체의 첫 염기를 0번으로 세고 시작 좌표의 염기는 피크에 포함하며 끝 좌표의 염기는 포함하지 않는다. 따라서 `chr1 1000 1200`은 1번 염색체에서 1,000번부터 1,199번까지의 200 bp를 가리킨다. **표23-4**처럼 첫 염기를 1번으로 세면 같은 구간이 1,001번부터 1,200번까지다. 마지막 열 `peak`에는 피크가 시작하는 염기에서 신호가 가장 높은 염기인 꼭대기(summit)까지의 거리를 적는다. 피크의 첫 염기에서 신호가 가장 높으면 거리는 0이고 Y에서는 이 거리가 73 bp다(**그림23-19a**).
 
-<iframe src="../assets/animations/ch23-summit-v2.html" title="피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-summit-v3.html" title="피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이](../assets/animations/ch23-summit-v2.png)
+![피크 꼭대기의 염기 번호를 0부터 셀 때와 1부터 셀 때의 차이](../assets/animations/ch23-summit-v3.png)
 
 </iframe>
 
@@ -535,9 +535,9 @@ chr1 1000 1200 Y 30 . 6.0 5 3 73
 
 일곱째 열 `signalValue`에 적힌 6은 피크 꼭대기에서 신호가 배경의 6배라는 뜻이다. **표23-5**에서 Y의 ChIP 신호는 input의 10배였다. **표23-5**에서는 200 bp 구간과 일부라도 겹치는 조각을 1번씩 세어 ChIP과 input의 비율을 비교했다. 반면 **표23-7**에서는 꼭대기 1곳을 덮는 조각 수를 그 주변에서 추정한 배경과 비교했다. 여덟째 열 `pValue`에 5가 적혀 있으면 p-value에 밑이 10인 로그를 취한 결과는 −5이며 1을 10으로 5번 나누면 원래 p-value인 0.00001을 얻는다. 배경 신호만 있다고 가정했을 때 이 위치에서 관측한 만큼 또는 그보다 강한 신호를 얻을 확률이 0.00001이다. 유전체의 여러 위치에서 같은 검정을 반복하면 배경 신호만 있어도 100만 번 중 평균 10번쯤은 p-value가 0.00001 이하일 수 있다. 아홉째 열 `qValue`에는 여러 위치를 검사할 때 생기는 위양성 발견을 고려한 q-value를 p-value와 같은 방식으로 변환해 적는다. 이 예에서는 3이므로 1을 10으로 3번 나눈 0.001이 q-value다. MACS3에서는 아홉째 열의 3에 10을 곱한 30을 다섯째 열 `score`에 적는다. 생쥐 14번 염색체에서 p300 피크에 걸친 read도 30개였지만 두 수가 같은 것은 우연이다.
 
-<iframe src="../assets/animations/ch23-scores.html" title="피크 Y의 배경 대비 신호 세기와 p-value, q-value, 표시 점수" loading="lazy" style="display:block;width:100%;height:451px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-scores-v2.html" title="피크 Y의 배경 대비 신호 세기와 p-value, q-value, 표시 점수" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![피크 Y의 배경 대비 신호 세기와 p-value, q-value, 표시 점수](../assets/animations/ch23-scores.png)
+![피크 Y의 배경 대비 신호 세기와 p-value, q-value, 표시 점수](../assets/animations/ch23-scores-v2.png)
 
 </iframe>
 
@@ -549,9 +549,9 @@ chr1 1000 1200 Y 30 . 6.0 5 3 73
 
 같은 종류의 세포를 2번 따로 배양해 전사인자 P에 대한 ChIP-seq를 반복하면 두 표본에서 같은 피크를 얻을까? 첫 표본에서 분석에 쓴 read 100만 개 중 10만 개가 피크와 겹쳤다면 전체의 10%다. 분석에 쓴 전체 read 중 피크와 겹치는 read의 비율을 FRiP(fraction of reads in peaks)이라고 한다([ChIPQC의 품질 평가 방법](https://bioconductor.org/packages/release/bioc/vignettes/ChIPQC/inst/doc/ChIPQC.pdf)). 같은 자료에서 피크 앞뒤의 염기까지 포함해 다시 세었더니 피크와 겹치는 read가 2만 개 늘어 100만 개 중 12만 개가 겹치면 FRiP은 12%가 된다. 같은 자료로 계산해도 유전체에서 피크로 지정한 구간의 총길이에 따라 FRiP이 달라진다. 전사인자 항체로 얻은 좁은 피크와 히스톤 변형 항체로 얻은 넓은 피크를 비교할 때도 피크의 길이가 FRiP에 영향을 준다. 처음 정한 구간으로 계산한 FRiP이 두 표본에서 모두 10%라면 P가 많이 검출된 위치도 같을까? 1번과 9번 염색체에 피크가 1개씩 있다고 가정해 보자. 이때는 각 피크에 정렬된 read 수를 표본별로 비교할 수 있다.
 
-<iframe src="../assets/animations/ch23-frip.html" title="피크에 포함한 구간의 길이와 두 표본의 FRiP" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-frip-v2.html" title="피크에 포함한 구간의 길이와 두 표본의 FRiP" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![피크에 포함한 구간의 길이와 두 표본의 FRiP](../assets/animations/ch23-frip.png)
+![피크에 포함한 구간의 길이와 두 표본의 FRiP](../assets/animations/ch23-frip-v2.png)
 
 </iframe>
 
@@ -571,9 +571,9 @@ chr1 1000 1200 Y 30 . 6.0 5 3 73
 
 항체를 넣기 전에 덜어 둔 input에는 두 표본에서 같은 양의 X가 들어 있을 수 있다. 히스톤에 붙은 화학기의 수가 줄어도 세포에 들어 있는 X의 DNA 양은 그대로일 수 있기 때문이다. 이때 ChIP에서 X가 차지하는 비율 10%를 input에서 X가 차지하는 비율로 나누면 두 표본에서 같은 결과를 얻는다. 반면 다른 종의 염색질을 두 표본에 같은 양씩 넣으면 원래 표본에서 회수한 DNA가 얼마나 줄었는지 추정할 수 있다. 이렇게 비교를 위해 시료에 추가한 물질을 스파이크인(spike-in)이라고 한다. 이 예에서는 면역침강 전에 넣은 다른 종의 염색질을 DNA 서열로 구별할 수 있고 항체가 그 종의 히스톤 변형도 인식한다고 가정해 보자. 두 표본에서 스파이크인 조각을 100개씩 회수했을 때 X의 조각 수를 이 100개로 나누어 비교한다.
 
-<iframe src="../assets/animations/ch23-spike-v2.html" title="구간 X에서 회수한 DNA 조각 수와 스파이크인 조각 수의 비" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-spike-v3.html" title="구간 X에서 회수한 DNA 조각 수와 스파이크인 조각 수의 비" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![구간 X에서 회수한 DNA 조각 수와 스파이크인 조각 수의 비](../assets/animations/ch23-spike-v2.png)
+![구간 X에서 회수한 DNA 조각 수와 스파이크인 조각 수의 비](../assets/animations/ch23-spike-v3.png)
 
 </iframe>
 
@@ -591,9 +591,9 @@ chr1 1000 1200 Y 30 . 6.0 5 3 73
 
 스파이크인으로 보정한 뒤 한 표본의 신호가 다른 표본의 절반이라도 세포에서 히스톤 변형이 실제로 얼마나 줄었는지 미리 아는 경우는 드물다. 히스톤 변형이 많은 세포와 적은 세포를 일정한 비율로 섞으면 보정한 신호를 혼합 비율에서 예상한 신호와 비교할 수 있다. 히스톤 H3의 9번째 아미노산인 라이신에 아세틸기가 붙은 변형을 H3K9ac라고 한다. 분열기에 머물게 한 HeLa-S3 세포에는 H3K9ac가 적었고 같은 세포주에서 세포 주기를 맞추지 않고 키운 세포에는 H3K9ac가 많았다([Patel et al. 2026](https://doi.org/10.1038/s41588-026-02728-2)). H3K9ac가 많은 세포의 비율이 각각 0%, 25%, 50%, 75%, 100%인 표본을 만들어 검증했다. 계산 예로 두 집단을 따로 측정했을 때 H3K9ac가 적은 세포의 신호가 2, 많은 세포의 신호가 10이라고 가정해 보자. 두 집단의 신호가 각각의 세포 수에 비례해 더해진다면 반씩 섞은 표본에서는 2의 절반과 10의 절반을 더한 6을 기대한다. H3K9ac가 많은 세포의 비율이 25%라면 2의 75%와 10의 25%를 더한 4가 되고 같은 방법으로 75%인 표본의 기댓값을 구하면 8이다. 그래프의 가로축에 혼합 비율을 표시하고 세로축에 신호의 세기를 표시하면 3개 기댓값은 0%와 100%에서 얻은 두 점을 이은 직선 위에 놓인다(**그림23-22a**).
 
-<iframe src="../assets/animations/ch23-mixture.html" title="두 세포 집단을 섞은 비율과 H3K9ac 신호의 기댓값" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-mixture-v2.html" title="두 세포 집단을 섞은 비율과 H3K9ac 신호의 기댓값" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![두 세포 집단을 섞은 비율과 H3K9ac 신호의 기댓값](../assets/animations/ch23-mixture.png)
+![두 세포 집단을 섞은 비율과 H3K9ac 신호의 기댓값](../assets/animations/ch23-mixture-v2.png)
 
 </iframe>
 
@@ -625,9 +625,9 @@ HeLa-S3 세포를 섞은 실험에서는 초파리와 효모 중 어느 한 종�
 
 **그림 23-23. 스파이크인 종에 따라 반대로 바뀐 H3K27ac 신호와 두 종의 GC 함량.** 주황색은 초파리, 초록색은 효모다. (a) 전사를 억제하기 전과 4시간 뒤의 신호. 증가와 감소의 방향만 나타냈으며 막대 높이는 측정값이 아니다. (b) 염기 100개 가운데 G와 C를 색칠했다. (c) 같은 수를 넣어도 GC 함량이 높은 조각을 더 자주 읽으면 초파리의 비율이 커진다. 읽은 조각 수는 설명을 위해 정했다.
 
-<iframe src="../assets/animations/ch23-gc.html" title="초파리와 효모로 각각 보정한 사람 세포의 H3K27ac 신호" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-gc-v2.html" title="초파리와 효모로 각각 보정한 사람 세포의 H3K27ac 신호" loading="lazy" style="display:block;width:100%;height:513px;margin:1.5em 0 1em;border:0">
 
-![초파리와 효모로 각각 보정한 사람 세포의 H3K27ac 신호](../assets/animations/ch23-gc.png)
+![초파리와 효모로 각각 보정한 사람 세포의 H3K27ac 신호](../assets/animations/ch23-gc-v2.png)
 
 </iframe>
 
@@ -645,9 +645,9 @@ HeLa-S3 세포를 섞은 실험에서는 초파리와 효모 중 어느 한 종�
 
 **그림 23-24. 36 bp read의 연장과 높이가 같은 두 p300 피크.** (a) 짙은 부분은 읽은 36 bp, 옅은 부분은 읽은 방향으로 연장한 264 bp다. 파란색은 좌표가 커지는 방향, 빨간색은 작아지는 방향으로 읽었다. 노란 바탕에서 두 조각이 겹친다. (b)와 (c)에서 보라색 조각 20개는 가장 높은 곳(점선)을 덮고 회색 조각은 다른 곳에만 겹친다. 조각의 위치는 원논문이 보고한 read 수와 높이에 맞추어 정한 것이다.
 
-<iframe src="../assets/animations/ch23-p300.html" title="36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-p300-v2.html" title="36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이](../assets/animations/ch23-p300.png)
+![36 bp씩 읽은 DNA 조각의 길이 추정과 p300 피크의 높이](../assets/animations/ch23-p300-v2.png)
 
 </iframe>
 
@@ -675,9 +675,9 @@ HeLa-S3 세포를 섞은 실험에서는 초파리와 효모 중 어느 한 종�
 
 두 후보의 앞뇌 피크는 모두 FDR이 0.0000000001보다 작았다([Visel et al. 2009](https://doi.org/10.1038/nature07730), 보충 표 2). 두 곳 모두 배경과 구별되는 p300 신호가 있었지만 사람 서열을 시험한 결과는 달랐다. 후보 1316을 넣은 배아는 11마리 모두 앞뇌가 파랗게 물들었다(**그림23-25b**). 반면 후보 1396을 넣은 배아에서는 3마리 이상에서 공통으로 물든 부위가 없어 보충 표 5에 `negative`로 적혀 있다. 시험한 서열 86개는 앞뇌와 중간뇌, 팔다리 중 적어도 1개 조직에서 p300 피크가 나타난 후보들이며 그중 75개에서 배아의 1부위 이상에 염색이 재현되었다. 앞뇌에서 얻은 p300 피크로 앞뇌의 조절 활성을 얼마나 잘 예측했는지 평가하려면 86개 중 앞뇌에 피크가 있었던 63개를 조사해야 한다. 이 63개 중 배아의 어느 조직에서든 염색이 재현된 후보는 55개로 약 87%였고 앞뇌에서 염색이 재현된 후보는 49개로 약 78%였다. 앞뇌와 중간뇌를 떼어 낼 때 두 조직을 나누는 위치가 조금씩 달라질 수 있어 두 조직의 경계가 물든 경우도 앞뇌에 포함했다. 앞뇌와 다른 조직에서 함께 염색이 재현된 후보도 49개에 포함된다.
 
-<iframe src="../assets/animations/ch23-forebrain.html" title="생쥐 앞뇌에서 p300 피크가 있던 후보 63개의 조직별 염색 결과" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-forebrain-v2.html" title="생쥐 앞뇌에서 p300 피크가 있던 후보 63개의 조직별 염색 결과" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![생쥐 앞뇌에서 p300 피크가 있던 후보 63개의 조직별 염색 결과](../assets/animations/ch23-forebrain.png)
+![생쥐 앞뇌에서 p300 피크가 있던 후보 63개의 조직별 염색 결과](../assets/animations/ch23-forebrain-v2.png)
 
 </iframe>
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input, 일반 IgG, P 항체로 얻은 DNA</title>
+</head>
+<body>
+<noscript><img src="ch23-control-samples-v2.png" alt="Input, 일반 IgG, P 항체로 얻은 DNA" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '같은 염색질을 시험관 3개에 나눈다고 하자. 긴 DNA 조각에는 P가 가교되어 있고 짧은 조각에는 아무것도 없다.', 'Say the same chromatin is split into three tubes. P is crosslinked to the long DNA fragment, and nothing is on the short one.'],
+    [7, 'Input에는 아무것도 넣지 않는다. 나머지 두 시험관에는 일반 IgG나 P 항체를 매단 자성 구슬을 넣는다.', 'Nothing is added to the input. Magnetic beads carrying normal IgG or the P antibody go into the other two tubes.'],
+    [14, 'P 항체만 P에 붙는다. 짧은 조각은 두 시험관에서 모두 구슬 표면에 우연히 달라붙는다.', 'Only the P antibody binds P. In both tubes the short fragment happens to stick to the bead surface.'],
+    [21, '구슬을 씻고 단백질을 없애면 IgG 대조군에는 짧은 조각만, P 항체에는 긴 조각과 짧은 조각이 남는다.', 'After washing and removing protein, the IgG control keeps only the short fragment. The P antibody keeps both.'],
+  ]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, PW = N ? 338 : 230, HH = N ? 216 : 400
+    ;[0, 1, 2].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), PW, HH] : [8 + m * 238, 8, PW, HH], false, (W, H) => {
+      const vx = N ? 14 : 22, vw = N ? 176 : W - 44, vy = N ? 40 : 48, vh = N ? H - 52 : 236, cx = vx + vw / 2, lab = [L('Input', 'Input'), L('일반 IgG', 'Normal IgG'), L('P 항체', 'P antibody')][m]
+      k.text(lab, 16, 21, N ? 16 : 17, '#1f5f59', 'left', 800)
+      k.vial(vx, vy, vw, vh, { level: 0.93 })
+      const s = N ? 0.47 : 0.6, bob = 3 * Math.sin(t * 1.5 + m), wash = m ? p(20.6, 22.4) : 0, ap = m ? p(7.4, 12) : 0, bind = m === 2 ? p(13, 16.2) : 0, stick = m ? p(14.4, 17.6) : 0
+      const bx = cx + (N ? 30 : 36), by = vy + vh * (N ? 0.64 : 0.59), dir = -0.72, lx0 = cx + (m === 1 ? -12 * ap : 0), ly0 = vy + vh * mix(0.23, N ? 0.77 : 0.76, m === 1 ? ap : 0) - (1 - p(0.2, 2.6)) * 60
+      // 긴 조각과 P
+      const S = s, hx = bx + Math.sin(dir) * 82 * S, hy = by - Math.cos(dir) * 82 * S - (1 - ap) * 0; let px = lx0, py = ly0 + bob, ang = 0
+      const a = dir + 0.72, tx = hx + Math.sin(a) * 62 * S, ty = hy - Math.cos(a) * 62 * S, pr = N ? 13 : 16, gx = tx + Math.sin(a) * pr, gy = ty - Math.cos(a) * pr
+      if (m === 2) { px = mix(px, gx, bind); py = mix(py, gy, bind); ang = a * bind }
+      const lenL = N ? 92 : 112, gone = m === 1 ? wash : 0
+      const dnaL = (x, y, r, al) => { const ex = Math.cos(r), ey = Math.sin(r); k.rope([[x - ex * lenL / 2, y - ey * lenL / 2], [x + ex * lenL / 2, y + ey * lenL / 2]], { w: 8.5, alpha: al }) }
+      const ox = Math.sin(ang) * -1 * pr * -0.85, oy = Math.cos(ang) * -1 * pr * 0.85 * -1; void ox; const nx = Math.sin(ang), ny = -Math.cos(ang), dx = m === 2 ? mix(0, nx * pr * 0.85, bind) : 0, dyy = m === 2 ? mix(pr * 0.85, ny * pr * 0.85, bind) : pr * 0.85
+      const lift = gone * -50; dnaL(px + dx, py + dyy + lift, ang, 1 - gone); k.prot(px, py + lift, pr, { label: 'P', alpha: 1 - gone, size: N ? 15 : 17 })
+      // 짧은 조각
+      const sh = [cx - (N ? 46 : 52), vy + vh * (N ? 0.52 : 0.5)], near = [bx + 4, by + (N ? 17 : 21)], q = (0 + stick), sx = mix(sh[0], near[0], q), sy = mix(sh[1] - (1 - p(0.6, 3)) * 70, near[1], q) + bob * (1 - q); k.straight(sx - 21, sx + 21, sy, { w: 8.5 })
+      if (m) k.shown(Math.min(1, ap * 2), () => { const f = (1 - ap) * -110, r = N ? 15 : 18; k.igg(hx, hy + f, S, dir, { loops: false, ss: false, ...(m === 1 ? { heavy: [168, 178, 184], light: [204, 210, 214] } : {}) }); k.bead(bx, by + f, r) })
+      // 얻은 DNA
+      const e = p(22.4, 24.6), rx = N ? 262 : cx, ry = N ? 74 : 322, l2 = N ? 92 : 128; k.shown(p(21.4, 22.6), () => { if (N) k.line([[204, 24], [204, H - 16]], '#d5dfe2', 1.4); else k.line([[16, 296], [W - 16, 296]], '#d5dfe2', 1.4); k.text(L('얻은 DNA', 'DNA obtained'), rx, N ? 40 : H - 16 - 2, N ? 14.5 : 15, '#4f656d', 'center', 800) })
+      if (m !== 1) k.straight(rx - (l2 / 2) * e, rx + (l2 / 2) * e, ry + (N ? 10 : 6), { w: 10, alpha: e }); else k.shown(p(24, 25), () => k.text(L('긴 조각 없음', 'No long one'), rx, ry + (N ? 10 : 6), N ? 14.5 : 15, '#a43a30', 'center', 800))
+      const g = p(23, 25); k.straight(rx - 23 * g, rx + 23 * g, ry + (N ? 58 : 36), { w: 10, alpha: g })
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 672] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input과 면역침강 시료의 PCR 주기와 회수율</title>
+</head>
+<body>
+<noscript><img src="ch23-qpcr-v2.png" alt="Input과 면역침강 시료의 PCR 주기와 회수율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '한 주기마다 프로모터 DNA가 2배로 늘고 형광 세기는 DNA 양에 비례한다고 하자.', 'Assume the promoter DNA doubles in each cycle and the fluorescence is proportional to the amount of DNA.'],
+    [8, '형광이 기준값에 이르기까지 input은 24주기, 면역침강 시료는 25주기가 걸렸다.', 'The fluorescence reached the threshold after 24 cycles for the input and 25 cycles for the ChIP sample.'],
+    [14, '한 주기 늦었으므로 처음 넣은 DNA는 input의 절반이다. Input이 200개였다면 면역침강 시료는 100개다.', 'One cycle later means half the starting DNA. If the input held 200 copies, the ChIP sample held 100.'],
+    [21, '면역침강에 넣은 프로모터가 10,000개였으므로 회수율은 100/10,000, 곧 1%다.', 'The immunoprecipitation started with 10,000 promoters, so the recovery is 100/10,000, or 1%.'],
+  ]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 300 : 392, GR = [112, 130, 138], RD = [206, 74, 66]
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      const x0 = 46, x1 = W - 22, y0 = H - (N ? 54 : 60), y1 = N ? 92 : 128, X = (v) => mix(x0, x1, (v - 19) / 7.6), F = (v, d) => Math.pow(2, v - 24 - d), hy = (f) => y0 - (y0 - y1) * Math.min(1, f / 2.6), now = mix(19, 26.4, p(0.4, 13)), th = 1
+      k.text(L('I  형광 세기', 'I  Fluorescence'), 16, 22, 16, '#1f5f59', 'left', 800)
+      // PCR 관 2개가 밝아진다
+      ;[[0, GR, 'Input'], [1, RD, 'ChIP']].forEach(([d, hue, w]) => { const f = Math.min(1, F(now, d) / 1.6), x = W - (d ? 62 : 128) , y = N ? 36 : 44, h = N ? 40 : 50; const G = c.createRadialGradient(x, y + h * 0.5, 2, x, y + h * 0.5, 34); G.addColorStop(0, `rgba(120,210,110,${0.75 * f})`); G.addColorStop(1, 'rgba(120,210,110,0)'); c.fillStyle = G; c.fillRect(x - 36, y - 12, 72, h + 26); k.vial(x - 13, y, 26, h, { level: 0.7, hue: tint([206, 222, 230], [120, 214, 104], f) }); k.text(w, x, y - 14, 13.5, rgb(tint(hue, INK, 0.25)), 'center', 800) })
+      k.axis(x0, x1, y0, [20, 21, 22, 23, 24, 25, 26].map((v) => [X(v), v])); k.text(L('PCR 주기', 'PCR cycle'), (x0 + x1) / 2, y0 + 36, 14, '#5b7179', 'center', 700); k.line([[x0, y0], [x0, y1 - 8]], '#7d9098', 1.7)
+      k.dash([[x0, hy(th)], [x1, hy(th)]], '#4f656d', 1.8); k.text(L('기준값', 'Threshold'), x0 + 8, hy(th) - 12, 14, '#4f656d', 'left', 800)
+      ;[[0, GR], [1, RD]].forEach(([d, hue]) => { const pts = []; for (let v = 19; v <= now + 1e-6; v += 0.05) { const f = F(v, d); if (f > 2.6) break; pts.push([X(v), hy(f)]) } if (pts.length > 1) { k.line(pts, '#fff', 6); k.line(pts, rgb(hue), 3.6) } const e = p(d ? 10.8 : 9, d ? 11.8 : 10), xx = X(24 + d); k.shown(now >= 24 + d ? e : 0, () => { k.dash([[xx, hy(th)], [xx, y0]], rgb(hue), 2); k.disc(xx, hy(th), 6); k.fill('#fff'); k.stroke(rgb(hue), 3) }) })
+    })
+    k.panel(N ? [6, 12 + HA, 338, N ? 340 : HA] : [364, 8, 350, HA], false, (W, H) => {
+      k.text(L('II  프로모터 DNA 수', 'II  Promoter copies'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const dot = (n, x0, y0, cols, s, hue, on) => { c.fillStyle = rgb(hue); for (let i = 0; i < n; i++) { const e = on(i); if (e <= 0) continue; c.globalAlpha = Math.min(1, e); c.beginPath(); c.arc(x0 + (i % cols) * s, y0 + Math.floor(i / cols) * s, s * 0.36, 0, 6.2832); c.fill() } c.globalAlpha = 1 }
+      const a = 1, cols = 50, s = (W - 40) / cols, yT = N ? 208 : 246, rows = [[L('Input 200개', 'Input 200'), 200, GR, N ? 62 : 72, 14.6], [L('면역침강 시료 100개', 'ChIP 100'), 100, RD, N ? 124 : 148, 16.6]]; void a
+      rows.forEach(([w, n, hue, y, T]) => { k.shown(p(T - 0.4, T + 0.5), () => k.text(w, 20, y, 16, rgb(tint(hue, INK, 0.3)), 'left', 800)); c.save(); dot(n, 23, y + 18, cols, s, hue, (i) => p(T + 0.2 + (i % 50) * 0.02, T + 0.7 + (i % 50) * 0.02)); c.restore() })
+      const e = p(21.4, 24); k.shown(p(21, 21.8), () => k.text(L('면역침강에 넣은 10,000개', 'Put into the ChIP: 10,000'), 20, yT - 16, 16, '#2f4f8c', 'left', 800))
+      if (e > 0) { const nc = 200, ss = (W - 40) / nc, hgt = 50 * (N ? 1.75 : 1.75); c.save(); for (let i = 0; i < 10000; i++) { const cx = i % nc, cy = Math.floor(i / nc); if (cx / nc > e) continue; c.fillStyle = cx < 2 ? '#ce4a42' : '#8ba6d2'; c.fillRect(20 + cx * ss, yT + cy * 1.75, ss * 0.72, 1.2) } c.restore(); k.shown(p(24, 25.2), () => { k.line([[20 + ss, yT + hgt + 3], [20 + ss, yT + hgt + 16]], '#a43a30', 2); k.text('100/10,000 = 1%', 20, yT + hgt + 28, 17, '#a43a30', 'left', 800) }) }
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 664] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

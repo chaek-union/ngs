@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이웃한 3개 구간의 중앙값으로 바꾼 신호</title>
+</head>
+<body>
+<noscript><img src="ch23-median-v2.png" alt="이웃한 3개 구간의 중앙값으로 바꾼 신호" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '길이가 같은 구간 5개의 신호가 9, 9, 1, 8, 8이라고 하자. 셋째 구간만 조각이 적다.', 'Say five regions of equal length have signals 9, 9, 1, 8 and 8. Only the third has few fragments.'],
+    [7, '창을 구간 3개에 맞추고 신호를 작은 순서로 늘어놓아 가운데 값을 고른다. 첫 창에서는 1, 9, 9의 가운데인 9다.', 'A window covers three regions, their signals are sorted and the middle one is taken. In the first window, 1, 9, 9 gives 9.'],
+    [14, '창을 한 칸 옮기면 9, 1, 8이고, 순서대로 놓은 1, 8, 9의 가운데는 8이다. 셋째 구간이 1에서 8이 된다.', 'One step over, the window holds 9, 1 and 8. Sorted as 1, 8, 9, the middle is 8, so the third region changes from 1 to 8.'],
+    [21, '넷째 구간도 8이다. 한 구간에서만 생긴 변동은 줄지만, 실제로 신호가 약한 틈도 함께 메워질 수 있다.', 'The fourth region is also 8. A dip in a single region is smoothed out, but a real gap in the signal can be filled in too.'],
+  ]
+  const V = [9, 9, 1, 8, 8], WIN = [[7.2, 13.4], [14.2, 20.4], [21.2, 26]]
+  function paint(c, t, view) {
+    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 312 : 392, RD = [210, 74, 66], BL = [112, 148, 206], GN = [84, 164, 146]
+    const step = (i) => WIN.findIndex(([a, b]) => t >= a && t < b + 0.8), w0 = p(14.2, 15.4) + p(21.2, 22.4)
+    const chart = (W, H, title, vals) => { const x0 = 24, y0 = H - (N ? 82 : 100), d = (W - 48) / 5, u = N ? 14 : 19; k.text(title, 16, 22, 16, '#1f5f59', 'left', 800); return { x0, y0, d, u, X: (i) => x0 + d * i } }
+    k.panel(N ? [6, 6, 338, HH] : [8, 8, 350, HH], false, (W, H) => {
+      const { y0, d, u, X } = chart(W, H, L('I  처음 신호', 'I  Original signal'))
+      const on = p(7, 7.8) * (1 - p(26.4, 27.4)); k.shown(on, () => { k.round(X(w0) + 2, y0 - 9 * u - 22, d * 3 - 4, 9 * u + 32, 8); k.fill('#fff3cf'); k.stroke('#ffcd48', 3) })
+      k.straight(16, W - 16, y0 + 10, { w: 8 })
+      V.forEach((v, i) => { for (let j = 0; j < v; j++) { const e = p(0.2 + i * 0.7 + j * 0.16, 1 + i * 0.7 + j * 0.16), rr = Math.sin(i * 7 + j * 3.3) * 4; k.shown(e, () => k.hbar(X(i) + 8 + rr, y0 - 2 - u * (j + 0.5) - (1 - e) * 20, d - 16, u * 0.66, i === 2 ? RD : BL)) } k.shown(p(1.6 + i * 0.7, 2.6 + i * 0.7), () => k.text(v, X(i) + d / 2, y0 - u * v - 12, 17, i === 2 ? '#a43a30' : '#2f4f8c', 'center', 800)) ; k.text(i + 1, X(i) + d / 2, y0 + 28, 14, '#5b7179', 'center', 700) })
+      const s = step(); if (s >= 0) { const [a] = WIN[s], raw = V.slice(s, s + 3), ord = raw.map((v, i) => [v, i]).sort((p1, p2) => p1[0] - p2[0] || p1[1] - p2[1]), so = p(a + 2, a + 3.4), y = H - (N ? 26 : 34), cx = W / 2, dd = 46, al = p(a + 0.8, a + 1.6); k.shown(al, () => { raw.forEach((v, i) => { const r = ord.findIndex((q) => q[1] === i), x = cx + (mix(i, r, so) - 1) * dd, yy = y - Math.sin(Math.PI * so) * (r - i) * 9, mid = r === 1 ? p(a + 3.4, a + 4) : 0; k.round(x - 16, yy - 15, 32, 30, 6); k.fill('#fff'); k.stroke('#9fb0b7', 1.4); k.mark(x - 16, yy - 15, 32, 30, mid, 6); k.text(v, x, yy + 0.5, 18, v === 1 ? '#a43a30' : '#2f4f8c', 'center', 800) }) }) }
+    })
+    k.panel(N ? [6, 12 + HH, 338, HH] : [364, 8, 350, HH], false, (W, H) => {
+      const { y0, d, u, X } = chart(W, H, L('II  중앙값으로 바꾼 신호', 'II  Signal as medians')), M = [null, 9, 8, 8, null]
+      k.straight(16, W - 16, y0 + 10, { w: 8 })
+      V.forEach((v, i) => { k.text(i + 1, X(i) + d / 2, y0 + 28, 14, '#5b7179', 'center', 700); if (i > 0 && i < 4) { const a = WIN[i - 1][0] + 4, e = p(a, a + 1.6); k.bar(X(i) + 8, y0, d - 16, u * M[i] * e, GN); k.shown(p(a + 1, a + 2), () => k.text(M[i], X(i) + d / 2, y0 - u * M[i] - 13, 18, '#1f6f62', 'center', 800)); if (i === 2) k.shown(p(a + 1, a + 2), () => k.dash([[X(i) + 6, y0 - u], [X(i) + d - 6, y0 - u]], '#a43a30', 2.4)) } })
+      k.shown(p(20, 21), () => k.text(L('셋째 구간 1 → 8', 'Third region 1 → 8'), W / 2, H - (N ? 24 : 32), 16.5, '#a43a30', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 642] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
