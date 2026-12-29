@@ -82,9 +82,9 @@ DNA의 메틸화에서도 같은 일이 생긴다. 5-메틸시토신(5-methylcyt
 
 m⁶A에도 같은 위치에 질소가 있는데 왜 이노신이 되지 않을까? 아질산만 쓴 반응에서 밝혀진 과정은 2단계로 나뉜다. 먼저 아질산에서 나온 작은 원자단이 아미노기의 질소에 붙으면서 수소 1개가 떨어져 나간다. 다음에는 같은 질소에 남은 수소가 물 분자가 되어 빠져나간다. 그래야 질소가 염기에서 통째로 떨어질 수 있는 구조가 된다. 보통의 아데노신에는 이 질소에 수소가 2개 있어 2단계를 모두 거친다. m⁶A에서는 메틸기가 한 위치를 차지해 수소가 1개뿐이다. 첫 단계에서 그 수소를 쓰고 나면 다음 단계로 넘어갈 수 없어 질소가 염기에 붙은 채 남는다([Mahdavi-Amiri et al. 2021](https://doi.org/10.1039/d0sc03509b)). 앞에서 정한 조각 `UCAGGACUGAUC`를 이 용액에 넣으면 3번째와 10번째 아데노신은 이노신으로 바뀌고 6번째의 m⁶A는 그대로 남는다.
 
-<iframe src="../assets/animations/ch19-deamination.html" title="글리옥살의 구아닌 보호와 아데노신의 탈아미노화" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-deamination-v2.html" title="글리옥살의 구아닌 보호와 아데노신의 탈아미노화" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![글리옥살의 구아닌 보호와 아데노신의 탈아미노화](../assets/animations/ch19-deamination.png)
+![글리옥살의 구아닌 보호와 아데노신의 탈아미노화](../assets/animations/ch19-deamination-v2.png)
 
 </iframe>
 
@@ -100,9 +100,9 @@ m⁶A에도 같은 위치에 질소가 있는데 왜 이노신이 되지 않을�
 
 역전사효소는 RNA를 3′ 쪽에서 5′ 쪽으로 읽는다. 위 조각에서 만들어지는 cDNA를 RNA와 짝이 맞게 3′ 쪽부터 적으면 3′-AGCCCTGACCAG-5′다. RNA의 3번째와 10번째에 있던 이노신 맞은편에는 C가 들어갔다. 6번째의 m⁶A 맞은편에는 T가 들어갔다. cDNA의 반대 가닥을 만들면 5′-TCGGGACTGGTC-3′가 된다. 원래 RNA의 U를 T로 적은 서열과 견주면 3번째와 10번째의 A가 G로 바뀌어 있고 6번째는 A다.
 
-<iframe src="../assets/animations/ch19-inosine-rt.html" title="역전사에서 G로 읽히는 이노신과 A로 읽히는 m⁶A" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-inosine-rt-v2.html" title="역전사에서 G로 읽히는 이노신과 A로 읽히는 m⁶A" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![역전사에서 G로 읽히는 이노신과 A로 읽히는 m⁶A](../assets/animations/ch19-inosine-rt.png)
+![역전사에서 G로 읽히는 이노신과 A로 읽히는 m⁶A](../assets/animations/ch19-inosine-rt-v2.png)
 
 </iframe>
 
@@ -124,9 +124,9 @@ UMI가 없다면 어떻게 될까? 시작한 RNA가 200 ng이면 PCR을 9~11번,
 
 어댑터를 붙인 분자는 젤에서 길이로 골라낸다. 자르는 범위는 약 170~250 bp다. 이 길이에는 PCR 프라이머를 거치며 완성된 어댑터가 들어 있다. NEB의 프라이머는 한쪽이 58 nt, 다른 쪽이 64 nt여서 둘을 합하면 122 bp다([NEB 라이브러리 키트 설명서](https://www.neb.com/-/media/nebus/files/manuals/manuale7335.pdf)). 250 bp 분자에서 122 bp를 빼면 128 bp가 남고 UMI 10 bp를 더 빼면 RNA에서 온 부분은 118 nt다. 170 bp 분자에서는 38 nt가 남는다. 처음에 RNA를 150~200 nt로 잘랐는데 38~118 nt가 나오는 것은 화학 반응을 거치는 동안 조각이 더 끊어졌기 때문이다. 이보다 짧은 분자까지 읽으면 유전체에서 원래 위치를 찾기 어려운 서열이 많아진다.
 
-<iframe src="../assets/animations/ch19-library.html" title="GLORI 라이브러리의 두 어댑터와 UMI" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-library-v2.html" title="GLORI 라이브러리의 두 어댑터와 UMI" loading="lazy" style="display:block;width:100%;height:438px;margin:1.5em 0 1em;border:0">
 
-![GLORI 라이브러리의 두 어댑터와 UMI](../assets/animations/ch19-library.png)
+![GLORI 라이브러리의 두 어댑터와 UMI](../assets/animations/ch19-library-v2.png)
 
 </iframe>
 
@@ -155,9 +155,9 @@ R1을 함께 쓰면 확인할 근거가 2배로 늘지 않을까? 메틸기가 �
 
 겹친 부분을 2번 세면 비율도 틀어질 수 있다. 인서트가 200 nt인 분자와 320 nt인 분자가 섞인 다른 라이브러리가 있다고 해 보자. 관심 있는 위치는 인서트의 앞쪽에서 100번째 글자다. 200 nt 분자에서는 뒤쪽에서도 100글자쯤 떨어져 있어 R1과 R2에 모두 들어가지만 320 nt 분자에서는 R2에만 들어간다. 이 위치를 지닌 분자 100개 가운데 A를 지닌 20개는 우연히 모두 짧고 G를 지닌 80개는 모두 길었다고 가정해 보자. 겹침을 그대로 센 표에는 A가 40개, G가 80개로 적힌다. A의 몫은 20%에서 약 33%로 높아진다. A와 G를 모두 2번씩 읽었다면 이 값은 20% 그대로였을 것이다.
 
-<iframe src="../assets/animations/ch19-read-pairs.html?v=2" title="GLORI에서 겹친 read의 중복 계수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-read-pairs-v2.html" title="GLORI에서 겹친 read의 중복 계수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![GLORI에서 겹친 read의 중복 계수](../assets/animations/ch19-read-pairs.png)
+![GLORI에서 겹친 read의 중복 계수](../assets/animations/ch19-read-pairs-v2.png)
 
 </iframe>
 
@@ -186,9 +186,9 @@ R1을 함께 쓰면 확인할 근거가 2배로 늘지 않을까? 메틸기가 �
 
 중복을 지운 read가 유전체의 어디에서 왔는지 찾을 차례다. 참조 서열에 `TCAGGACTGATC`라고 적힌 위치에서 `TCGGGACTGGTC`라는 read가 나왔다. 12글자 중 2글자가 다르다. 100글자짜리 read에 A였던 위치가 25개라면 메틸기가 없는 RNA에서는 25군데가 모두 다르다. 참조 서열과 다른 글자를 몇 개까지만 허용하는 정렬 도구는 이런 read를 버린다. 그래서 양쪽을 같은 규칙으로 바꾼 뒤 견준다. 참조 서열의 A를 모두 G로 바꾸고 read에 남은 A도 G로 바꾼다. 위의 두 서열은 모두 `TCGGGGCTGGTC`가 된다. 전환된 아데노신이 몇 개든, m⁶A가 있든 없든 같은 위치에 놓인다. 위치를 찾은 뒤에는 read를 원래 서열로 되돌린다.
 
-<iframe src="../assets/animations/ch19-align.html" title="A를 G로 바꾼 참조 서열에 read를 정렬하는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-align-v2.html" title="A를 G로 바꾼 참조 서열에 read를 정렬하는 과정" loading="lazy" style="display:block;width:100%;height:407px;margin:1.5em 0 1em;border:0">
 
-![A를 G로 바꾼 참조 서열에 read를 정렬하는 과정](../assets/animations/ch19-align.png)
+![A를 G로 바꾼 참조 서열에 read를 정렬하는 과정](../assets/animations/ch19-align-v2.png)
 
 </iframe>
 
@@ -208,9 +208,9 @@ RNA는 유전체의 어느 가닥에서든 전사된다. 기준 가닥의 반대
 
 이 조각을 그대로 세면 여러 위치가 한꺼번에 틀어진다. 메틸화되지 않은 아데노신 1개를 read 100개가 덮고 있고 그중 5개가 반응하지 않은 조각에서 왔다고 해 보자. 이 위치의 A 비율은 5%가 된다. 같은 조각에 든 이웃 아데노신에서도 모두 5%가 된다. GLORI-tools에서는 기본값으로 A가 3개보다 많이 남은 read를 비율 계산에서 뺀다([GLORI-tools 저장소](https://github.com/liucongcas/GLORI-tools)). 그렇게 빠진 read가 어느 위치를 덮은 read의 20%를 넘으면 그 위치 전체를 버린다. 문서마다 기준이 조금 달라 2024년 프로토콜의 본문에는 A가 2개 이하인 read만 쓴다고 적혀 있다([Shen et al. 2024](https://doi.org/10.1038/s41596-023-00937-1)). 결과를 비교할 때는 어떤 값을 썼는지 확인해야 한다.
 
-<iframe src="../assets/animations/ch19-filter.html" title="A가 4개 이상 남은 read의 제거" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-filter-v2.html" title="A가 4개 이상 남은 read의 제거" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![A가 4개 이상 남은 read의 제거](../assets/animations/ch19-filter.png)
+![A가 4개 이상 남은 read의 제거](../assets/animations/ch19-filter-v2.png)
 
 </iframe>
 
@@ -224,9 +224,9 @@ Read 10개 가운데 1개에는 아데노신이 거의 그대로 남아 있다. 
 
 원래 메틸화되어 있던 분자의 비율을 θ로 둔 앞의 식에서 r에 0.05를 넣으면 A로 읽힐 비율은 θ + 0.05 × (1 − θ)다. 관측한 비율 0.20을 여기에 대입해 정리하면 0.20 = 0.05 + 0.95 × θ가 된다. θ의 추정값은 (0.20 − 0.05) / 0.95로 약 15.8%다. 20%에서 5%포인트를 그대로 뺀 15%보다 조금 높다. 메틸화된 15.8%에서는 전환에 실패할 일이 없기 때문이다.
 
-<iframe src="../assets/animations/ch19-glori.html" title="GLORI에서 A로 읽히는 두 종류의 분자" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-glori-v2.html" title="GLORI에서 A로 읽히는 두 종류의 분자" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![GLORI에서 A로 읽히는 두 종류의 분자](../assets/animations/ch19-glori.png)
+![GLORI에서 A로 읽히는 두 종류의 분자](../assets/animations/ch19-glori-v2.png)
 
 </iframe>
 
@@ -240,9 +240,9 @@ Read 10개 가운데 1개에는 아데노신이 거의 그대로 남아 있다. 
 
 이번에는 메틸기가 없는 아데노신 100만 곳을 똑같이 50번씩 읽는다고 해 보자. 이때 p-value가 0.00015 이하인 위치는 100만 곳 가운데 150곳쯤에서 우연히 나온다. 이 150곳에는 메틸기가 없다. 한 위치만 보았을 때는 드문 일이어도 많은 위치를 한꺼번에 검정하면 잘못 고른 위치가 쌓인다.
 
-<iframe src="../assets/animations/ch19-binomial.html" title="전환 실패만으로 나오는 A의 횟수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-binomial-v2.html" title="전환 실패만으로 나오는 A의 횟수" loading="lazy" style="display:block;width:100%;height:460px;margin:1.5em 0 1em;border:0">
 
-![전환 실패만으로 나오는 A의 횟수](../assets/animations/ch19-binomial.png)
+![전환 실패만으로 나오는 A의 횟수](../assets/animations/ch19-binomial-v2.png)
 
 </iframe>
 
@@ -289,9 +289,9 @@ GLORI-tools는 **표15-2**의 조건을 모두 채운 위치만 결과에 적는
 
 실제로 같은 수의 분자를 거듭 뽑아 읽으면 표본마다 A의 수가 달라진다. 한 위치에서 각 분자가 A로 읽힐 확률이 일정하고 관측이 서로 독립이면 A의 수는 여기서도 binomial distribution을 따른다. 표본을 거듭 뽑을 때마다 달라지는 A 비율의 표준편차를 표준오차(standard error)라고 한다. 표준오차는 앞에서 본 식 √[p × (1 − p) / n]으로 추정할 수 있다. 첫 위치에서는 약 12.6%포인트, 두 번째 위치에서는 4%포인트다.
 
-<iframe src="../assets/animations/ch19-precision.html" title="A로 읽힌 비율 20%의 표준오차" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-precision-v2.html" title="A로 읽힌 비율 20%의 표준오차" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![A로 읽힌 비율 20%의 표준오차](../assets/animations/ch19-precision.png)
+![A로 읽힌 비율 20%의 표준오차](../assets/animations/ch19-precision-v2.png)
 
 </iframe>
 
@@ -328,9 +328,9 @@ GLORI-tools를 돌리고 나서 읽을 파일은 2개다([Shen et al. 2024](http
 
 Read 100개 중 30개가 A로 읽힌 위치가 있다고 해 보자. 배경이 1%라면 binomial test를 쉽게 통과한다. 그런데 이 아데노신이 RNA의 단단한 이중가닥 안에 있어 시약이 닿지 못했다면 메틸기가 없어도 매번 30개쯤 A로 남을 수 있다. 메틸기가 전혀 없으면서 서열은 똑같은 RNA가 있으면 이 가능성을 확인할 수 있다. 앞에서 전환율을 구할 때 쓴 대조 RNA를 전사체 전체로 넓히는 것이다. 세포의 mRNA를 cDNA로 만들고 이를 주형으로 시험관에서 RNA를 다시 합성하면 된다. 이렇게 만든 RNA를 IVT(in vitro transcription) RNA라고 한다. 서열이 같으니 접히는 모양도 같으리라고 기대할 수 있다. 여러 변형 지도를 이런 RNA로 다시 검사했더니 서열이나 구조 때문에 생긴 위양성(false positive)이 많이 드러났다([Zhang et al. 2021](https://doi.org/10.1038/s41592-021-01280-7)).
 
-<iframe src="../assets/animations/ch19-structure.html" title="이중가닥에 묻힌 아데노신과 IVT RNA 대조" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-structure-v2.html" title="이중가닥에 묻힌 아데노신과 IVT RNA 대조" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![이중가닥에 묻힌 아데노신과 IVT RNA 대조](../assets/animations/ch19-structure.png)
+![이중가닥에 묻힌 아데노신과 IVT RNA 대조](../assets/animations/ch19-structure-v2.png)
 
 </iframe>
 
@@ -360,9 +360,9 @@ Read 100개 중 30개가 A로 읽힌 위치가 있다고 해 보자. 배경이 1
 
 m¹A에서는 메틸기가 1번 질소에 붙는다. 이 질소는 우라실과 수소 결합을 하는 위치다. m⁶A와 달리 짝을 이룰 수 없으므로 역전사효소가 이 앞에서 자주 멈춘다. 멈추지 않고 지나가며 T를 넣은 분자가 있다면 A로 읽혀 m⁶A처럼 보인다. 멈춘 위치에서 끝난 cDNA에도 두 번째 어댑터가 붙는다. 온전한 분자와 달리 이 분자를 R2로 읽으면 m¹A의 3′ 쪽 바로 다음 염기부터 서열이 시작된다.
 
-<iframe src="../assets/animations/ch19-m1a.html" title="m⁶A를 지나가는 역전사와 m¹A 앞에서 멈추는 역전사" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-m1a-v2.html" title="m⁶A를 지나가는 역전사와 m¹A 앞에서 멈추는 역전사" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![m⁶A를 지나가는 역전사와 m¹A 앞에서 멈추는 역전사](../assets/animations/ch19-m1a.png)
+![m⁶A를 지나가는 역전사와 m¹A 앞에서 멈추는 역전사](../assets/animations/ch19-m1a-v2.png)
 
 </iframe>
 
@@ -374,9 +374,9 @@ m¹A에서는 메틸기가 1번 질소에 붙는다. 이 질소는 우라실과 
 
 같은 엑손을 포함하는 RNA라도 유전형에 따라 특정 위치의 염기가 다를 수 있다. 참조 유전체가 A인 위치에서 어떤 사람은 한쪽 염색체에 A를, 다른 쪽에 G를 가지고 있다. 두 염색체에서 나온 RNA를 50개씩 관측했고 메틸화되지 않은 아데노신은 모두 전환된다고 가정해 보자. 처음부터 A였던 50개 중 20개가 메틸화되어 A로 읽히고 나머지 30개는 G로 읽힌다. 처음부터 G였던 50개도 G로 읽힌다. 두 염색체의 기록을 합치면 다시 A가 20개, G가 80개다. 하지만 메틸기가 붙을 수 있는 아데노신은 50개뿐이었다. 이 가운데 20개에 메틸기가 붙었으므로 메틸화 비율은 20/50으로 40%다.
 
-<iframe src="../assets/animations/ch19-native-g.html?v=2" title="GLORI에서 G로 읽히는 구아노신과 이노신" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch19-native-g-v2.html" title="GLORI에서 G로 읽히는 구아노신과 이노신" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![GLORI에서 G로 읽히는 구아노신과 이노신](../assets/animations/ch19-native-g.png)
+![GLORI에서 G로 읽히는 구아노신과 이노신](../assets/animations/ch19-native-g-v2.png)
 
 </iframe>
 

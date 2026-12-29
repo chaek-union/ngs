@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>m⁶A는 지나가고 m¹A 앞에서 멈추는 역전사</title>
+</head>
+<body>
+<noscript><img src="ch19-m1a-v2.png" alt="m⁶A는 지나가고 m¹A 앞에서 멈추는 역전사" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const RNA = 'UCIGGACUGIUC', CD = 'AGCCCTGACCAG'
+  const cues = [
+    [0, '같은 서열의 RNA다. 6번째 A에 I은 m⁶A, II는 m¹A가 있다고 하자.', 'Two RNAs share one sequence. Say the sixth A is m⁶A in I and m¹A in II.'],
+    [5, '역전사효소가 RNA의 3′ 쪽에서 나아가며 cDNA를 만든다.', 'Reverse transcriptase moves from the 3′ side of the RNA and makes cDNA.'],
+    [10.5, 'm⁶A 맞은편에는 T를 넣고 계속 나아간다. m¹A는 T와 짝을 이루지 못해 효소가 그 앞에서 멈춘다.', 'It puts T opposite m⁶A and goes on. m¹A cannot pair with T, so the enzyme stops just before it.'],
+    [17, '여러 분자에서 되풀이하면 m¹A 바로 다음 염기에서 끝난 짧은 cDNA가 쌓인다.', 'Over many molecules, short cDNAs that end at the base right after m¹A pile up.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 470] : [8, 8, 706, 340], false, (W, H) => {
+      ;[0, 1].forEach((j) => { const X0 = narrow ? 0 : j * 353, Y = narrow ? j * 236 : 0, dx = narrow ? 24 : 25.4, s = narrow ? 21 : 22.4, X = X0 + (narrow ? 26 : 26), y = Y + 74, y2 = y + 42, stop = 6, f = j ? Math.min(stop, 12 * p(5.4, 15.2)) : 12 * p(5.4, 15.2), fn = Math.floor(f + 1e-6), off = (1 - p(0, 1.8)) * 30
+        k.text(j ? 'II' : 'I', X0 + 14, Y + 22, 17, '#6d4c91', 'left', 800); k.seqline(RNA, X + off, y, dx, { s, over: 5, w: 5 }); const mx = X + off + 5.5 * dx; k.me(mx, y, s, { r: 6 }); k.text(j ? 'm¹A' : 'm⁶A', mx + 13, y - s / 2 - 17, 15.5, '#a03468', 'left', 800)
+        for (let i = 11; i > 11 - fn; i--) k.line([[X + (i + 0.5) * dx, y + s / 2 + 1], [X + (i + 0.5) * dx, y2 - s / 2 - 1]], i === 5 ? '#b0447a' : '#7e8f96', 2.2); if (fn) k.seqline(CD, X, y2, dx, { s, side: 1, hue: k.ROLE.cdna, from: 12 - fn, over: 5, w: 5 })
+        const jam = j && f >= stop ? 2.5 * Math.sin(t * 9) * (1 - p(15.6, 16.6)) : 0; k.shown(p(4.4, 5.2) * (1 - p(16, 17)), () => k.enzyme(X + (12 - f) * dx - (j && f >= stop ? 6 : 0) + jam, (y + y2) / 2, 29, { dir: -1, alpha: 0.55 })); if (j) k.shown(p(11, 12), () => k.cross(X + 5.5 * dx, y2, 8))
+        // 여러 분자의 cDNA
+        const yb = Y + (narrow ? 150 : 160), n = 8, rh = narrow ? 7.4 : 17, xe = X + 12 * dx; k.shown(p(17, 18), () => { k.text(L('여러 분자의 cDNA', 'cDNA from many molecules'), X - 4, yb - 6, 13.5, '#4b6164', 'left', 800); k.dash([[X + (j ? 6 : 0) * dx, yb + 6], [X + (j ? 6 : 0) * dx, yb + 12 + n * rh]], '#a32d30', 1.6) }); for (let i = 0; i < n; i++) { const g = p(17.4 + i * 0.6, 19.4 + i * 0.6), full = !j || i === 5, len = (full ? 12 : 6) * dx * g; if (g > 0) k.rna(xe - len, yb + 14 + i * rh, [[full ? k.ROLE.cdna : [200, 84, 78], len]], { w: narrow ? 4 : 6, teeth: narrow ? 2.6 : 5, side: -1, amp: 0 }) } })
+      if (narrow) k.line([[10, 238], [W - 10, 238]], '#d5dde0', 1.2); else k.line([[353, 12], [353, H - 12]], '#d5dde0', 1.2)
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 482] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

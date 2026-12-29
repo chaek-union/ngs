@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메틸기가 없는 RNA에서도 A로 남는 위치</title>
+</head>
+<body>
+<noscript><img src="ch19-structure-v2.png" alt="메틸기가 없는 RNA에서도 A로 남는 위치" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const L5 = 'CGAGC', R5 = 'GCUCG'
+  const cues = [
+    [0, '서열이 같은 두 RNA가 있다. I은 시험관에서 만들어 메틸기가 없고 II는 세포에서 뽑은 것이다.', 'Two RNAs have the same sequence. I was made in a tube and has no methyl group. II came from cells.'],
+    [6, '아질산이 열린 위치의 A에는 닿지만 단단한 이중가닥 안의 A에는 닿지 못한다고 하자.', 'Say nitrous acid reaches the A in the open stretch but not the A inside the tight double strand.'],
+    [13, 'I에서 열린 위치의 A는 이노신이 되어 G로 읽힌다. 이중가닥 안의 A는 A로 남는다.', 'In I, the open A becomes inosine and reads as G. The A in the double strand stays A.'],
+    [19, 'II에서는 두 위치가 모두 A로 읽힌다. 하나는 구조 때문이고 다른 하나는 메틸기 때문이다.', 'In II both positions read as A, one because of the structure and one because of the methyl group.'],
+    [25, 'I에서도 A로 남은 위치는 메틸화 후보에서 뺀다.', 'A position that also stays A in I is dropped from the methylation candidates.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 470] : [8, 8, 706, 376], false, (W, H) => {
+      ;[0, 1].forEach((j) => { const X = narrow ? 0 : j * 353, w = narrow ? W : 353, Y = narrow ? j * 235 : 0, z = narrow ? 0.72 : 1, s = 24 * z, xl = X + (narrow ? 84 : 98), gap = 44 * z, yb = Y + (narrow ? 176 : 238), st = 29 * z, xo = X + (narrow ? 226 : 246), yo = yb + 6 * z, conv = j ? 0 : p(13.4, 16)
+        k.text(j ? 'II' : 'I', X + 16, Y + 24, 17, '#6d4c91', 'left', 800); k.text(j ? L('세포에서 뽑은 RNA', 'RNA from cells') : L('시험관에서 만든 RNA', 'RNA made in a tube'), X + 40, Y + 24, narrow ? 13.5 : 14.5, '#33484f', 'left', 800)
+        // 뼈대: 줄기와 고리, 풀린 구간
+        const xr = xl + gap, top = yb - 4 * st - s * 0.5, e = s / 2 + 3, pts = [[X + 14, yb + 34 * z], [X + 40 * z, yb + 34 * z], [xl - e - 6, yb + 26 * z], [xl - e, yb + 6 * z], [xl - e, top], ...Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (0.86 + (1.28 * i) / 12), R = (gap / 2 + e) * 1.08; return [xl + gap / 2 + R * Math.cos(a), top - 20 * z + R * 0.92 * Math.sin(a)] }), [xr + e, top], [xr + e, yb + 6 * z], [xr + e + 8, yb + 24 * z], [xo - 46 * z, yo + 14 * z], [xo - 12, yo + s / 2 + 3], [xo + 12, yo + s / 2 + 3], [xo + 44 * z, yo + 14 * z], [X + w - 18, yo + 32 * z]]
+        const g = p(0.2 + j * 0.8, 3 + j * 0.8), path = []; for (let i = 0; i < pts.length - 1; i++) { const at = (q) => pts[Math.max(0, Math.min(pts.length - 1, q))], [a, b, d, f] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; for (let q = 0; q < 6; q++) { const u = q / 6, u2 = u * u, u3 = u2 * u; path.push([0, 1].map((h) => 0.5 * (2 * b[h] + (d[h] - a[h]) * u + (2 * a[h] - 5 * b[h] + 4 * d[h] - f[h]) * u2 + (3 * b[h] - a[h] - 3 * d[h] + f[h]) * u3))) } } path.push(pts.at(-1)); const n = Math.max(2, Math.round(path.length * g)); k.ribbon(path.slice(0, n), [92, 132, 200], false, 7 * z)
+        k.shown(clamp(g * 2 - 0.9), () => { for (let i = 0; i < 5; i++) { const y = yb - (4 - i) * st; k.line([[xl + s / 2, y], [xr - s / 2, y]], '#6e8088', 2.4); k.nt(L5[4 - i], xl, y, s); k.nt(R5[i], xr, y, s) } }); k.shown(clamp(g * 3 - 2), () => { k.nt('A', xo, yo, s, { to: j ? undefined : 'I', f: conv }); if (j) { k.me(xo, yo, s); k.text('m⁶A', xo + 14, yo - s / 2 - 13, 14, '#a03468', 'left', 800) } })
+        // 아질산
+        const r0 = seeded(8 + j); for (let i = 0; i < 8; i++) { const a = r0(), b = r0(), q = (t * 0.16 + a) % 1, on = p(6, 7) * (1 - p(18, 19)) * Math.min(1, q * 5, (1 - q) * 5); if (on <= 0) continue; const side = i < 4, sx = side ? xl - 60 * z + 14 * b : xo - 50 * z + 100 * z * b, sy = side ? top + (yb - top) * b : yo - 100 * z, ex = side ? xl - 26 * z : xo + (b - 0.5) * 20, ey = side ? sy : yo - s / 2 - 12, back = side ? Math.sin(Math.PI * q) : q, xx = mix(sx, ex, back), yy = mix(sy, ey, back); k.shown(on, () => { k.disc(xx, yy, 4.4); k.fill('#5b7fc4'); k.disc(xx + 6, yy - 3.4, 4); k.fill('#d5554a'); k.disc(xx - 6, yy - 3.4, 4); k.fill('#d5554a') }) } k.shown(p(6.4, 7.4) * (1 - p(18, 19)), () => k.text(L('아질산', 'Nitrous acid'), xo + (narrow ? 34 : 50) * 1, yo - 104 * z, 13.5, '#a32d30', 'center', 800))
+        // 읽은 염기
+        const yr = Y + (narrow ? 218 : 312), ra = p(j ? 19.4 : 15.6, j ? 20.6 : 16.8); k.shown(ra, () => { for (const [x, b, bad] of [[xl + gap * 0 + (narrow ? 10 : 6), 'A', 1], [xo, j ? 'A' : 'G', 0]]) { k.sread(x - 44 * z, x + 44 * z, yr, { w: 9 * z, hue: [160, 184, 200] }); k.nt(b, x, yr, s) } })
+        if (!narrow) k.shown(j ? p(21, 22) : p(17, 18), () => { k.text(L('구조 때문', 'Structure'), xl + 6, yr + 28, 14, '#a32d30', 'center', 800); k.text(j ? L('메틸기 때문', 'Methyl group') : L('이노신이 됨', 'Became inosine'), xo, yr + 28, 14, j ? '#a03468' : '#5f3f80', 'center', 800) })
+        const out = p(25.4, 26.6); if (out > 0) { const x = xl + (narrow ? 10 : 6); k.cross ? k.shown(out, () => k.cross(x + 62 * z, yr, 8)) : 0; if (j) k.mark(xo - s / 2 - 4, yr - s / 2 - 4, s + 8, s + 8, out, 6) } })
+      if (narrow) k.line([[10, 237], [W - 10, 237]], '#d5dde0', 1.2); else k.line([[353, 12], [353, H - 12]], '#d5dde0', 1.2)
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 482] : [722, 392]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

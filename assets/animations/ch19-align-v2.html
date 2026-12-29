@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A를 G로 바꾸어 정렬한 두 read</title>
+</head>
+<body>
+<noscript><img src="ch19-align-v2.png" alt="A를 G로 바꾸어 정렬한 두 read" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const RF = 'TCAGGACTGATC', R1 = 'TCGGGACTGGTC', R2 = 'TCGGGGCTGGTC'
+  const cues = [
+    [0, '같은 위치에서 나온 read 2개다. I은 6번째 A가 메틸화된 분자에서, II는 메틸화되지 않은 분자에서 왔다.', 'Two reads come from the same place. I is from a molecule methylated at the sixth A, II from one that is not.'],
+    [6, '참조 서열과 read에 있는 A를 모두 G로 바꾼다.', 'Every A in the reference and in the reads is changed to G.'],
+    [12, '세 서열이 똑같아져 두 read가 모두 같은 위치에 정렬된다.', 'The three sequences become identical, so both reads align to the same place.'],
+    [18, '정렬한 위치는 그대로 두고 염기를 원래대로 되돌린다.', 'Keeping the alignment, the original bases are put back.'],
+    [23, '참조 서열이 A인 6번째 위치에서 I은 A, II는 G다. 이 위치의 A와 G를 센다.', 'At position 6, where the reference is A, I has A and II has G. These are the bases to count.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 326] : [8, 8, 706, 318], false, (W, H) => {
+      const dx = narrow ? 21.4 : 46, s = narrow ? 19 : 33, X = narrow ? 62 : 118, ys = narrow ? [64, 156, 236] : [62, 154, 236], al = p(12.4, 15.4), back = p(18.6, 20.6), lab = (a, y, col) => k.text(a, narrow ? 6 : 16, y, narrow ? 13.5 : 15, col, 'left', 800)
+      const conv = (seq) => { const m = {}; [...seq].forEach((b, i) => { if (b === 'A') { const f = p(6.6 + i * 0.22, 7.8 + i * 0.22) - back; m[i] = { to: 'G', f: clamp(f) } } }); return m }
+      k.seqline(RF, X, ys[0], dx, { s, hue: REF, mods: conv(RF), over: 5, w: narrow ? 5 : 7 }); lab(L('참조 서열', narrow ? 'Ref.' : 'Reference'), ys[0], '#33484f'); for (const i of [2, 5, 9]) k.text(String(i + 1), X + (i + 0.5) * dx, ys[0] - s / 2 - 17, 13.5, '#4b6164', 'center', 800)
+      const drift = (j) => (1 - al) * ((j ? 1 : -1) * (j ? (narrow ? 2 : 16) : narrow ? 16 : 34) + (narrow ? 3 : 6) * Math.sin(t * 1.1 + j * 2)), y1 = mix(ys[1], ys[0] + (narrow ? 58 : 72), al), y2 = mix(ys[2], y1 + (narrow ? 58 : 72), al)
+      ;[[R1, y1, 'I', [104, 138, 206]], [R2, y2, 'II', [150, 112, 176]]].forEach(([q, y, name, hue], j) => { const d = drift(j) + (narrow ? (1 - al) * 6 : 0); k.seqline(q, X + d, y, dx, { s, side: 1, hue, mods: conv(q), over: 5, w: narrow ? 5 : 7 }); k.text(name, narrow ? 30 : 60, y, 17, '#6d4c91', 'center', 800)
+        const top = j ? y1 : ys[0]; for (let i = 0; i < 12; i++) { const g = p(15 + j * 0.8 + i * 0.09, 15.4 + j * 0.8 + i * 0.09), diff = q[i] !== RF[i]; k.shown(g, () => { const xx = X + (i + 0.5) * dx; k.line([[xx, top + s / 2 + (j ? 7 : 2)], [xx, y - s / 2 - 2]], diff && back > 0.5 ? '#d9a514' : '#2b8a6f', 2.2) }) } })
+      const m = p(23.2, 24.2), xx = X + 5.5 * dx; k.mark(xx - s / 2 - 4, ys[0] - s / 2 - 6, s + 8, y2 - ys[0] + s + 14, m, 7)
+      k.shown(p(24, 25), () => k.text(L('6번째 위치: A 1개, G 1개', 'Position 6: one A, one G'), xx, H - 24, 15.5, '#26383a', 'center', 800)); k.shown(p(15.8, 16.8) * (1 - p(18, 18.8)), () => k.text(L('세 서열이 같다', 'All three match'), xx, H - 24, 15.5, '#1f6f55', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 338] : [722, 334]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

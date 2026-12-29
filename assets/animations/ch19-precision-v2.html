@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분자 10개와 100개로 구한 A의 비율</title>
+</head>
+<body>
+<noscript><img src="ch19-precision-v2.png" alt="분자 10개와 100개로 구한 A의 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '분자를 10개 읽은 표본 I과 100개 읽은 표본 II에서 A의 비율은 모두 20%다.', 'Sample I has 10 molecules read and sample II has 100. A is 20% in both.'],
+    [7, '분자 하나에서 A 대신 G를 읽으면 I의 비율은 10%로 떨어진다.', 'If one molecule reads G instead of A, the share in I drops to 10%.'],
+    [13, 'II에서도 분자 하나만 바꾸면 19%다.', 'Changing one molecule in II gives 19%.'],
+    [18, '같은 수의 분자를 거듭 뽑으면 A의 비율이 달라진다. 보라색 선은 처음 비율 20%의 표준오차다.', 'Drawing the same number again gives different shares. The purple line is the standard error of the first 20%.'],
+    [25, '표준오차는 분자가 10개면 약 12.6%포인트, 100개면 4%포인트다.', 'The standard error is about 12.6 points with 10 molecules and 4 points with 100.'],
+  ]
+  const r0 = seeded(20), DRAW = (n) => Array.from({ length: 26 }, () => { let a = 0; for (let i = 0; i < n; i++) a += r0() < 0.2; return a / n }), D = [DRAW(10), DRAW(100)]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 478] : [8, 8, 706, 356], false, (W, H) => {
+      ;[10, 100].forEach((n, j) => { const X = narrow ? 14 : 24 + j * 350, w = narrow ? W - 28 : 308, Y = narrow ? j * 238 : 0, few = n === 10, cols = 10, cw = w / cols, s = few ? 24 : narrow ? 14 : 17, rh = few ? 0 : narrow ? 9.4 : 14, on = p(0.3 + j * 0.8, 4 + j * 1.6), chg = p(j ? 13.4 : 7.4, j ? 14.6 : 8.6), nA = few ? 2 : 20
+        k.text(j ? 'II' : 'I', X, Y + 22, 17, '#6d4c91', 'left', 800); k.text(L(`분자 ${n}개`, `${n} molecules`), X + 26, Y + 22, 14.5, '#33484f', 'left', 800)
+        for (let i = 0; i < n; i++) { const g = clamp(on * n - i); if (!g) continue; const last = i === nA - 1, x = X + (i % 10 + 0.5) * cw, y = Y + (few ? 92 : narrow ? 48 : 52) + Math.floor(i / 10) * rh; if (few) { k.shown(g, () => { k.sread(x - cw / 2 + 1, x + cw / 2 - 1, y, { w: 7, hue: [160, 184, 200] }); k.nt(i < nA ? 'A' : 'G', x, y, s, { to: last ? 'G' : undefined, f: last ? chg : 0 }) }); if (last) k.mark(x - s / 2 - 3, y - s / 2 - 3, s + 6, s + 6, chg, 6) } else { const a = i < nA && !(last && chg > 0.5); k.shown(g, () => { const h = narrow ? 6.4 : 9; k.round(x - cw / 2 + 1.5, y - h / 2, cw - 3, h, h / 2); k.fill(a ? '#4a9c8d' : '#e2b04a'); k.stroke(a ? '#1f6f62' : '#a87a12', 1) }); if (last) k.mark(x - cw / 2 - 1, y - (narrow ? 5.6 : 7.5), cw + 2, narrow ? 11.2 : 15, chg, 5) } }
+        const yt = Y + (narrow ? 154 : 214), v = few ? (chg > 0.5 ? 10 : 20) : chg > 0.5 ? 19 : 20; k.shown(p(3 + j * 1.6, 4 + j * 1.6), () => k.text(L(`A ${v}%`, `A ${v}%`), X + w, Y + 22, 19, chg > 0.5 ? '#a32d30' : '#1f6f62', 'right', 800))
+        // 눈금: 거듭 뽑은 표본의 비율과 표준오차
+        const at = (z) => X + 6 + ((w - 12) * z) / 0.5, ya = Y + (narrow ? 206 : 292), se = few ? 0.126 : 0.04; k.line([[at(0), ya], [at(0.5), ya]], '#6b7f86', 1.4); for (const z of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) { k.line([[at(z), ya], [at(z), ya + 5]], '#6b7f86', 1.3); k.text(`${Math.round(z * 100)}%`, at(z), ya + 17, 12.5, '#4b6164', 'center', 700) }
+        const cnt = {}, m = p(18.4, 24) * 26; for (let i = 0; i < Math.floor(m); i++) { const z = D[j][i], b = few ? z : Math.round(z * 50) / 50; if (z > 0.5) continue; cnt[b] = (cnt[b] || 0) + 1; k.disc(at(z), ya - 5 - (cnt[b] - 1) * (narrow ? 5.2 : 7), narrow ? 2.5 : 3.4); k.fill('#5f9fb4'); k.stroke('#2d6f86', 0.8) }
+        const e = p(25.2, 26.6), yy = ya + (narrow ? 0 : 0) - (narrow ? 60 : 84); if (p(18, 18.8)) k.shown(p(18, 18.8), () => { k.dash([[at(0.2), ya], [at(0.2), yy - 6]], '#a9b8bd', 1.3) }); if (e > 0) { k.line([[at(0.2), yy], [at(0.2 + se * e), yy]], '#7d57a0', 4); k.line([[at(0.2), yy - 6], [at(0.2), yy + 6]], '#7d57a0', 2.4); k.line([[at(0.2 + se * e), yy - 6], [at(0.2 + se * e), yy + 6]], '#7d57a0', 2.4); k.shown(p(26, 27), () => k.text(L(few ? '약 12.6%포인트' : '4%포인트', few ? '~12.6 points' : '4 points'), at(0.2 + se) + 9, yy, narrow ? 14 : 15, '#5f3f80', 'left', 800)) } })
+      if (narrow) k.line([[10, 238], [W - 10, 238]], '#d5dde0', 1.2); else k.line([[353, 12], [353, H - 12]], '#d5dde0', 1.2)
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 490] : [722, 372]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

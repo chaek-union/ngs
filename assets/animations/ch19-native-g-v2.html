@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>처음부터 G였던 분자를 뺀 메틸화 비율</title>
+</head>
+<body>
+<noscript><img src="ch19-native-g-v2.png" alt="처음부터 G였던 분자를 뺀 메틸화 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 염색체에서 나온 RNA를 50개씩 읽었다. 같은 위치의 염기가 한쪽은 A, 다른 쪽은 G다.', 'Fifty RNAs were read from each of two chromosomes. At one position, one carries A and the other G.'],
+    [7, '처음부터 A였던 50개 가운데 20개에만 메틸기가 붙어 있다고 하자.', 'Say only 20 of the 50 that began as A carry a methyl group.'],
+    [12, '전환이 완전하면 나머지 30개는 이노신을 거쳐 G로 읽힌다. 원래 G였던 50개도 그대로 G다.', 'With complete conversion, the other 30 pass through inosine and read as G. The 50 that began as G stay G.'],
+    [19, '출처를 구별하지 않으면 A가 20개, G가 80개다. A의 비율은 20%다.', 'Without the source, there are 20 A and 80 G. The share of A is 20%.'],
+    [24, '메틸기가 붙을 수 있었던 50개만 세면 20개는 40%다.', 'Counting only the 50 that could carry the methyl group, 20 is 40%.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 460] : [8, 8, 706, 392], false, (W, H) => {
+      const s = narrow ? 17 : 18.5, dx = narrow ? 30 : 30, rh = narrow ? 27 : 29, conv = p(12.6, 15.6)
+      ;[0, 1].forEach((j) => { const X = narrow ? 22 : 26 + j * 350, Y = narrow ? j * 176 : 0, w = 10 * dx, y0 = Y + 78, hue = j ? [150, 112, 176] : [92, 132, 200]
+        // 염색체와 그 위치의 염기
+        k.dna(X, Y + 28, [[hue, w]], { h: 16, open: 3 }); k.nt(j ? 'G' : 'A', X + w / 2, Y + 28, 22)
+        for (let i = 0; i < 50; i++) { const g = clamp(p(0.4 + j * 0.8, 5.6 + j * 0.8) * 50 - i); if (!g) continue; const x = X + ((i % 10) + 0.5) * dx, y = y0 + Math.floor(i / 10) * (narrow ? 20 : 29), me = !j && i < 20; k.shown(g, () => { k.line([[x - dx / 2 + 1.5, y - s / 2 - 1.5], [x + dx / 2 - 1.5, y - s / 2 - 1.5]], rgb(tint(hue, INK, 0.1)), 3); const f = j || me ? 0 : clamp(conv * 3 - ((i % 10) + i / 10) / 7.5), g2 = p(16, 18); k.nt(!j && !me && g2 > 0.5 ? 'G' : j ? 'G' : 'A', x, y, s, { to: !j && !me && g2 <= 0.5 ? 'I' : undefined, f: g2 <= 0.5 ? f : 0 }); if (me) k.shown(p(7.4 + (i % 10) * 0.14, 8.4 + (i % 10) * 0.14), () => k.methyl(x + s * 0.48, y - s * 0.42, narrow ? 4.4 : 5)) }) } })
+      // 두 가지로 센 비율
+      const bar = (y, tot, on, word, pct, col) => k.shown(on, () => { const x = narrow ? 18 : 40, w = narrow ? W - 100 : 520, u = w / 100; k.text(word, x, y - 14, 14.5, '#33484f', 'left', 800); for (let i = 0; i < tot; i++) { c.fillStyle = i < 20 ? '#3a8e80' : i < 50 ? '#e9b94e' : '#cdb8dd'; c.fillRect(x + i * u, y, u - (narrow ? 0.6 : 1.2), 18) } k.text(pct, x + w + (narrow ? 70 : 88), y + 9, 22, col, 'right', 800) }), yb = narrow ? 378 : 272
+      bar(yb, 100, p(19.4, 20.4), L('모두 세면 20 / 100', 'All reads: 20 / 100'), '20%', '#a32d30'); bar(yb + (narrow ? 52 : 66), 50, p(24.4, 25.4), L('처음부터 A였던 분자만 세면 20 / 50', narrow ? 'Only those that began as A: 20 / 50' : 'Only molecules that began as A: 20 / 50'), '40%', '#1f6f55')
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 472] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

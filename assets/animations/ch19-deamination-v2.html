@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글리옥살과 아질산을 거친 RNA 조각</title>
+</head>
+<body>
+<noscript><img src="ch19-deamination-v2.png" alt="글리옥살과 아질산을 거친 RNA 조각" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const SEQ = 'UCAGGACUGAUC'
+  const cues = [
+    [0, 'A와 G의 염기에는 아미노기(NH₂)가 있다. 6번째 A에는 메틸기도 붙어 있다.', 'The bases A and G carry an amino group (NH₂). The sixth A also carries a methyl group.'],
+    [6, '글리옥살이 G의 아미노기를 붙잡아 고리를 만든다. 붕산은 이 고리가 풀리지 않게 한다.', 'Glyoxal grips the amino group of G and forms a ring. Borate keeps the ring from opening.'],
+    [13, '아질산을 넣으면 메틸기가 없는 A에서 아미노기가 떨어지고 산소가 들어간다. A는 이노신(I)이 된다.', 'With nitrous acid, an A without a methyl group loses its amino group and gains oxygen. It becomes inosine (I).'],
+    [21, '3번째와 10번째 A만 이노신으로 바뀌었다. 글리옥살에 덮인 G와 메틸기가 붙은 A는 그대로다.', 'Only the third and tenth A have become inosine. G under glyoxal and the methylated A stay as they were.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 470] : [8, 8, 706, 366], false, (W, H) => {
+      const dx = narrow ? 25.4 : 50, s = narrow ? 22 : 34, X = (W - 12 * dx) / 2, y = narrow ? 72 : 78, g = (i) => p(6.6 + i * 0.7, 8.6 + i * 0.7), f3 = p(14.4, 17.4), f10 = p(15.4, 18.4), mods = { 2: { to: 'I', f: f3 }, 9: { to: 'I', f: f10 }, 5: { me: 1 }, 3: { cap: g(0) }, 4: { cap: g(1) }, 8: { cap: g(2) } }
+      k.seqline(SEQ, X, y, dx, { s, side: 1, mods, over: narrow ? 6 : 12, w: narrow ? 5 : 7 }); k.text('5′', X - (narrow ? 0 : 24), y + s / 2 + (narrow ? 18 : 2), 13.5, '#5d7177', 'center', 700); k.text('3′', X + 12 * dx + (narrow ? 0 : 24), y + s / 2 + (narrow ? 18 : 2), 13.5, '#5d7177', 'center', 700)
+      for (const i of [3, 6, 10]) k.text(String(i), X + (i - 0.5) * dx, y + s / 2 + 20, 13.5, '#4b6164', 'center', 800)
+      // 염기 셋의 구조식
+      const u = narrow ? 22 : 27, cols = narrow ? [[W * 0.3, 196, 3], [W * 0.62, 196 + 122, 4], [W * 0.3, 196 + 232, 6]] : [[92, 256, 3], [340, 256, 4], [560, 256, 6]]
+      cols.forEach(([x, yy, i], j) => { const tx = X + (i - 0.5) * dx, kind = ['A', 'G', 'm6A'][j], hue = j === 1 ? [214, 150, 20] : mix(0, 1, j ? 0 : f3) > 0.5 ? [150, 112, 176] : [58, 142, 128], on = p(0.3 + j * 0.8, 1.3 + j * 0.8); k.shown(on, () => { const y0 = y + s / 2 + 30, y1 = narrow ? yy - u * 2.5 : yy - u * (j === 2 ? 3.2 : 2.7); if (!narrow) k.dash([[tx, y0], [x + (j === 1 ? -10 : 0), y1 - 6]], '#a9b8bd', 1.4)
+        k.purine(x, yy, u, kind, { oxo: j ? 0 : f3, gly: j === 1 ? g(0) : 0, hue }); const word = j === 0 ? (f3 > 0.5 ? L('3번째: 이노신', '3: inosine') : L('3번째: A', '3: A')) : j === 1 ? L('4번째: G', '4: G') : L('6번째: m⁶A', '6: m⁶A'); k.text(word, x + u * (narrow ? 3 : 0.8), narrow ? yy : yy + u * 2.6, 15, j === 1 ? '#8a5a00' : j === 2 ? '#1f6f62' : f3 > 0.5 ? '#5f3f80' : '#1f6f62', narrow ? 'left' : 'center', 800)
+        if (j === 1) k.shown(g(0), () => k.text(L('글리옥살', 'Glyoxal'), narrow ? x - u * 3.2 : x - u * 3.2, yy + u * (narrow ? 1.6 : 1.4), 14, '#5a4a96', 'center', 800)) }) })
+      // 아질산
+      const n = 9, r0 = seeded(4); for (let i = 0; i < n; i++) { const a = r0(), b = r0(), v = r0(), q = ((t * (0.12 + 0.05 * v) + a) % 1), on = p(13, 14) * (1 - p(20, 21)) * Math.min(1, q * 5, (1 - q) * 5); if (on > 0) k.shown(on, () => { const xx = 20 + (W - 40) * b + 14 * Math.sin(q * 9 + i), yy = (narrow ? 118 : 118) + (narrow ? 60 : 70) * (q - 0.5) * 2 * (narrow ? 0.4 : 0.6) + (narrow ? 20 : 26); k.disc(xx, yy, 5); k.fill('#5b7fc4'); k.disc(xx + 7, yy - 4, 4.6); k.fill('#d5554a'); k.disc(xx - 7, yy - 4, 4.6); k.fill('#d5554a') }) } k.shown(p(13.4, 14.2) * (1 - p(20, 21)), () => k.text(L('아질산', 'Nitrous acid'), W - 14, narrow ? 122 : 124, 14, '#a32d30', 'right', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 482] : [722, 382]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

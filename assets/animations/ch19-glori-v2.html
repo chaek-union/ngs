@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대조 RNA의 5%로 보정한 메틸화 비율</title>
+</head>
+<body>
+<noscript><img src="ch19-glori-v2.png" alt="대조 RNA의 5%로 보정한 메틸화 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '한 위치에 m⁶A가 있는 RNA와 없는 RNA가 섞여 있다.', 'At one position, some RNAs carry m⁶A and others do not.'],
+    [5, 'A가 이노신(I)으로 바뀌면 G로 읽힌다. m⁶A와 전환에 실패한 A는 똑같이 A로 읽힌다.', 'An A turned into inosine (I) reads as G. Both m⁶A and an A that escaped conversion read as A.'],
+    [12, '메틸기가 없는 대조 RNA에서 5%가 A로 읽혔다. 표본에서도 메틸화되지 않은 A의 5%가 A로 읽힌다고 가정한다.', 'In control RNA without methyl groups, 5% read as A. Assume the same for unmethylated A in the sample.'],
+    [18, '표본에서는 20%가 A로 읽혔다. 메틸화 비율이 0%면 5%, 100%면 100%가 나온다.', 'In the sample, 20% read as A. Methylation of 0% would give 5%, and 100% would give 100%.'],
+    [24, '20%는 5%보다 15%포인트 높다. 메틸화 비율의 추정값은 15를 95로 나눈 약 15.8%다.', '20% is 15 points above 5%. The estimate is 15 divided by 95, about 15.8%.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 462] : [8, 8, 706, 400], false, (W, H) => {
+      const s = 24, f = p(6, 8.4), rw = narrow ? 104 : 190, rows = [['A', 1, 'A', 'A'], ['A', 0, 'I', 'G'], ['A', 0, 'A', 'A']], x0 = narrow ? 14 : 44, x2 = narrow ? W - 118 : 330, y0 = 50, dy = narrow ? 52 : 50
+      rows.forEach(([b, m, to, rd], i) => { const y = y0 + i * dy, g = p(0.1 + i * 0.5, 1.3 + i * 0.5); k.shown(g, () => { k.rna(x0, y - s / 2 - 2, [[[92, 132, 200], rw]], { w: 6, teeth: 5, amp: 0.4 }); k.nt(b, x0 + rw / 2, y, s, { to: to === 'I' ? 'I' : undefined, f: to === 'I' ? f : 0 }); if (m) { k.me(x0 + rw / 2, y, s); k.text('m⁶A', x0 + rw / 2 + 11, y - s / 2 - 17, 14, '#a03468', 'left', 800) } })
+        const q = p(8.6 + i * 0.7, 10 + i * 0.7); if (q > 0) { k.arrow(x0 + rw + 8, y, x0 + rw + 8 + (x2 - x0 - rw - 20) * q, y, '#7d8f96', 2); k.shown(clamp(q * 3 - 2), () => { k.sread(x2, x2 + (narrow ? 104 : 170), y, { w: 9, hue: [160, 184, 200] }); k.nt(rd, x2 + (narrow ? 50 : 82), y, s) }) } })
+      if (!narrow) k.shown(p(10.8, 11.8), () => { k.text(L('m⁶A', 'm⁶A'), 516, y0, 14.5, '#a03468', 'left', 800); k.text(L('전환됨', 'Converted'), 516, y0 + dy, 14.5, '#8a5a00', 'left', 800); k.text(L('전환에 실패한 A', 'A that escaped'), 516, y0 + 2 * dy, 14.5, '#1f6f62', 'left', 800) })
+      // read 100개로 나타낸 비율
+      const bx = narrow ? 16 : 44, bw = W - 2 * bx, n = 100, u = bw / n, bars = narrow ? [212, 278] : [208, 268], strip = (y, a, on, word) => k.shown(clamp(on * 4), () => { k.text(word, bx, y - 13, 14, '#33484f', 'left', 800); for (let i = 0; i < n * on; i++) { c.fillStyle = i < a ? '#3a8e80' : '#e9b94e'; c.fillRect(bx + i * u, y, u - (narrow ? 0.7 : 1.3), 20) } })
+      strip(bars[0], 5, p(12.2, 14.4), L('대조 RNA의 read 100개: A 5개', '100 reads, control RNA: 5 A')); strip(bars[1], 20, p(18.2, 20.4), L('표본의 read 100개: A 20개', '100 reads, sample: 20 A'))
+      // 메틸화 비율의 눈금
+      const ya = H - (narrow ? 72 : 64), X5 = bx + 5 * u, X20 = bx + 20 * u, X100 = bx + bw; k.shown(p(20.6, 21.6), () => { k.line([[X5, ya], [X100, ya]], '#1f6f62', 2.6); for (const [x, w] of [[X5, '0%'], [X100, '100%']]) { k.line([[x, ya - 6], [x, ya + 6]], '#1f6f62', 2.2); k.text(w, x + (w === '100%' ? 2 : 0), ya + 18, 13.5, '#33484f', w === '100%' ? 'right' : 'center', 800) } k.dash([[X5, bars[0] + 22], [X5, ya - 8]], '#7d8f96', 1.5); k.text(L('메틸화 비율', 'Methylation'), X100, ya - 16, 14, '#1f6f62', 'right', 800) })
+      const go = p(24.4, 26); if (go > 0) { const x = mix(X5, X20, go); k.line([[X5, ya], [x, ya]], '#ffcd48', 6); k.dash([[X20, bars[1] + 22], [X20, ya - 8]], '#7d8f96', 1.5); k.disc(x, ya, 7); k.fill('#d0568f'); k.stroke('#fff', 1.8) } k.shown(p(26, 27), () => { k.text(L('약 15.8%', 'About 15.8%'), X20 + 4, ya + 20, 17, '#a03468', 'left', 800); k.text('15 ÷ 95', X20 + 12, ya - 16, 14.5, '#4b6164', 'left', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 474] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

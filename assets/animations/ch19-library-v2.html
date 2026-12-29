@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNA 조각에서 만든 라이브러리</title>
+</head>
+<body>
+<noscript><img src="ch19-library-v2.png" alt="RNA 조각에서 만든 라이브러리" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '화학 반응을 마친 RNA 조각의 3′ 끝에 첫 번째 어댑터를 연결한다.', 'The first adapter is joined to the 3′ end of the treated RNA fragment.'],
+    [5, '어댑터에 붙은 프라이머에서 역전사가 시작되어 RNA의 5′ 끝까지 cDNA를 만든다.', 'Reverse transcription starts from a primer on the adapter and runs to the 5′ end of the RNA.'],
+    [11, 'RNA를 없앤 뒤 cDNA의 3′ 끝에 두 번째 어댑터를 연결한다. 이 어댑터에는 분자마다 다른 10글자의 UMI가 들어 있다.', 'The RNA is removed and a second adapter is joined to the 3′ end of the cDNA. It holds a 10-letter UMI that differs in every molecule.'],
+    [18, 'PCR로 증폭한 분자가 250 bp라면 양쪽 어댑터가 122 bp, UMI가 10 bp이고 RNA에서 온 부분은 118 bp다.', 'If the amplified molecule is 250 bp, the adapters take 122, the UMI 10, and the part from RNA 118.'],
+    [24, 'R2는 UMI 10글자로 시작하고 RNA와 같은 방향의 서열로 이어진다.', 'R2 begins with the ten UMI letters and continues in the same direction as the RNA.'],
+  ]
+  function paint(c, t, view) {
+    const k = gloriParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 356] : [8, 8, 706, 348], false, (W, H) => {
+      const wT = narrow ? 300 : 620, x0 = (W - wT) / 2, u = wT / 250, a2 = 64 * u, um = 10 * u, ins = 118 * u, a1 = 58 * u, xi = x0 + a2 + um, y = narrow ? 74 : 76, y2 = y + 30, A1 = [84, 156, 130], A2 = [150, 112, 176], UM = [244, 196, 48], BD = [92, 132, 200], CDN = k.ROLE.cdna, w = narrow ? 8 : 10
+      // RNA와 첫 어댑터
+      const off = p(11.4, 13), j = p(0.6, 3.4), f = p(5.6, 10.2); k.shown(1 - off, () => { const yy = y - 26 * off; k.rna(xi, yy, [[BD, ins]], { w, teeth: 7, amp: 0.6 }); k.rna(xi + ins + (1 - j) * 40, yy + (1 - j) * 60, [[A1, a1]], { w, teeth: 7, amp: 0.4 }); k.text('RNA', xi + ins / 2, yy - 20, 14.5, '#2f5690', 'center', 800); k.text('5′', xi - 12, yy, 13.5, '#5d7177', 'center', 700) }); k.shown(1 - off, () => k.text(L('어댑터 1', 'Adapter 1'), xi + ins + a1 / 2 + (1 - j) * 40, y - 20 + (1 - j) * 60 - 26 * off, 14, '#2b7358', 'center', 800))
+      // cDNA
+      const xe = mix(xi + ins + a1 * 0.4, xi, f), up = 0; k.shown(p(4.6, 5.4), () => { k.rna(xe, y2, xe < xi + ins ? [[CDN, xi + ins - xe], [A1, a1]] : [[A1, xi + ins + a1 - xe]], { w, teeth: 7, side: -1, amp: 0.5 }); if (f > 0.5) k.shown(clamp(f * 4 - 2.4), () => k.text('cDNA', xi + ins / 2, y2 + 21, 14.5, '#9a5236', 'center', 800)) }); k.shown(p(4.8, 5.6) * (1 - p(10.2, 11)), () => k.enzyme(xe, (y + y2) / 2, narrow ? 21 : 27, { dir: -1, alpha: 0.7 }))
+      // UMI가 든 둘째 어댑터
+      const j2 = p(13, 15.6); k.shown(p(12.6, 13.4), () => { const ox = -(1 - j2) * 20, oy = (1 - j2) * 54; k.rna(x0 + ox, y2 + oy, [[A2, a2], [UM, um]], { w, teeth: 7, side: -1, amp: 0.4 }); k.text(L('어댑터 2', 'Adapter 2'), x0 + a2 / 2 + ox, y2 + 21 + oy, 14, '#5f3f80', 'center', 800); k.text('UMI', x0 + a2 + um / 2 + ox + (narrow ? 0 : 0), y2 - 21 + oy, 14, '#8a5a00', 'center', 800) })
+      // 증폭한 이중가닥
+      const yb = narrow ? 206 : 206, g = p(17.6, 19.6); if (g > 0) k.shown(Math.min(1, g * 2), () => { const n = 4; for (let i = n - 1; i >= 0; i--) k.shown(i ? 0.32 * g * (1 - i * 0.18) : 1, () => k.dna(x0, yb + (i ? -g * 7 * i : 0), [[A2, a2], [UM, um], [BD, ins], [A1, a1]], { h: 18, step: narrow ? 4 : 5 })) ; k.text('250 bp', x0 + wT, yb - 42, 15.5, '#26383a', 'right', 800) })
+      k.shown(p(19.8, 21), () => { const yy = yb + 24; for (const [a, b, s] of [[x0, x0 + a2, '64'], [x0 + a2, xi, '10'], [xi, xi + ins, '118'], [xi + ins, x0 + wT, '58']]) { k.line([[a + 1, yy], [b - 1, yy]], '#6b7f86', 1.5); for (const z of [a + 1, b - 1]) k.line([[z, yy - 4], [z, yy + 4]], '#6b7f86', 1.5); k.text(s, (a + b) / 2, yy + 16, s === '118' ? 17 : 14.5, s === '118' ? '#2f5690' : '#33484f', 'center', 800) } })
+      const r = p(24.2, 26.6), yr = H - (narrow ? 50 : 46); if (r > 0) { const L0 = um + ins; k.sread(x0 + a2, x0 + a2 + L0 * r, yr, { w: 11, parts: [[UM, um], [BD, ins]] }); k.text('R2', x0 + a2 - 14, yr, 15.5, '#26383a', 'right', 800); k.shown(p(26.4, 27.2), () => { k.text('UMI', xi - 1, yr + 22, 13.5, '#8a5a00', 'right', 800); k.text(L('RNA와 같은 방향', 'Same direction as RNA'), xi + 8, yr + 22, 13.5, '#2f5690', 'left', 800) }) }
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 368] : [722, 364]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
