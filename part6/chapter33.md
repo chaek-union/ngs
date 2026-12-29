@@ -28,9 +28,9 @@
 
 **그림 33-2. 한 주기에 두 전구체를 고르는 DDA.** (a) MS1을 한 번 얻고 전구체 2개의 MS2를 얻는 주기를 P가 나오는 동안 되풀이한다. (b) **표33-1**의 신호 세기. 빨간 삼각형이 고른 전구체다. P의 세기는 80으로 같지만 둘째 측정에서는 R에 밀려 빠진다.
 
-<iframe src="../assets/animations/ch33-dda-rank.html" title="세기가 같은 P가 두 번째 측정에서 빠지는 이유" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch33-dda-rank-v2.html" title="세기가 같은 P가 두 번째 측정에서 빠지는 이유" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![P의 세기가 두 번 모두 80이어도 둘째 측정에서는 R이 82로 올라 P가 분해 대상에서 빠진다.](../assets/animations/ch33-dda-rank.png)
+![P의 세기가 두 번 모두 80이어도 둘째 측정에서는 R이 82로 올라 P가 분해 대상에서 빠진다.](../assets/animations/ch33-dda-rank-v2.png)
 
 </iframe>
 
@@ -96,9 +96,9 @@ A, B, C의 신호가 모두 12초에 가장 크다(**그림33-5b**). 꼭대기�
 
 **그림 33-5. 같은 창에서 되풀이해 얻은 스펙트럼과 XIC.** **표33-3**의 값을 그렸다. (a) 1초마다 얻은 MS2 6장을 앞뒤로 놓았다. (b) 조각마다 시간에 따라 이은 XIC. 세기가 같은 점은 큰 원 안에 작은 원을 겹쳐 그렸다. 13초에 A와 B는 11초의 세기로 돌아갔지만 C는 그렇지 않다.
 
-<iframe src="../assets/animations/ch33-fragment-traces.html" title="같은 분리 창에서 네 조각의 신호를 잇는 과정" loading="lazy" style="display:block;width:100%;height:400px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch33-fragment-traces-v2.html" title="같은 분리 창에서 네 조각의 신호를 잇는 과정" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![같은 분리 창에서 11초와 13초의 A와 B는 같은 값이지만 C는 달라서 C 전체를 P의 몫으로 볼 수 없다.](../assets/animations/ch33-fragment-traces.png)
+![같은 분리 창에서 11초와 13초의 A와 B는 같은 값이지만 C는 달라서 C 전체를 P의 몫으로 볼 수 없다.](../assets/animations/ch33-fragment-traces-v2.png)
 
 </iframe>
 
@@ -114,9 +114,9 @@ A, B, C의 신호는 모두 12초에 가장 크다. 그런데 A와 B가 사라�
 
 **그림 33-6. 조각 C에 섞인 두 전구체의 몫.** **표33-3**에서 11초부터 14초까지의 C를 A의 2/5(P의 몫)와 D의 3/5(Q의 몫)로 나누었다. A와 D에 다른 신호가 섞이지 않았다고 가정한 계산이다.
 
-<iframe src="../assets/animations/ch33-residual.html" title="단편 이온 C에 섞여 들어온 신호의 추정" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch33-residual-v2.html" title="단편 이온 C에 섞여 들어온 신호의 추정" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![A의 2/5를 C에서 빼면 남는 3, 12, 6이 D의 3/5와 같은 값이 된다.](../assets/animations/ch33-residual.png)
+![A의 2/5를 C에서 빼면 남는 3, 12, 6이 D의 3/5와 같은 값이 된다.](../assets/animations/ch33-residual-v2.png)
 
 </iframe>
 
@@ -200,9 +200,9 @@ Gillet 연구팀은 효모 단백질을 잘라 만든 복잡한 시료에서 관
 
 **그림 33-13. 피크의 폭과 같은 창을 다시 여는 간격.** 빨간 점은 P가 속한 창을 연 시각이며 3.3초마다 돌아온다. (a) 폭 30초의 피크는 아홉 번 관측한다. (b) 폭 2초의 피크는 두 관측 사이에 지나갈 수 있다.
 
-<iframe src="../assets/animations/ch33-swath-cycle.html" title="같은 창으로 돌아오는 동안 지나가는 피크" loading="lazy" style="display:block;width:100%;height:464px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch33-swath-cycle-v2.html" title="같은 창으로 돌아오는 동안 지나가는 피크" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![32개 창과 MS1을 한 바퀴 도는 데 3.3초가 걸려 폭 2초의 피크는 관측 사이로 빠질 수 있다.](../assets/animations/ch33-swath-cycle.png)
+![32개 창과 MS1을 한 바퀴 도는 데 3.3초가 걸려 폭 2초의 피크는 관측 사이로 빠질 수 있다.](../assets/animations/ch33-swath-cycle-v2.png)
 
 </iframe>
 
