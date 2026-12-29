@@ -69,3 +69,4 @@
 * [42장. WGBS, EM-seq와 Infinium 어레이의 DNA 메틸화 측정](part8/chapter42.md)
 * [43장. 타겟 캡처와 듀플렉스 시퀀싱의 오류 억제](part8/chapter43.md)
 * [44장. 표적 질량분석 단백체와 혈장, EV 시료 전처리 및 NULISA](part8/chapter44.md)
+* [45장. 유세포분석과 질량세포측정의 단일세포 단백질 측정](part8/chapter45.md)

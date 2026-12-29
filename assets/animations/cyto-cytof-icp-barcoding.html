@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락</title>
+</head>
+<body>
+<noscript><img src="cyto-cytof-icp-barcoding.png" alt="CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="cyto-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '팔라듐 3채널 단일세포와 5채널 이종 이중체가 5,500 K 아르곤 ICP 플라스마에서 원자화된 뒤 사중극자에서 75 Da 미만 생물 원소를 걸러 낸다.', 'A 3-channel Pd singlet and a 5-channel heterotypic doublet are atomized in 5,500 K argon ICP plasma, and the quadrupole filters out ions below 75 Da.'],
+    [7, '비행시간관(TOF)에 들어간 금속 이온은 질량이 가벼운 팔라듐, 중간 란탄족, 무거운 이리듐 순서로 나뉘어 날아간다.', 'Inside the time-of-flight tube, metal ions separate by mass: light Pd leads, lanthanides follow, and heavy Ir trails.'],
+    [14, '검출기에 순서대로 도착한 이온은 넓은 형광 꼬리 없이 1 Da 간격의 날카로운 이산 질량 스펙트럼 피크로 기록된다.', 'Arriving ions register as sharp 1 Da discrete mass peaks without broad fluorescence spillover tails.'],
+    [22, '6-choose-3 팔라듐 바코드 판정판은 정확히 3채널이 켜진 단일세포만 통과시키고 4채널 이상 켜진 이종 이중체 95%를 자동 탈락시킨다.', 'The 6-choose-3 Pd barcode gate passes exact 3-channel singlets and automatically discards 95% of heterotypic doublets showing 4 to 6 Pd channels.'],
+  ]
+
+  const PD_MASS = ['102', '104', '105', '106', '108', '110']
+  const SINGLET_PD = [1, 0, 1, 0, 1, 0]   // 정확히 3채널 (102, 105, 108 Da)
+  const DOUBLET_PD = [1, 1, 1, 0, 1, 1]   // 합집합 5채널 (이종 이중체)
+
+  function paint(c, t, view) {
+    const k = cytoParts(c, t, view)
+    const { COL, INK, WHITE, tint, rgb } = k
+    const { narrow: N, L } = view
+    const p = (a, b) => phase(t, a, b)
+
+    k.ground()
+
+    // 4막 고정 배분 (정지: 10.5~14s TOF 분리, 18.5~22s 1 Da 스펙트럼, 26~30s 6-choose-3 이중체 판정)
+    const pAct1 = p(0.3, 6.8)
+    const pAct2 = p(7.0, 10.5)
+    const pAct3 = p(14.0, 18.5)
+    const pAct4 = p(22.0, 26.0)
+
+    const PD_TXT = tint(COL.amber, INK, 0.54) // 흰 카드 위 고대비(>4.8:1) 진황갈색
+
+    // ==================== 카드 1 (상단 밝은 카드): ICP -> 사중극자 -> TOF 3층 장비 무대 ====================
+    k.card(N ? [6, 6, 338, 244] : [8, 8, 706, 200], {}, (W, H) => {
+      k.note(14, 18, L('1~2막: ICP 원자화, 사중극자 필터와 TOF 질량순 비행 경주', 'Acts 1-2: ICP Plasma, Quadrupole Filter & TOF Mass Race'), 1, {
+        size: N ? 11.4 : 12.6, weight: 600, align: 'left',
+      })
+
+      const cy = N ? 124 : 108
+      const icpX = N ? 54 : 132
+      const icpW = N ? 62 : 118
+      // 좌측 진입 세포: ICP 입구 왼쪽 영역에서 진입해 석영관 반지름 안쪽에서 깔끔히 기화 (토치 뒤 삐져나옴 0건!)
+      const cellX = mix(N ? 18 : 34, icpX - (N ? 6 : 14), clamp(pAct1 * 1.45))
+      const cellAlpha = clamp(1 - p(2.8, 4.1))
+
+      if (cellAlpha > 0.02) {
+        k.cell3D(cellX, cy - (N ? 9 : 11), N ? 7.5 : 10, {
+          bodyCol: COL.teal, nucCol: COL.blue,
+          tags: [
+            { angle: -0.6, col: COL.amber },
+            { angle: 2.4, col: COL.vermilion },
+          ],
+          alpha: cellAlpha, seed: 3,
+        })
+        // 이중체 (세포 두 개 밀착)
+        k.cell3D(cellX - 4, cy + (N ? 10 : 12), N ? 6.8 : 8.5, {
+          bodyCol: COL.plum, nucCol: COL.blue,
+          tags: [{ angle: 2.4, col: COL.amber }],
+          alpha: cellAlpha, seed: 8,
+        })
+        k.cell3D(cellX + 5, cy + (N ? 11 : 13), N ? 6.8 : 8.5, {
+          bodyCol: COL.plum, nucCol: COL.vermilion,
+          tags: [{ angle: 0.4, col: COL.amber }],
+          alpha: cellAlpha, seed: 11,
+        })
+      }
+
+      // ICP 토치
+      k.icpTorch3D(icpX, cy, icpW, N ? 16 : 22, t)
+      k.note(icpX + icpW * 0.45, cy + (N ? 48 : 48), L('~5,500 K ICP', '~5,500 K ICP'), 1, {
+        size: 11, weight: 600, color: COL.vermilionDeep,
+      })
+
+      // 3층 깊이 분리 사중극자 (<75 Da 생물 원소 탈락 후 t>=7.8s에서 완전히 소멸 -> 유령 0건!)
+      const qX = N ? 124 : 272
+      const qW = N ? 54 : 110
+      const qGap = N ? 26 : 34
+      k.quadrupole3D(qX, cy, qW, qGap, () => {
+        const passP = p(3.8, 7.2)
+        if (passP > 0.02 && passP < 0.98) {
+          const ix = mix(qX - 6, qX + qW + 6, passP)
+          k.bead3D(ix + 6, cy - 5, 4.2, COL.amber)
+          k.bead3D(ix, cy + 2, 4.5, COL.vermilion)
+          k.bead3D(ix - 6, cy - 1, 4.8, COL.blue)
+        }
+        const rejP = p(4.0, 7.8)
+        if (rejP > 0.02 && rejP < 0.98) {
+          const rx = mix(qX + 8, qX + qW * 0.72, rejP)
+          const dy = mix(4, N ? 34 : 38, rejP)
+          const ra = Math.sin(rejP * Math.PI) * 0.95
+          k.bead3D(rx, cy - dy, 3.4, COL.grey, { alpha: ra })
+          k.bead3D(rx + 8, cy + dy, 3.4, COL.grey, { alpha: ra })
+        }
+      })
+      k.note(qX + qW / 2, cy - qGap / 2 - (N ? 32 : 30), L('<75 Da 제거', '<75 Da rejected'), clamp(p(3.5, 6.0) + 0.25), {
+        size: 11, weight: 600, color: COL.slate,
+      })
+      k.note(qX + qW / 2, cy + (N ? 48 : 48), L('사중극자', 'Quadrupole'), 1, { size: 11, weight: 600 })
+
+      // TOF 비행관 (오른쪽 영역)
+      const tofX = N ? 188 : 406
+      const tofW = W - tofX - (N ? 12 : 22)
+      const tofH = N ? 64 : 74
+      c.save()
+      const tg = c.createLinearGradient(tofX, cy - tofH / 2, tofX, cy + tofH / 2)
+      tg.addColorStop(0, '#dde7ec')
+      tg.addColorStop(0.5, '#f6fafb')
+      tg.addColorStop(1, '#d2dfe5')
+      c.beginPath()
+      c.roundRect(tofX, cy - tofH / 2, tofW, tofH, 10)
+      c.fillStyle = tg
+      c.fill()
+      c.strokeStyle = k.edge(COL.slate, 0.58)
+      c.lineWidth = 1.35
+      c.stroke()
+      // 우측 검출기 판
+      c.fillStyle = rgb(COL.tealDeep, 0.85)
+      c.fillRect(tofX + tofW - 6, cy - tofH / 2 + 4, 5, tofH - 8)
+      c.restore()
+
+      // TOF 내부 질량순 이온 경주: Pd(선두) -> 란탄족(중위) -> Ir(후미)
+      if (pAct2 > 0.01) {
+        const xPd = mix(tofX + 12, tofX + tofW - 18, clamp(pAct2 * 1.05))
+        const xLn = mix(tofX + 12, tofX + tofW * 0.56, pAct2)
+        const xIr = mix(tofX + 12, tofX + tofW * 0.24, pAct2)
+        // 선두 Pd (102~110 Da)
+        k.halo(xPd, cy - 10, 12, COL.mark, 0.45 * pAct2)
+        k.bead3D(xPd, cy - 12, 4.4, COL.amber)
+        k.bead3D(xPd - 7, cy - 4, 4.4, COL.amber)
+        k.bead3D(xPd - 2, cy + 6, 4.4, COL.amber)
+        // 중위 란탄족 (139~176 Da)
+        k.bead3D(xLn, cy - 10, 5.0, COL.vermilion)
+        k.bead3D(xLn - 6, cy + 4, 5.0, COL.vermilion)
+        k.bead3D(xLn + 5, cy + 12, 5.0, COL.vermilion)
+        // 후미 Ir (191/193 Da)
+        k.bead3D(xIr, cy - 6, 5.6, COL.blue)
+        k.bead3D(xIr - 4, cy + 8, 5.6, COL.blue)
+
+        k.note(xPd, cy - tofH / 2 - 12, 'Pd', pAct2, { size: 11, weight: 600, color: PD_TXT })
+        k.note(xLn, cy - tofH / 2 - 12, 'Ln', pAct2, { size: 11, weight: 600, color: COL.vermilionDeep })
+        k.note(xIr, cy - tofH / 2 - 12, 'Ir', pAct2, { size: 11, weight: 600, color: COL.blue })
+      }
+      k.note(tofX + tofW / 2, cy + (N ? 48 : 48), L('TOF 비행관 (t ∝ √m)', 'TOF Tube (t ∝ √m)'), 1, {
+        size: 11, weight: 600, color: COL.tealDeep,
+      })
+
+      if (N) {
+        k.badge(W / 2, H - 18, L('가벼운 Pd 선두 → 란탄족 → 무거운 Ir 후미', 'Light Pd leads → Lanthanides → Heavy Ir'), COL.teal, {
+          size: 11, alpha: pAct2,
+        })
+      } else {
+        k.badge(W - 14, 18, L('질량순 도착: Pd(102~110) → Ln(139~176) → Ir(191/193 Da)', 'Arrival order: Pd(102-110) → Ln(139-176) → Ir(191/193 Da)'), COL.teal, {
+          align: 'right', size: 11, alpha: pAct2,
+        })
+      }
+    })
+
+    // ==================== 카드 2 (하단 밝은 카드): 1 Da 이산 스펙트럼 + 6-choose-3 Pd 이중체 판정 ====================
+    k.card(N ? [6, 258, 338, 276] : [8, 216, 706, 200], {}, (W, H) => {
+      k.note(14, 18, L('3~4막: 1 Da 이산 스펙트럼과 6-choose-3 팔라듐 이중체 탈락', 'Acts 3-4: 1 Da Spectrum & 6-choose-3 Pd Gate'), 1, {
+        size: N ? 11.2 : 12.6, weight: 600, align: 'left',
+      })
+
+      // 영역 분할: 넓은 배치는 좌(스펙트럼) + 우(Pd 6-choose-3 판정), 좁은 배치는 상(스펙트럼) + 하(Pd 판정)
+      const spX = 16
+      const spY = N ? 36 : 44
+      const spW = N ? W - 32 : W * 0.46
+      const spH = N ? 68 : 126
+      const spBase = spY + spH
+
+      // <75 Da 제거 영역 음영
+      c.save()
+      c.fillStyle = 'rgba(198, 208, 212, 0.36)'
+      c.fillRect(spX, spY + 6, spW * 0.24, spH - 6)
+      c.strokeStyle = rgb(INK, 0.75)
+      c.lineWidth = 1.25
+      c.beginPath(); c.moveTo(spX, spBase); c.lineTo(spX + spW, spBase); c.stroke()
+      c.restore()
+      k.note(spX + spW * 0.12, spY + spH * 0.48, '<75 Da', 0.85, { size: 11, weight: 400, color: COL.slate, outline: false })
+
+      // 1 Da 이산 질량 피크 막대 (Pd, 란탄족, Ir)
+      const peaks = [
+        [0.32, 0.72, COL.amber], [0.36, 0.68, COL.amber], [0.40, 0.74, COL.amber],
+        [0.54, 0.88, COL.vermilion], [0.58, 0.62, COL.vermilion], [0.63, 0.94, COL.vermilion],
+        [0.68, 0.78, COL.vermilion], [0.73, 0.84, COL.vermilion], [0.78, 0.58, COL.vermilion],
+        [0.88, 0.92, COL.blue], [0.92, 0.90, COL.blue],
+      ]
+      peaks.forEach(([u, frac, col], idx) => {
+        const localP = clamp((pAct3 * 1.35) - idx * 0.04)
+        const h = (spH - 16) * frac * localP
+        const x = spX + u * spW
+        k.bar3D(x - 3.5, spBase - h, 7, h, col, { r: 2 })
+      })
+      k.note(spX + spW * 0.36, spBase + 13, 'Pd', 1, { size: 11, weight: 600, color: PD_TXT, outline: false })
+      k.note(spX + spW * 0.66, spBase + 13, L('란탄족 (139~176)', 'Ln (139-176)'), 1, { size: 11, weight: 600, color: COL.vermilionDeep, outline: false })
+      k.note(spX + spW * 0.90, spBase + 13, 'Ir', 1, { size: 11, weight: 600, color: COL.blue, outline: false })
+
+      // 6-choose-3 팔라듐 바코드 판정판 (2행: 단일세포 3채널 통과 vs 이종 이중체 5채널 탈락)
+      const bcX = N ? 14 : spX + spW + 24
+      const bcW = N ? W - 28 : W - bcX - 16
+      const row1Y = N ? 184 : 80
+      const row2Y = N ? 232 : 144
+
+      // 열 머리글 (6개 Pd 동위원소)
+      const labelW = N ? 62 : 76
+      const badgeW = N ? 82 : 96
+      const gridX = bcX + labelW
+      const gridW = bcW - labelW - badgeW - 6
+      const cellW = gridW / 6
+
+      PD_MASS.forEach((m, i) => {
+        k.note(gridX + (i + 0.5) * cellW, row1Y - 22, m, 1, { size: 11, weight: 600, color: INK, outline: false })
+      })
+      k.note(gridX + gridW / 2, row1Y - 36, L('6개 팔라듐 동위원소 (Da)', '6 Pd Isotopes (Da)'), 1, {
+        size: 11, weight: 400, color: COL.slate, outline: false,
+      })
+
+      const drawBarcodeRow = (y, rowTitle, bits, isDoublet, reveal) => {
+        k.note(bcX, y, rowTitle, 1, {
+          size: N ? 11.2 : 11.8, weight: 600, align: 'left',
+          color: isDoublet ? COL.plumDeep : COL.tealDeep, outline: false,
+        })
+        bits.forEach((on, i) => {
+          const tx = gridX + i * cellW + 2
+          const tw = cellW - 4
+          const th = N ? 22 : 26
+          c.save()
+          c.beginPath()
+          c.roundRect(tx, y - th / 2, tw, th, 4)
+          if (on && reveal > 0.05) {
+            const col = isDoublet ? COL.plum : COL.amber
+            c.fillStyle = rgb(col, 0.88 * reveal)
+            c.strokeStyle = k.edge(col, 0.58)
+          } else {
+            c.fillStyle = rgb(COL.grey, 0.42)
+            c.strokeStyle = k.edge(COL.grey, 0.42)
+          }
+          c.fill()
+          c.lineWidth = 1.15
+          c.stroke()
+          c.restore()
+        })
+        if (reveal > 0.3) {
+          const txt = isDoublet ? L('5채널 탈락', '5-ch Drop') : L('3채널 통과', '3-ch Pass')
+          k.badge(bcX + bcW, y, txt, isDoublet ? COL.plum : COL.teal, {
+            align: 'right', size: 11, alpha: reveal,
+          })
+        }
+      }
+
+      drawBarcodeRow(row1Y, L('단일세포', 'Singlet'), SINGLET_PD, false, pAct4)
+      drawBarcodeRow(row2Y, L('이중체', 'Doublet'), DOUBLET_PD, true, pAct4)
+
+      if (!N) {
+        k.badge(W - 16, H - 18, L('4~6채널 이종 이중체 19/20 (95%) 자동 제거', '95% (19/20) heterotypic doublets auto-removed'), COL.plum, {
+          align: 'right', size: 11, alpha: pAct4,
+        })
+      }
+    })
+  }
+
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 540] : [722, 424]),
+    setup() {},
+    paint,
+    caption: cytoCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
