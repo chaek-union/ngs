@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공유 펩타이드의 넓이가 두 배가 되는 두 경우</title>
+</head>
+<body>
+<noscript><img src="ch31-shared-area-v2.png" alt="공유 펩타이드의 넓이가 두 배가 되는 두 경우" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '펩타이드 p(회색)는 단백질 A와 C에 모두 들어 있다. 시료 1에서 두 단백질이 p를 절반씩 공급했고 넓이는 120이라고 하자.', 'Peptide p (gray) occurs in both protein A and protein C. Suppose each supplied half of p in sample 1, with an area of 120.'],
+    [8, 'I의 시료 2에서는 A만 3배가 되었다. p의 넓이는 180과 60을 더한 240이다.', 'In sample 2 of I only A tripled. The area of p is 180 + 60 = 240.'],
+    [16, 'II의 시료 2에서는 C만 3배가 되었다. p의 넓이는 60과 180을 더해 역시 240이다.', 'In sample 2 of II only C tripled. The area of p is 60 + 180, again 240.'],
+    [23, '잘라 낸 p는 어느 단백질에서 왔는지 구별되지 않는다. 넓이 240만으로는 A와 C 중 무엇이 늘었는지 알 수 없다.', 'Once cut out, p looks the same whichever protein it came from. The area of 240 alone cannot tell whether A or C increased.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, ORG, GRY } = k, HH = N ? 316 : 404, GP = [160, 172, 188]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const T = m ? 16.4 : 8.4, y0 = H - 40, h = N ? 86 : 138, cx = [W * 0.27, W * 0.74], rowY = (i) => (N ? 46 : 52) + i * (N ? 14 : 18), pw = N ? 116 : 122
+      k.text(m ? L('II  C만 3배', 'II  Only C triples') : L('I  A만 3배', 'I  Only A triples'), 16, 20, 17, '#1c6a50', 'left', 800)
+      // 단백질 사슬: 파란색은 A, 주황색은 C, 회색 구간이 p다
+      const chain = (x, y, a, e, cutU) => { if (e <= 0) return; const hue = a ? BLU : ORG, n = 15, r = N ? 3.7 : 4, g = r * 1.85; k.shown(e, () => { const P = Array.from({ length: n }, (_, i) => [x + (i - 7) * g, y + Math.sin(i * 1.2 + t + y) * 1.4]); k.line(P, '#5b6b73', 1.3); P.forEach((q, i) => { const isP = a ? i > 8 && i < 13 : i > 5 && i < 10; if (isP && cutU > 0) return; k.orb(...q, r, isP ? GP : hue, { line: 1 }) }) }) }
+      const pAt = (x, y, a, i) => { const r = N ? 3.7 : 4, g = r * 1.85; return [x + ((a ? 10.5 : 7.5) - 7) * g, y] }
+      const samp = (s, list, T0, areaV) => { const X = cx[s], cut = p(T0 + 2, T0 + 2.6), fly = (i) => p(T0 + 2.4 + i * 0.18, T0 + 4.4 + i * 0.18), n = list.length; k.text(L(`시료 ${s + 1}`, `Sample ${s + 1}`), X, y0 + 18, 15, '#33484f', 'center', 800)
+        const gr = p(T0 + 3.4, T0 + 5.6), hh = (areaV / 240) * h, sg = N ? 0.17 : 0.17, w = N ? 62 : 68; k.line([[X - w, y0], [X + w, y0]], '#7d9098', 1.7); k.area((u) => k.bell(u, 0.5, sg) * gr, X - w, X + w, y0, hh, GP, {}); k.shown(p(T0 + 5, T0 + 6), () => k.text(areaV, X, y0 - hh - 14, 20, '#1c2b33', 'center', 800))
+        list.forEach((a, i) => { const e = p(T0 + i * 0.12, T0 + 0.9 + i * 0.12), Y = rowY(i); chain(X, Y, a, e, cut); if (cut > 0) { const [px, py] = pAt(X, Y, a, i), f = fly(i), al = 1 - clamp((f - 0.86) / 0.14); if (al > 0 && f < 1) k.pep(mix(px, X + (i % 4 - 1.5) * 10, f), mix(py, y0 - hh * 0.35, f), [GP, GP, GP, GP], N ? 3.7 : 4, { alpha: al, seed: i }) } }) }
+      samp(0, [1, 1, 0, 0], 0.2, 120); samp(1, m ? [1, 1, 0, 0, 0, 0, 0, 0] : [1, 1, 1, 1, 1, 1, 0, 0], T, 240)
+      k.shown(p(1.4, 2.4), () => { k.text('A', cx[0] - pw / 2 + (N ? 0 : 0) - 2, rowY(0.5), 16, '#2f5a9e', 'right', 800); k.text('C', cx[0] - pw / 2 - 2, rowY(2.5), 16, '#8a5a00', 'right', 800) })
+      k.shown(p(23.4, 24.6), () => k.mark(cx[1] - 24, y0 - h - 27, 48, 26, 1, 7))
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 650] : [722, 420]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

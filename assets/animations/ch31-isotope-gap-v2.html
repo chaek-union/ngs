@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전하 수에 따라 달라지는 동위원소 피크 간격</title>
+</head>
+<body>
+<noscript><img src="ch31-isotope-gap-v2.png" alt="전하 수에 따라 달라지는 동위원소 피크 간격" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '같은 펩타이드 중에서 탄소 1개가 ¹³C(붉은색)인 분자는 약 1.0034 Da 더 무겁다.', 'Among copies of one peptide, a molecule with a single ¹³C (red) is about 1.0034 Da heavier.'],
+    [6, 'm/z는 질량을 전하 수로 나눈 값이다. 양성자가 2개 붙으면 두 피크의 간격은 1.0034를 2로 나눈 약 0.502다.', 'm/z is mass divided by charge. With two protons the two peaks lie about 0.502 apart, which is 1.0034 divided by 2.'],
+    [13, '양성자가 3개면 간격은 약 0.334로 좁아진다. 간격을 재면 전하 수를 알 수 있다.', 'With three protons the gap narrows to about 0.334. Measuring the gap reveals the charge.'],
+    [20, '전하 수가 2일 때 둘째 피크를 첫 피크로 잘못 고르면 0.502에 2를 곱한 약 1 Da만큼 질량을 크게 계산한다.', 'With a charge of 2, taking the second peak for the first makes the mass about 1 Da too large, which is 0.502 times 2.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { RED, GRY } = k, col = (hot) => Array.from({ length: 9 }, (_, i) => (hot && i === 3 ? RED : [196, 204, 216])), mol = (x, y, r, z, hot, al = 1) => { const n = 9, P = Array.from({ length: n }, (_, i) => [x + (i - 4) * r * 2.05, y + (i % 2 ? 1 : -1) * r * 0.62 + 0.8 * Math.sin(t * 1.4 + i)]); k.shown(al, () => { k.line(P, '#55646c', 2.4); P.forEach((q, i) => k.orb(...q, r, hot && i === 3 ? RED : [196, 204, 216])); const s = z === 2 ? [0, 8] : [0, 4, 8]; s.slice(0, z).forEach((i) => k.plus(P[i][0], P[i][1] - r * 1.75, r * 0.78)) }) }
+    const row = (y, z, T, W, H) => { const on = p(T, T + 1.2), mx = N ? 82 : 128, r = N ? 6 : 8.4, x0 = N ? 178 : 296, u = N ? 112 : 300, yb = y + (N ? 46 : 52), h1 = N ? 66 : 76, gap = u / z, e = p(T + 1.4, T + 3.4)
+      k.shown(on, () => { k.text(L(`전하 수 ${z}`, `Charge ${z}`), mx, y - (N ? 60 : 66), 16, '#1c6a50', 'center', 800) }); mol(mx, y - (N ? 20 : 22), r, on > 0.1 ? z : 0, 0, on); mol(mx, y + (N ? 30 : 32), r, on > 0.1 ? z : 0, 1, on)
+      k.shown(on, () => { k.axis(x0 - 18, x0 + u + (N ? 24 : 60), yb, []); k.text('m/z', x0 + u + (N ? 20 : 56), yb - 12, 14, '#5b7179', 'right', 700); k.stick(x0, yb, h1 * on, GRY, { w: 9 }) }); const X = x0 + gap; k.stick(X, yb, h1 * 0.62 * e, RED, { w: 9 }); k.shown(e, () => k.brace(x0, X, yb - h1 - 10, z === 2 ? '0.502' : '0.334', { dir: -1, color: '#8a5a00', size: 16 })) ; k.shown(e, () => { const yy = yb + (N ? 16 : 18), hh = N ? 12 : 14; for (let i = 0; i < z; i++) k.hbar(x0 + i * gap + (i ? 1.5 : 0), yy, gap - 1.5, hh, i ? [246, 214, 206] : RED) }); return [x0, X, yb, h1] }
+    k.panel(N ? [6, 6, 338, 500] : [8, 8, 706, 432], false, (W, H) => {
+      const top = p(0.1, 1.2), out = p(5.4, 6.6), Y1 = N ? 164 : 156, Y2 = N ? 330 : 316
+      // 무게 차이를 전하 수만큼 나눈다
+      k.shown(top, () => { const x = N ? 24 : 296, w = N ? 0 : 300, y = 34; if (!N) { k.text(L('질량 차이 1.0034 Da', 'Mass difference 1.0034 Da'), x + w / 2, y - 16, 15, '#a8432e', 'center', 800); k.hbar(x, y + 5, w, 18, RED);  } else { k.text(L('질량 차이 1.0034 Da', 'Mass difference 1.0034 Da'), W / 2, 18, 15, '#a8432e', 'center', 800); k.hbar(178, 38, 112, 16, RED);  } })
+      if (out < 1) { const r = N ? 6 : 8.4, mx = N ? 82 : 128; mol(mx, Y1 - (N ? 20 : 22), r, 0, 0, top * (1 - out)); mol(mx, Y1 + (N ? 30 : 32), r, 0, 1, p(1.2, 2.4) * (1 - out)) }
+      const A = row(Y1, 2, 5.6, W, H); row(Y2, 3, 12.6, W, H)
+      const w = p(20.4, 21.6), y = H - (N ? 62 : 20); k.shown(w, () => { k.disc(A[1], A[2] - A[3] * 0.62 - 10, 6); k.fill('#ffcd48'); k.stroke('#7a5a00', 1.6) }); k.shown(w, () => { if (N) { k.text(L('시작점을 둘째 피크로 잘못 고르면', 'Starting from the second peak'), W / 2, y + 2, 15, '#4b6164', 'center', 700); k.text(L('0.502 × 2, 약 1 Da 크게 계산', '0.502 × 2, about 1 Da too heavy'), W / 2, y + 28, 17, '#c8102e', 'center', 800) } else k.text(L('시작점을 둘째 피크로 잘못 고르면  0.502 × 2, 약 1 Da 크게 계산', 'Starting from the second peak  0.502 × 2, about 1 Da too heavy'), W / 2, y, 17, '#c8102e', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 512] : [722, 448]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

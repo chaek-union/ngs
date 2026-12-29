@@ -30,9 +30,9 @@
 
 단백질체 분석에 흔히 쓰는 역상 크로마토그래피에서는 입자 표면이 소수성을 띤다. 물과 잘 섞이지 않는 성질이 강한 펩타이드가 대체로 더 오래 붙어 있다. 연구자는 흘려보내는 액체 중에서 유기 용매가 차지하는 비율을 서서히 높여 오래 붙어 있는 펩타이드까지 차례로 떼어 낸다(**그림31-4a**). 같은 서열의 펩타이드도 모든 분자가 같은 순간에 표면을 떠나지는 않는다. 처음에는 조금씩 빠져나오다가 어느 시각에 가장 많이 나오고 다시 양이 줄어든다. 가로축에 시간, 세로축에 특정 이온의 신호 세기를 놓으면 신호가 커졌다가 다시 줄어드는 피크(peak)가 생긴다. 시료를 넣은 뒤 이 피크의 꼭대기에 이를 때까지 걸린 시간을 RT(retention time)라고 한다(**그림31-4b**). 컬럼의 길이나 용매의 조성을 바꾸면 같은 펩타이드도 다른 시각에 나온다(**그림31-4c**).
 
-<iframe src="../assets/animations/ch31-elution.html" title="컬럼에서 나온 펩타이드가 만드는 피크" loading="lazy" style="display:block;width:100%;height:416px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-elution-v2.html" title="컬럼에서 나온 펩타이드가 만드는 피크" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![컬럼에서 나온 두 종류의 펩타이드가 시간에 따라 폭이 있는 피크를 하나씩 만들고 꼭대기의 시간이 RT다.](../assets/animations/ch31-elution.png)
+![컬럼에서 나온 두 종류의 펩타이드가 시간에 따라 폭이 있는 피크를 하나씩 만들고 꼭대기의 시간이 RT다.](../assets/animations/ch31-elution-v2.png)
 
 </iframe>
 
@@ -72,9 +72,9 @@
 
 실제 펩타이드에는 탄소 외에 질소와 산소 등도 들어 있고 이 원소들에도 동위원소가 있다. 가장 흔한 가벼운 동위원소만으로 이루어진 분자에 해당하는 피크가 언제나 가장 높지는 않다. 탄소 원자가 많아지면 그중 적어도 하나가 ¹³C일 가능성도 커진다(**그림31-6b**). 첫 피크가 너무 낮아 보이지 않을 때 그다음 피크를 시작점으로 잡으면 어떻게 될까? 전하 수가 2인 이온에서 시작점을 약 0.502만큼 잘못 골랐다면 전하 수를 다시 곱해 얻는 중성 분자의 질량은 약 1 Da만큼 빗나간다(**그림31-6c**). 계산 프로그램은 한 시점의 피크 간격과 여러 시점에 걸친 신호의 증감을 함께 써서 한 이온에서 나온 동위원소 피크들을 찾는다([Cox & Mann 2008](https://doi.org/10.1038/nbt.1511), 원논문 그림 1과 2).
 
-<iframe src="../assets/animations/ch31-isotope-gap.html" title="전하 수에 따라 달라지는 동위원소 피크 간격" loading="lazy" style="display:block;width:100%;height:432px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-isotope-gap-v2.html" title="전하 수에 따라 달라지는 동위원소 피크 간격" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
 
-![전하 수가 2이면 이웃 동위원소 피크의 m/z 간격이 약 0.502, 3이면 약 0.334이고 첫 피크를 잘못 고르면 중성 분자의 질량에 약 1 Da의 오차가 생긴다.](../assets/animations/ch31-isotope-gap.png)
+![전하 수가 2이면 이웃 동위원소 피크의 m/z 간격이 약 0.502, 3이면 약 0.334이고 첫 피크를 잘못 고르면 중성 분자의 질량에 약 1 Da의 오차가 생긴다.](../assets/animations/ch31-isotope-gap-v2.png)
 
 </iframe>
 
@@ -100,9 +100,9 @@ m/z는 이온의 질량을 전하 수로 나눈 값이므로 같은 1.0034 Da의
 
 12초에 얻은 스펙트럼에는 세 이온이 모두 있다(**그림31-7b**). 그중 601.007과 601.509는 간격이 0.502이고 11초부터 13초까지 신호의 비가 3 대 1로 일정하다. 전하 수가 2인 한 펩타이드의 동위원소 피크라는 설명과 맞는다. 602.300의 신호는 나머지 둘이 사라진 뒤에도 커진다. 세 이온의 m/z가 가깝다는 이유로 셋을 합하면 뒤늦게 나오는 다른 물질까지 첫 펩타이드의 양에 더할 수 있다. 첫 행의 값들을 시간 순서로 잇고 이웃한 두 시점 사이를 직선으로 가정해 보자. 10초부터 14초까지 곡선 아래의 넓이는 15 + 45 + 45 + 15로 120이다(**그림31-7c**). 이 값에는 신호 세기에 시간을 곱한 단위가 붙는다. 12초 한순간의 세기는 60이다.
 
-<iframe src="../assets/animations/ch31-two-axes.html" title="한 시각의 스펙트럼과 한 이온의 시간별 신호" loading="lazy" style="display:block;width:100%;height:376px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-two-axes-v2.html" title="한 시각의 스펙트럼과 한 이온의 시간별 신호" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![12초의 스펙트럼에서 세기는 m/z 601.007에서 60이고 같은 이온을 10초부터 14초까지 이은 곡선 아래 넓이는 120이다.](../assets/animations/ch31-two-axes.png)
+![12초의 스펙트럼에서 세기는 m/z 601.007에서 60이고 같은 이온을 10초부터 14초까지 이은 곡선 아래 넓이는 120이다.](../assets/animations/ch31-two-axes-v2.png)
 
 </iframe>
 
@@ -124,9 +124,9 @@ m/z는 이온의 질량을 전하 수로 나눈 값이므로 같은 1.0034 Da의
 
 질량분석(mass spectrometry, MS)에서 펩타이드 이온들이 어떤 m/z에 분포하는지 조사한 첫 스펙트럼을 MS1이라고 부른다. 이 중 특정 m/z 범위의 이온들을 통과시켜 기체 분자와 충돌시키면 운동 에너지의 일부가 이온 내부로 옮겨 가서 결합이 끊어진다. 충돌 전에 골라낸 이온이 전구체 이온(precursor ion)이고 그 이온이 분해되어 생긴 이온이 생성물 이온(product ion)이다. 생성물 가운데 원래 사슬의 일부를 담은 이온을 단편 이온(fragment ion)이라고 한다. 이들의 m/z와 세기를 다시 기록한 스펙트럼이 MS2다. 질량에 따라 이온을 고르고 분해한 뒤 다시 질량을 분석하는 방식을 탠덤 질량분석(tandem mass spectrometry, MS/MS)이라 한다(**그림31-9a**). 앞에 액체 크로마토그래피를 연결하면 LC-MS/MS다. 한 번의 MS2에 여러 절단 위치의 조각이 나타나는 것은 같은 펩타이드 이온이 여럿 들어와 서로 다른 위치에서 끊어지기 때문이다(**그림31-9b**).
 
-<iframe src="../assets/animations/ch31-tandem.html" title="하나의 전구체에서 여러 단편 이온을 얻는 과정" loading="lazy" style="display:block;width:100%;height:376px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-tandem-v2.html" title="하나의 전구체에서 여러 단편 이온을 얻는 과정" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
 
-![서열이 같은 AGSK 전구체 이온이 이온마다 다른 결합에서 끊어져 K, SK, GSK 단편이 MS2의 서로 다른 위치에 나타난다.](../assets/animations/ch31-tandem.png)
+![서열이 같은 AGSK 전구체 이온이 이온마다 다른 결합에서 끊어져 K, SK, GSK 단편이 MS2의 서로 다른 위치에 나타난다.](../assets/animations/ch31-tandem-v2.png)
 
 </iframe>
 
@@ -178,9 +178,9 @@ MS2에 147.113과 291.166만 보이면 두 후보가 똑같이 잘 맞는다. �
 
 펩타이드 한 종류에서 서로 다른 전하를 띤 이온이 나오고 같은 이온을 여러 시각에 반복해서 측정한다. 그러면 같은 서열을 가리키는 PSM이 수십 개 쌓이기도 한다. 설명을 위해 표적 1,000건 중 옳은 990건은 99가지 서열에 각각 10건씩 대응하고 틀린 10건은 제각기 다른 잘못된 서열에 대응한다고 하자. 중복을 지우면 옳은 서열 99종과 틀린 서열 10종이다. 틀린 서열의 비율이 10 ÷ 109로 약 9.2%가 된다(**그림31-12b**). 이 예에서는 무엇이 틀렸는지 알고 비율을 직접 셌다. 실험에서는 이 참값을 모르므로 서로 다른 서열을 몇 가지 찾았는지 보고할 때 그 단위로 다시 오류율을 추정한다. 단백질을 세려면 펩타이드에서 단백질로 넘어가는 계산이 한 번 더 필요하다.
 
-<iframe src="../assets/animations/ch31-psm-collapse.html" title="같은 서열을 가리키는 일치쌍을 한 번만 세면" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-psm-collapse-v2.html" title="같은 서열을 가리키는 일치쌍을 한 번만 세면" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
 
-![옳은 일치쌍 990건을 서열별로 10건씩 모으면 99종이 되어, 틀린 비율이 일치쌍 단위로는 1%, 서열 단위로는 약 9.2%가 된다.](../assets/animations/ch31-psm-collapse.png)
+![옳은 일치쌍 990건을 서열별로 10건씩 모으면 99종이 되어, 틀린 비율이 일치쌍 단위로는 1%, 서열 단위로는 약 9.2%가 된다.](../assets/animations/ch31-psm-collapse-v2.png)
 
 </iframe>
 
@@ -224,9 +224,9 @@ A와 D는 p와 q를 포함한다는 점이 완전히 같다(**그림31-13a**). �
 
 펩타이드 p를 만들 수 있는 단백질은 A, C, D다. 첫 시료에서 p의 절반씩을 A와 C가 공급했고 D는 없었다고 가정해 보자. 둘째 시료에서 A가 그대로이고 C만 3배라면 합은 2배다. 반대로 A만 3배여도 같은 값이 나온다(**그림31-15b**). A에만 있는 펩타이드 s가 추가로 검출되면 그 신호를 따로 비교할 이유가 여기에 있다(**그림31-15c**). 그렇다고 같은 시료 안에서 s의 넓이가 p의 절반이라는 값만으로 A가 p의 절반을 공급했다고 결론 내리기도 어렵다. 두 펩타이드 s와 p는 서로 다른 서열이어서 분자 수가 같아도 이온이 되는 비율과 검출기까지 도달하는 비율이 다르다(**그림31-15d**).
 
-<iframe src="../assets/animations/ch31-shared-area.html" title="공유 펩타이드의 넓이가 두 배가 되는 두 경우" loading="lazy" style="display:block;width:100%;height:376px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-shared-area-v2.html" title="공유 펩타이드의 넓이가 두 배가 되는 두 경우" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![시료 2에서 A만 3배가 되든 C만 3배가 되든 공유 펩타이드 p의 넓이는 120에서 240으로 같게 늘어난다.](../assets/animations/ch31-shared-area.png)
+![시료 2에서 A만 3배가 되든 C만 3배가 되든 공유 펩타이드 p의 넓이는 120에서 240으로 같게 늘어난다.](../assets/animations/ch31-shared-area-v2.png)
 
 </iframe>
 
