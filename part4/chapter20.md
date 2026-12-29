@@ -46,13 +46,13 @@
 
 한 번에 한 색씩 읽은 1100의 첫 번째 1은 첫 촬영에서 형광을 검출했다는 뜻이다. 이때 RNA의 첫 염기가 무엇인지 측정한 적은 없다. 어떤 촬영에서 1을 기대할지는 표적 탐침 양 끝에 넣은 판독 서열로 정해진다. 따라서 미리 선정한 표적 가운데 어떤 RNA를 검출했는지는 알아도 그 분자에 새로 생긴 염기 치환까지 알아내기는 어렵다. 두 번째 1을 적을 때는 위치도 문제다. 첫 번째 형광점을 찾은 자리에서 두 번째 형광점을 찾아야 한다. 두 촬영 사이에 시료가 조금만 움직여도 같은 자리에서 보이던 점이 사라질 수 있다. 이웃한 분자가 그 자리로 옮겨 오면 두 분자의 신호를 한 분자의 바코드로 잘못 묶을 수도 있다.
 
-<iframe src="../assets/animations/ch09-merfish.html" title="MERFISH의 형광 바코드와 해밍 거리" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch09-merfish-v2.html" title="MERFISH의 형광 바코드와 해밍 거리" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![MERFISH의 형광 바코드와 해밍 거리](../assets/animations/ch09-merfish.png)
+![MERFISH의 형광 바코드와 해밍 거리](../assets/animations/ch09-merfish-v2.png)
 
 </iframe>
 
-첫 사진에서만 형광이 보였던 점의 바코드는 1000이다. 원래 1100이었다면 두 번째 사진에서만 신호를 놓친 셈이지만 0011이었다면 첫 사진에서 잘못 검출한 데다 세 번째와 네 번째 사진에서도 연달아 신호를 놓쳐야 한다. 따라서 오류가 1번만 일어났다면 두 점 모두 바코드가 1100인 같은 종류의 RNA다.
+첫 사진에서만 형광이 보였던 점의 바코드는 1000이다. 원래 1100이었다면 두 번째 사진에서만 신호를 놓친 셈이지만 0011이었다면 첫 사진에서 잘못 검출한 데다 세 번째와 네 번째 사진에서도 연달아 신호를 놓쳐야 한다. 따라서 오류가 1번만 일어났다면 이 점은 바코드가 1100인 RNA에서 나온 신호다.
 
 ---
 
@@ -66,9 +66,9 @@
 
 **그림 20-5. 기준 구슬로 두 영상을 맞추는 과정.** (a) 첫 번째 영상의 구슬은 채운 원, 두 번째 영상의 구슬은 빈 원이다. 빨간 점은 RNA에서 나온 형광이고 옅은 남색 부분은 세포다. 각 영상에서 노란색 구슬 2개를 이은 실선과 점선을 비교하면 시료가 얼마나 이동하고 회전했는지 알 수 있다. 겹친 영상에는 구슬만 표시했다. (b) 노란색 구슬 2개가 포개지도록 두 번째 영상을 옮긴 결과다. 정합에 쓰지 않은 흰색 구슬 5개에 남은 어긋남이 정합 오차다. 어긋난 정도는 확대해 그렸다. (c) 두 거리를 같은 비율로 그렸다. 빨간 점과 분홍 점은 한 분자를 두 번 촬영한 위치이고 간격은 20 nm다. 점선 원의 반지름은 167 nm이며, 이 안에 이웃한 RNA(주황)의 형광점이 들어오면 어느 신호와 짝지을지 가리기 어렵다. 영상과 점의 위치는 모의 자료다.
 
-<iframe src="../assets/animations/ch09-registration.html" title="구슬로 측정한 영상 정합 오차" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch09-registration-v2.html" title="구슬로 측정한 영상 정합 오차" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![구슬로 측정한 영상 정합 오차](../assets/animations/ch09-registration.png)
+![구슬로 측정한 영상 정합 오차](../assets/animations/ch09-registration-v2.png)
 
 </iframe>
 
@@ -112,9 +112,9 @@
 
 **그림 20-9. 바코드 사이의 거리와 1의 개수.** 채운 원은 1, 빈 원은 0이다. (a) 표적 1과 표적 3의 바코드는 2비트만 다르다. 기록 1101은 두 바코드와 1비트씩 다르므로 어느 표적인지 고를 수 없다. (b) 1이 1개, 15개, 4개인 바코드의 예다. 1인 촬영마다 신호를 놓칠 수 있다. (c) 1이 4개이고 서로 4비트 이상 다른 16비트 바코드 12개를 골랐다. 실제 코드북의 바코드가 아니라 같은 규칙으로 만든 예다. 회색으로 표시한 여섯 번째 영상이 어두우면 이 촬영에서 1인 바코드 3개(화살표)가 영향을 받는다.
 
-<iframe src="../assets/animations/ch09-lit-rounds.html" title="바코드별 형광 신호와 검출 누락" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch09-lit-rounds-v2.html" title="바코드별 형광 신호와 검출 누락" loading="lazy" style="display:block;width:100%;height:374px;margin:1.5em 0 1em;border:0">
 
-![바코드별 형광 신호와 검출 누락](../assets/animations/ch09-lit-rounds.png)
+![바코드별 형광 신호와 검출 누락](../assets/animations/ch09-lit-rounds-v2.png)
 
 </iframe>
 
@@ -156,9 +156,9 @@
 
 **그림 20-13. 조직의 깊이와 두께가 RNA 수에 미치는 영향.** (a) 조직을 옆에서 본 모습이다. 첫 번째 촬영(파란 실선)과 두 번째 촬영(빨간 점선)의 초점이 깊은 곳일수록 더 어긋난다. 노란 원은 형광 구슬이다. 어긋난 정도는 확대해 그렸다. (b) 초점과 젤 크기 등의 차이를 보정하기 전에는 깊은 곳에서 검출한 RNA가 적지만 보정한 뒤에는 깊이에 따른 감소가 사라진다. 곡선은 경향을 나타낸 모식이다. (c) 같은 세포와 RNA(빨간 점)를 두께 100 µm 영상과 10 µm씩 나눈 10층에서 각각 센 예다. 세포가 두 층에 걸치면 층마다 센 세포당 RNA 수는 절반이 된다. 세포와 분자의 위치는 모의 자료다.
 
-<iframe src="../assets/animations/ch09-depth-slice.html" title="영상의 깊이에 따른 RNA 검출 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch09-depth-slice-v2.html" title="영상의 깊이에 따른 RNA 검출 수" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![영상의 깊이에 따른 RNA 검출 수](../assets/animations/ch09-depth-slice.png)
+![영상의 깊이에 따른 RNA 검출 수](../assets/animations/ch09-depth-slice-v2.png)
 
 </iframe>
 

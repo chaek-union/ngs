@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바코드에 든 1의 개수와 놓친 신호</title>
+</head>
+<body>
+<noscript><img src="ch09-lit-rounds-v2.png" alt="바코드에 든 1의 개수와 놓친 신호" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const one = (...a) => Array.from({ length: 16 }, (_, i) => (a.includes(i + 1) ? 1 : 0)), P1 = [one(6), one(6).map((v) => 1 - v)], P2 = [one(3, 6, 10, 14), one(2, 7, 11, 15)]
+  const cues = [
+    [0, '같은 자리를 16번 촬영한다. 사진마다 위에는 분자 1, 아래에는 분자 2가 있고 형광이 나타나야 하는 촬영에 1을 적는다.', 'The same place is imaged 16 times. Each image has molecule 1 above and molecule 2 below, and 1 marks an image where light is expected.'],
+    [8, '1이 하나인 분자 1은 신호를 놓칠 수 있는 촬영이 1번이고, 1이 15개인 분자 2는 15번이다.', 'Molecule 1 has a single 1, so it can miss a signal in 1 image. Molecule 2 has fifteen, so it can miss in 15.'],
+    [14, '두 분자에 모두 1이 4개인 바코드를 주면 신호를 놓칠 수 있는 횟수가 4번으로 같아진다. 다만 빛나는 촬영은 서로 다르다.', 'If both barcodes have four 1s, each can miss a signal 4 times. The images in which they shine still differ.'],
+    [22, '셋째 사진이 어두우면 그때 빛나야 했던 분자 1에서만 신호 1개를 놓친다.', 'If the third image is dark, only molecule 1, which should have shone there, misses one signal.'],
+  ]
+  function paint(c, t, view) {
+    const k = spaceParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 420] : [8, 8, 706, 286], false, (W, H) => {
+      const N = narrow, per = N ? 8 : 16, x0 = N ? 46 : 62, cw = N ? 35.6 : 39.4, ih = N ? 84 : 122, bh = 172, s2 = p(13.6, 14.6), D = p(22.4, 24), col = ['#2c4fa0', '#1f6f50'], glow = [255, 112, 84]
+      for (let i = 0; i < 16; i++) { const r = Math.floor(i / per), x = x0 + (i % per) * cw, y0 = 34 + r * bh, cx = x + cw / 2, sh = p(0.2 + i * 0.4, 0.8 + i * 0.4), sh2 = p(14.6 + i * 0.4, 15.2 + i * 0.4), dead = i === 2 ? D : 0
+        k.text(i + 1, cx, y0 - 13, 14, '#5d7177', 'center', 700); k.dark(x + 1.5, y0, cw - 3, ih, { r: 4 }); if (dead > 0) k.shown(dead, () => { k.round(x + 1.5, y0, cw - 3, ih, 4); k.fill('#3f464d') }); c.save(); k.round(x + 1.5, y0, cw - 3, ih, 4); c.clip(); c.beginPath(); c.ellipse(cx, y0 + ih / 2, cw * 0.62, ih * 0.47, 0.1, 0, 7); c.fillStyle = `rgba(110,140,200,${0.2 * (1 - 0.7 * dead)})`; c.fill(); c.restore()
+        ;[0, 1].forEach((m) => { const y = y0 + ih * (m ? 0.74 : 0.26), on = P1[m][i] * sh * (1 - s2) + P2[m][i] * sh2 * (1 - dead); k.disc(cx, y, N ? 7.5 : 9.5); k.stroke(`rgba(255,255,255,${0.32})`, 1.2); if (on > 0) k.spot(cx, y, N ? 4.6 : 6, glow, { alpha: on, glow: 1.8 }); const yd = y0 + ih + 17 + m * 24, dg = (v, a) => k.shown(a, () => k.text(v, cx, yd, 17, v ? col[m] : '#9aa9ae', 'center', v ? 800 : 600)); if (i === 2 && m === 0 && D > 0) k.shown(D, () => { k.disc(cx, yd, 11.5); k.fill('#fbe3dc'); k.stroke('#d66a54', 2) }); dg(P1[m][i], 1 - s2); dg(P2[m][i], s2) }) }
+      for (let r = 0; r < 16 / per; r++) [0, 1].forEach((m) => { const y0 = 34 + r * bh, w = N ? L(`분자 ${m + 1}`, `Mol. ${m + 1}`) : L(`분자 ${m + 1}`, `Mol. ${m + 1}`), x = N ? 6 : 12; [y0 + ih * (m ? 0.74 : 0.26), y0 + ih + 17 + m * 24].forEach((y) => k.text(w, x, y, N ? 12.5 : 14.5, col[m], 'left', 800)) })
+      const y0 = 34 + (D > 0 ? 0 : 0); if (D > 0) k.mark(x0 + 2 * cw - 0.5, y0 - 2, cw + 1, ih + 4, D, 5)
+      const ys = N ? [380, 404] : [H - 28, H - 28], xs = N ? [W / 2, W / 2] : [W * 0.3, W * 0.72], put = (a, f) => k.shown(a, () => [0, 1].forEach((m) => k.text(f(m), xs[m], ys[m], N ? 15.5 : 17, col[m], 'center', 800))), M = (m) => L(`분자 ${m + 1}`, `Molecule ${m + 1}`)
+      put(p(8.4, 9.6) * (1 - s2), (m) => L(`${M(m)}: 놓칠 수 있는 촬영 ${m ? 15 : 1}번`, `${M(m)}: ${m ? '15 images' : '1 image'} at risk`)); put(p(20.4, 21.4) * (1 - p(22.4, 23.2)), (m) => L(`${M(m)}: 놓칠 수 있는 촬영 4번`, `${M(m)}: 4 images at risk`)); put(p(24, 25.2), (m) => L(`${M(m)}: 놓친 신호 ${m ? 0 : 1}개`, `${M(m)}: ${m ? 'no signal' : '1 signal'} missed`))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 302]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

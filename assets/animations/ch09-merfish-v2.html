@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네 번 촬영해 읽은 바코드와 해밍 거리</title>
+</head>
+<body>
+<noscript><img src="ch09-merfish-v2.png" alt="네 번 촬영해 읽은 바코드와 해밍 거리" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '바코드가 1100인 RNA와 0011인 RNA를 찾는다고 하자. 같은 세포를 네 번 촬영하고 흰 원 안의 한 점을 계속 본다.', 'Say we look for RNAs with barcodes 1100 and 0011. The same cell is imaged four times, and one spot, in the white circle, is followed.'],
+    [6, '이 점은 첫 사진에서만 빛나고 나머지 세 사진에서는 보이지 않는다. 빛나면 1, 보이지 않으면 0을 적어 1000을 얻는다.', 'The spot shines in the first image only. Writing 1 for light and 0 for none gives 1000.'],
+    [13, '1000은 1100과 한 자리가 다르고 0011과는 세 자리가 다르다. 다른 자리의 수가 해밍 거리다.', '1000 differs from 1100 at one position and from 0011 at three. This number of differing positions is the Hamming distance.'],
+    [20, '오류가 한 번만 일어났다면 이 RNA의 바코드는 1100이다. 두 번째 형광 탐침이 붙지 않아 신호를 놓친 경우가 그 예다.', 'If only one error happened, the barcode is 1100. One way to miss the signal is that the second fluorescent probe did not bind.'],
+  ]
+  function paint(c, t, view) {
+    const k = spaceParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 428] : [8, 8, 706, 408], false, (W, H) => {
+      const N = narrow, x0 = N ? 58 : 108, cw = N ? 56 : 130, iw = N ? 52 : 120, ih = N ? 92 : 112, y0 = N ? 36 : 34, X = (i) => x0 + (i + 0.5) * cw, glow = [255, 112, 84], dots = [[0.12, 0.42, 1], [0.3, 0.2, 0], [0.5, 0.1, 1], [0.52, 0.44, 0], [0.86, 0.62, 1], [0.7, 0.86, 0], [0.42, 0.92, 1], [0.1, 0.74, 0], [0.62, 0.66, 1]], code = [[1, 1, 0, 0], [0, 0, 1, 1]]
+      ;[0, 1, 2, 3].forEach((i) => { const s = [0.2, 6.6, 8, 9.4][i], f = i ? p(s, s + 1) : p(0.2, 3.4), x = X(i) - iw / 2; k.text(L(`촬영 ${i + 1}`, `Image ${i + 1}`), X(i), y0 - 15, N ? 12.5 : 15, '#4b6164', 'center', 700); k.dark(x, y0, iw, ih, { r: 5 }); c.save(); k.round(x, y0, iw, ih, 5); c.clip()
+        const path = k.outline(Array.from({ length: 10 }, (_, j) => { const a = j * 0.628, z = 1 + 0.12 * Math.sin(a * 3 + 1); return [X(i) + Math.cos(a) * iw * 0.5 * z, y0 + ih / 2 + Math.sin(a) * ih * 0.46 * z] })); k.cellArea(path, [110, 140, 190], { fill: 0.24, line: 0, alpha: 0.4 + 0.6 * f }); c.beginPath(); c.ellipse(X(i) - iw * 0.14, y0 + ih * 0.62, iw * 0.2, ih * 0.17, 0.3, 0, 7); c.fillStyle = 'rgba(120,150,220,.26)'; c.fill()
+        dots.forEach(([a, b, d], j) => { const px = x + iw * (0.14 + 0.72 * a), py = y0 + ih * (0.12 + 0.76 * b), on = code[d][i], e = p(s + j * 0.22 * (i ? 0.4 : 1), s + 0.6 + j * 0.22 * (i ? 0.4 : 1)); if (on) k.spot(px, py, N ? 2 : 3, glow, { alpha: 0.75 * e, glow: 0.8 }) })
+        const Q = [X(i) + iw * 0.2, y0 + ih * 0.3]; if (!i) k.spot(...Q, N ? 4 : 6, glow, { glow: 1.8, alpha: p(0.6, 2) }); c.restore(); k.shown(p(3, 4.2), () => { k.disc(...Q, N ? 9 : 13); k.stroke('#ffffff', N ? 1.7 : 2.2) }) })
+      const rows = [[L('기록', 'Read'), [1, 0, 0, 0], 6.8, y0 + ih + (N ? 24 : 24)], ['1100', [1, 1, 0, 0], 13.2, y0 + ih + (N ? 62 : 62)], ['0011', [0, 0, 1, 1], 14, y0 + ih + (N ? 97 : 97)]], xl = N ? 14 : 28, xr = N ? 311 : 666
+      rows.forEach(([w, b, s, y], r) => { const a = r ? p(s, s + 1) : 1; k.shown(a, () => { k.text(w, xl, y, N ? 14 : 16.5, r ? '#33484f' : '#1f6f62', 'left', 800); b.forEach((v, i) => { const e = r ? 1 : p([4.6, 7.4, 8.8, 10.2][i], [5.4, 8.2, 9.6, 11][i]), bad = r && v !== rows[0][1][i] ? p(15 + r * 1.2 + i * 0.3, 16 + r * 1.2 + i * 0.3) : 0; if (bad > 0) k.shown(bad, () => { k.disc(X(i), y, 14); k.fill('#fbe3dc'); k.stroke('#d66a54', 2) }); k.shown(e, () => k.text(v, X(i), y + 0.5, 20, r ? '#33484f' : v ? '#b8402a' : '#53696f', 'center', 800)) }) }); if (r) k.shown(p(18 + r * 0.4, 19 + r * 0.4), () => k.text(r === 1 ? 1 : 3, xr, y, 21, r === 1 ? '#1f6f62' : '#8a5a2b', 'center', 800)) })
+      k.shown(p(13.4, 14.4), () => { k.text(L('거리', N ? 'Dist.' : 'Distance'), xr, rows[0][3], N ? 13.5 : 15, '#4b6164', 'center', 700); k.line([[xl - 4, rows[0][3] + 19], [W - xl + 4, rows[0][3] + 19]], '#c9d6da', 1.4) }); const mk = p(20.2, 21.2); if (mk > 0) k.mark(xl - 8, rows[1][3] - 17, W - 2 * xl + 16, 34, mk, 5)
+      // 1100인 RNA에 붙은 표적 탐침과 두 형광 탐침
+      const e = p(20.8, 22.2); k.shown(e, () => { const cx = N ? 169 : 340, by = H - (N ? 34 : 30), u = N ? 1 : 1.25, R1 = [226, 128, 48], R2 = [84, 126, 204], hw = 44 * u, bar = (a, b, col, w) => k.line([a, b], rgb(col), w), rung = (x1, y1, x2, y2, dx, dy, n, col) => { for (let i = 0; i < n; i++) { const v = (i + 0.5) / n, x = mix(x1, x2, v), y = mix(y1, y2, v); k.line([[x, y], [x + dx, y + dy]], col, 1.6) } }
+        const wave = Array.from({ length: 80 }, (_, i) => { const x = mix(14, W - 14, i / 79), d = clamp((Math.abs(x - cx) - hw) / 40); return [x, by + 5 * d * Math.sin(x / 17)] }); k.line(wave, '#7f8f97', 5.5); k.text('RNA', N ? 28 : 40, by - 19, 14.5, '#5d7177', 'center', 800)
+        rung(cx - hw, by - 3, cx + hw, by - 3, 0, -10, 9, '#a7b4ba'); bar([cx - hw, by - 14], [cx + hw, by - 14], [120, 134, 142], 5); const T = (d) => [[cx + d * hw, by - 14], [cx + d * (hw + 46 * u), by - 14 - 34 * u]]; [[-1, R1], [1, R2]].forEach(([d, col]) => bar(...T(d), col, 5))
+        const pr = (d, col, off, alp, al2) => { const [[ax, ay], [ex, ey]] = T(d), nx = -d * 0.594 * -1 * -1, ox = nx * off, oy = -0.804 * off; k.shown(alp, () => { if (al2) rung(ax, ay, ex, ey, -d * 6.5 * 0.9, -8.5, 6, '#c3b39a'); bar([ax + ox + d * 3, ay + oy - 2], [ex + ox, ey + oy], k.tint(col, WHITE, 0.45), 5); const g = [ex + ox + d * 7, ey + oy - 5]; k.spot(...g, 6.5, al2 ? glow : [178, 120, 112], { glow: al2 ? 2.2 : 0 }) }) }
+        pr(-1, R1, 11, 1, true); const m = p(22, 24.6); pr(1, R2, 16 + 20 * m + 2.5 * Math.sin(t * 1.6), 1, false)
+        k.text(L('첫 형광 탐침', 'First probe bound'), N ? 12 : cx - hw - 78 * u, N ? by - 86 : by - 40, N ? 13 : 15.5, '#a35312', N ? 'left' : 'right', 800); k.text(L('붙지 않은 둘째 탐침', 'Second probe unbound'), N ? W - 12 : cx + hw + 82 * u, N ? by - 104 : by - 62, N ? 13 : 15.5, '#2c4fa0', N ? 'right' : 'left', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 440] : [722, 424]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
