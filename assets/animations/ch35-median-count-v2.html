@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가운데 있는 값과 기준을 넘은 관측 수</title>
+</head>
+<body>
+<noscript><img src="ch35-median-count-v2.png" alt="가운데 있는 값과 기준을 넘은 관측 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '원 하나가 관측 1건이고 파란 몫이 P의 순도라고 하자. 방법 가는 5건, 방법 나는 11건을 얻었다.', 'Suppose each circle is one observation and its blue share is the purity of P. Method A gives 5 observations and method B gives 11.'],
+    [7, '양 끝에서 하나씩 지워 가면 가운데 값이 남는다. 중앙값은 방법 가에서 80%, 방법 나에서 60%다.', 'Crossing off one from each end leaves the middle value. The median is 80% for method A and 60% for method B.'],
+    [16, '순도 70% 이상인 관측은 방법 가에서 4건, 방법 나에서 5건이다.', 'Observations with purity of at least 70% number 4 for method A and 5 for method B.'],
+    [21, '중앙값은 방법 가가 높지만 쓸 수 있는 관측은 방법 나에 1건 더 많다.', 'Method A has the higher median, yet method B has one more usable observation.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, PNK } = k, A = [55, 72, 80, 85, 90], B = [20, 30, 40, 50, 55, 60, 71, 75, 80, 85, 90], HH = N ? [198, 298] : [206, 206]
+    ;[A, B].forEach((V, m) => k.panel(N ? [6, m ? 210 : 6, 338, HH[m]] : [8, 8 + m * 212, 706, 206], false, (W, H) => {
+      const n = V.length, r = N ? 20 : 25, per = N ? 6 : 11, gx = N ? 53 : 58, X = (i) => (N ? 36 : 62) + (i % per) * gx, Y = (i) => (N ? 88 : 94) + Math.floor(i / per) * 98, mid = (n - 1) / 2
+      k.text(m ? L('방법 나', 'Method B') : L('방법 가', 'Method A'), 14, 20, 17, '#1c6a50', 'left', 800)
+      const g = p(16.2, 17.6), d = N ? 25 : 28; V.forEach((v, i) => { const e = p(0.2 + i * 0.4, 1.4 + i * 0.4), x = X(i), y = Y(i) - (1 - e) * 40, ok = v >= 70, ps = Math.min(i, n - 1 - i), cross = i === mid ? 0 : p(7.4 + ps * 1.0, 8.2 + ps * 1.0) * (1 - p(15, 16)), fade = !ok ? 0.72 * g : 0
+        if (ok && g > 0) { k.round(x - d, Y(i) - d, d * 2, d * 2, 9); c.fillStyle = `rgba(126,205,160,${0.34 * g})`; c.fill(); c.strokeStyle = `rgba(28,106,80,${g})`; c.lineWidth = 1.6; c.stroke() }
+        k.shown(e * (1 - fade) * (1 - 0.62 * cross), () => { k.disc(x, y, r); k.fill(rgb(PNK)); c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * v) / 100); c.closePath(); k.fill(rgb(BLU)); k.disc(x, y, r); k.stroke('#4b5b64', 1.5); k.disc(x, y, r * 0.58); k.fill('#fbfdfe'); k.stroke('#8296a0', 1); k.text(v, x, y + 0.5, N ? 14 : 16, '#1c2b33', 'center', 800) })
+        k.shown(cross, () => k.line([[x - r, y + r], [x + r, y - r]], '#7d8c94', 3)) })
+      const e = p(12.8, 13.8), x = X(mid), y = Y(mid) + r + 4; k.shown(e, () => { c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x - 8, y + 18); c.lineTo(x + 8, y + 18); c.closePath(); k.fill('#c8102e'); k.text(L(`중앙값 ${V[mid]}%`, `Median ${V[mid]}%`), N ? Math.max(66, Math.min(W - 70, x)) : x, y + 33, 16, '#c8102e', 'center', 800) })
+      const z = p(17.4, 18.6); k.shown(z, () => { const s = L(`70% 이상 ${m ? 5 : 4}건`, `70% or more: ${m ? 5 : 4}`), wd = N ? 138 : 150; if (m && t > 21) k.mark(W - wd - 10, 7, wd, 28, 1, 7); k.text(s, W - wd / 2 - 10, 21, 17, '#1c6a50', 'center', 800) })
+    }))
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 514] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

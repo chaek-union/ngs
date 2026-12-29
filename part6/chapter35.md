@@ -69,9 +69,9 @@
 
 **그림 35-4. 한 통에 모은 구간과 두 번째 컬럼의 붐비는 시간.** 점 하나가 펩타이드 하나이고 주황색은 가 통에 모인 펩타이드다. 아래는 가 통의 시료를 두 번째 컬럼에서 분리한 결과다. (a) 1, 2, 3번 구간을 모은 경우. (b) 1, 5, 9번 구간을 모은 경우. 두 컬럼에서 나오는 순서가 어느 정도 비슷하다고 가정한 모의 자료다.
 
-<iframe src="../assets/animations/ch35-fraction-order.html" title="이웃한 구간을 모을 때와 떨어진 구간을 모을 때" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch35-fraction-order-v2.html" title="이웃한 구간을 모을 때와 떨어진 구간을 모을 때" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![네 통을 3분마다 바꾸면 가 통에 1, 2, 3번 구간이, 매분 바꾸면 1, 5, 9번 구간이 모인다.](../assets/animations/ch35-fraction-order.png)
+![네 통을 3분마다 바꾸면 가 통에 1, 2, 3번 구간이, 매분 바꾸면 1, 5, 9번 구간이 모인다.](../assets/animations/ch35-fraction-order-v2.png)
 
 </iframe>
 
@@ -110,9 +110,9 @@
 
 **그림 35-6. 창의 중심에 따라 바뀌는 동시 통과 여부.** 분홍색 상자는 모두 폭이 0.6 Th인 창이고 오른쪽에 창을 통과한 펩타이드를 적었다. (a) Q의 m/z가 500.45이면 P를 중심에 놓은 창에서 함께 통과한다. (b) Q의 m/z가 499.80이면 고정 창에서 함께 통과한다.
 
-<iframe src="../assets/animations/ch35-window-edge.html" title="폭이 같은 두 창에서 함께 들어오는 이온" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch35-window-edge-v2.html" title="폭이 같은 두 창에서 함께 들어오는 이온" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
 
-![P가 m/z 500.25이고 창 폭이 0.6 Th로 같아도 창의 위치에 따라 Q가 함께 들어오는지가 달라진다.](../assets/animations/ch35-window-edge.png)
+![P가 m/z 500.25이고 창 폭이 0.6 Th로 같아도 창의 위치에 따라 Q가 함께 들어오는지가 달라진다.](../assets/animations/ch35-window-edge-v2.png)
 
 </iframe>
 
@@ -172,9 +172,9 @@ PIP가 75%인 P에 대해 모든 채널의 리포터 신호에 0.75를 곱하면
 
 **그림 35-10. 순도 75%인 P와 채널마다 다른 Q의 몫.** 파란색이 P, 자주색이 Q다. (a) MS1의 분리 창 안에 있는 피크로 계산한 순도. 빨간 점선이 70% 기준이다. (b) 읽은 리포터에 순도를 똑같이 곱하면 환자 가의 값이 더 크지만 실제 P는 환자 나에 더 많다.
 
-<iframe src="../assets/animations/ch35-purity.html" title="순도 기준을 적용한 뒤에도 남는 리포터 신호" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch35-purity-v2.html" title="순도 기준을 적용한 뒤에도 남는 리포터 신호" loading="lazy" style="display:block;width:100%;height:529px;margin:1.5em 0 1em;border:0">
 
-![70% 순도 기준으로 Q를 목록에서 빼도 측정한 리포터 합계 55와 45는 그대로이며 0.75를 곱해도 P만의 순서는 돌아오지 않는다.](../assets/animations/ch35-purity.png)
+![70% 순도 기준으로 Q를 목록에서 빼도 측정한 리포터 합계 55와 45는 그대로이며 0.75를 곱해도 P만의 순서는 돌아오지 않는다.](../assets/animations/ch35-purity-v2.png)
 
 </iframe>
 
@@ -199,9 +199,9 @@ PIP가 75%인 P에 대해 모든 채널의 리포터 신호에 0.75를 곱하면
 
 **그림 35-11. 순도 중앙값과 70% 이상인 관측의 수.** **표35-4**의 값. 원 하나가 관측 한 건이고 검은 삼각형이 중앙값이다. 초록색으로 칠한 구간이 순도 70% 이상이다.
 
-<iframe src="../assets/animations/ch35-median-count.html" title="가운데 있는 값과 기준을 넘은 관측 수" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch35-median-count-v2.html" title="가운데 있는 값과 기준을 넘은 관측 수" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![순도 중앙값은 방법 가에서 80%로 더 높다. 순도 70% 이상인 관측은 방법 가에서 4건, 방법 나에서 5건이다.](../assets/animations/ch35-median-count.png)
+![순도 중앙값은 방법 가에서 80%로 더 높다. 순도 70% 이상인 관측은 방법 가에서 4건, 방법 나에서 5건이다.](../assets/animations/ch35-median-count-v2.png)
 
 </iframe>
 

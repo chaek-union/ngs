@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이웃한 구간을 모을 때와 떨어진 구간을 모을 때</title>
+</head>
+<body>
+<noscript><img src="ch35-fraction-order-v2.png" alt="이웃한 구간을 모을 때와 떨어진 구간을 모을 때" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '첫 컬럼에서 나오는 액체를 1분마다 한 구간으로 세어 네 통에 나누어 받는다고 하자. I은 3분마다, II는 1분마다 통을 바꾼다.', 'Suppose the liquid leaving the first column is numbered by the minute and collected in four tubes. I changes the tube every 3 minutes and II every minute.'],
+    [14, 'I의 가 통에는 이웃한 1, 2, 3번이, II의 가 통에는 떨어진 1, 5, 9번이 모였다.', 'Tube A of I holds the neighboring fractions 1, 2 and 3. Tube A of II holds the distant fractions 1, 5 and 9.'],
+    [18.5, '가 통을 두 번째 컬럼에서 분리한다. 비슷한 시각에 나오던 구간만 모은 I은 앞쪽에 몰리고 II는 고르게 퍼진다.', 'Tube A is then separated on a second column. I, made of fractions that eluted together, crowds at the start, while II spreads out evenly.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 300 : 410, hue = (i) => mix(0, 1, i / 11) < 0.5 ? tint([96, 160, 222], [150, 200, 150], (i / 11) * 2) : tint([150, 200, 150], [242, 156, 56], (i / 11 - 0.5) * 2), NM = [L('가', 'A'), L('나', 'B'), L('다', 'C'), L('라', 'D')]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const tubeOf = (i) => (m ? i % 4 : Math.floor(i / 3)), rank = (i) => (m ? Math.floor(i / 4) : i % 3), vw = N ? 46 : 52, vh = N ? 96 : 128, X = (j) => (N ? 34 : 34) + j * (N ? 74 : 76), vy = N ? 74 : 92, T = (i) => 0.6 + i * 1.08, mn = clamp((t - 0.6) / 12.96) * 12, cur = Math.min(11, Math.floor(mn)), slide = clamp((mn - cur) * 5), prev = Math.max(0, cur - 1), nx = mix(X(tubeOf(prev)), X(tubeOf(cur)), slide) + vw / 2
+      k.text(m ? L('II  1분마다 바꿈', 'II  Every minute') : L('I  3분마다 바꿈', 'I  Every 3 minutes'), 14, 20, 17, '#1c6a50', 'left', 800); if (t < 14) k.text(L(`${cur + 1}번`, `No. ${cur + 1}`), W - 14, 20, 17, '#33484f', 'right', 800)
+      // 첫 컬럼의 끝
+      const e = 1 - p(14, 15); k.shown(e, () => { c.fillStyle = '#dfe6ee'; k.round(nx - 13, 34, 26, vy - 60, 4); c.fill(); k.stroke('#5b6b73', 1.6); c.beginPath(); c.moveTo(nx - 7, vy - 26); c.lineTo(nx + 7, vy - 26); c.lineTo(nx + 2, vy - 12); c.lineTo(nx - 2, vy - 12); c.closePath(); k.fill('#8c9ab0'); k.stroke('#4b5c70', 1.2) })
+      for (let j = 0; j < 4; j++) { const x = X(j); k.vial(x, vy, vw, vh, { level: 0, hue: [236, 243, 248], cap: false }); k.text(NM[j], x + vw / 2, vy + vh + 14, 17, j ? '#4b6164' : '#8a5a00', 'center', 800) }
+      for (let i = 0; i < 12; i++) { const j = tubeOf(i), r = N ? 11 : 13.5, x = X(j) + vw / 2, y1 = vy + vh - (N ? 20 : 26) - rank(i) * r * 2.08, f = clamp((t - T(i) - 0.3) / 0.7); if (f <= 0) continue; k.drop(x, mix(vy - 6, y1, f * f), r, { hue: hue(i), edge: tint(hue(i), INK, 0.4) }); k.text(i + 1, x, mix(vy - 6, y1, f * f) + 0.5, 15, '#1c2b33', 'center', 800) }
+      k.shown(p(14.2, 15.2) * (1 - p(28, 29)), () => k.mark(X(0) - 7, vy - 4, vw + 14, vh + 28, 1, 8))
+      // 두 번째 컬럼에서 가 통을 분리한 결과
+      const x0 = 22, x1 = W - 18, y0 = H - 30, h = N ? 44 : 78, mine = [0, 1, 2].map((q) => (m ? q * 4 : q)), Q = seeded(5), sub = mine.flatMap((i) => [0, 1, 2, 3].map((z) => [i, i / 11 * 0.82 + 0.07 + (Q() - 0.5) * 0.09, 0.5 + 0.5 * Q()])), to = clamp((t - 19.6) / 4.6), S = (u, upto) => sub.reduce((a, [i, x, v]) => (i <= upto ? a + v * k.bell(u, x, 0.022) : a), 0), mx = m ? 2.6 : 3.4
+      k.shown(p(18.5, 19.5), () => { k.text(L('가 통의 두 번째 분리', 'Second separation of A'), x0, y0 - h - (N ? 16 : 22), 15, '#8a5a00', 'left', 800); [...mine].reverse().forEach((i) => k.area((u) => Math.min(1, S(u, i) / mx), x0, x1, y0, h, hue(i), { to, n: 200, fill: 0.75, line: 1.8 })); k.axis(x0, x1, y0, []); k.text(L('나온 시각', 'Elution time'), x1, y0 + 16, 14, '#5b7179', 'right', 700) })
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 618] : [722, 426]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
