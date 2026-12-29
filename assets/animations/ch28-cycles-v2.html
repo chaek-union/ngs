@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>처음 양에 따라 달라지는 PCR 주기 수</title>
+</head>
+<body>
+<noscript><img src="ch28-cycles-v2.png" alt="처음 양에 따라 달라지는 PCR 주기 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '이중가닥 DNA 그림 1개가 DNA 100개다. 시험관 1은 100개, 시험관 2는 200개로 시작한다.', 'One drawn duplex stands for 100 DNA molecules. Tube 1 starts with 100 and tube 2 with 200.'],
+    [5, '1주기마다 두 가닥이 갈라지고 가닥마다 새 가닥(붉은색)이 합성된다. DNA는 2배가 된다.', 'In each cycle the strands separate and a new strand (red) is made on each. The DNA doubles.'],
+    [13, '2주기 뒤 시험관 2는 기준인 800개에 이른다. 시험관 1은 아직 400개다.', 'After 2 cycles tube 2 reaches the threshold of 800. Tube 1 still has 400.'],
+    [20, '시험관 1은 1주기를 더 거쳐 3주기에 800개가 된다. 처음 양이 절반이면 1주기 늦는다.', 'Tube 1 needs one more cycle and reaches 800 at cycle 3. Half the starting amount means one cycle later.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 330 : 400, DN = [92, 132, 196], NW = [230, 112, 88], C = [5, 12.6, 20]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(L('시험관 ' + (m + 1), 'Tube ' + (m + 1)), 16, 22, 16, '#1f5f59', 'left', 800)
+      const max = m ? 2 : 3, s0 = m ? 2 : 1, top = 44, bot = H - (N ? 40 : 50), Y = (n, i) => { const g = (bot - top) / 8; return (top + bot) / 2 + (i - (n - 1) / 2) * g }
+      const x0 = 30, w = N ? 172 : 184, hh = N ? 6.5 : 7.5
+      let cyc = 0, e = 1; for (let q = 0; q < max; q++) if (t >= C[q]) { cyc = q + 1; e = clamp((t - C[q]) / 6) }
+      const teeth = 5.4, st = (x, y, hue, side, to, dir) => k.strand(x, y, [[w, hue]], { h: hh, side, teeth, to: to * w, dir, pitch: 7 })
+      const pair = (y, tone, a = 1) => { const g0 = hh / 2 + teeth, [u, d] = tone; k.shown(a, () => { st(x0, y - g0, u, 1, 1, 1); st(x0, y + g0, d, -1, 1, 1) }) }
+      // 색 계보: 처음 가닥은 파란색, 새 가닥은 붉은색
+      const gen = (n) => { let L0 = Array.from({ length: s0 }, () => [DN, tint(DN, WHITE, 0.25)]); for (let q = 0; q < n; q++) L0 = L0.flatMap(([u, d]) => [[u, NW], [tint(NW, WHITE, 0.2), d]]); return L0 }
+      if (!cyc) gen(0).forEach((tn, i) => pair(Y(s0, i) + 2 * Math.sin(t * 1.5 + i), tn, p(0.1 + i * 0.4, 1 + i * 0.4)))
+      else { const P = gen(cyc - 1), n = P.length, mv = p(C[cyc - 1] + 0.2, C[cyc - 1] + 2.4), gr = clamp((e * 6 - 2.4) / 2.8), g0 = hh / 2 + teeth; P.forEach(([u, d], i) => { const y = Y(n, i), ya = Y(2 * n, 2 * i), yb = Y(2 * n, 2 * i + 1); st(x0, mix(y - g0, ya - g0, mv), u, 1, 1, 1); st(x0, mix(y + g0, yb + g0, mv), d, -1, 1, 1); if (gr > 0) { st(x0, ya + g0, NW, -1, gr, -1); st(x0, yb - g0, tint(NW, WHITE, 0.2), 1, gr, 1); if (gr < 1) { k.blob(x0 + w - gr * w, ya + 2, 9, 9, { hue: k.TN, seed: i + 1 }); k.blob(x0 + gr * w, yb - 2, 9, 9, { hue: k.TN, seed: i + 3 }) } } }) }
+      // DNA의 양
+      const amt = s0 * 100 * Math.pow(2, Math.max(0, cyc - 1 + (cyc ? clamp((e * 6 - 2.4) / 2.8) : 0))), bx = N ? 250 : 258, bw = 34, hb = bot - top - 16, by = bot, v = (q) => (q / 800) * hb
+      k.line([[bx - 10, by], [bx + bw + 10, by]], '#7a8a90', 1.6); k.bar(bx, by, bw, v(amt), amt > 799 ? NW : DN); k.dash([[bx - 12, by - v(800)], [bx + bw + 30, by - v(800)]], '#c8102e', 2.2); k.text(L('기준 800', 'Threshold 800'), bx + bw + 30, by - v(800) - 13, 14, '#c8102e', 'right', 800); k.text(Math.round(amt / 10) * 10, bx + bw / 2, by - Math.min(v(amt), hb - 30) + (amt > 700 ? 14 - 30 + 0 : -11), 16, amt > 700 ? '#fff' : '#2f5a9e', 'center', 800)
+      const done = m ? p(18.4, 19.4) : p(26, 27), yb = H - 20; k.text(!cyc ? L('시작', 'Start') : e < 0.88 ? L(`${cyc}주기째`, `Cycle ${cyc}`) : L(`${cyc}주기 뒤`, `After ${cyc} cycle${cyc === 1 ? '' : 's'}`), 16, yb, 17, '#33484f', 'left', 800); k.shown(done, () => k.text(L(`${max}주기에 기준 도달`, `Threshold at cycle ${max}`), W - 14, yb, 17, '#c8102e', 'right', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 678] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

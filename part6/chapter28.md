@@ -56,9 +56,9 @@ f = [P] / (Kd + [P])
 
 [P]가 Kd와 같을 때 분모는 분자의 2배가 된다. 이때 전체 위치의 절반에 P가 붙는다. 따라서 Kd는 결합 위치의 절반을 채우는 데 필요한 자유 P의 농도로도 읽을 수 있다([NCBI Bookshelf 해리상수 해설](https://www.ncbi.nlm.nih.gov/books/NBK569501/)). 여기서 자유 P는 이미 A에 붙어 있는 P를 뺀 나머지다. 처음 넣은 P의 상당 부분이 A에 붙었다면 처음의 총농도를 [P]에 대입할 수 없다. Kd가 1 nM이라고 가정해 보자. 자유 P의 농도가 1 nM에서 2 nM으로 늘면 f는 1/2에서 2/3로 커진다. 9 nM에서 18 nM으로 늘면 9/10에서 18/19로 커진다. 두 경우 모두 농도를 2배로 높였다. 그런데 9 nM에서는 이미 결합 위치 10개 중 9개에 P가 붙어 있어 농도를 더 높여도 채울 위치가 적다. 농도가 높아질수록 f가 1에 가까워지는 현상을 결합의 포화(saturation)라고 한다.
 
-<iframe src="../assets/animations/ch28-saturation-v2.html" title="단백질 농도와 항체에 남은 빈 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-saturation-v3.html" title="단백질 농도와 항체에 남은 빈 위치" loading="lazy" style="display:block;width:100%;height:497px;margin:1.5em 0 1em;border:0">
 
-![단백질 농도와 항체에 남은 빈 위치](../assets/animations/ch28-saturation-v2.png)
+![단백질 농도와 항체에 남은 빈 위치](../assets/animations/ch28-saturation-v3.png)
 
 </iframe>
 
@@ -78,9 +78,9 @@ B만 따로 넣었을 때 B가 붙을 확률 b도 B의 농도와 B에 해당하�
 
 2항체가 서로 다른 항원결정기를 알아본다는 사실만으로 독립을 가정할 수 있을까? 항체는 표면의 몇 부위와 맞닿지만 항체의 몸체가 차지하는 공간은 그 부위보다 크다. 두 위치가 가깝다면 먼저 붙은 A가 B의 접근을 가로막을 수 있다. 이때 필요한 값은 P에 이미 A가 붙어 있다는 조건에서 B가 붙을 확률이며 이를 조건부 확률(conditional probability)이라고 한다. 예를 들어 A가 붙은 80분자 중 52분자에 B가 붙고 A가 없는 나머지 20분자 중 18분자에 B가 붙었다고 해 보자. 전체에서 B가 붙은 비율은 여전히 (52 + 18)/100 = 0.7이다. 그러나 A가 붙은 분자에서 구한 조건부 확률은 52/80 = 0.65다. 전체에서 2항체가 함께 붙은 비율은 (80/100) × (52/80)이다. 앞 비의 분자와 뒤 비의 분모인 80이 약분되어 52/100이 남는다. 독립일 때도 이 계산을 하는데 그때는 두 번째 비율에 전체에서 구한 b를 그대로 쓸 수 있다.
 
-<iframe src="../assets/animations/ch28-conditional.html" title="같은 수의 항체가 붙은 두 표본" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-conditional-v2.html" title="같은 수의 항체가 붙은 두 표본" loading="lazy" style="display:block;width:100%;height:519px;margin:1.5em 0 1em;border:0">
 
-![같은 수의 항체가 붙은 두 표본](../assets/animations/ch28-conditional.png)
+![같은 수의 항체가 붙은 두 표본](../assets/animations/ch28-conditional-v2.png)
 
 </iframe>
 
@@ -92,9 +92,9 @@ A가 붙지 않은 20분자에 결합한 B는 첫 표본에 14개, 둘째 표본
 
 물속에 떠 있는 분자는 주변 물 분자들과 끊임없이 부딪히며 움직인다. 어느 방향으로 움직일지가 매번 달라지므로 한곳에 모여 있던 분자들은 시간이 지나면서 여러 곳으로 퍼진다. 이렇게 열운동에 의해 분자들이 퍼지는 현상을 확산(diffusion)이라고 한다. 서로 다른 항체에 달린 DNA 가닥 2개도 확산으로 만났다가 다시 멀어질 수 있다. 한 가닥의 끝을 중심으로 작은 구를 그렸다고 해 보자. 다른 가닥의 끝이 이 구 안에 들어와야 두 끝이 서로 닿을 수 있다. 이 구의 부피를 v, 상대편 끝이 돌아다닐 수 있는 전체 부피를 V라고 쓰자. 상대편 끝이 이 부피 안에서 어느 곳에나 같은 확률로 나타난다고 가정한다. 전체를 같은 크기의 작은 칸으로 나누면 상대편 끝을 만날 확률은 ‘닿을 수 있는 칸의 수’를 ‘전체 칸의 수’로 나눈 값이다. 두 수에 1칸의 부피를 곱해도 비는 같으므로 임의의 순간에 상대편 끝이 그 영역 안에 있을 확률은 v/V다. 2항체가 같은 P에 붙은 동안에는 한쪽 DNA 끝이 멀리 움직여도 연결된 가닥이 허용하는 거리까지만 갈 수 있다. 만약 상대편 끝이 돌아다닐 수 있는 부피가 1,000칸에서 10칸으로 줄고 그 안에 서로 닿을 수 있는 칸이 1개 있다고 가정해 보자. 그 칸에 있을 확률은 1,000분의 1에서 10분의 1로 커진다. 자유롭게 돌아다니는 상대편 분자의 수를 늘리지 않고도 가까이에서 만날 기회가 100배로 커진다.
 
-<iframe src="../assets/animations/ch28-tether.html" title="두 DNA 끝이 닿을 수 있는 부피" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-tether-v2.html" title="두 DNA 끝이 닿을 수 있는 부피" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
 
-![두 DNA 끝이 닿을 수 있는 부피](../assets/animations/ch28-tether.png)
+![두 DNA 끝이 닿을 수 있는 부피](../assets/animations/ch28-tether-v2.png)
 
 </iframe>
 
@@ -110,9 +110,9 @@ A가 붙지 않은 20분자에 결합한 B는 첫 표본에 14개, 둘째 표본
 
 2항체에 달린 DNA 가닥이 잠시 짝을 이루었다가 떨어지면 그 2항체가 한때 가까이 있었다는 것을 어떻게 알 수 있을까? 두 가닥이 붙어 있는 동안 한 가닥에 다른 가닥의 서열을 복사해 두면 된다. DNA 중합효소는 이미 짝을 이룬 가닥의 3′ 끝에 새 염기를 1개씩 덧붙인다. 어떤 염기를 붙일지는 맞은편 가닥에서 다음 위치에 놓인 염기가 결정하며 이렇게 복사할 순서를 알려 주는 가닥을 주형(template)이라고 한다. 두 가닥의 가운데만 짝을 이루고 양쪽 3′ 끝이 모두 풀려 있다면 중합효소가 복사를 시작할 수 없다. 한 가닥의 3′ 끝이 맞은편 가닥의 중간에 짝을 이루도록 하면 그 끝을 지나서도 주형에 복사할 염기가 남는다.
 
-<iframe src="../assets/animations/ch28-extension.html" title="한 단백질에 붙은 2항체와 DNA의 연장" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-extension-v2.html" title="한 단백질에 붙은 2항체와 DNA의 연장" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![한 단백질에 붙은 2항체와 DNA의 연장](../assets/animations/ch28-extension.png)
+![한 단백질에 붙은 2항체와 DNA의 연장](../assets/animations/ch28-extension-v2.png)
 
 </iframe>
 
@@ -150,9 +150,9 @@ N + E × N = (1 + E) × N
 
 주기 수가 늘어날수록 밑은 그대로이고 지수가 커지며 이런 증가를 지수 증가라고 한다. E가 1이면 1주기에 2배씩 늘어난다. 시약이 소모되어 주기마다 E가 달라지면 하나의 밑으로 거듭제곱을 할 수 없다. 그래서 두 시험관의 형광을 비교할 때는 증폭 효율이 일정한 구간에 기준을 둔다([Thermo Fisher qPCR 기준 해설](https://www.thermofisher.com/blog/behindthebench/understanding-ct-values/)). 기준 형광에 해당하는 DNA의 양이 두 시험관 모두 T라고 가정해 보자. 처음에 S가 들어 있던 시험관이 n주기 만에 기준에 이르렀다면 T = S × (1 + E)ⁿ이다. 양변을 S로 나누면 T/S = (1 + E)ⁿ이며 즉 n은 1 + E를 몇 번 곱해야 T/S가 되는지를 알려 주는 수다. 어떤 수를 밑으로 삼아 원하는 값이 되는 지수를 구하는 연산을 로그라고 하므로 n은 1 + E를 밑으로 하는 T/S의 로그다. 형광이 기준 T에 도달하는 이 주기 수 n을 qPCR에서는 Ct(threshold cycle) 또는 Cq(quantification cycle)라고 한다.
 
-<iframe src="../assets/animations/ch28-cycles.html" title="처음 양에 따라 달라지는 PCR 주기 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-cycles-v2.html" title="처음 양에 따라 달라지는 PCR 주기 수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![처음 양에 따라 달라지는 PCR 주기 수](../assets/animations/ch28-cycles.png)
+![처음 양에 따라 달라지는 PCR 주기 수](../assets/animations/ch28-cycles-v2.png)
 
 </iframe>
 
@@ -164,9 +164,9 @@ N + E × N = (1 + E) × N
 
 두 사람에게서 받은 혈장 표본 가와 나에 P와 Q를 알아보는 항체 쌍을 넣었다고 해 보자. 두 사람의 P를 같은 조건에서 비교하려고 양쪽에 같은 항체 쌍을 썼다. 그러면 가에서 P에 붙은 항체 쌍도, 나에서 P에 붙은 항체 쌍도 똑같은 바코드를 남긴다. 두 표본의 DNA를 그대로 섞어 읽었더니 P의 바코드가 3번 나왔다고 가정해 보자. 3번 모두 가에서 나왔을 수도 있고 가에서 2번, 나에서 1번 나왔을 수도 있다. 가에서 생긴 DNA와 나에서 생긴 DNA를 서로 구별하려면 두 표본이 아직 따로 있을 때 표지를 1개 더 붙여야 한다. Olink Explore 3072에서는 먼저 표본마다 항체 쌍의 바코드가 들어 있는 연장 산물을 PCR로 증폭한다. 이어서 같은 패널 안에서 한 표본의 증폭 산물을 모아 두 번째 PCR을 하며 이때 가와 나에 서로 다른 서열이 들어 있는 프라이머를 쓴다(**그림28-3b**). 프라이머 자체가 새로 합성하는 가닥의 일부가 되므로 가에서 복제한 DNA에는 P와 Q 어느 쪽이든 가를 표시하는 서열이 들어간다. 표본을 식별하는 이 서열을 인덱스(index)라고 한다([Sun et al. 2023](https://doi.org/10.1038/s41586-023-06592-6), 확장 데이터 그림 1a). 인덱스를 붙인 뒤 여러 표본의 DNA를 섞어 시퀀싱할 분자들의 집합인 라이브러리를 만든다. 예를 들어 인덱스는 가에 `AC`, 나에 `GT`를 쓰고 항체 쌍의 바코드는 P에 `TAG`, Q에 `CGA`를 썼다고 가정해 보자. 실제 인덱스와 바코드는 이보다 길다.
 
-<iframe src="../assets/animations/ch28-barcodes.html" title="표본과 항체 쌍에 따라 read를 나누는 방법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-barcodes-v2.html" title="표본과 항체 쌍에 따라 read를 나누는 방법" loading="lazy" style="display:block;width:100%;height:521px;margin:1.5em 0 1em;border:0">
 
-![표본과 항체 쌍에 따라 read를 나누는 방법](../assets/animations/ch28-barcodes.png)
+![표본과 항체 쌍에 따라 read를 나누는 방법](../assets/animations/ch28-barcodes-v2.png)
 
 </iframe>
 
@@ -206,9 +206,9 @@ X의 분산 = p × (1 − p)² + (1 − p) × p²
 
 분산을 구할 때 차이를 제곱했으므로 다시 횟수 단위로 나타내려면 양의 제곱근을 취하며 이 값을 표준편차(standard deviation, SD)라고 한다. 확률 p가 0.01이고 N이 10,000일 때 기댓값은 100, 분산은 100 × 0.99 = 99, 표준편차는 약 10이다. N이 20,000이 되면 기댓값은 200, 분산은 198, 표준편차는 약 14가 된다. 190번은 기댓값 200에서 10만큼 떨어져 있으며 1표준편차보다 작은 차이이므로 표지를 뽑는 우연만으로도 충분히 생길 만하다. 반면에 증폭 과정에서 어떤 표지가 더 많이 복사되면 읽기 전부터 p 자체가 달라지는데 이 계산에는 그 오차가 들어 있지 않다. 더 깊게 읽으면 표준편차가 10에서 14로 커지는데도 정밀해진다고 하는 이유는 무엇일까? 기댓값에 견준 표준편차는 약 10/100에서 14/200으로, 곧 10%에서 7%로 줄었다(**그림28-4b**). 읽는 횟수를 4배로 늘리면 분산은 4배, 표준편차는 2배, 기댓값은 4배가 되므로 기댓값에 견준 표준편차는 절반이 된다.
 
-<iframe src="../assets/animations/ch28-sampling.html" title="판독 횟수에 따라 달라지는 표지 비율의 분포" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-sampling-v2.html" title="판독 횟수에 따라 달라지는 표지 비율의 분포" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![판독 횟수에 따라 달라지는 표지 비율의 분포](../assets/animations/ch28-sampling.png)
+![판독 횟수에 따라 달라지는 표지 비율의 분포](../assets/animations/ch28-sampling-v2.png)
 
 </iframe>
 
@@ -224,9 +224,9 @@ X의 분산 = p × (1 − p)² + (1 − p) × p²
 
 **그림28-4a**에서 같은 라이브러리를 2번 읽었을 때 대조군의 read 수도 2배가 되었다고 가정해 보자. 처음에는 P의 표지를 100번, 대조군을 50번 읽었고 두 번째에는 P의 표지를 200번, 대조군을 100번 읽었다. 2번 모두 P의 read 수를 대조군의 read 수로 나누면 2다. 이제 다른 사람의 혈장에서 P의 표지를 400번, 대조군을 100번 읽었다고 해 보자(**그림28-5a**). 비는 4가 되며 대조군을 기준으로 한 P의 신호가 첫 사람의 2배다. 이런 배수의 차이를 나타낼 때는 2를 몇 번 곱해야 그 값이 되는지 계산하면 편리하다. 2는 2의 1제곱이고 4는 2의 2제곱이며 이 지수를 구하는 연산이 밑이 2인 로그다. 비가 2에서 4로 커지면 로그값은 1에서 2가 되고 다시 2배가 되어 비가 8이 되면 로그값은 3이 된다. 출발점이 달라도 2배씩 커질 때마다 로그값은 1씩 커진다.
 
-<iframe src="../assets/animations/ch28-npx.html" title="연장 대조군과 플레이트 대조군으로 계산한 NPX" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-npx-v2.html" title="연장 대조군과 플레이트 대조군으로 계산한 NPX" loading="lazy" style="display:block;width:100%;height:533px;margin:1.5em 0 1em;border:0">
 
-![연장 대조군과 플레이트 대조군으로 계산한 NPX](../assets/animations/ch28-npx.png)
+![연장 대조군과 플레이트 대조군으로 계산한 NPX](../assets/animations/ch28-npx-v2.png)
 
 </iframe>
 
@@ -296,9 +296,9 @@ dC/dt = J/V − k × C
 
 예를 들어 두 사람의 혈장 부피와 유입 속도가 같아도 둘째 사람의 k가 절반이라면 정상상태의 농도는 2배다. 제거가 느리면 처음에는 들어오는 양보다 나가는 양이 적어 P가 쌓인다. 양이 2배로 늘어나면 2배의 양에 절반의 k를 곱하게 되어 단위 시간에 나가는 양이 다시 유입량과 같아진다.
 
-<iframe src="../assets/animations/ch28-clearance.html" title="혈장 단백질 제거 속도 감소에 따른 농도 변화" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-clearance-v2.html" title="혈장 단백질 제거 속도 감소에 따른 농도 변화" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![혈장 단백질 제거 속도 감소에 따른 농도 변화](../assets/animations/ch28-clearance.png)
+![혈장 단백질 제거 속도 감소에 따른 농도 변화](../assets/animations/ch28-clearance-v2.png)
 
 </iframe>
 

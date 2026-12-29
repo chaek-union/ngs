@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연장 대조군과 플레이트 대조군으로 계산한 NPX</title>
+</head>
+<body>
+<noscript><img src="ch28-npx-v2.png" alt="연장 대조군과 플레이트 대조군으로 계산한 NPX" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '원 1개는 read 10개다. 혈장 가에서 P의 표지(보라색)를 100번, 연장 대조군(회색)을 50번 읽었다. 2배로 읽으면 둘 다 2배가 된다.', 'One circle is 10 reads. Plasma A gave 100 reads for P (purple) and 50 for the extension control (gray). Reading twice as much doubles both.'],
+    [9, '대조군 1개마다 P를 쌓으면 읽은 횟수와 상관없이 가의 비는 2다. 혈장 나는 4다.', 'Stack P on each control read. The ratio for A is 2 at either depth, and for plasma B it is 4.'],
+    [17, 'log₂를 취하면 1과 2가 된다. 같은 플레이트에 둔 대조군 3칸(초록색)의 값은 0.9, 1.0, 1.1이고 중앙값은 1이다.', 'Taking log₂ gives 1 and 2. Three plate control wells (green) on the same plate read 0.9, 1.0 and 1.1, with a median of 1.'],
+    [25, '중앙값 1을 빼면 가의 NPX는 0, 나의 NPX는 1이다. NPX가 1 크면 신호가 2배다.', 'Subtracting the median of 1 gives an NPX of 0 for A and 1 for B. One NPX unit means twice the signal.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, PU = [178, 154, 224], GY = [168, 180, 192], BL = [112, 172, 230], OR = [244, 168, 58], GN = [92, 190, 156], S = [[10, 5, BL], [20, 10, BL], [40, 10, OR]]
+    k.panel(N ? [6, 6, 338, 560] : [8, 8, 706, 420], false, (W, H) => {
+      const X = N ? [8, 100, 214] : [30, 238, 470], d = N ? 8.6 : 13, y0 = N ? 190 : 186, re = p(9.4, 12)
+      S.forEach(([a, b, hue], q) => { const T = [0.4, 3.6, 6.2][q], on = p(T - 0.2, T + 0.6); k.shown(on, () => {
+        const nm = [L('가', 'A'), L('가, 2배로 읽음', 'A, read 2x'), L('나', 'B')][q], wide = (N ? 5 : 10) * d, cx = X[q] + (N ? [46, 58, 58][q] : 90)
+        k.text(nm, cx, N ? 30 : 40, 16, q === 2 ? '#96560f' : '#2f5a9e', 'center', 800); void hue; void wide
+        const ball = (x, y, h) => { k.disc(x, y, d * 0.46); const G = c.createRadialGradient(x - d * 0.14, y - d * 0.16, 0.5, x, y, d * 0.5); G.addColorStop(0, rgb(tint(h, WHITE, 0.65))); G.addColorStop(1, rgb(h)); k.fill(G); k.stroke(rgb(tint(h, INK, 0.4)), 0.9) }
+        const w0 = 5 * d, L0 = cx - w0 - 5, L1 = cx + 5, xs = cx - (b * d) / 2
+        for (let i = 0; i < a; i++) { const e = p(T + i * 0.045, T + 0.6 + i * 0.045), x1 = L0 + (0.5 + (i % 5)) * d, y1 = y0 - (0.5 + Math.floor(i / 5)) * d, x2 = xs + (0.5 + (i % b)) * d, y2 = y0 - (1.5 + Math.floor(i / b)) * d; if (e > 0) ball(mix(x1, x2, re), mix(mix(y1 - 50, y1, e), y2, re), PU) }
+        for (let i = 0; i < b; i++) { const e = p(T + i * 0.05, T + 0.6 + i * 0.05), x1 = L1 + (0.5 + (i % 5)) * d, y1 = y0 - (0.5 + Math.floor(i / 5)) * d, x2 = xs + (0.5 + i) * d, y2 = y0 - 0.5 * d; if (e > 0) ball(mix(x1, x2, re), mix(mix(y1 - 50, y1, e), y2, re), GY) }
+        k.line([[cx - 5 * d - 7, y0 + 2], [cx + 5 * d + 7, y0 + 2]], '#7a8a90', 1.6)
+        k.shown(1 - re, () => { k.text(a * 10, L0 + w0 / 2, y0 + 17, 15, '#5a3f94', 'center', 800); k.text(b * 10, L1 + w0 / 2, y0 + 17, 15, '#4b5a66', 'center', 800) })
+        k.shown(p(12 + q * 0.7, 13 + q * 0.7), () => k.text(N ? `${a * 10}÷${b * 10} = ${a / b}` : `${a * 10} ÷ ${b * 10} = ${a / b}`, cx, y0 + 18, N ? 15 : 18, '#1c2b33', 'center', 800)) }) })
+      k.shown(p(0.6, 1.6) * (1 - re), () => { k.text('P', X[0] + (N ? 46 : 90) - 2.5 * d - 5, y0 - 2 * d - 14, 15, '#5a3f94', 'center', 800); k.text(L('대조군', 'Control'), X[0] + (N ? 46 : 90) + 2.5 * d + 8, y0 - d - 13, N ? 13 : 15, '#4b5a66', 'center', 800) })
+      // 플레이트
+      const pl = p(15.4, 16.6), py = N ? 232 : 248; k.shown(pl, () => { const w = {}; [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach((q) => { for (let r = 0; r < 8; r++) w[r * 12 + q] = [250, 236, 190] }); w[29] = BL; w[30] = OR; w[24] = w[48] = w[72] = GN; const pw = N ? 176 : 196, x0 = N ? 14 : 26, P = k.plate(x0, py, pw, { wells: w }); const lx = N ? 204 : 26, ly = py + P.h + 20; if (N) { [[BL, L('가', 'A')], [OR, L('나', 'B')], [GN, L('플레이트 대조군', 'Plate control')]].forEach(([h, s], i) => { k.disc(lx + 6, py + 22 + i * 27, 6); k.fill(rgb(h)); k.stroke(rgb(tint(h, INK, 0.4)), 1.2); k.text(s, lx + 18, py + 22 + i * 27, 15, '#33484f', 'left', 700) }) } else { let xx = lx; [[BL, L('가', 'A'), 42], [OR, L('나', 'B'), 42], [GN, L('플레이트 대조군', 'Plate control'), 0]].forEach(([h, s, w1]) => { k.disc(xx + 6, ly, 6); k.fill(rgb(h)); k.stroke(rgb(tint(h, INK, 0.4)), 1.2); k.text(s, xx + 17, ly, 15, '#33484f', 'left', 700); xx += w1 }) } })
+      // 두 눈금
+      const ax0 = N ? 78 : 340, u = N ? 78 : 104, A = (v) => ax0 + v * u, y1 = N ? 418 : 292, y2 = N ? 506 : 384, sh = p(25.2, 27.4)
+      k.shown(p(17, 18), () => { k.text(L('log₂ 비', 'log₂ ratio'), N ? 12 : A(0) - 22, N ? y1 - 46 : y1, 15, '#33484f', N ? 'left' : 'right', 800); k.axis(A(-0.15), A(3.15), y1, [0, 1, 2, 3].map((v) => [A(v), v]), { size: 15 }) })
+      const orb = (x, y, h, lab, col) => { k.disc(x, y, 10); const G = c.createRadialGradient(x - 3, y - 4, 1, x, y, 10); G.addColorStop(0, rgb(tint(h, WHITE, 0.6))); G.addColorStop(1, rgb(h)); k.fill(G); k.stroke(rgb(tint(h, INK, 0.45)), 1.5); k.text(lab, x, y - 20, 16, col, 'center', 800) }
+      const o1 = p(17.6, 19.2), o2 = p(18.4, 20); k.shown(o1, () => orb(A(1), mix(y0 + 30, y1 - 27, o1), BL, L('가', 'A'), '#2f5a9e')); k.shown(o2, () => orb(A(2), mix(y0 + 30, y1 - 15, o2), OR, L('나', 'B'), '#96560f'))
+      ;[0.9, 1, 1.1].forEach((v, i) => { const e = p(20.6 + i * 0.5, 21.8 + i * 0.5); k.shown(e, () => { k.disc(A(v), y1 - (1 - e) * 24, 6.2); k.fill(rgb(GN)); k.stroke(rgb(tint(GN, INK, 0.45)), 1.3) }) })
+      k.shown(sh, () => { k.text('NPX', N ? 12 : A(0) - 22, y2, 16, '#1f5f59', N ? 'left' : 'right', 800); k.axis(A(-0.15), A(3.15), y2, [0, 1, 2, 3].map((v) => [A(v), v === 0 ? '−1' : v - 1]), { size: 15 }); k.line([[A(1), y1 + 24], [A(1), mix(y1 + 24, y2 - 45, sh)]], rgb(GN), 3.4); k.text(L('중앙값 1을 뺌', 'Subtract median 1'), A(1) - 8, y1 + (N ? 34 : 33), N ? 14 : 15, '#1c6a50', 'right', 800) })
+      const o3 = p(26.6, 28); k.shown(o3, () => { orb(A(1), y2 - 12, BL, '0', '#2f5a9e'); orb(A(2), y2 - 12, OR, '1', '#96560f'); k.arrow(A(1) + 16, y2 - 12, A(2) - 15, y2 - 12, '#5b7179', 2.2); k.text(L('2배', '2x'), A(1.5), y2 - 26, 16, '#33484f', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 572] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

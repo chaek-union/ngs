@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 DNA 끝이 닿을 수 있는 부피</title>
+</head>
+<body>
+<noscript><img src="ch28-tether-v2.png" alt="두 DNA 끝이 닿을 수 있는 부피" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '주황색 칸은 고정된 DNA 끝(주황색)에 닿을 수 있는 자리다. I에서는 다른 항체의 DNA 끝(파란색)이 한 층에 100칸씩 10층, 모두 1,000칸을 돌아다닌다.', 'The orange cell is where the DNA ends can touch. In I the end on the other antibody (blue) roams 10 layers of 100 cells, 1,000 in all.'],
+    [10, 'II에서는 두 항체가 같은 P에 붙어 있어 파란 끝이 10칸을 벗어나지 못한다. 칸의 부피는 같고 확대해서 그렸다.', 'In II both antibodies hold the same P, so the blue end cannot leave 10 cells. The cells have the same volume but are drawn larger.'],
+    [18, '어느 칸에나 있을 확률이 같다면 주황색 칸에 있을 확률은 1/1,000과 1/10이다. 만날 기회가 100배가 된다.', 'If every cell is equally likely, the chance of being in the orange cell is 1/1,000 against 1/10, a 100-fold gain.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 372 : 396, PU = [178, 158, 222], A = [110, 168, 226], B = [240, 164, 60], HV = [A, tint(A, WHITE, 0.5)], HB = [B, tint(B, WHITE, 0.5)]
+    const face = (pts, fill, line = '#9db4c4', w = 0.7) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); if (fill) { c.fillStyle = fill; c.fill() } if (line) { c.strokeStyle = line; c.lineWidth = w; c.lineJoin = 'round'; c.stroke() } }
+    const noise = (s, v) => 0.5 + 0.5 * Math.sin(v * 1.3 + s * 2.1) * 0.55 + 0.22 * Math.sin(v * 2.9 + s * 5.3) * 1
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const on = m ? p(0.1, 1) : 1, bx = m ? p(9.6, 11) : 1; if (!on) return
+      k.shown(on, () => {
+        k.text(m ? L('II  같은 P에 붙은 두 항체', 'II  Two antibodies on one P') : L('I  따로 움직이는 항체', 'I  Antibodies moving freely'), 16, 22, 16, '#1f5f59', 'left', 800)
+        const n = m ? [5, 2, 1] : [10, 10, 10], a = m ? 30 : N ? 11.6 : 12.6, cx = m ? W / 2 - 38 : W / 2, cy = m ? 76 : N ? 166 : 180, U = (i, j, h) => [cx + (i - j) * a * 0.866, cy + (i + j) * a * 0.5 - h * a - (m ? 0 : 5 * a * 0.0)]
+        // 뒤쪽 테두리와 주황색 칸
+        const [ni, nj, nh] = n, O = m ? [2, 1, 0] : [6, 4, 5], box = (i, j, h, col, al = 1) => k.shown(al, () => { face([U(i, j, h + 1), U(i + 1, j, h + 1), U(i + 1, j + 1, h + 1), U(i, j + 1, h + 1)], rgb(tint(col, WHITE, 0.35)), rgb(tint(col, INK, 0.4)), 1.3); face([U(i, j + 1, h + 1), U(i + 1, j + 1, h + 1), U(i + 1, j + 1, h), U(i, j + 1, h)], rgb(col), rgb(tint(col, INK, 0.4)), 1.3); face([U(i + 1, j, h + 1), U(i + 1, j + 1, h + 1), U(i + 1, j + 1, h), U(i + 1, j, h)], rgb(tint(col, INK, 0.12)), rgb(tint(col, INK, 0.4)), 1.3) })
+        const base = m ? 0 : -5
+        c.save(); c.translate(0, 0)
+        k.shown(bx, () => { face([U(0, 0, nh), U(ni, 0, nh), U(ni, nj, nh), U(0, nj, nh)], 'rgba(214,232,244,0.55)', null); face([U(0, nj, nh), U(ni, nj, nh), U(ni, nj, 0), U(0, nj, 0)], 'rgba(186,214,234,0.45)', null); face([U(ni, 0, nh), U(ni, nj, nh), U(ni, nj, 0), U(ni, 0, 0)], 'rgba(164,198,222,0.45)', null)
+        if (m) for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) if (!(i === O[0] && j === O[1])) box(i, j, 0, [206, 224, 238], 0.75)
+        box(O[0], O[1], O[2], B)
+        // 격자
+        const G = m ? null : 'rgba(110,146,176,0.55)'; if (G) { for (let i = 0; i <= ni; i++) { k.line([U(i, 0, nh), U(i, nj, nh)], G, 0.7); k.line([U(i, nj, nh), U(i, nj, 0)], G, 0.7) } for (let j = 0; j <= nj; j++) { k.line([U(0, j, nh), U(ni, j, nh)], G, 0.7); k.line([U(ni, j, nh), U(ni, j, 0)], G, 0.7) } for (let h = 0; h <= nh; h++) { k.line([U(0, nj, h), U(ni, nj, h)], G, 0.7); k.line([U(ni, nj, h), U(ni, 0, h)], G, 0.7) } }
+        face([U(0, 0, nh), U(ni, 0, nh), U(ni, 0, 0), U(ni, nj, 0), U(0, nj, 0), U(0, nj, nh)], null, '#5d7f9a', 1.8) })
+        // 파란 끝
+        const v = t * (m ? 2.2 : 1.1), q = [clamp(noise(1, v)) * (ni - 0.6) + 0.3, clamp(noise(2, v * 1.13)) * (nj - 0.6) + 0.3, clamp(noise(3, v * 0.91)) * (nh - 0.4) + (m ? 0.9 : 0.2)]
+        const inO = m && Math.floor(q[0]) === O[0] && Math.floor(q[1]) === O[1], tipB = U(...q), tipO = U(O[0] + 0.5, O[1] + 0.5, O[2] + (m ? 1 : 0.6))
+        const trail = Array.from({ length: 26 }, (_, i) => { const w = v - i * 0.07; return U(clamp(noise(1, w)) * (ni - 0.6) + 0.3, clamp(noise(2, w * 1.13)) * (nj - 0.6) + 0.3, clamp(noise(3, w * 0.91)) * (nh - 0.4) + (m ? 0.9 : 0.2)) }); k.shown(0.4, () => k.line(trail, rgb(A), 2.4))
+        const wig = (P0, P1, s) => { const pts = []; for (let i = 0; i <= 22; i++) { const u = i / 22, w = Math.sin(u * Math.PI); pts.push([mix(P0[0], P1[0], u) + Math.sin(u * 11 + s + t * 1.6) * 7 * w, mix(P0[1], P1[1], u) + Math.cos(u * 9 + s + t * 1.2) * 6 * w]) } return pts }
+        const cord = (pts, h) => { k.line(pts, rgb(tint(h, INK, 0.45)), 6); k.line(pts, rgb(h), 3.6) }
+        const dot = (P0, h) => { k.disc(...P0, 6.5); k.fill(rgb(h)); k.stroke(rgb(tint(h, INK, 0.5)), 1.6) }
+        if (m) { const px = W / 2, py = N ? 258 : 272, L1 = [px - 62, py - 26], R1 = [px + 62, py - 26]; k.glob(px, py + 22, 34, { hue: PU, label: 'P', size: 22 }); k.igg(L1[0], L1[1], 0.72, 2.95, { heavy: HV[0], light: HV[1], loops: false, ss: false }); k.igg(R1[0], R1[1], 0.72, -2.95, { heavy: HB[0], light: HB[1], loops: false, ss: false }); const f1 = [L1[0] - 8, L1[1] - 41], f2 = [R1[0] + 8, R1[1] - 41]; cord(wig(f1, tipB, 1), A); cord(wig(f2, tipO, 2), B); dot(tipO, B); dot(tipB, inO ? [255, 205, 72] : A); k.text('A', px - 118, py + 14, 18, '#2f5a9e', 'center', 800); k.text('B', px + 118, py + 14, 18, '#96560f', 'center', 800) }
+        else { const e = [tipB[0] - 30, tipB[1] - 12]; cord(wig(e, tipB, 1), A); k.mini(e[0] - 6, e[1] - 3, 0.9, -Math.PI / 2, A); const e2 = [tipO[0] + 34, tipO[1] - 12]; cord(wig(e2, tipO, 2), B); k.mini(e2[0] + 7, e2[1] - 3, 0.9, Math.PI / 2, B); dot(tipO, B); dot(tipB, A) }
+        c.restore()
+        const yb = H - 26, z = p(18.4 + m * 1.4, 19.6 + m * 1.4)
+        if (z < 1) k.shown((1 - z) * bx, () => k.text(m ? L('10칸(확대)', '10 cells (enlarged)') : L('100칸 × 10층 = 1,000칸', '100 cells × 10 layers = 1,000'), W / 2, yb, 16, '#33484f', 'center', 800))
+        k.shown(z, () => k.text(m ? L('10칸(확대) 중 1칸   1/10', '1 of 10 (enlarged)   1/10') : L('1,000칸 중 1칸   1/1,000', '1 of 1,000   1/1,000'), W / 2, yb, 18, '#96560f', 'center', 800)); void base
+      })
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 762] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

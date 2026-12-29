@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표본과 항체 쌍에 따라 read를 나누는 방법</title>
+</head>
+<body>
+<noscript><img src="ch28-barcodes-v2.png" alt="표본과 항체 쌍에 따라 read를 나누는 방법" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '혈장 가와 나에서 생긴 연장 산물에는 항체 쌍의 바코드가 있다. TAG(보라색)는 단백질 P, CGA(초록색)는 Q다. 표본마다 다른 인덱스 AC(파란색)와 GT(주황색)를 붙인다.', 'Extension products from plasma A and B carry the antibody pair barcode: TAG (purple) for protein P, CGA (green) for Q. Each sample then gets its own index, AC (blue) or GT (orange).'],
+    [9, '두 표본의 DNA를 섞어 한꺼번에 읽는다. read마다 인덱스와 바코드가 함께 나온다.', 'DNA from both samples is mixed and read together. Every read shows an index and a barcode.'],
+    [16, '인덱스로 표본을, 바코드로 단백질을 가려 센다. 가의 P는 2번, 나의 P는 1번 나왔다.', 'The index tells the sample and the barcode tells the protein. P appears twice from A and once from B.'],
+    [25, '가의 P 2번은 연장 산물 2개일 수도, 1개를 증폭한 복사본 2개일 수도 있다. read 수만으로는 구별할 수 없다.', 'The two P reads from A may come from two products or from two copies of one. The read count alone cannot tell.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, AC = [112, 172, 230], GT = [244, 168, 58], PP = [178, 154, 224], QQ = [112, 200, 174], GR = [196, 204, 212], R = [[0, 0], [1, 1], [0, 1], [1, 0], [0, 0], [1, 1]]
+    k.panel(N ? [6, 6, 338, 560] : [8, 8, 706, 408], false, (W, H) => {
+      const ls = N ? [15, 48, 12, 58, 15] : [18, 52, 14, 64, 18], tot = ls.reduce((a, b) => a + b, 0), h = N ? 20 : 24
+      const frag = (x, y, [s, q], ix, sc = 1) => { c.save(); c.translate(x, y); c.scale(sc, sc); const seg = [[ls[0], GR], [ls[1], s ? GT : AC, s ? 'GT' : 'AC'], [ls[2], GR], [ls[3], q ? QQ : PP, q ? 'CGA' : 'TAG'], [ls[4], GR]]; let u = 0; seg.forEach(([w, hue, lab], i) => { const a = i < 2 ? ix : 1, big = lab ? h : 10; k.shown(a, () => { k.round(u + (i < 2 ? (1 - ix) * -26 : 0), -big / 2, w, big, lab ? 4 : 2); const G = c.createLinearGradient(0, -big / 2, 0, big / 2); G.addColorStop(0, rgb(tint(hue, WHITE, 0.5))); G.addColorStop(1, rgb(hue)); k.fill(G); k.stroke(rgb(tint(hue, INK, 0.45)), 1.4); if (lab) k.text(lab, u + w / 2 + (i < 2 ? (1 - ix) * -26 : 0), 0.5, N ? 16 : 18, '#1c2b33', 'center', 800) }); u += w }); c.restore() }
+      // 두 혈장
+      const va = p(0.1, 1) * (1 - p(9.6, 10.6)), vw = N ? 158 : 300, VX = N ? [8, 172] : [30, 376], vy = 44, vh = N ? 300 : 310
+      k.shown(va, () => [0, 1].forEach((s) => { k.text(L('혈장 ' + '가나'[s], 'Plasma ' + 'AB'[s]), VX[s] + vw / 2, 24, 17, s ? '#96560f' : '#2f5a9e', 'center', 800); c.beginPath(); c.ellipse(VX[s] + vw / 2, vy + vh / 2, vw / 2, vh / 2, 0, 0, 7); const G = c.createRadialGradient(VX[s] + vw * 0.35, vy + vh * 0.3, 10, VX[s] + vw / 2, vy + vh / 2, vw * 0.6); G.addColorStop(0, '#fffaf0'); G.addColorStop(1, '#fbedc4'); c.fillStyle = G; c.fill(); c.strokeStyle = '#c9a95a'; c.lineWidth = 2; c.stroke() }))
+      // 목록, 나누는 칸
+      const lx = N ? (W - tot) / 2 - 0 : 44, ly = N ? 46 : 62, lg = N ? 31 : 52, bx = N ? 74 : 316, by = N ? 302 : 74, bw = N ? 124 : 178, bh = N ? 96 : 132, grid = p(15, 16.2)
+      k.shown(p(10.6, 11.6), () => k.text(L('read 6개', '6 reads'), lx + tot / 2, 24, 16, '#1f5f59', 'center', 800))
+      k.shown(grid, () => { [0, 1].forEach((s) => k.text(L('가나'[s], 'AB'[s]), bx + s * (bw + 8) + bw / 2, by - 18, 18, s ? '#96560f' : '#2f5a9e', 'center', 800)); [0, 1].forEach((q) => { k.text(q ? 'Q' : 'P', bx - (N ? 32 : 28), by + q * (bh + 8) + bh / 2, 20, q ? '#1c6a50' : '#5a3f94', 'center', 800); [0, 1].forEach((s) => { k.round(bx + s * (bw + 8), by + q * (bh + 8), bw, bh, 9); k.fill(rgb(tint(s ? GT : AC, WHITE, 0.82))); k.stroke(rgb(tint(s ? GT : AC, WHITE, 0.2)), 1.6) }) }) })
+      const cnt = {}, place = [0, 0, 0, 0]
+      R.forEach((r, i) => { const [s, q] = r, own = R.slice(0, i).filter((v) => v[0] === s).length, sc0 = N ? 0.84 : 1.2, v0 = [VX[s] + vw / 2 - (tot * sc0) / 2 + 7 * Math.sin(t * 0.9 + i * 2) + (N ? 0 : [0, -36, 34][own]), vy + vh * [0.24, 0.5, 0.76][own] + 4 * Math.cos(t * 1.1 + i)], ix = p(4 + i * 0.35, 5.4 + i * 0.35), mv = p(9.8 + i * 0.12, 12 + i * 0.12), P1 = [lx, ly + i * lg], x = mix(v0[0], P1[0], mv), y = mix(v0[1], P1[1], mv)
+        if (mv > 0.98) k.text(i + 1, lx - 14, P1[1], 14, '#5b7179', 'center', 700)
+        const rd = clamp((t - 12.6 - i * 0.35) / 1); k.shown(p(0.2 + i * 0.2, 1 + i * 0.2), () => frag(x, y, r, ix, mix(sc0, 1, mv))); if (rd > 0 && rd < 1) k.shown(Math.sin(rd * Math.PI), () => k.mark(x + rd * (tot - 26), y - h / 2 - 4, 26, h + 8, 1, 5))
+        const key = q * 2 + s, idx = place[key]++, T = 16.6 + i * 1.1, e = p(T, T + 1.2), sc = N ? 0.72 : 0.94; if (e > 0) { const gx = bx + s * (bw + 8) + (bw - tot * sc) / 2, gy = by + q * (bh + 8) + (N ? 20 : 26) + idx * (N ? 24 : 32); frag(mix(x, gx, e), mix(y, gy, e) - Math.sin(e * Math.PI) * 14, r, 1, mix(1, sc, e)); if (e > 0.9) cnt[key] = idx + 1 } })
+      ;[0, 1, 2, 3].forEach((key) => { if (cnt[key]) { const s = key % 2, q = key >> 1; k.text(cnt[key], bx + s * (bw + 8) + bw / 2, by + q * (bh + 8) + bh - (N ? 17 : 24), N ? 22 : 28, '#1c2b33', 'center', 800) } })
+      k.shown(p(25.4, 26.6), () => { k.mark(bx, by, bw, bh, 1, 9); if (N) k.text(L('산물 2개 또는 산물 1개의 복사본 2개', 'Two products, or two copies of one'), W / 2, by + 2 * bh + 34, 16, '#8a5a00', 'center', 800); else k.text(L('가의 P  2 = 산물 2개 또는 산물 1개의 복사본 2개', 'P from A  2 = two products, or two copies of one'), bx + bw + 4, by + 2 * bh + 34, 16, '#8a5a00', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 572] : [722, 424]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
