@@ -63,3 +63,9 @@
 * [39장. MPRA의 원리와 실험 설계](part7/chapter39.md)
 * [40장. 배양 세포에서의 Perturb-seq](part7/chapter40.md)
 * [41장. 생체 내 Perturb-seq와 세포 유형별 반응](part7/chapter41.md)
+
+## Part 8. 확장 오믹스 측정 기술
+
+* [42장. WGBS, EM-seq와 Infinium 어레이의 DNA 메틸화 측정](part8/chapter42.md)
+* [43장. 타겟 캡처와 듀플렉스 시퀀싱의 오류 억제](part8/chapter43.md)
+* [44장. 표적 질량분석 단백체와 혈장, EV 시료 전처리 및 NULISA](part8/chapter44.md)

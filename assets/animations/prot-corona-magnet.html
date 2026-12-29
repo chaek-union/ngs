@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다중 나노입자 코로나 압축과 Mag-Net 자기 비드 EV 포획</title>
+</head>
+<body>
+<noscript><img src="prot-corona-magnet.png" alt="다중 나노입자 코로나 압축과 Mag-Net 자기 비드 EV 포획" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="prot-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '혈장 안에서는 알부민과 고풍부 단백질이 압도적이어서 미량 표적 단백질과 세포외소포체(EV)가 가려진다.', 'In plasma, abundant albumin overwhelms trace target proteins and extracellular vesicles (EVs).'],
+    [7, '상단 Proteograph는 표면 전하가 다른 나노입자 3종에서 경쟁 흡착을 일으켜 알부민을 포화선에서 자르고 저풍부 비율을 끌어올린다.', 'Proteograph above uses three differently charged nanoparticles so surface saturation caps albumin while enriching trace proteins.'],
+    [13, '하단 Mag-Net은 pH 6.3에서 음전하 지질막 EV만 양전하 SAX 자기 비드에 정전기 포획한다.', 'Mag-Net below captures negatively charged lipid-bilayer EVs on cationic SAX magnetic beads at pH 6.3.'],
+    [17, '측면 자석으로 비드를 붙든 채 세척하면 알부민 95%와 지단백질 80%가 씻겨 나가고 포획 표적만 남는다.', 'Holding beads with a side magnet washes away 95% of albumin and 80% of lipoproteins, leaving captured targets behind.'],
+    [25, '코로나 압축은 동적 범위를 좁히고 Mag-Net은 단일 시료당 4,163종 검출 깊이로 EV 단백체를 열어 준다.', 'Corona compression narrows dynamic range, while Mag-Net reaches 4,163 proteins per sample via EV enrichment.'],
+  ]
+
+  function paint(c, t, view) {
+    const k = protParts(c, t, view)
+    const { COL, INK, WHITE, tint } = k
+    const { narrow: N, L } = view
+    const p = (a, b) => phase(t, a, b)
+
+    k.ground()
+
+    const pBind = p(6.0, 12.8)
+    const pMag = p(16.2, 20.5)
+    const pWash = p(18.0, 24.5)
+    const pBars = p(22.5, 26.8)
+    const evFlash = motion.flash(t, 13.2, 1.4)
+
+    // ==================== 상단 카드: Proteograph 다중 나노입자 코로나 ====================
+    k.card(N ? [6, 6, 338, 308] : [8, 8, 706, 200], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 18, L('다중 나노입자 단백질 코로나 (Proteograph)', 'Multi-NP Protein Corona (Proteograph)'), 1, {
+        size: N ? 12.5 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      // 넓음 및 좁음 모두 핵심 본문 수치(1,664종, 기울기 1.06, R² = 0.95) 표시
+      k.badge(N ? W / 2 : W - 14, N ? 36 : 18,
+        N ? L('5-NP 1,664종 (기울기 1.06, R² = 0.95)', '5-NP 1,664 (slope 1.06, R² = 0.95)')
+          : L('동적 범위 압축 (기울기 1.06)', 'Dynamic-range compression (slope 1.06)'),
+        COL.violet, { align: N ? 'center' : 'right', size: N ? 11 : 11.5, h: N ? 19 : 21 })
+
+      // 3종 SPION (상단 배지 및 하단 구슬과 이름 간격 넉넉히 확보)
+      const spions = N
+        ? [
+            { x: 169, y: 79,  r: 14.5, fill: tint(COL.violet, WHITE, 0.45), name: L('실리카', 'Silica'), zeta: '−36.9 mV', cols: [COL.violet, COL.teal, COL.violet, COL.gold, COL.teal, COL.violet] },
+            { x: 88,  y: 158, r: 14.5, fill: tint(COL.teal, WHITE, 0.45),   name: 'PDMAPMA', zeta: '+25.8 mV', cols: [COL.teal, COL.violet, COL.gold, COL.teal, COL.violet, COL.teal] },
+            { x: 250, y: 158, r: 14.5, fill: COL.bead,                      name: 'PEG', zeta: '−0.4 mV',     cols: [COL.gold, COL.teal, COL.violet, COL.neutral, COL.teal, COL.violet] },
+          ]
+        : [
+            { x: 86,  y: 100, r: 20, fill: tint(COL.violet, WHITE, 0.45), name: L('실리카 (음)', 'Silica (−)'), zeta: '−36.9 mV', cols: [COL.violet, COL.teal, COL.violet, COL.gold, COL.teal, COL.violet] },
+            { x: 218, y: 100, r: 20, fill: tint(COL.teal, WHITE, 0.45),   name: L('PDMAPMA (양)', 'PDMAPMA (+)'), zeta: '+25.8 mV', cols: [COL.teal, COL.violet, COL.gold, COL.teal, COL.violet, COL.teal] },
+            { x: 350, y: 100, r: 20, fill: COL.bead,                      name: L('PEG (중성)', 'PEG (0)'), zeta: '−0.4 mV',     cols: [COL.gold, COL.teal, COL.violet, COL.neutral, COL.teal, COL.violet] },
+          ]
+
+      // 부유 알부민: 라벨 영역과 전혀 겹치지 않는 상단 및 측면 빈 좌표에 배치하고 세척 완료 시 alpha -> 0 완전 소멸
+      const albPos = N
+        ? [[44, 68], [294, 68], [34, 134], [304, 134]]
+        : [[34, 58], [150, 56], [284, 58], [414, 62]]
+      const albAlpha = 1 - p(18.0, 22.8)
+      if (albAlpha > 0.01) {
+        albPos.forEach(([ax, ay], i) => {
+          const dx = pWash * (N ? 0 : 28)
+          const dy = pWash * (N ? 12 : 10)
+          if (pWash > 0.15) k.ghostCore(ax, ay, 5.0, COL.gold, 0.35 * albAlpha)
+          k.orb(ax + dx, ay + dy + Math.sin(t * 2 + i) * 2, 5.0, COL.gold, { alpha: albAlpha })
+        })
+      }
+
+      spions.forEach((sp) => {
+        sp.cols.forEach((col, i) => {
+          const ang = (i / 6) * k.TAU - Math.PI / 2
+          const d = mix(sp.r + 20, sp.r + 5.6, clamp(pBind * 1.25 - i * 0.04))
+          k.orb(sp.x + Math.cos(ang) * d, sp.y + Math.sin(ang) * d, N ? 3.9 : 4.6, col, { alpha: 0.45 + 0.55 * pBind })
+        })
+        if (pBind > 0.85 && pWash < 0.2) k.halo(sp.x, sp.y, sp.r + 13, COL.violet, 0.18 * p(11.5, 13.0))
+        k.magBead3D(sp.x, sp.y, sp.r, sp.fill)
+        k.note(sp.x, sp.y + sp.r + (N ? 18 : 22), sp.name, 1, { size: N ? 11.5 : 12, weight: 600, color: INK })
+        k.note(sp.x, sp.y + sp.r + (N ? 31 : 37), sp.zeta, 1, { size: N ? 11 : 11.5, weight: 400, color: '#4c626d' })
+      })
+
+      // 동적 범위 압축 막대 (모의 비율 명시)
+      const bx0 = N ? 92 : 478, bwMax = N ? 216 : 198
+      const by1 = N ? 245 : 76, by2 = N ? 276 : 134
+      if (!N) {
+        c.strokeStyle = '#d4dfe1'; c.lineWidth = 1
+        c.beginPath(); c.moveTo(454, 42); c.lineTo(454, H - 18); c.stroke()
+        k.note(580, 52, L('표면 포화로 비율 압축 (모의 비율)', 'Surface saturation ratio (schematic)'), 1, {
+          size: 11.5, weight: 600, color: COL.slate,
+        })
+      } else {
+        c.strokeStyle = '#d4dfe1'; c.lineWidth = 1
+        c.beginPath(); c.moveTo(16, 215); c.lineTo(W - 16, 215); c.stroke()
+        k.note(W / 2, 227, L('포화 압축 전후 상대 비율 (모의)', 'Before vs after compression (schematic)'), 1, {
+          size: 11, weight: 600, color: COL.slate,
+        })
+      }
+
+      k.note(bx0 - 8, by1 + 9, L('원혈장', 'Neat'), 1, { size: 11.5, weight: 600, align: 'right', color: INK })
+      k.bar3D(bx0, by1, bwMax * 0.90, 18, COL.gold, { horiz: true, r: 3 })
+      k.bar3D(bx0 + bwMax * 0.90 + 2, by1, bwMax * 0.08, 18, COL.violet, { horiz: true, r: 3 })
+      k.note(bx0 + bwMax * 0.45, by1 + 9, L('알부민 홍수', 'Albumin flood'), 1, { size: 11, weight: 600, color: '#6b4700' })
+
+      const comp = clamp(pBind * 0.5 + pBars * 0.5)
+      k.note(bx0 - 8, by2 + 9, L('코로나', 'Corona'), 1, { size: 11.5, weight: 600, align: 'right', color: COL.violet })
+      const wAlb = mix(bwMax * 0.90, bwMax * 0.30, comp)
+      const wLow = mix(bwMax * 0.08, bwMax * 0.68, comp)
+      k.bar3D(bx0, by2, wAlb, 18, COL.gold, { horiz: true, r: 3 })
+      k.bar3D(bx0 + wAlb + 2, by2, wLow, 18, COL.violet, { horiz: true, r: 3 })
+      // 보라 막대가 충분히 커진 뒤(>115px) 내부 텍스트를 띄워 테두리 밀착 방지
+      const boostTxtA = p(24.0, 26.2)
+      if (boostTxtA > 0.02) {
+        k.note(bx0 + wAlb + 2 + wLow / 2, by2 + 9, L('저풍부 비율 확대', 'Low-abund. boost'), boostTxtA, {
+          size: 11, weight: 600, color: WHITE, outline: false,
+        })
+      }
+      if (!N) {
+        k.note(580, 174, L('5-NP 시료당 1,664종 (선형 R² = 0.95)', '1,664/sample with 5-NP (R² = 0.95)'), pBars, {
+          size: 11.5, weight: 600, color: COL.violet,
+        })
+      }
+    })
+
+    // ==================== 하단 카드: Mag-Net SAX 자기 비드 EV 포획 ====================
+    k.card(N ? [6, 320, 338, 309] : [8, 216, 706, 201], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 18, L('강음이온교환 자기 비드 EV 포획 (Mag-Net)', 'SAX Magnetic Bead EV Capture (Mag-Net)'), 1, {
+        size: N ? 12.5 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      // 넓음 및 좁음 모두 pH 6.3, 87 nm EV, 4,163종 핵심 본문 수치 표시
+      k.badge(N ? W / 2 : W - 14, N ? 38 : 18,
+        N ? L('pH 6.3 (87 nm EV), 4,163종/시료', 'pH 6.3 (87 nm EV), 4,163/sample')
+          : L('pH 6.3 정전기 포획 (최빈 87 nm)', 'pH 6.3 capture (87 nm EVs)'),
+        COL.teal, { align: N ? 'center' : 'right', size: N ? 11 : 11.5 })
+
+      const bx = N ? 92 : 158, by = N ? 118 : 114, br = N ? 23 : 28
+      k.magBead3D(bx, by, br, tint(COL.teal, WHITE, 0.55), { pores: true, label: 'SAX (+)', size: N ? 11.5 : 12.5 })
+
+      const evTargets = [
+        { s: [bx - 60, by - 44], e: [bx - br - 13, by - 14] },
+        { s: [bx - 52, by + 46], e: [bx - br - 11, by + 18] },
+        { s: [bx + 18, by - 52], e: [bx + 6, by - br - 13] },
+      ]
+      evTargets.forEach((ev, i) => {
+        const u = clamp(pBind * 1.2 - i * 0.08)
+        const ex = mix(ev.s[0], ev.e[0], u)
+        const ey = mix(ev.s[1], ev.e[1], u)
+        if (u > 0.2 && u < 0.95) k.ghostCore(ev.s[0], ev.s[1], 10, COL.teal, 0.35 * (1 - u))
+        k.ev3D(ex, ey, N ? 11 : 13, { charge: u < 0.85 })
+      })
+      if (evFlash > 0.02) k.halo(bx, by, br + 24, COL.teal, evFlash * 0.55)
+
+      const mx = mix(bx + br + (N ? 66 : 96), bx + br + (N ? 36 : 48), pMag)
+      k.magnet3D(mx, by, N ? 21 : 26, N ? 27 : 34, { alpha: 0.35 + 0.65 * pMag })
+      k.note(mx, by + 27, L('자석 고정', 'Magnet'), pMag, { size: 11, weight: 600, color: COL.slate })
+
+      // 세척 배출 스트림
+      const washX = N ? 248 : 346
+      const washItems = [
+        [washX - 18, 66, COL.gold, 5.0],
+        [washX + 12, 74, COL.neutral, 5.6],
+        [washX - 6, 92, COL.gold, 5.0],
+        [washX + 16, 100, COL.neutral, 5.4],
+      ]
+      if (pWash > 0.08) {
+        k.arrow(washX, 62, washX, N ? 156 : 150, '#5a727f', 1.8, 7)
+        k.note(washX, N ? 178 : 172, L('알부민과 지단백질 배출', 'Albumin & lipo wash'), pWash, {
+          size: 11, weight: 600, color: '#50646e',
+        })
+      }
+      washItems.forEach(([wx, wy, col, r], i) => {
+        const yCur = wy + pWash * 44
+        k.orb(wx + Math.sin(t * 2 + i) * 2, yCur, r, col, { alpha: 1 - p(21.5, 24.2) })
+      })
+
+      // Mag-Net 선택성 막대 3줄 (g<=0.02일 때 1px 찌꺼기 미출력, 성장 중 막대 길이와 숫자 실시간 일치)
+      const gx0 = N ? 104 : 492, gwMax = N ? 180 : 162
+      if (!N) {
+        c.strokeStyle = '#d4dfe1'; c.lineWidth = 1
+        c.beginPath(); c.moveTo(454, 42); c.lineTo(454, H - 18); c.stroke()
+        k.note(580, 52, L('Mag-Net 선택성 실측 (%)', 'Mag-Net selectivity (%)'), 1, {
+          size: 11.5, weight: 600, color: COL.slate,
+        })
+      } else {
+        c.strokeStyle = '#d4dfe1'; c.lineWidth = 1
+        c.beginPath(); c.moveTo(16, 198); c.lineTo(W - 16, 198); c.stroke()
+        k.note(W / 2, 211, L('Mag-Net 제거율과 EV enrichment (%)', 'Mag-Net depletion & EV enrichment (%)'), 1, {
+          size: 11, weight: 600, color: COL.slate,
+        })
+      }
+
+      const rows = [
+        { y: N ? 228 : 74,  val: 0.95, lbl: L('알부민 제거', 'Albumin'), col: COL.slate },
+        { y: N ? 254 : 108, val: 0.80, lbl: L('지단백 제거', 'Lipo.'), col: COL.neutral },
+        { y: N ? 280 : 142, val: 0.87, lbl: L('EV 상위 100', 'Top100 EV'), col: COL.teal },
+      ]
+      const gBar = pBars
+      rows.forEach((rw) => {
+        k.note(gx0 - 8, rw.y + 8, rw.lbl, 1, { size: 11.5, weight: 600, align: 'right', color: INK })
+        if (gBar > 0.02) {
+          const w = gwMax * rw.val * gBar
+          k.bar3D(gx0, rw.y, w, 16, rw.col, { horiz: true, r: 3 })
+          const pct = Math.round(rw.val * 100 * gBar)
+          k.note(gx0 + w + 6, rw.y + 8, `${pct}%`, clamp(gBar * 2), { size: 11.5, weight: 600, align: 'left', color: INK })
+        }
+      })
+      if (!N) {
+        k.note(580, 178, L('단일 시료 평균 4,163종 (on-bead PAC)', '4,163 proteins/sample (on-bead PAC)'), pBars, {
+          size: 11.5, weight: 600, color: COL.teal,
+        })
+      }
+    })
+  }
+
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 635] : [722, 425]),
+    setup() {},
+    paint,
+    caption: protCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

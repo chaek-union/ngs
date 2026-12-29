@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULISA의 2회 자기 비드 포획과 방출에 의한 배경 억제</title>
+</head>
+<body>
+<noscript><img src="prot-nulisa-dual-capture.png" alt="NULISA의 2회 자기 비드 포획과 방출에 의한 배경 억제" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="prot-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '상단 일반 근접 결찰(PLA)은 세척이 없어 표적이 없어도 과잉 항체 쌍이 부딪혀 가짜 결찰 배경을 만든다.', 'Without washing, excess antibody pairs in conventional PLA collide randomly to create false ligation background.'],
+    [6, '하단 NULISA는 먼저 oligo-dT 자기 비드로 poly-A 꼬리를 잡아 1차 세척으로 미결합 검출 항체를 모두 씻어 낸다.', 'NULISA first captures poly-A tails on oligo-dT magnetic beads, washing out all unbound detection antibodies.'],
+    [15, '저염 EB1 완충액으로 비드에서 뗀 뒤 2차 스트렙타비딘 비드로 비오틴 꼬리를 다시 잡아 미결합 포획 항체까지 제거한다.', 'Low-salt EB1 release followed by streptavidin bead recapture of biotin tails removes unbound capture antibodies too.'],
+    [24, '표적 단백질 1분자를 양쪽에서 문 순수 샌드위치만 T4 DNA 리가아제 결찰에 살아남아 배경 잡음을 10,000배 이상 줄인다.', 'Only intact target sandwiches survive for T4 DNA ligase ligation, suppressing background noise more than 10,000-fold.'],
+  ]
+
+  function paint(c, t, view) {
+    const k = protParts(c, t, view)
+    const { COL, INK, WHITE, tint } = k
+    const { narrow: N, L } = view
+    const p = (a, b) => phase(t, a, b)
+
+    k.ground()
+
+    const pCollide = p(1.2, 4.6)
+    const pCap1 = p(6.2, 9.6)
+    const pWash1 = p(8.4, 12.4)
+    const pRel = p(15.2, 17.8)
+    const pCap2 = p(17.2, 20.8)
+    const pWash2 = p(18.6, 22.0)
+    const pLig = p(24.2, 28.0)
+    const ligFlash = motion.flash(t, 26.8, 1.4)
+
+    // ==================== 상단 카드: 일반 PLA 가짜 배경 대비 ====================
+    k.card(N ? [6, 6, 338, 128] : [8, 8, 706, 112], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 18, L('일반 PLA (세척 없음): 과잉 항체 무작위 충돌', 'Conventional PLA (No Wash): Random Collision'), 1, {
+        size: N ? 12 : 13, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      k.badge(N ? W / 2 : W - 14, N ? 39 : 18, L('표적 없이 가짜 배경 신호', 'False background without target'), COL.coral, {
+        align: N ? 'center' : 'right', size: N ? 11 : 11.5,
+      })
+
+      const cy = N ? 84 : 68
+      const cx = N ? W / 2 : 340
+      const gap = mix(N ? 46 : 64, N ? 14 : 18, pCollide)
+      k.note(cx, cy - 22, L('표적 없음', 'No target'), 0.85, { size: 11, weight: 600, color: '#6b7e88' })
+      k.abOligo(cx - gap, cy + 4, 0.78, Math.PI / 2, COL.teal, { oligoLen: 18, tag: '' })
+      k.abOligo(cx + gap, cy + 4, 0.78, -Math.PI / 2, COL.violet, { oligoLen: 18, tag: '' })
+      if (pCollide > 0.72) {
+        const f = p(3.8, 5.2)
+        k.halo(cx, cy + 4, 24, COL.coral, 0.45 * f)
+        k.note(cx, cy + 28, L('가짜 결찰 배경 발생!', 'False ligation noise!'), f, {
+          size: 11.5, weight: 600, color: COL.coral,
+        })
+      }
+      if (!N) {
+        k.abOligo(108, cy + 4, 0.7, 0.3, COL.teal, { oligoLen: 14, alpha: 0.65 })
+        k.abOligo(168, cy - 2, 0.7, -0.4, COL.violet, { oligoLen: 14, alpha: 0.65 })
+        k.abOligo(536, cy + 4, 0.7, 0.2, COL.teal, { oligoLen: 14, alpha: 0.65 })
+        k.abOligo(598, cy - 2, 0.7, -0.3, COL.violet, { oligoLen: 14, alpha: 0.65 })
+      }
+    })
+
+    // ==================== 하단 카드: NULISA 2회 포획과 방출 주 무대 ====================
+    k.card(N ? [6, 140, 338, 419] : [8, 128, 706, 294], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 20, L('NULISA: 2회 자기 비드 포획과 방출', 'NULISA: Dual Capture & Release'), 1, {
+        size: N ? 13 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      k.badge(N ? W / 2 : W - 14, N ? 42 : 20, L('배경 >10,000배 억제 (29 aM)', '>10,000x noise cut (29 aM)'), COL.violet, {
+        align: N ? 'center' : 'right', size: N ? 11 : 11.5,
+      })
+
+      const stageIdx = t < 6.0 ? 0 : t < 15.0 ? 1 : t < 24.0 ? 2 : 3
+      const stageNames = [
+        L('1. 샌드위치', '1. Sandwich'),
+        L('2. 1차 dT 세척', '2. 1st dT wash'),
+        L('3. 2차 SA 세척', '3. 2nd SA wash'),
+        L('4. T4 결찰', '4. T4 ligation'),
+      ]
+      stageNames.forEach((sn, i) => {
+        const cx = N ? (i % 2 === 0 ? 86 : W - 86) : mix(88, W - 88, i / 3)
+        const cy = N ? (i < 2 ? 68 : 92) : 50
+        const act = i === stageIdx
+        const done = i < stageIdx
+        k.badge(cx, cy, sn, act ? COL.violet : done ? COL.teal : COL.neutral, {
+          size: N ? 11 : 11.5, padX: N ? 8 : 9, h: 20, alpha: act ? 1 : 0.72,
+        })
+      })
+
+      const my = N ? 206 : 158
+      const bx1 = N ? 58 : 126
+      const bx2 = N ? W - 58 : W - 126
+      const midX = W / 2
+
+      // 1) 1차 oligo-dT 자기 비드 (라벨을 비드 위쪽에 두어 하단 방출 경로와 접촉 0건)
+      const aBead1 = p(5.6, 6.8) * (1 - 0.65 * p(16.0, 17.6))
+      if (aBead1 > 0.02) {
+        k.magBead3D(bx1, my, N ? 21 : 28, tint(COL.teal, WHITE, 0.55), { alpha: aBead1, label: 'dT', size: 12 })
+        k.magnet3D(bx1 - (N ? 35 : 52), my, 18, 24, { alpha: aBead1 * p(7.0, 8.6), rot: Math.PI })
+        k.note(bx1, my - (N ? 33 : 40), L('1차 oligo-dT', '1st oligo-dT'), aBead1, { size: 11, weight: 600, color: COL.teal })
+      }
+
+      // 2) 2차 스트렙타비딘 자기 비드 (대칭으로 비드 위쪽 라벨)
+      const aBead2 = p(16.4, 18.0) * (1 - 0.35 * p(24.5, 26.0))
+      if (aBead2 > 0.02) {
+        k.magBead3D(bx2, my, N ? 21 : 28, tint(COL.gold, WHITE, 0.45), { alpha: aBead2, label: 'SA', size: 12 })
+        k.magnet3D(bx2 + (N ? 35 : 52), my, 18, 24, { alpha: aBead2 * p(18.0, 19.6), rot: 0 })
+        k.note(bx2, my - (N ? 33 : 40), L('2차 SA 비드', '2nd SA bead'), aBead2, { size: 11, weight: 600, color: '#8f5d00' })
+      }
+
+      // 3) 표적 1분자 샌드위치 복합체
+      const sx1 = bx1 + (N ? 74 : 94)
+      const sx2 = bx2 - (N ? 74 : 94)
+      let sandX = midX
+      if (t < 15.0) sandX = mix(midX, sx1, pCap1)
+      else if (t < 24.0) sandX = mix(sx1, sx2, pCap2)
+      else sandX = mix(sx2, midX, p(24.0, 25.8))
+
+      if (pRel > 0.1 && pRel < 0.95) {
+        k.ghostCore(sx1, my, 10, COL.coral, 0.4 * (1 - pCap2))
+        k.note(midX, my - (N ? 48 : 44), L('저염 EB1 방출', 'Low-salt EB1 release'), p(15.2, 16.2) * (1 - p(18.0, 19.0)), {
+          size: 11.5, weight: 600, color: COL.slate,
+        })
+      }
+
+      const abS = N ? 0.78 : 0.92
+      const abOff = N ? 22 : 28
+      k.orb(sandX, my, N ? 8.5 : 10, COL.coral)
+      k.abOligo(sandX - abOff, my, abS, Math.PI / 2, COL.teal, { oligoLen: N ? 16 : 22, tag: 'polyA', tickSide: -1 })
+      k.abOligo(sandX + abOff, my, abS, -Math.PI / 2, COL.violet, { oligoLen: N ? 16 : 22, tag: 'biotin', tickSide: 1 })
+      k.note(sandX, my - (N ? 22 : 26), L('표적 샌드위치', 'Target sandwich'), 1, {
+        size: 11.5, weight: 600, color: COL.coral,
+      })
+
+      // 4) 과잉 미결합 검출 항체(보라+biotin): 1차 세척에서 아래로 배출 (라벨과 화살표 및 항체 완전 분리)
+      const detX = midX + (N ? 52 : 90)
+      const detStartY = my + (N ? 64 : 52)
+      const detY = mix(detStartY, H - 24, pWash1)
+      const detAlpha = 1 - p(11.6, 12.6)
+      if (detAlpha > 0.02) {
+        if (pWash1 > 0.08) {
+          k.arrow(detX, detStartY - 12, detX, detStartY + 34, COL.coral, 1.6, 6)
+          k.note(N ? detX - 24 : detX + 26, detStartY + 14, L('1차 세척 배출', '1st wash out'), pWash1 * detAlpha, {
+            size: 11, weight: 600, align: N ? 'right' : 'left', color: COL.coral,
+          })
+        }
+        k.abOligo(detX, detY, 0.72, 0, COL.violet, { oligoLen: 14, tag: 'biotin', alpha: detAlpha })
+      }
+
+      // 5) 과잉 미결합 포획 항체(청록+polyA): 2단계에서 dT 비드 우하단 원주(r=21/28)에 poly-A 끝단이 정확히 도킹 -> EB1 방출 후 2차 세척 배출
+      const capFreeX = midX - (N ? 48 : 86)
+      const capFreeY = my + (N ? 64 : 52)
+      const capDockX = bx1 + (N ? 42 : 47)
+      const capDockY = my + (N ? 25 : 30)
+      const capRelX = capDockX + (N ? 26 : 38)
+      const capRelY = my + (N ? 56 : 52)
+
+      let capX = capFreeX, capY = capFreeY, capRot = Math.PI / 2
+      if (t < 15.0) {
+        capX = mix(capFreeX, capDockX, pCap1)
+        capY = mix(capFreeY, capDockY, pCap1)
+        capRot = mix(Math.PI / 2, Math.PI / 2 + 0.45, pCap1)
+      } else if (t < 18.6) {
+        capX = mix(capDockX, capRelX, pRel)
+        capY = mix(capDockY, capRelY, pRel)
+        capRot = mix(Math.PI / 2 + 0.45, Math.PI / 2, pRel)
+      } else {
+        capX = capRelX
+        capY = mix(capRelY, H - 24, pWash2)
+      }
+      const capAlpha = 1 - p(21.4, 22.4)
+      if (capAlpha > 0.02) {
+        if (pWash2 > 0.08) {
+          k.arrow(capRelX, capRelY - 10, capRelX, capRelY + 34, COL.coral, 1.6, 6)
+          k.note(capRelX + (N ? 28 : 32), capRelY + 14, L('2차 세척 배출', '2nd wash out'), pWash2 * capAlpha, {
+            size: 11, weight: 600, align: 'left', color: COL.coral,
+          })
+        }
+        k.abOligo(capX, capY, 0.72, capRot, COL.teal, { oligoLen: 14, tag: 'polyA', alpha: capAlpha })
+      }
+
+      // 6) 단계 4: 3층 깊이 분리 T4 DNA 리가아제 결찰 + TMI+SMI 바코드 완성
+      if (pLig > 0.02) {
+        const ly = my + (N ? 72 : 66)
+        const lw = N ? 116 : 156
+        k.ligase3D(midX, ly, 22, 15, COL.gold, { layer: 'back', alpha: pLig })
+        const gapLig = mix(16, 0, p(25.2, 27.0))
+        k.oligoRibbon(midX - lw / 2, ly, midX - gapLig, ly, COL.teal, { w: 5.5, ticks: 5, side: 1, alpha: pLig })
+        k.oligoRibbon(midX + gapLig, ly, midX + lw / 2, ly, COL.violet, { w: 5.5, ticks: 5, side: 1, alpha: pLig })
+        if (gapLig < 2) {
+          k.oligoRibbon(midX - 10, ly, midX + 10, ly, COL.gold, { w: 5.8, ticks: 2, side: 1, alpha: p(26.6, 27.6) })
+        }
+        k.ligase3D(midX, ly, 22, 15, COL.gold, { layer: 'front', alpha: pLig })
+        if (ligFlash > 0.02) k.halo(midX, ly, 34, COL.gold, ligFlash * 0.85)
+
+        k.note(midX, ly + 28, L('T4 리가아제 결찰 완성: TMI + SMI 리포터', 'T4 ligase ligated: TMI + SMI reporter'), p(26.4, 27.8), {
+          size: N ? 11.5 : 12, weight: 600, color: COL.violet,
+        })
+      }
+
+      k.note(W / 2, H - 15, L('미결합 항체 2중 제거로 순수 표적 샌드위치만 NGS 판독', 'Dual wash leaves only pure target sandwiches for NGS readout'), 0.92, {
+        size: N ? 11 : 11.5, weight: 400, color: '#4c626d',
+      })
+    })
+  }
+
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 565] : [722, 430]),
+    setup() {},
+    paint,
+    caption: protCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

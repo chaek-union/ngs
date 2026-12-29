@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스케줄 PRM과 IS-PRM의 실시간 SIL 트리거 전환</title>
+</head>
+<body>
+<noscript><img src="prot-isprm-trigger.png" alt="스케줄 PRM과 IS-PRM의 실시간 SIL 트리거 전환" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="prot-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '용출 시점이 뒤로 밀린 크로마토그래피 시간축 위에 고농도 SIL 피크와 미량 내인성 표적이 함께 나온다.', 'On a drifted chromatography timeline, a heavy SIL peptide co-elutes with its trace endogenous target.'],
+    [7, '상단 스케줄 PRM은 RT 변동을 감당하려고 넓은 고정창을 열어 두어 피크 전후 빈 구간에서 스캔을 낭비한다.', 'Scheduled PRM above keeps a wide fixed window for RT drift, wasting high-resolution scans across empty baseline.'],
+    [12, '하단 IS-PRM은 짧은 Watch 스캔으로 감시하다 SIL 피크가 문턱을 넘는 순간 실시간 트리거를 발사한다.', 'IS-PRM below monitors with fast Watch scans and fires a real-time trigger the instant SIL crosses threshold.'],
+    [17, '질량 오프셋을 적용해 미량 내인성 표적에 고분해능 Quant 스캔을 집중하고 피크가 끝나면 즉시 Watch로 돌아간다.', 'Applying the mass offset focuses high-resolution Quant scans onto the trace target and returns to Watch once elution ends.'],
+    [25, '고정창 스케줄의 유효 효율 15%와 달리 IS-PRM은 스캔 자원의 80에서 90%를 실제 용출 구간에 집중한다.', 'Unlike the 15% efficiency of fixed scheduling, IS-PRM concentrates 80 to 90% of scan time onto actual elution.'],
+  ]
+
+  const gauss = (u, mu, sd) => Math.exp(-((u - mu) ** 2) / (2 * sd * sd))
+
+  function paint(c, t, view) {
+    const k = protParts(c, t, view)
+    const { COL, INK, rgb } = k
+    const { narrow: N, L } = view
+    const p = (a, b) => phase(t, a, b)
+
+    k.ground()
+
+    let uNow
+    if (t < 13.0) uNow = mix(0.05, 0.52, clamp(t / 13.0))
+    else if (t < 16.0) uNow = 0.52
+    else uNow = mix(0.52, 0.96, clamp((t - 16.0) / 10.5))
+
+    const muPeak = 0.62
+    const sdPeak = 0.052
+    const uStart = 0.51
+    const uEnd = 0.73
+    const trigOn = p(12.2, 13.4)
+    const trigFlash = motion.flash(t, 13.0, 1.8)
+    const cursorAlpha = 1 - p(26.6, 27.8) // 스캔 종료 후 정지 그림에서 커서 선 깔끔히 페이드아웃
+
+    // ==================== 상단 카드: 스케줄 PRM ====================
+    k.card(N ? [6, 6, 338, 264] : [8, 8, 706, 198], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 19, L('스케줄 PRM (넓은 고정 시간창)', 'Scheduled PRM (Wide Fixed Window)'), 1, {
+        size: N ? 13 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      k.badge(N ? W / 2 : W - 14, N ? 40 : 19, L('유효 스캔 15% (빈 창 낭비)', '15% useful (baseline wasted)'), COL.coral, {
+        align: N ? 'center' : 'right', size: N ? 11 : 11.5,
+      })
+
+      // 피크 색 범례 (정지 그림 단독 판독 보장)
+      const legY = N ? 62 : 44
+      const lx1 = N ? 56 : 254, lx2 = N ? 196 : 398
+      k.orb(lx1, legY, 4.8, COL.gold)
+      k.note(lx1 + 10, legY, L('SIL 내부표준', 'SIL standard'), 1, { size: 11, weight: 600, align: 'left', color: '#8f5d00' })
+      k.orb(lx2, legY, 4.8, COL.violet)
+      k.note(lx2 + 10, legY, L('미량 내인성 표적', 'Trace target'), 1, { size: 11, weight: 600, align: 'left', color: COL.violet })
+
+      const x0 = N ? 24 : 46, x1 = N ? W - 22 : W - 36
+      const y0 = N ? 210 : 158
+      const ph = N ? 72 : 68
+      const X = (u) => mix(x0, x1, u)
+
+      // 넓은 고정 스케줄 창 음영
+      const boxTop = y0 - ph - 26
+      c.fillStyle = rgb(COL.coral, 0.09)
+      c.fillRect(X(0.08), boxTop, X(0.92) - X(0.08), ph + 26)
+      c.strokeStyle = rgb(COL.coral, 0.55)
+      c.lineWidth = 1.2
+      c.setLineDash([4, 3])
+      c.strokeRect(X(0.08), boxTop, X(0.92) - X(0.08), ph + 26)
+      c.setLineDash([])
+
+      // 피크와 스캔 막대, 커서 선을 모든 텍스트보다 먼저 그려 커서 선의 텍스트 관통을 원천 차단
+      k.peak3D((u) => gauss(u, muPeak, sdPeak) * 0.90, x0, x1, y0, ph, COL.gold, { to: uNow, fillAlpha: 0.25, lw: 1.8 })
+      k.peak3D((u) => gauss(u, muPeak, sdPeak) * 0.42, x0, x1, y0, ph, COL.violet, { to: uNow, fillAlpha: 0.45, lw: 2.0 })
+
+      const nScans = 18
+      for (let i = 0; i < nScans; i++) {
+        const u = mix(0.10, 0.90, i / (nScans - 1))
+        if (u > uNow) break
+        const inPeak = u >= uStart && u <= uEnd
+        k.bar3D(X(u) - 3.5, y0 - (inPeak ? 32 : 24), 7, inPeak ? 32 : 24, inPeak ? COL.violet : COL.coral, {
+          alpha: inPeak ? 0.9 : 0.72, r: 2, lw: 1.0,
+        })
+      }
+
+      if (cursorAlpha > 0.02) {
+        c.save()
+        c.globalAlpha = cursorAlpha
+        c.strokeStyle = rgb(COL.slate, 0.7)
+        c.lineWidth = 1.4
+        c.beginPath(); c.moveTo(X(uNow), y0 - ph - 2); c.lineTo(X(uNow), y0); c.stroke()
+        c.restore()
+      }
+
+      // 텍스트는 커서 선 위쪽 여백(boxTop + 12)에 배치해 선 관통 0건
+      k.note(X(0.28), boxTop + 12, L('빈 창 고분해능 낭비', 'Wasted high-res'), 1, {
+        size: N ? 11 : 11.5, weight: 600, color: COL.coral,
+      })
+      if (uNow > muPeak) {
+        k.note(X(muPeak), boxTop + 12, L('실제 30초 용출', '30 s elution'), p(18.0, 19.5), {
+          size: N ? 11 : 11.5, weight: 600, color: '#8f5d00',
+        })
+      }
+
+      // 시간축
+      c.strokeStyle = '#5c717d'; c.lineWidth = 1.5
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0); c.stroke()
+      for (const [u, lbl] of [[0, '0분'], [0.33, '1분'], [0.66, '2분'], [1, '3분']]) {
+        const tx = X(u)
+        c.beginPath(); c.moveTo(tx, y0); c.lineTo(tx, y0 + 5); c.stroke()
+        k.note(tx, y0 + 16, L(lbl, lbl.replace('분', 'm')), 1, { size: 11.5, weight: 400, color: '#4c626d' })
+      }
+      if (N) {
+        k.note(W / 2, H - 14, L('RT가 밀려도 넓은 창 전체를 고분해능 소비', 'Wide window wastes scans before & after peak'), 0.9, {
+          size: 11, weight: 400, color: '#50646e',
+        })
+      }
+    })
+
+    // ==================== 하단 카드: IS-PRM ====================
+    k.card(N ? [6, 276, 338, 263] : [8, 214, 706, 198], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 19, L('IS-PRM (Watch에서 Quant 실시간 전환)', 'IS-PRM (Real-Time Watch to Quant)'), 1, {
+        size: N ? 13 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      k.badge(N ? W / 2 : W - 14, N ? 40 : 19, L('유효 스캔 80~90% (실시간 트리거)', '80 to 90% useful (SIL trigger)'), COL.violet, {
+        align: N ? 'center' : 'right', size: N ? 11 : 11.5,
+      })
+
+      const x0 = N ? 24 : 46, x1 = N ? W - 22 : W - 36
+      const y0 = N ? 208 : 156
+      const ph = N ? 72 : 68
+      const X = (u) => mix(x0, x1, u)
+
+      // SIL 트리거 문턱 점선
+      const yThresh = y0 - ph * 0.24
+      c.strokeStyle = rgb(COL.gold, 0.85)
+      c.lineWidth = 1.2
+      c.setLineDash([4, 3])
+      c.beginPath(); c.moveTo(x0, yThresh); c.lineTo(x1, yThresh); c.stroke()
+      c.setLineDash([])
+
+      // 피크, 스캔 틱, 커서 선을 모든 텍스트보다 먼저 렌더
+      k.peak3D((u) => gauss(u, muPeak, sdPeak) * 0.90, x0, x1, y0, ph, COL.gold, { to: uNow, fillAlpha: 0.26, lw: 1.8 })
+      k.peak3D((u) => gauss(u, muPeak, sdPeak) * 0.42, x0, x1, y0, ph, COL.violet, { to: uNow, fillAlpha: 0.48, lw: 2.0 })
+
+      for (let i = 0; i < 8; i++) {
+        const u = mix(0.08, 0.48, i / 7)
+        if (u > uNow) break
+        k.bar3D(X(u) - 2.5, y0 - 11, 5, 11, COL.neutral, { r: 1.5, lw: 0.9 })
+      }
+
+      const nQuant = 9
+      for (let i = 0; i < nQuant; i++) {
+        const u = mix(uStart + 0.015, uEnd - 0.015, i / (nQuant - 1))
+        if (u > uNow) break
+        const sx = X(u)
+        const py = y0 - ph * gauss(u, muPeak, sdPeak) * 0.42
+        c.strokeStyle = rgb(COL.violet, 0.55)
+        c.lineWidth = 1.6
+        c.beginPath(); c.moveTo(sx, y0); c.lineTo(sx, py); c.stroke()
+        k.orb(sx, py, 3.6, COL.violet, { lw: 1.0 })
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const u = mix(0.76, 0.92, i / 3)
+        if (u > uNow) break
+        k.bar3D(X(u) - 2.5, y0 - 11, 5, 11, COL.neutral, { r: 1.5, lw: 0.9 })
+      }
+
+      if (cursorAlpha > 0.02) {
+        c.save()
+        c.globalAlpha = cursorAlpha
+        c.strokeStyle = rgb(COL.violet, 0.78)
+        c.lineWidth = 1.4
+        c.beginPath(); c.moveTo(X(uNow), y0 - ph - 2); c.lineTo(X(uNow), y0); c.stroke()
+        c.restore()
+      }
+
+      // 트리거 광채 점등
+      if (trigOn > 0.05) {
+        const tx = X(uStart)
+        k.halo(tx, yThresh, 24, COL.gold, Math.max(trigFlash * 0.9, 0.35 * trigOn))
+        k.orb(tx, yThresh, 5.0, COL.gold, { alpha: trigOn })
+      }
+
+      // 모든 텍스트를 점선 문턱(yThresh) 및 SIL 피크 꼭대기(y0 - ph * 0.90)와 완전 분리 배치
+      const yLabelTop = y0 - ph - 18
+      k.note(x0 + 4, yThresh - (N ? 36 : 34), L('SIL 트리거 문턱', 'SIL threshold'), 0.95, {
+        size: 11, weight: 600, align: 'left', color: '#8f5d00',
+      })
+      k.note(X(0.27), yThresh - 16, L('고속 Watch', 'Fast Watch'), p(2.0, 4.0), {
+        size: 11.5, weight: 600, color: '#4d606c',
+      })
+      if (trigOn > 0.05) {
+        k.note(X(N ? 0.30 : 0.42), yLabelTop, L('SIL 감지! Δm/z 전환', 'SIL hit! Δm/z'), trigOn, {
+          size: N ? 11 : 11.5, weight: 600, color: '#8f5d00',
+        })
+      }
+      if (uNow > muPeak + 0.03) {
+        k.note(X(N ? 0.74 : 0.66), yLabelTop, L('Quant 집중 (9점)', 'Quant (9 pts)'), p(19.0, 21.0), {
+          size: N ? 11 : 11.5, weight: 600, color: COL.violet,
+        })
+      }
+      if (uNow > 0.78) {
+        k.note(N ? x1 - 2 : X(0.86), yThresh - 16, L('Watch 복귀', 'Back to Watch'), p(24.0, 25.6), {
+          size: 11, weight: 600, align: N ? 'right' : 'center', color: '#4d606c',
+        })
+      }
+
+      // 시간축
+      c.strokeStyle = '#5c717d'; c.lineWidth = 1.5
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0); c.stroke()
+      for (const [u, lbl] of [[0, '0분'], [0.33, '1분'], [0.66, '2분'], [1, '3분']]) {
+        const tx = X(u)
+        c.beginPath(); c.moveTo(tx, y0); c.lineTo(tx, y0 + 5); c.stroke()
+        k.note(tx, y0 + 16, L(lbl, lbl.replace('분', 'm')), 1, { size: 11.5, weight: 400, color: '#4c626d' })
+      }
+      if (N) {
+        k.note(W / 2, H - 14, L('SIL 도달 순간에만 Quant 발사로 피크당 9점 확보', 'Quant fires only on SIL arrival for 9 pts/peak'), 0.9, {
+          size: 11, weight: 400, color: COL.violet,
+        })
+      }
+    })
+  }
+
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 545] : [722, 420]),
+    setup() {},
+    paint,
+    caption: protCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

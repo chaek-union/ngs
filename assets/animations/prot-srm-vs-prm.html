@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRM, PRM과 Wideband PRM의 간섭 분리와 동시 포획</title>
+</head>
+<body>
+<noscript><img src="prot-srm-vs-prm.png" alt="SRM, PRM과 Wideband PRM의 간섭 분리와 동시 포획" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="prot-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '표적 전구체 이온과 질량이 비슷한 간섭 이온이 Q1 격리창을 함께 통과해 충돌실에서 분열한다.', 'A target precursor ion and a near-mass interference ion pass through Q1 together and fragment in the collision cell.'],
+    [6, '상단 SRM은 Q3가 전이 1개씩 순차 선택해 저분해능 창을 뚫은 간섭 이온이 표적 피크에 그대로 합산된다.', 'In SRM above, Q3 steps through one transition at a time and low-resolution interference merges into the target peak.'],
+    [11, '하단 PRM은 모든 fragment ion을 Orbitrap에서 동시에 모아 5 ppm 미만 고분해능으로 간섭 피크를 깨끗이 분리한다.', 'In PRM below, the Orbitrap records all fragment ions in parallel and cleanly resolves the interference peak below 5 ppm.'],
+    [15, 'Wideband PRM은 내인성과 SIL 간격을 양쪽 바깥 ±0.35 Th 여유까지 아우르는 광대역 창으로 두 이온을 한 패킷에 모은다.', 'Wideband PRM expands the isolation window across endogenous and SIL ions with ±0.35 Th outer margins to trap one ion packet.'],
+    [23, '내인성과 SIL이 같은 주입 시간을 공유해 이온 주입 변동이 상쇄되면서 5 ppm 미만 간섭 분리도 함께 유지된다.', 'Sharing the same injection time cancels spray drift between endogenous and SIL pairs while preserving <5 ppm separation.'],
+  ]
+
+  function paint(c, t, view) {
+    const k = protParts(c, t, view)
+    const { COL, INK, WHITE, rgb } = k
+    const { narrow: N, L } = view
+    const p = (a, b) => phase(t, a, b)
+
+    k.ground()
+
+    const pEnter = p(0.4, 4.8)
+    const pFrag = p(3.8, 6.2)
+    const pSRM = p(6.0, 12.0)
+    const pPRM = p(6.4, 11.8)
+    const pFinal = p(22.8, 25.0)
+    const fragFlash = motion.flash(t, 4.6, 0.9)
+    const wbFlash = motion.flash(t, 20.8, 1.1)
+    const srmStep = t < 8.0 ? 0 : t < 10.0 ? 1 : 2
+
+    // ==================== 상단 카드: SRM (QqQ) ====================
+    k.card(N ? [6, 6, 338, 310] : [8, 8, 706, 198], {}, (W, H) => {
+      k.note(N ? W / 2 : 16, 19, L('SRM (삼중 사중극자 QqQ)', 'SRM (Triple Quadrupole QqQ)'), 1, {
+        size: N ? 13 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      const srmBadge = pSRM > 0.8 ? L('저분해능 간섭 합산', 'Low-res interference merged') : L('Q3 1전이씩 순차 선택', 'Q3 sequential 1 transition')
+      k.badge(N ? W / 2 : W - 14, N ? 40 : 19, srmBadge, pSRM > 0.8 ? COL.coral : COL.slate, {
+        align: N ? 'center' : 'right', size: N ? 11 : 11.5,
+      })
+
+      // 기기 좌표 (좁은 배치 중앙 균형 정렬, Q1-Q2 간격 넉넉히 확보)
+      const iy = N ? 104 : 112
+      const q1x = N ? 36 : 26, q1w = N ? 62 : 80
+      const cidx = N ? 124 : 122, cidw = N ? 54 : 62, cidh = N ? 50 : 56
+      const q3x = N ? 202 : 200, q3w = N ? 68 : 84
+
+      k.note(q1x + q1w / 2 + 3, iy - 36, 'Q1', 1, { size: 11.5, weight: 600, color: COL.slate })
+      k.note(cidx + cidw / 2, iy - 36, 'Q2 CID', 1, { size: 11.5, weight: 600, color: COL.slate })
+      k.note(q3x + q3w / 2 + 3, iy - 36, 'Q3', 1, { size: 11.5, weight: 600, color: COL.slate })
+
+      // Q1 통과 이온 (Q1 구간에서만 quad3D 내부 렌더, Q2 진입 후 cidCell 내부 렌더)
+      const ixEnter = mix(q1x - 10, cidx + cidw * 0.45, pEnter)
+      const aPre = 1 - p(4.5, 5.4)
+      k.quad3D(q1x, iy, q1w, 34, {
+        rod: 10,
+        inside: () => {
+          if (ixEnter <= cidx + 2) {
+            k.orb(ixEnter, iy - 5, 5.0, COL.violet, { alpha: aPre })
+            k.orb(ixEnter - 8, iy + 6, 4.5, COL.coral, { alpha: aPre })
+          }
+        },
+      })
+
+      k.cidCell(cidx, iy - cidh / 2, cidw, cidh, {
+        n: 8, seed: 11,
+        inside: () => {
+          if (ixEnter > cidx - 4 && aPre > 0.02) {
+            k.orb(ixEnter, iy - 5, 5.0, COL.violet, { alpha: aPre })
+            k.orb(ixEnter - 8, iy + 6, 4.5, COL.coral, { alpha: aPre })
+          }
+          if (fragFlash > 0.02) k.halo(cidx + cidw * 0.5, iy, 22, COL.gold, fragFlash * 0.85)
+          if (pFrag > 0.1) {
+            const spread = pFrag * 13
+            k.orb(cidx + cidw * 0.58, iy - spread, 4.0, COL.violet, { alpha: pFrag })
+            k.orb(cidx + cidw * 0.66, iy, 4.2, COL.violet, { alpha: pFrag })
+            k.orb(cidx + cidw * 0.56, iy + spread, 3.8, COL.violet, { alpha: pFrag })
+            k.orb(cidx + cidw * 0.72, iy + 5, 3.8, COL.coral, { alpha: pFrag })
+          }
+        },
+      })
+
+      k.quad3D(q3x, iy, q3w, 34, {
+        rod: 10, active: pSRM > 0.05 && pSRM < 0.98 ? 0.8 : 0.25,
+        inside: () => {
+          if (pSRM > 0.05) {
+            const u = (pSRM * 3) % 1
+            const px = mix(q3x + 6, q3x + q3w + 6, pSRM > 0.95 ? 0.65 : u)
+            k.orb(px, iy - 2, 4.2, COL.violet, { alpha: 0.95 })
+            if (srmStep === 1 || pSRM > 0.92) {
+              k.orb(px - 6, iy + 5, 3.9, COL.coral, { alpha: 0.92 })
+            }
+          }
+        },
+      })
+      k.note(q3x + q3w / 2 + 3, iy + 36, L(`전이 ${srmStep + 1}/3`, `Trans. ${srmStep + 1}/3`), pSRM > 0.05 ? 1 : 0.45, {
+        size: 11.5, weight: 600, color: COL.slate,
+      })
+      if (!N) k.arrow(q3x + q3w + 15, iy, 338, iy, '#4b6875', 1.8, 7)
+
+      // SRM 스펙트럼
+      const sx0 = N ? 34 : 362, sx1 = N ? W - 26 : W - 24
+      const sy0 = N ? 268 : 158
+      const sh = N ? 64 : 72
+      k.note((sx0 + sx1) / 2, N ? 166 : 46, L('SRM 저분해능 검출 (전이 3개 순차)', 'SRM low-resolution detector (3 sequential)'), 1, {
+        size: 12, weight: 600, color: COL.slate,
+      })
+      c.strokeStyle = '#607582'; c.lineWidth = 1.4
+      c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx1, sy0); c.stroke()
+
+      const px1 = mix(sx0, sx1, 0.20), px2 = mix(sx0, sx1, 0.50), px3 = mix(sx0, sx1, 0.80)
+      const h1 = sh * 0.55 * p(6.2, 7.6)
+      const h2v = sh * 0.64 * p(8.1, 9.6)
+      const h2c = sh * 0.30 * p(8.4, 9.9)
+      const h3 = sh * 0.48 * p(10.1, 11.6)
+
+      k.bar3D(px1 - 9, sy0 - h1, 18, h1, COL.violet, { r: 3 })
+      k.bar3D(px2 - 9, sy0 - h2v, 18, h2v, COL.violet, { r: 3 })
+      k.bar3D(px2 - 9, sy0 - h2v - h2c, 18, h2c, COL.coral, { r: 3 })
+      k.bar3D(px3 - 9, sy0 - h3, 18, h3, COL.violet, { r: 3 })
+
+      if (h2c > 4) {
+        k.halo(px2, sy0 - h2v - h2c / 2, 20, COL.coral, 0.35 * p(9.0, 10.5))
+        k.note(px2, sy0 - h2v - h2c - 12, L('간섭 합산!', 'Merged!'), p(9.2, 10.4), {
+          size: 11.5, weight: 600, color: COL.coral,
+        })
+      }
+      k.note(px1, sy0 + 15, 'y3', 1, { size: 11.5, weight: 600, color: INK })
+      k.note(px2, sy0 + 15, 'y5', 1, { size: 11.5, weight: 600, color: INK })
+      k.note(px3, sy0 + 15, 'y7', 1, { size: 11.5, weight: 600, color: INK })
+      k.note(sx1, sy0 + 15, 'm/z', 0.85, { size: 11, weight: 400, align: 'right', color: '#5c727d' })
+    })
+
+    // ==================== 하단 카드: PRM + Wideband PRM (Qq-Orbitrap) ====================
+    k.card(N ? [6, 324, 338, 310] : [8, 214, 706, 198], {}, (W, H) => {
+      const wbOn = p(15.2, 16.8)
+      const ttl = wbOn > 0.5
+        ? L('PRM과 Wideband PRM (Qq-Orbitrap)', 'PRM & Wideband PRM (Qq-Orbitrap)')
+        : L('PRM (Qq-Orbitrap 전체 MS2)', 'PRM (Qq-Orbitrap Full MS2)')
+      k.note(N ? W / 2 : 16, 19, ttl, 1, {
+        size: N ? 13 : 13.5, weight: 600, align: N ? 'center' : 'left', color: INK,
+      })
+      const badgeTxt = wbOn > 0.5
+        ? L('<5 ppm 분리 + ±0.35 Th 1패킷', '<5 ppm + ±0.35 Th 1-packet')
+        : L('<5 ppm 고분해능 간섭 분리', '<5 ppm high-res separation')
+      k.badge(N ? W / 2 : W - 14, N ? 40 : 19, badgeTxt, wbOn > 0.5 ? COL.violet : COL.teal, {
+        align: N ? 'center' : 'right', size: N ? 11 : 11.5,
+      })
+
+      const iy = N ? 104 : 112
+      const q1x = N ? 22 : 26, q1w = N ? 56 : 78
+      const cidx = N ? 108 : 124, cidw = N ? 50 : 60, cidh = N ? 50 : 56
+      const orbx = N ? 242 : 260, orbrx = N ? 48 : 52, orbry = N ? 26 : 30
+
+      // Wideband Q1 광대역 점선 박스: 뒤쪽 막대(+7 + 2.4) 끝단까지 여유 있게 감쌈
+      if (wbOn > 0.05) {
+        k.shown(wbOn, () => {
+          const pad = mix(0, 6, wbOn)
+          c.beginPath()
+          c.roundRect(q1x - 5, iy - 19 - pad, q1w + 18, 38 + pad * 2, 7)
+          c.fillStyle = rgb(COL.gold, 0.16)
+          c.fill()
+          c.strokeStyle = rgb(COL.gold, 0.9)
+          c.lineWidth = 1.6
+          c.setLineDash([4, 3])
+          c.stroke()
+          c.setLineDash([])
+        })
+      }
+
+      k.note(q1x + q1w / 2 + 4, iy - 36, wbOn > 0.5 ? L('Q1 광대역', 'Q1 Wide') : 'Q1', 1, {
+        size: 11.5, weight: 600, color: wbOn > 0.5 ? '#946200' : COL.slate,
+      })
+      k.note(cidx + cidw / 2, iy - 36, 'Q2 HCD', 1, { size: 11.5, weight: 600, color: COL.slate })
+      k.note(orbx, iy - 38, 'Orbitrap', 1, { size: 11.5, weight: 600, color: COL.violet })
+
+      // Wideband 동시 패킷 이온 좌표 (Q1 -> Q2 HCD -> Orbitrap 각 레이어에서 정합 렌더)
+      const uWb = p(16.2, 20.6)
+      const wbPx = mix(q1x + 8, orbx - 6, uWb)
+      const wbIonAlpha = wbOn * (1 - p(20.2, 21.0))
+
+      const ixEnter = mix(q1x - 10, cidx + cidw * 0.45, pEnter)
+      const aPre = 1 - p(4.5, 5.4)
+
+      k.quad3D(q1x, iy, q1w, 34, {
+        rod: 10, active: wbOn * 0.7,
+        inside: () => {
+          if (wbOn < 0.35 && ixEnter <= cidx + 2) {
+            k.orb(ixEnter, iy - 5, 5.0, COL.violet, { alpha: aPre })
+            k.orb(ixEnter - 8, iy + 6, 4.5, COL.coral, { alpha: aPre })
+          } else if (wbOn >= 0.35 && wbPx <= cidx + 2 && wbIonAlpha > 0.02) {
+            k.orb(wbPx, iy - 5, 4.6, COL.violet, { alpha: wbIonAlpha })
+            k.orb(wbPx - 9, iy + 5, 4.6, COL.gold, { alpha: wbIonAlpha })
+          }
+        },
+      })
+
+      k.cidCell(cidx, iy - cidh / 2, cidw, cidh, {
+        n: 8, seed: 19,
+        inside: () => {
+          if (wbOn < 0.35 && ixEnter > cidx - 4 && aPre > 0.02) {
+            k.orb(ixEnter, iy - 5, 5.0, COL.violet, { alpha: aPre })
+            k.orb(ixEnter - 8, iy + 6, 4.5, COL.coral, { alpha: aPre })
+          }
+          if (fragFlash > 0.02) k.halo(cidx + cidw * 0.5, iy, 22, COL.gold, fragFlash * 0.85)
+          if (pFrag > 0.1 && wbOn < 0.35) {
+            k.orb(cidx + cidw * 0.62, iy - 10, 3.8, COL.violet, { alpha: pFrag })
+            k.orb(cidx + cidw * 0.68, iy, 4.0, COL.violet, { alpha: pFrag })
+            k.orb(cidx + cidw * 0.60, iy + 11, 3.8, COL.violet, { alpha: pFrag })
+          }
+          // Wideband 단계: Q2 HCD를 통과하는 내인성+SIL 동시 패킷 이온을 cidCell 내부에서 렌더 (가림 0건)
+          if (wbOn >= 0.35 && wbPx > cidx - 4 && wbPx <= cidx + cidw + 8 && wbIonAlpha > 0.02) {
+            k.orb(wbPx, iy - 6, 4.6, COL.violet, { alpha: wbIonAlpha })
+            k.orb(wbPx - 9, iy + 6, 4.6, COL.gold, { alpha: wbIonAlpha })
+          }
+        },
+      })
+
+      // HCD와 Orbitrap 사이 비행 구간 이온
+      if (wbOn >= 0.35 && wbPx > cidx + cidw + 4 && wbPx < orbx - orbrx + 4 && wbIonAlpha > 0.02) {
+        k.orb(wbPx, iy - 5, 4.6, COL.violet, { alpha: wbIonAlpha })
+        k.orb(wbPx - 9, iy + 5, 4.6, COL.gold, { alpha: wbIonAlpha })
+      }
+
+      // 3층 깊이 분리 Orbitrap 회전 이온
+      const ang = t * 2.8
+      const orbitIons = [
+        [0.72, 0.0, COL.violet],
+        [0.54, 2.1, COL.teal],
+        [0.38, 4.2, wbOn > 0.4 ? COL.gold : COL.coral],
+      ]
+      k.orb3D(orbx, iy, orbrx, orbry, {
+        active: pPRM,
+        insideBack: () => {
+          if (pPRM < 0.1) return
+          for (const [rr, ph, hue] of orbitIons) {
+            const a = ang + ph
+            if (Math.sin(a) < 0) {
+              k.orb(orbx + Math.cos(a) * orbrx * rr, iy + Math.sin(a) * orbry * rr * 0.82, 3.6, hue, { alpha: 0.72 * pPRM })
+            }
+          }
+        },
+        insideFront: () => {
+          if (pPRM < 0.1) return
+          for (const [rr, ph, hue] of orbitIons) {
+            const a = ang + ph
+            if (Math.sin(a) >= 0) {
+              k.orb(orbx + Math.cos(a) * orbrx * rr, iy + Math.sin(a) * orbry * rr * 0.82, 4.2, hue, { alpha: pPRM })
+            }
+          }
+          if (wbOn >= 0.35 && wbPx >= orbx - orbrx + 4 && wbIonAlpha > 0.02) {
+            k.orb(wbPx, iy - 5, 4.5, COL.violet, { alpha: wbIonAlpha })
+            k.orb(wbPx - 9, iy + 5, 4.5, COL.gold, { alpha: wbIonAlpha })
+          }
+        },
+      })
+      if (wbFlash > 0.02) k.halo(orbx, iy, 36, COL.gold, wbFlash * 0.75)
+
+      k.note(orbx, iy + 38, wbOn > 0.5 ? L('1패킷 동시 수집', '1-packet co-trap') : L('전체 MS2 동시', 'All MS2 parallel'), 1, {
+        size: 11.5, weight: 600, color: COL.violet,
+      })
+      if (!N) k.arrow(orbx + orbrx + 10, iy, 344, iy, '#4b6875', 1.8, 7)
+
+      // PRM & Wideband PRM 고분해능 스펙트럼 (정지 그림까지 <5 ppm 간섭 분리와 SIL 동시 포획 모두 완결 유지)
+      const sx0 = N ? 34 : 362, sx1 = N ? W - 26 : W - 24
+      const sy0 = N ? 268 : 158
+      const sh = N ? 58 : 66
+      k.note((sx0 + sx1) / 2, N ? 164 : 46, wbOn > 0.5
+        ? L('내인성(보라) + SIL(노랑) 쌍과 간섭 분리', 'Endogenous (violet) + SIL (gold) & separation')
+        : L('Orbitrap 고분해능 전체 MS2 스펙트럼', 'Orbitrap high-res full MS2 spectrum'), 1, {
+        size: N ? 11.5 : 12, weight: 600, color: COL.violet,
+      })
+      c.strokeStyle = '#607582'; c.lineWidth = 1.4
+      c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx1, sy0); c.stroke()
+
+      const p1 = mix(sx0, sx1, 0.14), p2 = mix(sx0, sx1, 0.37), pInt = mix(sx0, sx1, 0.62), p3 = mix(sx0, sx1, 0.80)
+      const h1 = sh * 0.62 * p(7.0, 9.2)
+      const h2 = sh * 0.82 * p(7.0, 9.2)
+      const hI = sh * 0.36 * p(7.4, 9.6)
+      const h3 = sh * 0.54 * p(7.0, 9.2)
+
+      k.bar3D(p1 - 3, sy0 - h1, 6, h1, COL.violet, { r: 2 })
+      k.bar3D(p2 - 3, sy0 - h2, 6, h2, COL.violet, { r: 2 })
+      k.bar3D(pInt - 3, sy0 - hI, 6, hI, COL.coral, { r: 2 })
+      k.bar3D(p3 - 3, sy0 - h3, 6, h3, COL.violet, { r: 2 })
+
+      // <5 ppm 분리 라벨을 정지 그림(t=30s)까지 유지해 PRM 간섭 분리 결과를 완결 표시
+      const sepA = p(9.6, 11.0)
+      if (sepA > 0.04) {
+        k.note(pInt, sy0 - hI - 12, L('<5 ppm 분리', '<5 ppm'), sepA, {
+          size: 11, weight: 600, color: COL.coral,
+        })
+      }
+
+      // Wideband PRM SIL(금색) 쌍 피크 + 주입 오차 상쇄 (막대 위 여유 공간 y = sy0 - sh - 16에 깔끔 배치)
+      const silGrow = p(18.6, 21.8)
+      if (silGrow > 0.02) {
+        const dx = 10
+        k.bar3D(p1 + dx - 3, sy0 - h1 * 1.05 * silGrow, 6, h1 * 1.05 * silGrow, COL.gold, { r: 2 })
+        k.bar3D(p2 + dx - 3, sy0 - h2 * 0.96 * silGrow, 6, h2 * 0.96 * silGrow, COL.gold, { r: 2 })
+        k.bar3D(p3 + dx - 3, sy0 - h3 * 1.05 * silGrow, 6, h3 * 1.05 * silGrow, COL.gold, { r: 2 })
+        if (pFinal > 0.05) {
+          k.halo(p2 + 5, sy0 - h2 * 0.55, 20, COL.gold, 0.34 * pFinal)
+          k.note(mix(p2, p3, 0.48), sy0 - sh - 14, L('주입 오차 상쇄', 'Drift cancelled'), pFinal, {
+            size: 11.5, weight: 600, color: '#8f5d00',
+          })
+        }
+      }
+
+      k.note(p1 + 4, sy0 + 15, 'y3', 1, { size: 11.5, weight: 600, color: INK })
+      k.note(p2 + 4, sy0 + 15, 'y5', 1, { size: 11.5, weight: 600, color: INK })
+      k.note(p3 + 4, sy0 + 15, 'y7', 1, { size: 11.5, weight: 600, color: INK })
+      k.note(sx1, sy0 + 15, 'm/z', 0.85, { size: 11, weight: 400, align: 'right', color: '#5c727d' })
+    })
+  }
+
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 640] : [722, 420]),
+    setup() {},
+    paint,
+    caption: protCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

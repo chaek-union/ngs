@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Y형 αβ와 βα 태그 어댑터의 PCR 증폭, 1단계 SSCS 및 2단계 DCS 합의</title>
+</head>
+<body>
+<noscript><img src="dup-sscs-to-dcs.png" alt="Y형 αβ와 βα 태그 어댑터의 PCR 증폭, 1단계 SSCS 및 2단계 DCS 합의" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="dup-parts.js?v=1"></script>
+<script>
+(() => {
+  const cues = [
+    [0, '윗가닥 8-oxoG와 양가닥 진짜 변이(T:A)를 품은 원본 DNA 양 끝에 12 bp 무작위 태그(α, β) Y형 어댑터를 붙인다.', 'A duplex carrying one single-strand 8-oxoG and one true T:A variant receives α and β 12 bp Y-adapters.'],
+    [6, 'PCR 증폭을 거치면 윗가닥에서 αβ 가족 3리드, 아랫가닥에서 βα 가족 3리드가 나오며 산발 PCR 오류가 일부 리드에 낀다.', 'PCR produces three αβ reads from the top strand and three βα reads from the bottom, plus sporadic PCR errors.'],
+    [15, '1단계 SSCS 다수결 합의는 산발 PCR 오류를 제거하지만 αβ 가족 전체가 공유한 8-oxoG 오류는 그대로 남는다.', 'Step 1 SSCS majority voting removes sporadic PCR errors, yet the 8-oxoG lesion persists in the αβ SSCS.'],
+    [23, '2단계 DCS 양가닥 상보 대조에서 8-oxoG는 βα 가닥과 맞지 않아 기각되고 양가닥이 일치한 진짜 T:A 변이만 최종 채택된다.', 'In step 2 DCS, 8-oxoG mismatches the βα strand and is rejected; only the concordant true T:A variant is called.'],
+  ]
+
+  function paint(c, t, view) {
+    const k = dupParts(c, t, view)
+    const { COL, INK, WHITE, rgb, tint, phase, mix, clamp } = k
+    const { narrow: N, L } = view
+
+    const pTag = phase(t, 1.0, 4.8)
+    const pPcr = phase(t, 6.0, 12.0)
+    const pSscs = phase(t, 15.0, 20.0)
+    const pDcs = phase(t, 23.0, 28.5)
+
+    k.ground()
+
+    // --- Card 1 (Top): Original DNA + α/β Y-adapters (guaranteed >=12 px inside card edges even at t=0.5) ---
+    const c1 = N ? [6, 6, 338, 114] : [8, 8, 706, 108]
+    k.card(c1, {}, (W, H) => {
+      k.note(L(N ? '원본 이중나선 + α, β Y형 어댑터' : '원본 이중나선 + 12 bp 무작위 태그(α, β) Y형 어댑터', N ? 'Original DNA + α/β Y-adapters' : 'Original duplex + 12 bp random-tag (α, β) Y-adapters'), 12, 16, N ? 11.5 : 13, { align: 'left', color: COL.dna1 })
+
+      const x0 = N ? 76 : 168, x1 = W - x0
+      const cy = N ? 62 : 62
+      k.duplex(x0, x1, cy, { amp: N ? 7.5 : 10, turn: 60, w: 4.0, hues: [COL.dna1, COL.dna2], sep: 0.78 })
+
+      const slide = (1 - pTag) * (N ? 12 : 24)
+      const adW = N ? 22 : 26
+      const armDx = N ? 11 : 16
+      k.shown(phase(t, 0.4, 1.8), () => {
+        // Left α
+        k.readBar(x0 - adW - 2 - slide, cy, adW, 18, COL.gold, { r: 3 })
+        k.note('α', x0 - adW / 2 - 2 - slide, cy, 11.5, { color: INK, dark: true })
+        c.strokeStyle = rgb(COL.dna1); c.lineWidth = 2.0
+        c.beginPath(); c.moveTo(x0 - adW - 2 - slide, cy - 6); c.lineTo(x0 - adW - 2 - armDx - slide, cy - 17); c.stroke()
+        c.strokeStyle = rgb(COL.duplex); c.lineWidth = 2.0
+        c.beginPath(); c.moveTo(x0 - adW - 2 - slide, cy + 6); c.lineTo(x0 - adW - 2 - armDx - slide, cy + 17); c.stroke()
+
+        // Right β
+        k.readBar(x1 + 2 + slide, cy, adW, 18, COL.safe, { r: 3 })
+        k.note('β', x1 + adW / 2 + 2 + slide, cy, 11.5, { color: WHITE, dark: true })
+        c.strokeStyle = rgb(COL.dna1); c.lineWidth = 2.0
+        c.beginPath(); c.moveTo(x1 + adW + 2 + slide, cy - 6); c.lineTo(x1 + adW + 2 + armDx + slide, cy - 17); c.stroke()
+        c.strokeStyle = rgb(COL.duplex); c.lineWidth = 2.0
+        c.beginPath(); c.moveTo(x1 + adW + 2 + slide, cy + 6); c.lineTo(x1 + adW + 2 + armDx + slide, cy + 17); c.stroke()
+      })
+
+      const xOxo = mix(x0, x1, 0.30)
+      const xTrue = mix(x0, x1, 0.74)
+      k.oxogBadge(xOxo, cy - 10, 8.5, { glow: 0.4, label: 'G*' })
+      k.pill(xTrue, cy - 10, 18, 16, COL.duplex, 'T', { size: 11 })
+      k.pill(xTrue, cy + 10, 18, 16, COL.duplex, 'A', { size: 11 })
+      k.note(L('단일가닥 8-oxoG', 'ssDNA 8-oxoG'), xOxo, H - 14, 11, { color: COL.damage })
+      k.note(L('진짜 변이 (T:A)', 'True (T:A)'), xTrue, H - 14, 11, { color: COL.duplex })
+    })
+
+    // --- Card 2 (Main): αβ & βα families aligned to identical reference coordinates (α left, β right; R1=α vs R1=β) ---
+    const c2 = N ? [6, 128, 338, 450] : [8, 124, 706, 316]
+    k.card(c2, {}, (W, H) => {
+      function drawFamily(fx0, fx1, fyTop, isTopStrand) {
+        const title = isTopStrand
+          ? L('αβ 가족 (윗가닥, R1=α)', 'αβ family (top strand, R1=α)')
+          : L('βα 가족 (아랫가닥, R1=β)', 'βα family (bottom strand, R1=β)')
+        k.note(title, (fx0 + fx1) / 2, fyTop, N ? 11.5 : 12.5, { color: isTopStrand ? COL.dna1 : COL.safe })
+
+        const oxoX = mix(fx0 + 24, fx1 - 24, 0.30)
+        const errX = mix(fx0 + 24, fx1 - 24, 0.52)
+        const truX = mix(fx0 + 24, fx1 - 24, 0.74)
+
+        for (let i = 0; i < 3; i++) {
+          const ry = fyTop + 22 + i * (N ? 19 : 21)
+          const f = clamp((pPcr - i * 0.14) / 0.5)
+          k.shown(f, () => {
+            // Consistent reference orientation (α left gold, β right teal) with α/β letters inside tag blocks
+            k.readBar(fx0, ry, 20, 12, COL.gold)
+            k.note('α', fx0 + 10, ry, 11, { color: INK, dark: true })
+            k.readBar(fx0 + 22, ry, fx1 - fx0 - 44, 12, isTopStrand ? COL.dna1 : COL.dna2)
+            k.readBar(fx1 - 20, ry, 20, 12, COL.safe)
+            k.note('β', fx1 - 10, ry, 11, { color: WHITE, dark: true })
+
+            if (isTopStrand) {
+              k.dot3d(oxoX, ry, 4.4, COL.damage, { rim: true })
+            }
+            k.dot3d(truX, ry, 4.4, COL.duplex, { rim: true })
+            if ((isTopStrand && i === 1) || (!isTopStrand && i === 2)) {
+              k.dot3d(errX, ry, 4.4, COL.gold, { rim: true })
+              if (pSscs > 0.25) k.crossX(errX, ry, 4.5, COL.damage, clamp((pSscs - 0.25) / 0.45))
+            }
+          })
+        }
+
+        // Step 1 SSCS consensus bar with explicit "1단계 SSCS (산발 PCR 오류 제거)" label
+        const ySscs = fyTop + (N ? 96 : 114)
+        k.shown(pSscs, () => {
+          k.arrow((fx0 + fx1) / 2, fyTop + (N ? 70 : 76), (fx0 + fx1) / 2, ySscs - 13, { color: INK, w: 1.5 })
+          k.note(L('산발 오류 제거', 'PCR errors dropped'), (fx0 + fx1) / 2 + 10, fyTop + (N ? 76 : 90), 11, { align: 'left', color: COL.dna1 })
+          k.readBar(fx0 + 14, ySscs, fx1 - fx0 - 28, 19, isTopStrand ? COL.dna1 : COL.dna2)
+          k.note(isTopStrand ? L('1단계 αβ SSCS (8-oxoG 잔존)', 'Step 1 αβ SSCS (8-oxoG stays)') : L('1단계 βα SSCS (손상 없음)', 'Step 1 βα SSCS (no lesion)'),
+            (fx0 + fx1) / 2, ySscs + 21, 11, { color: isTopStrand ? COL.damage : COL.safe })
+          if (isTopStrand) {
+            k.dot3d(oxoX, ySscs, 5.2, COL.damage, { rim: true, glow: 0.45 })
+          }
+          k.dot3d(truX, ySscs, 5.2, COL.duplex, { rim: true })
+        })
+      }
+
+      if (!N) {
+        drawFamily(24, 330, 22, true)
+        drawFamily(376, 682, 22, false)
+
+        k.shown(pDcs, () => {
+          const dx0 = 186, dx1 = 520, dy = 242
+          k.arrow(220, 174, 286, dy - 16, { color: COL.duplex, w: 1.8 })
+          k.arrow(486, 174, 420, dy - 16, { color: COL.duplex, w: 1.8 })
+          k.readBar(dx0, dy, dx1 - dx0, 26, COL.duplex)
+
+          const oxoX = mix(dx0 + 24, dx1 - 24, 0.30)
+          const truX = mix(dx0 + 24, dx1 - 24, 0.74)
+
+          k.crossX(oxoX, dy, 7.5, COL.damage, clamp(pDcs * 1.3))
+          k.note(L('불일치 → 8-oxoG 기각', 'Mismatch → rejected'), oxoX - 18, dy + 28, 11.5, { color: COL.damage })
+
+          // High-contrast white-rimmed teal 3D marker on purple DCS bar so true variant stands out unmistakably
+          k.dot3d(truX, dy, 6.2, COL.safe, { rim: true, glow: clamp((pDcs - 0.25) / 0.5) * 0.85 })
+          k.checkMark(truX + 20, dy, 7.5, WHITE, clamp((pDcs - 0.3) / 0.5))
+          k.note(L('양가닥 일치 → 진짜 변이 채택', 'Both strands match → called'), truX + 22, dy + 28, 11.5, { color: COL.safe })
+          k.note(L('2단계 DCS', 'Step 2 DCS'), dx0 - 12, dy, 12.5, { align: 'right', color: COL.duplex })
+        })
+      } else {
+        drawFamily(18, 320, 18, true)
+        drawFamily(18, 320, 162, false)
+
+        k.shown(pDcs, () => {
+          const dx0 = 24, dx1 = 314, dy = 368
+          k.arrow(W / 2, 304, W / 2, 326, { color: COL.duplex, w: 1.8 })
+          k.note(L('2단계 DCS (양가닥 상보 대조)', 'Step 2 DCS (duplex check)'), W / 2, 340, 11.5, { color: COL.duplex })
+          k.readBar(dx0, dy, dx1 - dx0, 24, COL.duplex)
+          const oxoX = mix(dx0 + 24, dx1 - 24, 0.30)
+          const truX = mix(dx0 + 24, dx1 - 24, 0.74)
+          k.crossX(oxoX, dy, 7.0, COL.damage, clamp(pDcs * 1.3))
+          k.dot3d(truX, dy, 5.8, COL.safe, { rim: true, glow: clamp((pDcs - 0.25) / 0.5) * 0.85 })
+          k.checkMark(truX + 18, dy, 7.0, WHITE, clamp((pDcs - 0.3) / 0.5))
+          k.pill(W / 2, 418, 294, 24, COL.safe, L('8-oxoG 기각 + 진짜 T:A 변이 채택', '8-oxoG rejected + true T:A called'), { size: 11 })
+        })
+      }
+    })
+  }
+
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 586] : [722, 448]),
+    setup() {},
+    paint,
+    caption: dupCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
