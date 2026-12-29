@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 염색체에서 온 read의 깊이</title>
+</head>
+<body>
+<noscript><img src="ch15-depth-loss-v2.png" alt="두 염색체에서 온 read의 깊이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '참조의 B가 한쪽 염색체에만 있다고 하자. 첫째 염색체에서 나온 read는 A, B, C에 고르게 쌓인다.', 'Suppose only one of the two chromosomes has segment B. Reads from the first chromosome pile up evenly over A, B and C.'],
+    [9, '둘째 염색체에서 나온 read는 A와 C에만 더해진다.', 'Reads from the second chromosome add only to A and C.'],
+    [17, '한 위치를 읽은 횟수의 평균은 A에서 32번, C에서 28번이다. 양옆을 합치면 30번이다.', 'Average depth is 32 over A and 28 over C, or 30 for the two flanks together.'],
+    [22.6, 'B에서는 그 절반인 15번이다. 세 구간이 똑같이 잘 읽혔다면 두 염색체에 B는 모두 1개 있다.', 'Over B it is half, 15. If all three segments are read equally well, the two chromosomes have one B in total.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 440] : [8, 8, 706, 440], false, (W, H) => {
+      const X = narrow ? 14 : 74, sw = (W - X - (narrow ? 14 : 64)) / 3, y1 = 28, y2 = 62, yr = H - 58, dy = narrow ? 8 : 8.2, TOP = [[106, 140, 204], [226, 142, 92]], rl = sw * 0.15, rand = seeded(31)
+      k.dna(X, y1, [['A', sw, 'A'], ['B', sw, 'B'], ['C', sw, 'C']]); k.dna(X + sw / 2, y2, [['A', sw, 'A'], ['C', sw, 'C']])
+      k.dna(X, yr, [['A', sw, 'A'], ['B', sw, 'B'], ['C', sw, 'C']]); if (!narrow) { k.text(L('참조', 'Ref'), X - 12, yr, 13.5, '#4b6164', 'right', 700) }
+      const rows = [[17, 15, 15], [15, 0, 13]]
+      const lay = (ch, seg, base, T) => {
+        for (let r = 0; r < rows[ch][seg]; r++) {
+          const off = rand(), n = 7
+          for (let i = 0; i < n; i++) {
+            const a = (i - 1 + off) * (sw / 6.0), jit = rand(), x0 = Math.max(0, a), x1 = Math.min(sw, a + rl); if (x1 - x0 < 2) continue
+            const TT = T + (r / 17) * 5.4 + jit * 0.8, f = p(TT, TT + 1.1); if (f <= 0) continue
+            const y = yr - 18 - (base + r) * dy, sy = ch ? y2 : y1, sx = ch ? X + sw / 2 + (seg === 2 ? sw : 0) : X + seg * sw; c.globalAlpha = Math.min(1, f * 3); c.fillStyle = rgb(TOP[ch]); c.fillRect(mix(sx, X + seg * sw, f) + x0, mix(sy, y, f) - 2.4, x1 - x0, 4.6); c.globalAlpha = 1
+          }
+        }
+      }
+      ;[0, 1, 2].forEach((g) => lay(0, g, 0, 0.3 + g * 0.2)); [0, 2].forEach((g) => lay(1, g, rows[0][g], 9.2 + g * 0.2))
+      const line = (g, v, T, hot) => k.shown(p(T, T + 0.8), () => { const y = yr - 14 - v * dy; if (hot) k.mark(X + g * sw + 4, y - 4, sw - 8, v * dy + 6, 1, 8); k.text(L(`${v}번`, `${v}×`), X + (g + 0.5) * sw, yr + 28, 18, hot ? '#7a4d96' : '#26383a', 'center', 800) })
+      line(0, 32, 17.3); line(2, 28, 18.2); line(1, 15, 22.8, true)
+      k.shown(p(19.6, 20.6), () => { const y = yr - 14 - 30 * dy; k.dash([[X, y], [X + 3 * sw, y]], '#26383a', 1.5); k.text(L('평균 30번', 'Mean 30×'), X + 1.5 * sw, y - 13, 13.5, '#26383a', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 456]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

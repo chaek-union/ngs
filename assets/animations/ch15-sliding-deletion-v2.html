@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>옮겨도 같은 서열이 되는 갭</title>
+</head>
+<body>
+<noscript><img src="ch15-sliding-deletion-v2.png" alt="옮겨도 같은 서열이 되는 갭" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const REFSEQ = 'TACGTCCAAGTTTG', RS = 'TACGTTTG'
+  const cues = [
+    [0, '참조의 101~114번과 표본에서 읽은 TACGTTTG를 맞춘다. 6 bp가 빠져 있다.', 'Align TACGTTTG, read from the sample, to reference 101 to 114. Six bases are missing.'],
+    [7, '넷째 글자 G는 110번에 맞는다. 104번의 G에 옮겨 맞춰도 된다.', 'The fourth letter, G, matches position 110. It matches the G at 104 just as well.'],
+    [14, '다섯째 글자 T도 111번에서 105번으로 옮길 수 있다. 그때마다 갭이 한 칸씩 움직인다.', 'The fifth letter, T, can also move from 111 to 105. Each time the gap shifts by one base.'],
+    [21, '갭이 놓인 세 위치에서 표본의 서열은 모두 TACGTTTG다.', 'With the gap in any of the three places, the sample sequence is still TACGTTTG.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 400] : [8, 8, 706, 388], false, (W, H) => {
+      const n = 14, dx = narrow ? 23 : 44, s = narrow ? 21 : 33, x0 = (W - n * dx) / 2, X = (i) => x0 + dx * (i + 0.5), yr = 50, ya = narrow ? 126 : 134
+      ;[...REFSEQ].forEach((b, i) => k.tile(b, X(i), yr, s)); k.text(L('참조', 'Reference'), x0, 18, 13, '#4b6164', 'left', 700); for (const i of [3, 4, 9, 10]) k.text(String(101 + i), X(i), narrow && (i % 2) ? yr - 21 : yr - (narrow ? 21 : 27), narrow ? 11 : 13, '#5d7177', 'center', 700)
+      const g1 = p(9, 11.6), g2 = p(16, 18.6), pos = (i) => i < 3 ? i : i === 3 ? mix(9, 3, g1) : i === 4 ? mix(10, 4, g2) : i + 6, f = p(0.4, 4.4)
+      // 움직이는 정렬
+      const row = (y, ps, al, lift = () => 0) => k.shown(al, () => { ;[...RS].forEach((b, i) => { const x = X(ps(i)), yy = y - lift(i); if (Math.abs(ps(i) - Math.round(ps(i))) < 0.01) k.line([[x, yr + s / 2 + 3], [x, yy - s / 2 - 3]], '#6fa79a', 1.8); k.tile(b, x, yy, s) }) })
+      const a0 = 3 + (g1 >= 0.5 ? 1 : 0) + (g2 >= 0.5 ? 1 : 0), gapx = X(a0) - dx / 2, still = (g1 === 0 || g1 === 1) && (g2 === 0 || g2 === 1); k.shown(p(4.4, 5.2) * (still ? 1 : 0.35), () => { c.save(); c.setLineDash([5, 4]); k.round(gapx + 2, ya - s / 2, 6 * dx - 4, s, 5); k.stroke('#7a4d96', 1.6); c.restore(); k.text(L('갭', 'gap') + ` ${101 + a0}~${106 + a0}`.replace('~', L('~', '-')), gapx + 3 * dx, ya, 13.5, '#6d4c91', 'center', 800) })
+      if (f < 1) { ;[...RS].forEach((b, i) => k.tile(b, mix(X(i + 3), X(pos(i)), f), ya + 34 * (1 - f), s)) } else row(ya, pos, 1, (i) => (i === 3 ? -Math.sin(Math.PI * g1) * 34 : i === 4 ? -Math.sin(Math.PI * g2) * 34 : 0))
+      if (t > 7.4 && t < 13.4) { k.mark(X(9) - s / 2 - 3, yr - s / 2 - 3, s + 6, s + 6, 1, 6); k.mark(X(3) - s / 2 - 3, yr - s / 2 - 3, s + 6, s + 6, 1, 6) } if (t > 14.4 && t < 20.4) { k.mark(X(10) - s / 2 - 3, yr - s / 2 - 3, s + 6, s + 6, 1, 6); k.mark(X(4) - s / 2 - 3, yr - s / 2 - 3, s + 6, s + 6, 1, 6) }
+      // 지나온 세 정렬
+      const T = [6.2, 12.4, 19.4], y0 = narrow ? 206 : 220, dy = narrow ? 48 : 46, sm = narrow ? 15.5 : 24, dm = narrow ? 16.6 : 27, cl = p(22, 24.6), xm = narrow ? 86 : 230
+      ;[0, 1, 2].forEach((r) => k.shown(p(T[r], T[r] + 0.8), () => { const y = y0 + r * dy; k.text(`${104 + r}~${109 + r}`.replace('~', L('~', '-')), narrow ? 12 : 110, y, 13.5, '#6d4c91', 'left', 800); const nl = 3 + r, shift = 6 * dm * cl; [...RS].forEach((b, i) => k.tile(b, xm + dm * (i < nl ? i : i + 6) - (i < nl ? 0 : shift), y, sm)); if (cl < 1) k.shown(1 - cl, () => k.dash([[xm + dm * (nl - 0.4), y], [xm + dm * (nl + 5.4) - shift, y]], '#7a4d96', 1.8)); k.shown(p(24.8, 25.6), () => k.check(xm + dm * 8.4, y, 9)) }))
+      k.shown(p(25.4, 26.4), () => k.text(L('모두 같은 서열', 'All the same sequence'), W / 2, H - (narrow ? 34 : 28), 15.5, '#176b57', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 412] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

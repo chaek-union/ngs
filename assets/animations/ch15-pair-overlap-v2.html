@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 번째 조각으로 가려낸 결실 후보</title>
+</head>
+<body>
+<noscript><img src="ch15-pair-overlap-v2.png" alt="두 번째 조각으로 가려낸 결실 후보" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '이번에는 같은 결실을 가로지른 두 번째 조각이 있다고 하자. 오른쪽 read는 2,011~2,160번에 맞는다.', 'Suppose a second fragment spans the same deletion. Its right read aligns to 2,011 to 2,160.'],
+    [8, '후보 I은 1,001~2,000번을 없앤다. 2,011번부터의 염기가 모두 남아 read와 맞는다.', 'Candidate I removes 1,001 to 2,000. Every base from 2,011 on remains, so the read fits.'],
+    [16, '후보 II는 1,021~2,020번을 없앤다. read의 처음 10개가 놓일 2,011~2,020번이 사라진다.', 'Candidate II removes 1,021 to 2,020. Positions 2,011 to 2,020, where 10 bases of the read lie, are gone.'],
+    [23, '이 read를 만들 수 있는 후보는 I이다.', 'Only candidate I can produce this read.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 372] : [8, 8, 706, 360], false, (W, H) => {
+      const x0 = narrow ? 14 : 60, x1 = W - x0, at = k.ruler([[1980, x0], [2180, x1]]), A0 = 72, y1 = narrow ? 178 : 166, y2 = narrow ? 268 : 254, X = at(2011), u = (x1 - x0) / 200
+      // 참조와 read
+      k.text(L('참조', 'Reference'), x0, narrow ? 66 : 20, 13.5, '#4b6164', 'left', 700); k.dna(x0, 44, [['N', x1 - x0]], { h: 18, open: 3 }); for (const [v, a] of [[2011, 'center'], [2160, 'center']]) { k.line([[at(v), 34], [at(v), 28]], '#4b6164', 1.4); k.text(v.toLocaleString('en-US'), at(v), 20, 13.5, '#26383a', a, 800) }
+      const f = p(0.4, 4); k.sread(at(2160), mix(at(2160), X, f), 86, { hue: MATE, w: 15 }); k.shown(p(4, 5), () => k.text(L('오른쪽 read, 150 bp', 'Right read, 150 bp'), at(2085), 86.5, 13, '#fff', 'center', 800))
+      const guide = p(5, 6); k.shown(guide, () => { for (const [a, b] of [[96, y1 - 34], [y1 + 10, y2 - 34], [y2 - 11, y2 + 20]]) k.dash([[X, a], [X, b]], '#6f838b', 1.3) })
+      const cand = (y, s, end, T, ok) => { const a = p(T, T + 1), cut = p(T + 1.4, T + 3.4); if (a <= 0) return; k.shown(a, () => { k.text(s, x0, y - 23, 16, '#6d4c91', 'left', 800); k.text(`${(end - 999).toLocaleString('en-US')}~${end.toLocaleString('en-US')}`.replace('~', L('~', '-')) + L(' 결실', ' deleted'), x0 + 24, y - 23, 13.5, '#26383a', 'left', 700)
+          const xe = at(end + 1); k.dna(xe, y, [['C', x1 - xe]], { h: 18, open: 3 }); k.shown(1 - cut, () => k.dna(x0, y + 16 * cut, [['B', xe - x0]], { h: 18, open: 3 })); k.shown(cut, () => { c.save(); c.setLineDash([4, 3]); k.round(x0, y - 9, xe - x0, 18, 0); k.stroke('#7a4d96', 1.4); c.restore() }) }) 
+        const g = p(T + 3.8, T + 5); if (g > 0) k.shown(g, () => { if (ok) { c.fillStyle = 'rgba(23,107,87,.2)'; c.fillRect(X, y - 13, 150 * u, 26); k.line([[X, y + 16], [at(2160), y + 16]], '#176b57', 2.6) } else { c.fillStyle = 'rgba(190,40,40,.28)'; c.fillRect(X, y - 13, 10 * u, 26); k.stroke; k.line([[X, y + 16], [X + 10 * u, y + 16]], '#a32d30', 3); k.line([[X + 10 * u, y + 16], [at(2160), y + 16]], '#8aa39b', 2); k.text('10 bp', X + 5 * u, y + 30, 13.5, '#a32d30', 'center', 800) } })
+        k.shown(p(T + 5.2, T + 6), () => (ok ? k.check(x1 - 12, y - 23, 10) : k.cross(x1 - 12, y - 23, 9))) }
+      cand(y1, 'I', 2000, 8.2, true); cand(y2, 'II', 2020, 16.2, false)
+      k.shown(p(23.2, 24.2), () => k.text(L('2,011번부터 표본에 남아 있어야 한다', 'The sample must keep 2,011 onward'), W / 2, H - 26, 14, '#176b57', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 384] : [722, 376]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

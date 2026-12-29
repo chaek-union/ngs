@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>90개를 겹치고 60개씩 잇는 조립</title>
+</head>
+<body>
+<noscript><img src="ch15-overlap-contig-v2.png" alt="90개를 겹치고 60개씩 잇는 조립" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const N = ['r42', 'r55', 'r73', 'r84', 'r95']
+  const cues = [
+    [0, '같은 염색체에서 얻은 150 bp read 5개로 서열을 조립해 보자.', 'Let us assemble five 150 bp reads from the same chromosome.'],
+    [6, 'r42의 끝 90개와 r55의 처음 90개가 같다. r55에서 새로 더할 염기는 60개다.', 'The last 90 bases of r42 equal the first 90 of r55. Only 60 bases of r55 are new.'],
+    [13, 'r73, r84, r95도 90개씩 겹쳐 60개씩 더한다. 겹친 부분을 한 번만 남기면 390 bp다.', 'r73, r84 and r95 also overlap by 90 and add 60 each. Keeping each overlap once gives 390 bp.'],
+    [21, '이 서열을 참조에 맞춘다. 앞 200개는 A의 끝에, 뒤 190개는 C의 처음에 맞는다.', 'Align this sequence to the reference. The first 200 bases match the end of A, the last 190 the start of C.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 400] : [8, 8, 706, 392], false, (W, H) => {
+      const u = (W - (narrow ? 62 : 190)) / 390, X = narrow ? 48 : 112, h = narrow ? 13 : 15, dy = narrow ? 30 : 30, y0 = 34, yc = y0 + 5 * dy + 24, yr = H - 58, fz = p(21, 22)
+      const seg = (a, b) => { const o = []; if (a < 200) o.push(['A', (Math.min(b, 200) - a) * u, '']); if (b > 200) o.push(['C', (b - Math.max(a, 200)) * u, '']); return o }
+      const T = [0, 6.6, 13.4, 15.2, 17]
+      // read는 서로 다른 자리에서 나타나 겹치는 자리로 민다
+      N.forEach((n, i) => { const a = p(0.2 + i * 0.7, 1.2 + i * 0.7), s = i ? p(T[i], T[i] + 1.8) : 1, off = (i % 2 ? 0.55 : -0.4) * 60 * u * i * 0.5 * (1 - s), x = mix(X + (narrow ? 60 : 110) * u + off + (i % 2 ? 24 : -14), X + 60 * i * u, i ? s : p(5.4, 6.4)), y = y0 + i * dy; k.shown(a * (1 - 0.6 * fz), () => { k.text(n, 12, y, 13.5, '#26383a', 'left', 800); k.dna(x, y, seg(60 * i, 60 * i + 150), { h }) }) 
+        // 겹친 90개
+        if (i && t > T[i] + 1.6 && t < 21.4) { const on = p(T[i] + 1.6, T[i] + 2.2) * (i === 1 ? 1 - p(12.4, 13) : 1 - p(T[i] + 2.9, T[i] + 3.4)); if (on > 0) k.shown(on, () => { const xa = X + 60 * i * u, xb = xa + 90 * u; c.fillStyle = 'rgba(255,205,72,.2)'; c.fillRect(xa, y - dy - h / 2, 90 * u, dy + h); k.mark(xa, y - dy - h / 2 - 2, 90 * u, dy + h + 4, 1, 4); if (i === 1) { k.text('90', (xa + xb) / 2, y - dy / 2, 13, '#7a5200', 'center', 800); k.extent(xb + 3, xb + 60 * u, y - h / 2 - 9, '+60', { color: '#176b57' }) } }) }
+      })
+      // contig
+      const len = 150 * p(4.6, 5.6) + 60 * (p(9.6, 10.8) + p(15.4, 16) + p(17.2, 17.8) + p(19, 19.6)), pl = p(21.6, 24.6), at = k.ruler([[801, narrow ? 14 : 60], [1000, narrow ? 122 : 236], [2001, W - (narrow ? 118 : 232)], [2190, W - (narrow ? 14 : 60)]])
+      if (len > 1 && t < 21.6) { k.dna(X, yc, seg(0, len), { h: h + 5 }); k.text(`${Math.round(len)} bp`, X, yc + 24, 15, '#26383a', 'left', 800) } k.shown(p(4.6, 5.6) * (1 - p(21, 21.6)), () => k.text('contig', X, yc - 22, 13.5, '#176b57', 'left', 800)); k.shown(p(24.4, 25), () => k.text('contig 390 bp', at(801), yr - 70, 13.5, '#176b57', 'left', 800))
+      if (t >= 21.6) { const xa = mix(X, at(801), pl), wa = mix(200 * u, at(1000) - at(801), pl), xc = mix(X + 200 * u, at(2001), pl), wc = mix(190 * u, at(2190) - at(2001), pl), y = mix(yc, yr - 46, pl); k.dna(xa, y, [['A', wa, '200']], { h: h + 5, open: 2 }); k.dna(xc, y, [['C', wc, '190']], { h: h + 5, open: 1 }); if (pl > 0.05) k.dash([[xa + wa + 2, y], [xc - 2, y]], '#7a8a92', 1.6) }
+      k.shown(p(20.8, 21.6), () => { k.dna(at(801), yr, [['A', at(1000) - at(801), 'A'], ['B', at(2001) - at(1000), '1,000 bp'], ['C', at(2190) - at(2001), 'C']], { h: 20, open: 3 }) ;[[801, 'left'], [1000, 'right'], [2001, 'left'], [2190, 'right']].forEach(([v, a]) => k.text(v.toLocaleString('en-US'), at(v), yr + 23, 13, '#4b6164', a, 700)); k.shown(p(25, 26), () => k.text(L('참조에서 1,390 bp에 걸친다', 'Spans 1,390 bp of reference'), W / 2, yr + 43, 14, '#a34a18', 'center', 800)) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 412] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

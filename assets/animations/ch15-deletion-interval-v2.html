@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이가 같아도 정해지지 않는 결실의 위치</title>
+</head>
+<body>
+<noscript><img src="ch15-deletion-interval-v2.png" alt="길이가 같아도 정해지지 않는 결실의 위치" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'r42의 길이가 정확히 400 bp라면 빠진 길이는 1,000 bp다. 두 read 사이의 1,100 bp 중 100 bp는 표본에 남아 있다.', 'If r42 is exactly 400 bp long, 1,000 bp is missing. Of the 1,100 bp between the reads, 100 bp remains in the sample.'],
+    [7.6, '읽지 못한 이 100 bp가 A와 C에 얼마씩 나뉘는지는 모른다. 50 bp씩이면 1,001번부터 빠진다.', 'How this unread 100 bp splits between A and C is unknown. At 50 bp each, the deletion starts at 1,001.'],
+    [14, 'A 쪽이 70 bp라면 1,021번부터 빠진다. 결실의 양 끝이 같은 방향으로 함께 움직인다.', 'If 70 bp belongs to A, the deletion starts at 1,021. Both of its ends shift together.'],
+    [20.6, '0 bp부터 100 bp까지 101가지 위치가 모두 같은 두 read를 만든다.', 'All 101 positions, from 0 to 100 bp, give the same two reads.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 346] : [8, 8, 706, 336], false, (W, H) => {
+      const l = narrow ? 10 : 36, r = W - l, at = k.ruler([[800, l], [950, l + (r - l) * 0.13], [1051, l + (r - l) * (narrow ? 0.38 : 0.36)], [1950, l + (r - l) * (narrow ? 0.62 : 0.64)], [2051, l + (r - l) * 0.87], [2201, r]])
+      let q = 50; if (t < 7.4) q = 50 + 46 * Math.sin(t * 0.9) * clamp(t / 1.2); else if (t < 8.6) q = mix(50 + 46 * Math.sin(7.4 * 0.9), 50, p(7.4, 8.6)); else if (t < 14) q = 50; else if (t < 20.6) q = mix(50, 70, p(14.4, 16)); else q = t < 26 ? mix(70, 50, p(20.6, 21.4)) + 50 * Math.sin((t - 21.4) * 1.36) * p(21.2, 21.8) * (1 - p(25, 26)) : 50
+      const a = 951 + q, yr = 118, ys = 254, m = W / 2, us = narrow ? 0.78 : 1.6, xs = m - 200 * us
+      // 참조에서 빠진 구간
+      k.dna(l, yr, [['A', at(a) - l, narrow ? '' : 'A'], ['B', at(a + 1000) - at(a), L('결실 1,000 bp', narrow ? 'Deleted' : 'Deleted 1,000 bp')], ['C', r - at(a + 1000), narrow ? '' : 'C']], { h: 24, open: 3, size: 13.5 }); k.text(L('참조', 'Reference'), l, yr - 26, 13.5, '#4b6164', 'left', 700)
+      if (t > 7.6 && t < 21) k.mark(at(a), yr - 15, at(a + 1000) - at(a), 30, 1, 5)
+      const num = (v) => Math.round(v).toLocaleString('en-US'), show = t > 8.4 && t < 20.8; k.shown(show ? 1 : 0.55, () => { k.line([[at(a), yr - 14], [at(a), yr - 30]], '#a32d30', 1.8); k.line([[at(a + 1000), yr - 14], [at(a + 1000), yr - 30]], '#a32d30', 1.8); k.text(num(a), at(a), yr - 42, narrow ? 14 : 16, '#a32d30', 'center', 800); k.text(num(a + 999), at(a + 1000), yr - 42, narrow ? 14 : 16, '#a32d30', 'center', 800) })
+      k.sread(at(800), at(950), yr + 34, { hue: k.SEG.A, w: 10 }); k.sread(r, at(2051), yr + 34, { hue: k.SEG.C, w: 10 }); k.text('950', at(950), yr + 54, 12.5, '#5a7072', 'center', 700); k.text('2,051', at(2051), yr + 54, 12.5, '#5a7072', 'center', 700)
+      // 표본의 분자
+      k.text(L('표본의 r42, 400 bp', 'r42 in the sample, 400 bp'), narrow ? l : xs, ys - 38, 13.5, '#4b6164', 'left', 700); k.dna(xs, ys, [['A', (150 + q) * us, 'A'], ['C', (250 - q) * us, 'C']], { h: 22, open: 3 }); k.sread(xs, xs + 150 * us, ys + 28, { hue: k.SEG.A, w: 9 }); k.sread(xs + 400 * us, xs + 250 * us, ys + 28, { hue: k.SEG.C, w: 9 })
+      k.round(xs + 150 * us, ys - 15, 100 * us, 30, 3); k.stroke('#26383a', 1.8); k.text(L('읽지 못한 100 bp', 'Unread 100 bp'), m, ys + (narrow ? 50 : 28), 13, '#26383a', 'center', 700)
+      k.shown(p(8.4, 9.2) * (1 - p(20.6, 21.2)), () => { k.text(L(`A ${Math.round(q)} bp, C ${100 - Math.round(q)} bp`, `A ${Math.round(q)} bp, C ${100 - Math.round(q)} bp`), m, ys + (narrow ? 72 : 58), 16, '#8a5a00', 'center', 800) })
+      k.shown(p(21.4, 22.4), () => { c.fillStyle = 'rgba(163,45,48,.12)'; c.fillRect(at(951), yr - 12, at(1051) - at(951), 24); k.text(L('가능한 위치 101가지', '101 possible positions'), m, ys + (narrow ? 72 : 58), 17, '#a32d30', 'center', 800); k.extent(at(951), at(1051), yr - 66, L('시작 951~1,051', '951 to 1,051'), { color: '#a32d30', size: narrow ? 12.5 : 13.5 }) })
+      void H
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 358] : [722, 352]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

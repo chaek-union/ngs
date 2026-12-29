@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HG002의 한 조각에서 나온 네 줄</title>
+</head>
+<body>
+<noscript><img src="ch15-hg-sam-ends-v2.png" alt="HG002의 한 조각에서 나온 네 줄" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const R = [
+    { f: 97, q: 'R1', cig: '83M68S', m: [2014773, 2014855], s: 'A', d: 1 },
+    { f: 2193, q: 'R2', cig: '75M76H', m: [2014781, 2014855], s: 'A', d: -1 },
+    { f: 2145, q: 'R1', cig: '83H68M', m: [2016887, 2016954], s: 'C', d: 1 },
+    { f: 145, q: 'R2', cig: '75S76M', m: [2016887, 2016962], s: 'C', d: -1 },
+  ]
+  const cues = [
+    [0, 'HG002의 한 DNA 조각에서 SAM 기록 4줄이 나왔다. FLAG를 보고 R1 두 줄과 R2 두 줄로 묶는다.', 'One HG002 DNA fragment gave four SAM lines. FLAG groups them into two for R1 and two for R2.'],
+    [9, 'R1의 83개와 R2의 75개는 참조의 2,014,855번에서 함께 끝난다.', 'The 83 bases of R1 and the 75 of R2 both end at reference position 2,014,855.'],
+    [16, '나머지 68개와 76개는 2,016,887번에서 함께 시작한다.', 'The remaining 68 and 76 bases both start at 2,016,887.'],
+    [22, '두 read 모두 T 바로 뒤에서 C를 읽었다. 참조에서는 그 사이에 2,031 bp가 더 있다.', 'Both reads have C right after T. In the reference, another 2,031 bp lies between them.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 412] : [8, 8, 706, 388], false, (W, H) => {
+      const x0 = narrow ? 12 : 40, w = narrow ? 126 : 250, x1 = W - x0, jA = x0 + w, jC = x1 - w, yr = narrow ? 206 : 196, u = w / 92, st = p(3.4, 5.4)
+      // 네 줄
+      R.forEach((r, i) => { const a = p(0.2 + i * 0.6, 0.9 + i * 0.6), to = [0, 2, 1, 3][i], y = 28 + mix(i, to, st) * 27, hue = r.q === 'R1' ? READ : MATE, x = narrow ? 14 : 150; k.shown(a, () => { k.round(x, y - 11, narrow ? W - 28 : W - 300, 23, 5); k.fill(st > 0 ? rgb(tint(hue, WHITE, 1 - 0.2 * st)) : '#fff'); k.stroke('#cbd7db', 1); k.text(String(r.f), x + (narrow ? 44 : 60), y + 1, 13.5, '#26383a', 'right', 800); k.text((narrow ? '' : 'chr20  ') + r.m[0].toLocaleString('en-US'), x + (narrow ? 60 : 92), y + 1, 13.5, '#4b6164', 'left', 700); k.text(r.cig, x + (narrow ? 146 : 260), y + 1, 13.5, '#26383a', 'left', 800); k.shown(st, () => k.text(r.q, x + (narrow ? 262 : 370), y + 1, 14, rgb(tint(hue, INK, 0.25)), 'left', 800)) }) })
+      // 참조
+      k.shown(p(6, 7), () => { k.text(L('참조 20번 염색체', 'Reference chr20'), x0, yr - 42, 13, '#4b6164', 'left', 700); k.dna(x0, yr, [['A', w], ['B', x1 - x0 - 2 * w, '2,031 bp'], ['C', w]], { h: 19, open: 3 }) })
+      k.shown(p(12.4, 13.2), () => { k.text('2,014,855', jA - 3, yr - 21, 13.5, '#a34a18', 'right', 800); k.tile('T', jA - 11, yr, 20) }); k.shown(p(19, 19.8), () => { k.text('2,016,887', jC + 3, yr - 21, 13.5, '#a34a18', 'left', 800); k.tile('C', jC + 11, yr, 20) })
+      // 두 read
+      const rows = [['R1', 83, 68, 1, yr + 70], ['R2', 75, 76, -1, yr + 126]]
+      rows.forEach(([q, a, b, d, y], i) => { const f = p(7 + i * 0.6, 8.6 + i * 0.6), hue = q === 'R1' ? READ : MATE, g1 = p(9.6 + i, 11.8 + i), g2 = p(16.4 + i, 18.6 + i), m = W / 2, xa = mix(m - a * u, jA - a * u, g1), xc = mix(mix(m, xa + a * u, 1), jC, g2); if (f <= 0) return
+        k.shown(f, () => { k.text(q, x0, y - 23, 14.5, rgb(tint(hue, INK, 0.2)), 'left', 800); k.text(d > 0 ? L('정방향', 'forward') : L('역방향', 'reverse'), x0 + 26, y - 23, 13, '#4b6164', 'left', 700)
+          if (d > 0) { k.dna(xa, y, [['A', a * u, `${a}`]], { h: 15, open: 3 }); k.sread(xc, xc + b * u, y, { hue: k.SEG.C, w: 14 }); k.text(`${b}`, xc + b * u / 2, y + 0.5, 13, '#fff', 'center', 800) } else { k.sread(xa + a * u, xa, y, { hue: k.SEG.A, w: 14 }); k.dna(xc, y, [['C', b * u, `${b}`]], { h: 15, open: 3 }); k.text(`${a}`, xa + a * u / 2, y + 0.5, 13, '#fff', 'center', 800) } 
+          if (g2 > 0.05) k.dash([[xa + a * u + 2, y], [xc - 2, y]], '#8a9aa2', 1.6)
+          k.shown(p(22.4 + i * 0.5, 23.2 + i * 0.5), () => { k.tile('T', jA - 10, y, 18); k.tile('C', jC + 10, y, 18) }) }) })
+      k.shown(p(12.2, 13), () => k.dash([[jA, yr + 12], [jA, yr + 142]], '#a34a18', 1.3)); k.shown(p(19, 19.8), () => k.dash([[jC, yr + 12], [jC, yr + 142]], '#a34a18', 1.3))
+      k.shown(p(24, 25), () => k.text(L('T와 C는 분자 안에서 이웃한다', 'T and C are neighbors in the molecule'), W / 2, yr + 162, 14.5, '#176b57', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 424] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>끝부분을 맞바꾼 두 염색체</title>
+</head>
+<body>
+<noscript><img src="ch15-reciprocal-joins-v2.png" alt="끝부분을 맞바꾼 두 염색체" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '1번 염색체는 A 뒤에서, 8번 염색체는 D 뒤에서 끊겨 끝부분을 맞바꾼다.', 'Chromosome 1 breaks after A and chromosome 8 after D, and the two swap their ends.'],
+    [9, '새로 생긴 연결은 두 곳이다. 하나는 A와 E를, 다른 하나는 D와 B를 잇는다. B와 C는 함께 움직였다.', 'Two new joins form: A to E, and D to B. B and C moved together.'],
+    [15, 'A와 E에 걸친 조각의 두 read는 참조의 1번 염색체와 8번 염색체에 나뉘어 맞는다.', 'The two reads of a fragment across A and E align to chromosome 1 and chromosome 8 of the reference.'],
+    [22, 'D와 B의 연결은 다른 조각에서 확인한다.', 'The join of D and B is confirmed by a different fragment.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 420] : [8, 8, 706, 400], false, (W, H) => {
+      const x0 = narrow ? 52 : 110, S = W - x0 - (narrow ? 12 : 50), u = S / 100, wa = 36 * u, wb = 34 * u, wc = 26 * u, wd = 40 * u, we = 38 * u, h = 20, y1 = 44, y8 = 100
+      const cut = p(1.2, 2.4), mv = p(3, 7.4), g = 9 * cut * (1 - p(7.4, 8.4)), up = mix(y8, y1, mv), dn = mix(y1, y8, mv), bow = Math.sin(Math.PI * mv) * (narrow ? 16 : 80)
+      k.text(L('표본', 'Sample'), 14, 16, 13, '#4b6164', 'left', 700); k.text(mv < 1 ? 'chr1' : 'der1', 14, y1, 13.5, '#26383a', 'left', 800); k.text(mv < 1 ? 'chr8' : 'der8', 14, y8, 13.5, '#26383a', 'left', 800)
+      k.dna(x0, y1, [['A', wa, 'A']], { h, open: 2 }); k.dna(x0, y8, [['D', wd, 'D']], { h, open: 2 })
+      k.dna(mix(x0 + wa, x0 + wd, mv) + g - bow * 0.4, dn, [['B', wb, 'B'], ['C', wc, 'C']], { h, open: 1 }); k.dna(mix(x0 + wd, x0 + wa, mv) + g + bow, up, [['E', we, 'E']], { h, open: 1 })
+      // 새 연결
+      const J1 = x0 + wa, J2 = x0 + wd; k.shown(p(9.2, 10), () => { k.line([[J1, y1 - 14], [J1, y1 + 14]], '#26383a', 2.2) ; if (t < 15) k.mark(J1 - 16, y1 - 16, 32, 32, 1, 6) }); k.shown(p(11.2, 12), () => { k.line([[J2, y8 - 14], [J2, y8 + 14]], '#26383a', 2.2); if (t < 15) k.mark(J2 - 16, y8 - 16, 32, 32, 1, 6) })
+      // 참조
+      const r1 = H - 104, r8 = H - 38; k.shown(p(13.4, 14.6), () => { k.text(L('참조', 'Reference'), 14, r1 - 48, 13, '#4b6164', 'left', 700); k.text('chr1', 14, r1, 13.5, '#26383a', 'left', 800); k.text('chr8', 14, r8, 13.5, '#26383a', 'left', 800); k.dna(x0, r1, [['A', wa, 'A'], ['B', wb, 'B'], ['C', wc, 'C']], { h }); k.dna(x0, r8, [['D', wd, 'D'], ['E', we, 'E']], { h }) })
+      // 조각과 두 read
+      const L1 = 15 * u, frag = (T, J, y, sL, sR, hl, tx, hr, ty, name, col) => { const a = p(T, T + 0.8), r = p(T + 0.8, T + 2), go = p(T + 2.6, T + 5), F = 22 * u; if (a <= 0) return; k.shown(a, () => { k.shown(1 - 0.7 * go, () => { k.line([[J - F, y], [J + F, y]], '#93a4ac', 3) }); const xl = mix(J - F, tx, go), xr = mix(J + F, ty, go); if (r > 0) { k.sread(xl, xl + L1 * r, mix(y, hl, go), { hue: k.SEG[sL], w: 11 }); k.sread(xr, xr - L1 * r, mix(y, hr, go), { hue: k.SEG[sR], w: 11 }) } k.shown(p(T + 5, T + 5.6), () => { k.text(name, xl - 5, hl - 1, 13, col, 'right', 800); k.text(name, xr + 5, hr - 1, 13, col, 'left', 800) }) }) }
+      frag(15.2, J1, y1 + 27, 'A', 'E', r1 - 24, x0 + wa - 22 * u, r8 - 24, x0 + wd + 22 * u, 'I', '#26383a')
+      frag(22, J2, y8 + 27, 'D', 'B', r8 - 24, x0 + wd - 22 * u, r1 - 24, x0 + wa + 22 * u, 'II', '#6d4c91')
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 432] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

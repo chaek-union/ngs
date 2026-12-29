@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인서트 길이와 연결 부위의 판독</title>
+</head>
+<body>
+<noscript><img src="ch15-library-span-v2.png" alt="인서트 길이와 연결 부위의 판독" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '어댑터를 포함한 길이가 385 bp와 535 bp인 두 분자다. 양 끝 어댑터를 합한 135 bp를 빼면 표본 DNA는 250 bp와 400 bp다.', 'Two library molecules are 385 and 535 bp long with adapters. Without the 135 bp of adapters the inserts are 250 and 400 bp.'],
+    [8.4, '두 분자 모두 정중앙에서 A와 C가 이어진다. 양 끝에서 150 bp씩 읽는다.', 'In both, A joins C at the exact center. Read 150 bp from each end.'],
+    [15.6, '짧은 분자에서는 두 read가 가운데 50 bp에서 겹쳐 연결 부위를 양쪽에서 모두 읽는다.', 'In the short one the reads overlap by 50 bp, so both of them read the junction.'],
+    [21.6, '긴 분자에서는 가운데 100 bp를 읽지 못해 어느 read에도 연결 부위가 없다.', 'In the long one the middle 100 bp is unread, and neither read contains the junction.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 706, h = narrow ? 212 : 190, AD = [226, 190, 92]
+    ;[250, 400].forEach((ins, r) => k.panel([narrow ? 6 : 8, (narrow ? 6 : 8) + r * (h + 8), w, h], false, (W, H) => {
+      const u = narrow ? 0.53 : 1.16, m = W / 2, y = narrow ? 72 : 66, a = 67.5 * u, half = (ins / 2) * u, off = p(4.4 + r * 0.6, 6.4 + r * 0.6), sl = (1 - p(0.1 + r * 0.4, 1.6 + r * 0.4)) * 60, x0 = m - half - sl, x1 = m + half - sl, junction = m - sl
+      k.shown(p(0.05 + r * 0.4, 0.8 + r * 0.4), () => {
+        k.dna(x0, y, [['A', half, 'A'], ['C', half, 'C']], { h: 20, open: 3 }); const lift = off * 20; k.shown(1 - 0.72 * off, () => { k.dna(x0 - a - lift, y - lift * 0.3, [[AD, a]], { h: 20 }); k.dna(x1 + lift, y - lift * 0.3, [[AD, a]], { h: 20 }) })
+        k.shown(1 - p(4.4 + r * 0.6, 5 + r * 0.6), () => k.extent(x0 - a, x1 + a, y - 26, `${ins + 135} bp`)); k.shown(p(6.2 + r * 0.6, 7 + r * 0.6), () => k.extent(x0, x1, y - 26, `${ins} bp`))
+      })
+      if (r === 0 && !narrow) k.shown(p(1.8, 2.6) * (1 - 0.6 * off), () => k.text(L('어댑터', 'Adapter'), x0 - a / 2 - off * 20, y + 22, 13, '#8a6a10', 'center', 700))
+      const g = p(9, 13.4), rl = 150 * u, ya = y + 34, yb = y + 56, mid = 25 * u
+      k.shown(p(8.6, 9.2), () => { const l1 = rl * g, A1 = Math.min(l1, half); k.sread(m - half, m - half + l1, ya, { parts: [['A', A1], ['C', Math.max(0, l1 - A1)]], w: 8 }); const C1 = Math.min(l1, half); k.sread(m + half, m + half - l1, yb, { parts: [['A', Math.max(0, l1 - C1)], ['C', C1]], w: 8 }) })
+      k.shown(p(8.6, 9.6), () => k.dash([[m, y + 12], [m, yb + 12]], '#26383a', 1.6)); void junction
+      if (r === 0) k.shown(p(15.8, 16.8), () => { k.mark(m - mid, ya - 11, mid * 2, yb - ya + 22, 1, 4); k.text(L('50 bp 겹침, 연결 부위를 2번 읽음', narrow ? '50 bp overlap, read twice' : '50 bp overlap, junction read twice'), m, yb + 32, 14.5, '#1f6a63', 'center', 800) })
+      else k.shown(p(21.8, 22.8), () => { k.round(m - 50 * u, ya - 10, 100 * u, yb - ya + 20, 4); k.stroke('#a32d30', 1.6); k.text(L('100 bp를 읽지 못함, 연결 부위 0번', narrow ? '100 bp unread, junction 0 times' : '100 bp unread, junction never read'), m, yb + 32, 14.5, '#a32d30', 'center', 800) })
+      void H
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 444] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

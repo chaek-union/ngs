@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 결실을 보는 네 가지 방법</title>
+</head>
+<body>
+<noscript><img src="ch15-four-methods-v2.png" alt="같은 결실을 보는 네 가지 방법" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 염색체 중 하나에서 B가 빠졌다고 해 보자. 참조에서 B는 1,001번부터 2,000번까지다.', 'Suppose B is missing from one of two chromosomes. In the reference B spans 1,001 to 2,000.'],
+    [6, 'I에서는 B를 덮은 read가 양옆의 절반이다. 고르게 읽혔다면 B가 1개 남은 셈이다.', 'In I, B carries half the reads of its flanks. If reads are even, one copy of B remains.'],
+    [12, 'II에서는 400 bp 조각인 r42의 두 끝이 참조에서 1,400 bp에 걸친다.', 'In II, the two ends of r42, a 400 bp fragment, span 1,400 bp of the reference.'],
+    [18, 'III에서는 r73의 80번째 G와 81번째 T가 1,000번과 2,001번에 맞는다.', 'In III, base 80 (G) and base 81 (T) of r73 match positions 1,000 and 2,001.'],
+    [24, 'IV에서는 read 5개를 이은 390 bp에서 A의 끝 200개와 C의 처음 190개가 이어진다.', 'In IV, a 390 bp contig of five reads joins the last 200 bases of A to the first 190 of C.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 424] : [8, 8, 706, 424], false, (W, H) => {
+      const lab = narrow ? 0 : 128, x0 = narrow ? 14 : lab + 14, x1 = W - (narrow ? 14 : 24), S = x1 - x0
+      const nm = (i, y, s) => { k.text(['I', 'II', 'III', 'IV'][i], narrow ? 14 : 18, y, 16, '#6d4c91', 'left', 800); k.text(s, narrow ? 44 : 46, y, 13, '#4b6164', 'left', 700) }
+      // 표본의 두 염색체
+      const third = S / 3, cut = p(1.2, 3), sl = third * p(3, 4.4); k.text(L('표본', 'Sample'), narrow ? 14 : 18, narrow ? 18 : 28, 13, '#4b6164', 'left', 700); const ys = narrow ? 40 : 28
+      k.dna(x0, ys, [['A', third, 'A'], ['B', third, 'B'], ['C', third, 'C']], { h: 15, open: 3 })
+      k.dna(x0, ys + 24, [['A', third, 'A']], { h: 15, open: 3 }); if (cut < 1) k.shown(1 - cut, () => k.dna(x0 + third, ys + 24 + 14 * cut, [['B', third, '']], { h: 15, open: 3 })); k.dna(x0 + 2 * third - sl, ys + 24, [['C', third, 'C']], { h: 15, open: 3 })
+      // I 깊이
+      const y1 = narrow ? 152 : 146, D = 1.35, un = 3000 / 90; k.shown(p(5.8, 6.6), () => { nm(0, narrow ? y1 - 56 : y1 - 22, L('깊이', 'Depth')); c.save(); c.beginPath()
+        const F = p(6.4, 10); let q = [[x0, y1]]; for (let i = 0; i <= 120; i++) { const f = i / 120, v = (f < 1 / 3 ? 32 : f < 2 / 3 ? 15 : 28) + 2.2 * Math.sin(i * 0.9) + 1.6 * Math.sin(i * 2.3 + 1); q.push([x0 + S * f, y1 - v * D * F]) } q.push([x1, y1]); q.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); const g = c.createLinearGradient(x0, 0, x1, 0); const [ca, cb, cc] = ['A', 'B', 'C'].map((s) => rgb(tint(k.SEG[s], WHITE, 0.25))); [[0, ca], [0.333, ca], [0.334, cb], [0.666, cb], [0.667, cc], [1, cc]].forEach(([o, s]) => g.addColorStop(o, s)); c.fillStyle = g; c.fill(); c.restore(); k.line([[x0, y1], [x1, y1]], '#6b7f86', 1.3)
+        k.shown(p(9.6, 10.6), () => ['32×', '15×', '28×'].forEach((s, i) => k.text(s, x0 + third * (i + 0.5), y1 - 11, 14, '#fff', 'center', 800))) })
+      // 확대한 참조
+      const wa = narrow ? 118 : 178, yz = y1 + (narrow ? 32 : 36), at = k.ruler([[801, x0], [1000, x0 + wa], [2001, x1 - wa], [2200, x1]]); k.shown(p(11.6, 12.6), () => { const col = 'rgba(110,130,140,.55)', bA = x0 + third, bC = x0 + 2 * third, e = third * 0.2; for (const [a, b] of [[bA - e, x0], [bA, x0 + wa], [bC, x1 - wa], [bC + e, x1]]) k.dash([[a, y1 + 2], [b, yz - 9]], col, 1.1); k.dna(x0, yz, [['A', wa, '200 bp'], ['B', S - 2 * wa, narrow ? 'B' : 'B 1,000 bp'], ['C', wa, '200 bp']], { h: 17, open: 3, size: 12.5 }) })
+      const y2 = yz + (narrow ? 58 : 48), y3 = y2 + (narrow ? 70 : 62), y4 = y3 + (narrow ? 66 : 58), sk = x0 + wa, sc = x1 - wa
+      // II 쌍
+      if (t > 12) { const f = p(13, 14.6); k.shown(p(12.4, 13.2), () => nm(1, narrow ? y2 - 24 : y2, L('쌍', 'Pair') + '  r42')); if (f > 0) { k.sread(x0, x0 + (at(950) - x0) * f, y2, { hue: k.SEG.A }); k.sread(x1, x1 - (x1 - at(2051)) * f, y2, { hue: k.SEG.C }) } if (f >= 1) k.dash([[at(950) + 3, y2], [at(2051) - 3, y2]], '#8a9aa2', 1.5); k.shown(p(15, 16), () => k.text(L('1,400 bp에 걸침', 'Spans 1,400 bp'), (sk + sc) / 2 + (narrow ? 0 : 0), y2 + 15, 13, '#a34a18', 'center', 800)) }
+      // III 분할
+      const split = (y, f, a, b, l1, l2) => { const go = p(f + 1, f + 2.6), ua = at(1000) - at(1000 - a), ub = at(2000 + b) - at(2000), m = (sk + sc) / 2; k.dna(mix(m - ua, sk - ua, go), y, [['A', ua, l1]], { h: 15, open: 2 }); k.dna(mix(m, sc, go), y, [['C', ub, l2]], { h: 15, open: 1 }); if (go > 0.05) k.dash([[mix(m, sk, go) + 12 * go, y], [mix(m, sc, go) - 12 * go, y]], '#8a9aa2', 1.5); k.shown(p(f, f + 0.4), () => { k.tile('G', mix(m, sk, go) - 9, y, 20); k.tile('T', mix(m, sc, go) + 9, y, 20) }) }
+      if (t > 18) { nm(2, narrow ? y3 - 24 : y3, L('분할', 'Split') + '  r73'); split(y3, 18.6, 80, 70, narrow ? '' : '80', narrow ? '' : '70'); if (narrow) k.shown(p(21.4, 22.4), () => { k.text('80', at(921) - 6, y3, 13, rgb(tint(k.SEG.A, INK, 0.3)), 'right', 800); k.text('70', at(2070) + 6, y3, 13, rgb(tint(k.SEG.C, INK, 0.3)), 'left', 800) }); k.shown(p(21.4, 22.4), () => { k.text('1,000', sk - 4, y3 + 20, 13, '#a34a18', 'right', 800); k.text('2,001', sc + 4, y3 + 20, 13, '#a34a18', 'left', 800) }) }
+      if (t > 24) { nm(3, narrow ? y4 - 24 : y4, L('조립', 'Contig')); split(y4, 24.6, 199, 190, '200', '190'); k.shown(p(27.6, 28.6), () => k.text('390 bp', (sk + sc) / 2, y4 + 18, 14, '#176b57', 'center', 800)) }
+    })
+  }
+  conceptAnimation({
+    seconds: 31,
+    size: ({ narrow }) => (narrow ? [350, 436] : [722, 440]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

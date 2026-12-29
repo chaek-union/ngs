@@ -16,9 +16,9 @@ A와 C에서 각각 1,000 bp씩 골라 평균 깊이를 구했더니 32×와 28�
 
 이런 결실을 찾는 대표적인 방법은 4가지다. 판독 깊이로는 B가 몇 개 남았는지 추정한다. 한 조각의 양 끝을 짝지어 읽으면 두 끝 사이에 얼마나 많은 서열이 빠졌는지 짐작할 수 있다. 한 read가 A와 C에 나뉘어 맞으면 어디와 어디가 이어졌는지 알 수 있다. 여러 read를 겹쳐 하나의 긴 서열로 조립하면 그 연결의 양옆까지 복원할 수 있다([Alkan et al. 2011](https://doi.org/10.1038/nrg2958)).
 
-<iframe src="../assets/animations/ch15-depth-loss.html" title="두 염색체에서 온 read의 깊이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-depth-loss-v2.html" title="두 염색체에서 온 read의 깊이" loading="lazy" style="display:block;width:100%;height:531px;margin:1.5em 0 1em;border:0">
 
-![두 염색체에서 온 read의 깊이](../assets/animations/ch15-depth-loss.png)
+![두 염색체에서 온 read의 깊이](../assets/animations/ch15-depth-loss-v2.png)
 
 </iframe>
 
@@ -39,9 +39,9 @@ GACTAG TGCCTA
 
 첫 줄에서는 G 다음에 A를 읽었다. 참조에 있는 A 구간과 B 구간의 경계다. 둘째 줄에서는 같은 G 다음에 T를 읽었다. 이 한 위치만 다르면 B의 첫 염기가 A에서 T로 바뀌었다고도 생각할 수 있다. 그런데 뒤에 붙은 `GCCTA`까지 차례대로 읽고 나니 C의 처음과 같다. 그 뒤로도 수십 염기가 C에 연달아 맞으면 한 위치의 치환으로는 이 서열을 설명하기 어렵다. 표본의 한 분자에서 G와 T를 연달아 읽었는데 참조에서는 그 사이에 1,000 bp가 있다.
 
-<iframe src="../assets/animations/ch15-junction-bases.html" title="G 다음에 이어진 6개 염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-junction-bases-v2.html" title="G 다음에 이어진 6개 염기" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![G 다음에 이어진 6개 염기](../assets/animations/ch15-junction-bases.png)
+![G 다음에 이어진 6개 염기](../assets/animations/ch15-junction-bases-v2.png)
 
 </iframe>
 
@@ -59,9 +59,9 @@ GACTAG TGCCTA
 
 같은 어댑터를 사용한 라이브러리에서 전체 길이가 535 bp라면 인서트는 400 bp다. A와 C가 연결된 부분은 인서트의 200번째와 201번째 염기 사이다. 양 끝에서 150 bp씩 읽으면 왼쪽 read는 150번에서 끝나고 오른쪽 read는 251번까지만 포함한다. 가운데 100 bp의 염기서열은 어느 쪽에서도 읽지 못한다. 인서트가 길어지면 두 read가 연결 부위에서 더 멀리 떨어진 서열을 포함한다. 연결 부위 근처에 반복 서열이 있어도 두 끝이 그 바깥에 있다면 각각 한 곳에 정렬할 수 있다. 이때는 한 분자의 양 끝에 해당하는 두 서열이 참조 유전체에서 얼마나 떨어져 있는지 잴 수 있다.
 
-<iframe src="../assets/animations/ch15-library-span.html" title="인서트 길이와 연결 부위의 판독" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-library-span-v2.html" title="인서트 길이와 연결 부위의 판독" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![인서트 길이와 연결 부위의 판독](../assets/animations/ch15-library-span.png)
+![인서트 길이와 연결 부위의 판독](../assets/animations/ch15-library-span-v2.png)
 
 </iframe>
 
@@ -75,9 +75,9 @@ GACTAG TGCCTA
 
 이 쌍에서 왼쪽 read만 꺼내 보면 마지막 염기까지 A에 잘 맞는다. 오른쪽 read 하나만 보아도 C에 잘 맞는다. 두 read 중 어느 쪽에도 A와 C를 잇는 GT가 들어 있지 않다. 두 끝이 같은 분자에서 나왔다는 정보를 지워 버리면 이 두 서열을 B가 그대로 있는 염색체에서 읽었다고 해도 이상할 게 없다.
 
-<iframe src="../assets/animations/ch15-deletion.html" title="결실을 가로지른 read 쌍" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-deletion-v2.html" title="결실을 가로지른 read 쌍" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![결실을 가로지른 read 쌍](../assets/animations/ch15-deletion.png)
+![결실을 가로지른 read 쌍](../assets/animations/ch15-deletion-v2.png)
 
 </iframe>
 
@@ -99,9 +99,9 @@ r42    chr1    2051   150M     801   -1400
 
 첫 번째 기록의 PNEXT는 짝을 이룬 두 번째 기록의 POS다. 두 POS의 차이는 1,250이다. 이 값은 두 read의 왼쪽 끝끼리 잰 거리이므로 오른쪽 read가 차지한 구간의 길이를 포함하지 않는다. 두 read의 바깥 끝을 모두 포함한 길이는 2,200에서 801을 빼고 1을 더한 1,400이다. 이 값이 두 기록의 TLEN에 적힌 수의 절댓값이다.
 
-<iframe src="../assets/animations/ch15-pair-tlen.html" title="Read r42의 두 POS와 TLEN" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-pair-tlen-v2.html" title="Read r42의 두 POS와 TLEN" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![Read r42의 두 POS와 TLEN](../assets/animations/ch15-pair-tlen.png)
+![Read r42의 두 POS와 TLEN](../assets/animations/ch15-pair-tlen-v2.png)
 
 </iframe>
 
@@ -117,9 +117,9 @@ r42    chr1    2051   150M     801   -1400
 
 두 끝을 포함한 참조 구간이 1,400 bp라면 이 라이브러리에서 흔히 관찰하는 길이보다 훨씬 길다. 실제 인서트가 350–450 bp였다고 가정하면 결실 길이는 950–1,050 bp로 추정된다. 이 추정 범위는 인서트 길이에 대한 가정에 따라 달라지므로 정확한 절단점의 좌표를 알려 주지는 않는다. 인서트 길이가 1,400 bp에 가까운 분자가 흔한 다른 라이브러리에서는 같은 정렬 결과를 얻어도 큰 결실을 의심할 근거가 약하다.
 
-<iframe src="../assets/animations/ch15-span-distribution.html" title="길이 분포로 추정한 결실 크기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-span-distribution-v2.html" title="길이 분포로 추정한 결실 크기" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![길이 분포로 추정한 결실 크기](../assets/animations/ch15-span-distribution.png)
+![길이 분포로 추정한 결실 크기](../assets/animations/ch15-span-distribution-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@ Picard는 인서트 길이의 중앙값과 길이가 흩어진 정도를 계산�
 
 첫째 줄에서는 1,000번 다음에 2,001번이 온다. 둘째 줄에서는 1,020번 다음에 2,021번이 온다. 어느 쪽이든 표본에 남아 있는 두 구간을 합하면 100 bp다. 양 끝에서 읽은 150 bp씩을 다시 보태면 400 bp가 된다. 왼쪽에 남은 길이를 0 bp에서 100 bp까지 1 bp씩 바꾸면 이 계산을 만족하는 위치 조합이 101가지나 된다. 양쪽 끝을 각각 따로 옮길 수는 없다. 결실의 시작을 오른쪽으로 20 bp 옮겼으면 끝도 같은 방향으로 20 bp 옮겨야 길이가 그대로다. 두 경우에 서로 다른 염기를 읽을 수 있는 곳은 r42에서 읽지 못한 가운데 100 bp 안에 있다.
 
-<iframe src="../assets/animations/ch15-deletion-interval.html" title="두 read 사이의 결실 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-deletion-interval-v2.html" title="두 read 사이의 결실 위치" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![두 read 사이의 결실 위치](../assets/animations/ch15-deletion-interval.png)
+![두 read 사이의 결실 위치](../assets/animations/ch15-deletion-interval-v2.png)
 
 </iframe>
 
@@ -177,13 +177,13 @@ chr1   995-1000    2001-2006
 
 **표11-1**의 둘째 줄대로라면 A의 마지막 G 뒤에 B의 서열이 20개 더 남아 있어야 한다. 실제로 81번째에 읽은 염기는 C의 첫 T이고 그 뒤로도 69개가 C에 맞는다. G와 T는 표본에 모두 남아 있으므로 그 사이에서 빠진 염기는 2,001 − 1,000 − 1 = 1,000개다. **표11-1**에서 이 결과와 맞는 것은 첫째 줄이다.
 
-<iframe src="../assets/animations/ch15-split-read.html" title="한 read가 나뉘어 맞는 두 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-split-read-v2.html" title="한 read가 나뉘어 맞는 두 위치" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
 
-![한 read가 나뉘어 맞는 두 위치](../assets/animations/ch15-split-read.png)
+![한 read가 나뉘어 맞는 두 위치](../assets/animations/ch15-split-read-v2.png)
 
 </iframe>
 
-위쪽은 r73의 R1에서 연결 부근의 염기 12개를 확대한 모습이다. 서로 붙어 있던 G와 T가 참조에서는 1,000번과 2,001번에 맞는다. 표본에 남은 G와 T를 빼고 그 사이의 염기만 센다.
+위쪽은 r73의 R1에서 연결 부근을 확대한 모습이다. 서로 붙어 있던 G와 T가 참조에서는 1,000번과 2,001번에 맞는다. 표본에 남은 G와 T를 빼고 그 사이의 염기만 센다.
 
 ---
 
@@ -209,13 +209,13 @@ FLAG  POS   CIGAR    len(SEQ)  len(QUAL)
 
 이제 보충 정렬의 SEQ에도 앞의 80개 염기가 들어 있다. 2,001번에 맞춘 T를 찾으려면 이 줄에서도 81번째 글자를 읽어야 한다. 두 파일에서 T의 참조 좌표와 원래 read에서의 순번은 그대로다. 바뀐 것은 보충 정렬 한 줄에 저장한 서열의 길이와 그 안에서 T가 놓인 위치다. 두 줄에 150개씩 적혀 있어도 R1에서 읽은 염기는 모두 150개다.
 
-<iframe src="../assets/animations/ch15-clip-storage.html" title="소프트 클리핑과 하드 클리핑에서 T의 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-clip-storage-v2.html" title="소프트 클리핑과 하드 클리핑에서 T의 위치" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![소프트 클리핑과 하드 클리핑에서 T의 위치](../assets/animations/ch15-clip-storage.png)
+![소프트 클리핑과 하드 클리핑에서 T의 위치](../assets/animations/ch15-clip-storage-v2.png)
 
 </iframe>
 
-첫 줄에는 r73의 주 정렬을 놓았다. 둘째 줄은 기본 설정으로, 셋째 줄은 -Y 옵션으로 얻은 보충 정렬이다. 빗금은 이 줄에서 정렬에 쓰지 않고 SEQ에 남긴 부분이다. 하드 클리핑을 쓴 줄에서만 T가 맨 앞에 나온다. 두 보충 정렬에서 T를 맞춘 참조 좌표는 모두 2,001번이다.
+첫 줄은 r73의 원래 read이고 둘째 줄은 주 정렬이다. 셋째 줄은 기본 설정으로, 넷째 줄은 -Y 옵션으로 얻은 보충 정렬이다. 빗금은 이 줄에서 정렬에 쓰지 않고 SEQ에 남긴 부분이다. 하드 클리핑을 쓴 줄에서만 T가 맨 앞에 나온다. 두 보충 정렬에서 T를 맞춘 참조 좌표는 모두 2,001번이다.
 
 ---
 
@@ -233,9 +233,9 @@ CIGAR   SA
 
 같은 파일에서 r55의 R1은 `140M10S`다. 뒤에 남긴 10개는 실제로 C의 처음과 같지만 이 read에는 SA도 보충 정렬도 없다. 어느 곳에 맞는지 알 수 없는 짧은 서열이나 어댑터가 끝에 남아 있어도 S가 나타날 수 있다. 클리핑은 한 줄에서 어느 부분을 정렬에 쓰지 않았는지 알려 준다. Split read 1개를 근거로 A와 C의 연결을 주장하려면 한 read의 서로 다른 부분이 A와 C 어디에 어떤 방향으로 맞는지까지 보여야 한다. 같은 부분을 여러 후보 위치에 맞춘 이차 정렬(secondary alignment, 0x100)과도 구별해야 한다.
 
-<iframe src="../assets/animations/ch15-sa-match.html" title="클리핑과 분할 정렬을 구별하는 두 예" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-sa-match-v2.html" title="클리핑과 분할 정렬을 구별하는 두 예" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![클리핑과 분할 정렬을 구별하는 두 예](../assets/animations/ch15-sa-match.png)
+![클리핑과 분할 정렬을 구별하는 두 예](../assets/animations/ch15-sa-match-v2.png)
 
 </iframe>
 
@@ -249,9 +249,9 @@ CIGAR   SA
 
 1,500번을 몇 번 읽었는지 셀 때 이 차이가 드러난다. 정렬의 시작과 끝만 비교하면 921 ≤ 1,500 ≤ 2,070이므로 r73이 이 위치에 걸쳐 있다. 정작 1,500번에 맞춘 염기를 달라고 하면 꺼낼 것이 없다. 이 위치가 `1000D` 안에 있기 때문이다. `samtools depth`는 기본 설정에서 D에 해당하는 위치에 이 read를 더하지 않는다([samtools depth 설명서](https://www.htslib.org/doc/samtools-depth.html)). `-J` 옵션을 주면 그 위치도 깊이에 포함한다. 1,500번에 실제로 염기를 제공한 read가 15개이고 여기서 D로 표시한 read가 r73 하나뿐이라고 하자. 다른 조건을 모두 같게 두면 기본값으로는 15, `-J`를 쓰면 16이 나온다. 앞서 두 줄로 적었던 r73의 경우에는 어느 줄에도 D가 없다. 같은 서열에서 같은 결실을 찾았어도 정렬을 기록한 방식과 깊이를 세는 방법에 따라 두 값의 차이가 생기기도 하고 사라지기도 한다.
 
-<iframe src="../assets/animations/ch15-gap-cigar.html" title="D를 지날 때 멈추는 read의 순번" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-gap-cigar-v2.html" title="D를 지날 때 멈추는 read의 순번" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![D를 지날 때 멈추는 read의 순번](../assets/animations/ch15-gap-cigar.png)
+![D를 지날 때 멈추는 read의 순번](../assets/animations/ch15-gap-cigar-v2.png)
 
 </iframe>
 
@@ -267,9 +267,9 @@ CIGAR   SA
 
 이제 참조 서열을 다시 펴고 contig의 정렬 결과를 보자([contig.sam](https://github.com/chaek-union/ngs/blob/main/assets/examples/ch15/contig.sam)). 앞 200개는 801번부터 1,000번까지, 뒤 190개는 2,001번부터 2,190번까지 맞는다. 참조의 같은 두 끝 사이에는 양 끝을 포함해 1,390 bp가 있다. 참조에만 있는 1,000 bp가 어디에 끼어 있는지는 contig의 200번째와 201번째 염기 사이에서 알 수 있다. 이제 r73 하나로 확인한 연결을 양쪽으로 더 길게 따라갈 수 있다.
 
-<iframe src="../assets/animations/ch15-overlap-contig.html" title="90개를 겹치고 60개씩 잇는 조립" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-overlap-contig-v2.html" title="90개를 겹치고 60개씩 잇는 조립" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![90개를 겹치고 60개씩 잇는 조립](../assets/animations/ch15-overlap-contig.png)
+![90개를 겹치고 60개씩 잇는 조립](../assets/animations/ch15-overlap-contig-v2.png)
 
 </iframe>
 
@@ -298,9 +298,9 @@ CIGAR   SA
 
 결실이 있는 염색체에서 붙어 있던 A와 C(**그림11-1b**)는 참조에 정렬하면 B를 사이에 두고 벌어진다(**그림11-1c**). 판독 깊이에서는 B를 가진 염색체의 몫만 남는다(**그림11-1a**).
 
-<iframe src="../assets/animations/ch15-four-methods.html" title="1,000 bp 결실을 찾는 4가지 방법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-four-methods-v2.html" title="1,000 bp 결실을 찾는 4가지 방법" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![1,000 bp 결실을 찾는 4가지 방법](../assets/animations/ch15-four-methods.png)
+![1,000 bp 결실을 찾는 4가지 방법](../assets/animations/ch15-four-methods-v2.png)
 
 </iframe>
 
@@ -316,9 +316,9 @@ A와 C가 이어진 곳에서 분할 정렬을 6건 찾았다고 하자. 250 bp 
 
 이번에는 중복을 걸러 낸 뒤 길이가 유난히 길게 나오는 쌍을 5개, 적어도 한쪽 끝에서 연결을 읽은 쌍을 4개 찾았다고 하자. 이 가운데 2개가 두 조건을 모두 만족한다면 어느 한쪽으로라도 결실을 지지하는 분자는 몇 개일까? 첫 묶음에 5개가 있고 둘째 묶음에서 새로 더할 것은 2개다. 합하면 5 + 4 − 2 = 7개다. 분자 하나의 양 끝이 어디에 정렬되었는지와 한쪽 끝에서 어떤 서열을 읽었는지는 서로 다른 정보다. DRAGEN 4.4의 유전형 판정에서도 한 조각이 두 종류의 근거를 모두 제공할 수 있다([DRAGEN 4.4 SV 설명서](https://help.dragen.illumina.com/dragen-v4.4/product-guide/dragen-v4.4/dragen-dna-pipeline/sv-calling)). 이때 두 근거를 종합해서 얻는 판정과 서로 다른 분자를 한 번씩 세어 얻는 7은 용도가 다르다. 7개만 세어서는 이 사람의 두 염색체 중 몇 개에 결실이 있는지도 알 수 없다.
 
-<iframe src="../assets/animations/ch15-supporting-fragments.html" title="2번 센 DNA 조각" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-supporting-fragments-v2.html" title="2번 센 DNA 조각" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![2번 센 DNA 조각](../assets/animations/ch15-supporting-fragments.png)
+![2번 센 DNA 조각](../assets/animations/ch15-supporting-fragments-v2.png)
 
 </iframe>
 
@@ -353,9 +353,9 @@ R1의 첫 83개는 2,014,773번부터 2,014,855번까지 맞는다. 주 정렬�
 
 `83H68M`의 첫 C는 원래 R1의 84번째이고 참조에서는 2,016,887번이다. 보충 정렬의 SEQ 68자와 QUAL 68자는 주 정렬에서 각각 84번째부터 151번째까지의 기록과 모두 일치한다. 주 정렬의 SA에는 이 보충 정렬이 `chr20,2016887,+,83S68M,60,0;`로 적혀 있다. 이렇게 원래 read에서 이웃한 두 염기 사이에 참조에서는 2,016,887 − 2,014,855 − 1 = 2,031 bp가 있다. R2로도 같은 답이 나올까? 둘째 줄에서 참조의 마지막 좌표를 구하면 2,014,781 + 75 − 1 = 2,014,855다. 넷째 줄에서 `76M`은 2,016,887번부터 시작한다. R2는 역방향이라 SAM에 역상보 서열로 적혀 있다. 참조 좌표가 증가하는 순서로 읽으면 R1과 같은 두 위치가 이어진다. 양쪽 끝에서 한 번씩 확인했어도 이 4줄을 제공한 DNA 조각은 하나다.
 
-<iframe src="../assets/animations/ch15-hg-sam-ends.html" title="SAM 4줄에서 찾은 두 끝" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-hg-sam-ends-v2.html" title="SAM 4줄에서 찾은 두 끝" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![SAM 4줄에서 찾은 두 끝](../assets/animations/ch15-hg-sam-ends.png)
+![SAM 4줄에서 찾은 두 끝](../assets/animations/ch15-hg-sam-ends-v2.png)
 
 </iframe>
 
@@ -380,9 +380,9 @@ QNAME (end)        FLAG  CIGAR
 
 첫 read의 끝 139개가 둘째 read의 처음 139개와 같다. 둘째와 셋째는 115개가 겹친다. 첫 read에 둘째에서 12개, 셋째에서 36개를 더 붙이면 199 bp다. GRCh38의 이 구간과 비교하면 앞의 95개는 2,014,761번부터 2,014,855번까지, 뒤의 104개는 2,016,887번부터 2,016,990번까지 일치한다([Ensembl GRCh38 서열](https://rest.ensembl.org/sequence/region/human/20:2014400..2017300:1?content-type=text/plain)). 겹치는 길이를 구할 때는 참조 좌표를 쓰지 않았다. 그렇게 이은 서열에서도 앞서 R1에서 찾은 T와 C가 바로 이웃한다. 다만 그 R1이 여기서 쓴 둘째 read다. 조립으로 서열은 길어졌지만 새 분자가 하나 더 생기지는 않았다.
 
-<iframe src="../assets/animations/ch15-hg-read-assembly.html" title="3개 read로 이은 199 bp" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-hg-read-assembly-v2.html" title="3개 read로 이은 199 bp" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![3개 read로 이은 199 bp](../assets/animations/ch15-hg-read-assembly.png)
+![3개 read로 이은 199 bp](../assets/animations/ch15-hg-read-assembly-v2.png)
 
 </iframe>
 
@@ -394,9 +394,9 @@ QNAME (end)        FLAG  CIGAR
 
 B의 위치를 알고 나니 수많은 조각 중에서 r73을 골라 두 정렬을 대조할 수 있었다. 처음부터 결실이 어디에 있는지 모른다면 어떻게 r73을 찾을 수 있을까? 한 가지 단서가 r42처럼 참조에서 유난히 멀리 떨어진 read 쌍이다. **표11-1**에서 r42 하나로는 1,001번에서 시작하는 결실과 1,021번에서 시작하는 결실을 구별하지 못했다. 이번에는 두 번째 조각이 있고 오른쪽 read가 참조의 2,011번부터 2,160번까지 정확히 맞는다고 하자. 이 조각도 같은 결실을 가로질렀다면 2,011번은 표본에 남아 있어야 한다. 둘째 줄의 결실은 2,020번까지 없애므로 이 조각과 맞지 않는다. 단, 결실이 없는 다른 쪽 염색체에서도 2,011번을 포함한 read를 얻을 수 있다. 그래서 이 read의 짝도 멀리 떨어진 A에 정렬됐는지, 두 끝의 방향과 거리가 같은 결실로 설명되는지 살펴야 한다.
 
-<iframe src="../assets/animations/ch15-pair-overlap.html" title="두 번째 쌍과 겹치는 결실 후보" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-pair-overlap-v2.html" title="두 번째 쌍과 겹치는 결실 후보" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![두 번째 쌍과 겹치는 결실 후보](../assets/animations/ch15-pair-overlap.png)
+![두 번째 쌍과 겹치는 결실 후보](../assets/animations/ch15-pair-overlap-v2.png)
 
 </iframe>
 
@@ -428,13 +428,13 @@ A의 끝인 `GACTAG` 뒤에 `ACCTGA`도 `TGCCTA`도 오지 않고 `GTCATC`가 �
 
 두 B의 경계를 사이에 놓고 양 끝을 읽으면 왼쪽 끝은 첫 B의 뒷부분에서 오른쪽을 향한다. 오른쪽 끝은 둘째 B의 앞부분에서 왼쪽을 향한다. 표본에서는 늘 그렇듯 두 끝이 서로 마주 본다. 그러나 참조에는 B가 하나다. 둘째 B에서 읽은 쪽이 참조의 1,001번 부근으로 가고 첫 B에서 읽은 쪽은 2,000번 부근으로 간다. 참조 좌표 순서로 다시 놓으면 왼쪽 read가 왼쪽을 향하고 오른쪽 read가 오른쪽을 향한다. 서로 등을 진 쌍이 생긴 것이다([Rausch et al. 2012](https://doi.org/10.1093/bioinformatics/bts378)).
 
-<iframe src="../assets/animations/ch15-tandem-junction.html" title="중복된 두 B의 경계를 사이에 둔 한 쌍" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-tandem-junction-v2.html" title="중복된 두 B의 경계를 사이에 둔 한 쌍" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![중복된 두 B의 경계를 사이에 둔 한 쌍](../assets/animations/ch15-tandem-junction.png)
+![중복된 두 B의 경계를 사이에 둔 한 쌍](../assets/animations/ch15-tandem-junction-v2.png)
 
 </iframe>
 
-첫 조각에서는 GATGAC 다음에 ACCTGA가 이어지는 경계를 직접 읽었다. 둘째 조각은 이 경계를 한가운데 둔 400 bp 분자다. 양 끝을 150 bp씩 읽으면 가운데 100 bp는 읽지 못한다. 그래도 두 read를 참조에 맞추면 첫 B의 끝에 가까운 R1이 둘째 B의 시작에 가까운 R2보다 오른쪽에 놓인다. 두 read는 방향을 그대로 유지한 채 서로 등을 진다.
+먼저 GATGAC 다음에 ACCTGA가 이어지는 경계를 확대했다. 그 아래에 놓은 조각은 이 경계를 한가운데 둔 400 bp 분자다. 양 끝을 150 bp씩 읽으면 가운데 100 bp는 읽지 못한다. 그래도 두 read를 참조에 맞추면 첫 B의 끝에 가까운 R1이 둘째 B의 시작에 가까운 R2보다 오른쪽에 놓인다. 두 read는 방향을 그대로 유지한 채 서로 등을 진다.
 
 다른 쪽 염색체에는 B가 1개만 있다고 해 보자. 3개의 B에서 읽은 서열이 모두 참조의 B에 잘 정렬된다면 양옆의 깊이가 30×일 때 B에서는 30 × 3/2 = 45×를 기대한다. 새로 생긴 B 하나가 멀리 떨어진 곳에 들어갔어도 그 서열이 같은 위치에 정렬되면 깊이는 45×가 된다. 두 B가 이웃했다는 설명을 뒷받침하는 것은 2,000번 다음에 1,001번을 읽은 조각이다.
 
@@ -444,9 +444,9 @@ A의 끝인 `GACTAG` 뒤에 `ACCTGA`도 `TGCCTA`도 오지 않고 `GTCATC`가 �
 
 A에서 읽은 서열의 짝이 1번 염색체 어디에도 맞지 않고 8번 염색체의 한 곳에만 잘 맞는다고 하자. 두 read가 모두 원래 위치에 정렬됐다면 표본의 한 분자 안에 1번과 8번 염색체의 서열이 함께 있었다. 서로 다른 염색체 사이에서 구간이 옮겨 가는 변이를 translocation이라고 한다. 두 염색체의 일부가 서로 위치를 바꾸었다면 또 어떤 연결을 찾아야 할까? 1번 염색체에서 A 다음에 B와 C가 있고 8번 염색체에서는 D 다음에 E가 있다고 하자. 두 염색체에서 각각 A와 D 뒤가 끊겨 뒷부분끼리 바뀌었다면 한쪽에서는 A 다음에 E가 온다. 다른 쪽에서는 D 다음에 B가 오고 B 다음에는 여전히 C가 있다. 앞에서 찾은 한 쌍이 A와 E에 걸쳐 있다면 이제 8번 염색체의 D와 1번 염색체의 B를 잇는 쌍을 찾아볼 수 있다. 서로 다른 염색체에 정렬된 쌍은 TLEN으로 거리를 비교할 수 없으므로 각 염색체에서 정렬 위치와 방향이 서로 맞는 쌍을 모은다([Rausch et al. 2012](https://doi.org/10.1093/bioinformatics/bts378)).
 
-<iframe src="../assets/animations/ch15-reciprocal-joins.html" title="염색체의 끝을 맞바꾸면 생기는 두 연결" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-reciprocal-joins-v2.html" title="염색체의 끝을 맞바꾸면 생기는 두 연결" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![염색체의 끝을 맞바꾸면 생기는 두 연결](../assets/animations/ch15-reciprocal-joins.png)
+![염색체의 끝을 맞바꾸면 생기는 두 연결](../assets/animations/ch15-reciprocal-joins-v2.png)
 
 </iframe>
 
@@ -491,9 +491,9 @@ chr1   2001  right  T    ]chr1:1000]T   MATEID=left
 
 첫 기록에서 G 다음에 이어지는 서열은 chr1의 2,001번부터 좌표가 커지는 방향으로 읽는다. 그 첫 염기가 T다. 둘째 기록은 T 앞에 chr1의 1,000번 G까지의 서열이 연결됐음을 나타낸다. 두 기록의 MATEID는 서로의 ID를 가리킨다. 기록은 2개지만 두 끝이 이루는 연결은 하나다.
 
-<iframe src="../assets/animations/ch15-breakends.html" title="한 연결을 나타내는 두 breakend" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-breakends-v2.html" title="한 연결을 나타내는 두 breakend" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![한 연결을 나타내는 두 breakend](../assets/animations/ch15-breakends.png)
+![한 연결을 나타내는 두 breakend](../assets/animations/ch15-breakends-v2.png)
 
 </iframe>
 
@@ -516,9 +516,9 @@ DEL 106-111  TACGT------TTG
 
 첫째 정렬에서는 뒤의 GT가, 셋째 정렬에서는 앞의 GT가 남는다. 둘째 정렬에서는 앞의 G와 뒤의 T가 이어진다. 3줄에서 갭을 표시한 짧은 선을 지우면 모두 `TACGTTTG`가 된다. 두 끝에 이처럼 짧게 같은 서열이 있는 현상을 미세상동성(microhomology)이라고 한다. 이 구간을 포함하는 더 긴 read를 얻더라도 양옆이 똑같다면 3가지 정렬 중 어느 것이 실제로 DNA가 끊어졌던 위치를 나타내는지 구별할 수 없다.
 
-<iframe src="../assets/animations/ch15-sliding-deletion.html" title="6 bp 결실의 3가지 정렬" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-sliding-deletion-v2.html" title="6 bp 결실의 3가지 정렬" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![6 bp 결실의 3가지 정렬](../assets/animations/ch15-sliding-deletion.png)
+![6 bp 결실의 3가지 정렬](../assets/animations/ch15-sliding-deletion-v2.png)
 
 </iframe>
 
@@ -532,9 +532,9 @@ DEL 106-111  TACGT------TTG
 
 표본의 한쪽 염색체에서 길이가 1,000 bp인 B가 빠졌을 때 r73은 150개 염기만으로 결실의 양 끝을 읽었다. 빠진 구간이 10,000 bp라면 얼마나 더 길게 읽어야 할까? 표본에서는 여전히 A와 C가 맞닿아 있다. 양옆을 80 bp와 70 bp씩 읽어 한 곳에 정렬할 수 있다면 150 bp면 된다. 이번에는 참조에서 A와 B가 맞닿아 있는데 표본에서 그 사이에 길이가 1,000 bp인 X가 삽입됐다고 하자. A의 마지막 80 bp와 B의 처음 70 bp를 한 번에 읽으려면 X도 모두 지나야 한다. 필요한 길이는 80 + 1,000 + 70 = 1,150 bp다. 같은 150 bp를 A에서 출발해 읽으면 X의 처음 70 bp에서 끝난다. B에서 반대 방향으로 70 bp를 지나 읽으면 X의 마지막 80 bp까지 읽는다. 두 read에 X가 들어 있지만 두 read 사이에는 여전히 850 bp가 남는다.
 
-<iframe src="../assets/animations/ch15-equal-length-indels.html" title="결실과 삽입에서 150 bp로 읽는 범위" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-equal-length-indels-v2.html" title="결실과 삽입에서 150 bp로 읽는 범위" loading="lazy" style="display:block;width:100%;height:395px;margin:1.5em 0 1em;border:0">
 
-![결실과 삽입에서 150 bp로 읽는 범위](../assets/animations/ch15-equal-length-indels.png)
+![결실과 삽입에서 150 bp로 읽는 범위](../assets/animations/ch15-equal-length-indels-v2.png)
 
 </iframe>
 
@@ -566,9 +566,9 @@ A에서 시작한 롱리드 하나가 X를 지나 B에 이르렀다고 하자. A
 
 **표11-1**의 두 결실을 서로 다른 프로그램이 하나씩 보고했다고 하자. 각 결실의 길이는 1,000 bp이고 두 구간이 겹치는 곳은 1,021번부터 2,000번까지 980 bp다. 어느 쪽을 기준으로 해도 98%가 겹친다. 95% 이상 겹치면 같은 결실로 집계하는 비교에서는 일치한다고 판정한다. 반면 어느 염기가 이어지는지를 묻는다면 r73이 두 후보 중 하나에만 맞았다는 차이가 중요하다. 삽입은 참조에서 차지하는 구간이 없어서 이 계산을 그대로 적용할 수 없다. 반복 구간의 왼쪽 끝에 한 단위를 더해도 오른쪽 끝에 더해도 표본의 서열은 같다. 삽입을 기록한 두 좌표가 멀리 떨어져 있어도 같은 삽입을 가리킬 수 있다.
 
-<iframe src="../assets/animations/ch15-repeat-match.html" title="한 삽입을 나타내는 두 좌표" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch15-repeat-match-v2.html" title="한 삽입을 나타내는 두 좌표" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![한 삽입을 나타내는 두 좌표](../assets/animations/ch15-repeat-match.png)
+![한 삽입을 나타내는 두 좌표](../assets/animations/ch15-repeat-match-v2.png)
 
 </iframe>
 

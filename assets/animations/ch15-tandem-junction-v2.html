@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 B의 경계를 지난 조각</title>
+</head>
+<body>
+<noscript><img src="ch15-tandem-junction-v2.png" alt="두 B의 경계를 지난 조각" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '한쪽 염색체에 B가 같은 방향으로 2번 이어져 있다고 하자.', 'Suppose one chromosome carries two copies of B, in the same direction, side by side.'],
+    [6, '두 B가 맞닿은 곳을 읽으면 B의 끝 GATGAC 다음에 B의 처음 ACCTGA가 온다.', 'A read across the two copies has the end of B, GATGAC, then its start, ACCTGA.'],
+    [13, '이 경계를 한가운데 둔 400 bp 조각에서는 두 read가 서로 마주 본다.', 'On a 400 bp fragment centered on this junction, the two reads face each other.'],
+    [19, '참조에는 B가 하나다. 두 read는 방향을 지킨 채 B의 양 끝에 놓여 서로 등을 진다.', 'The reference has one B. The reads keep their directions, land at its two ends and point away from each other.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 396] : [8, 8, 706, 384], false, (W, H) => {
+      const x0 = narrow ? 14 : 50, S = W - 2 * x0, a = S * 0.14, b = S * 0.36, J = x0 + a + b, ys = 48, ym = 116, yf = 200, yr = H - 94, u = b / 1000, half = narrow ? 120 : 200, v = (half * 2) / 400
+      k.text(L('표본', 'Sample'), x0, 20, 13.5, '#4b6164', 'left', 700); const dup = p(0.8, 3.4); k.dna(x0, ys, [['A', a, 'A'], ['B', b, 'B']], { h: 20, open: 3 }); if (dup > 0) k.dna(J, ys, [['B', b * dup, dup > 0.7 ? 'B' : '']], { h: 20, open: 3 }); k.dna(J + b * dup, ys, [['C', a, 'C']], { h: 20, open: 3 }); k.shown(p(3.6, 4.6), () => k.line([[J, ys - 15], [J, ys + 15]], '#26383a', 2))
+      // 경계 서열
+      const q = 'GATGACACCTGA', n = narrow ? 22 : 30, on = p(6.2, 7.2); if (on > 0) k.shown(on * (1 - 0 * p(0, 1)), () => { const w = n * 6; c.beginPath(); c.moveTo(J - 5, ys + 11); c.lineTo(J + 5, ys + 11); c.lineTo(J + w, ym - 18); c.lineTo(J - w, ym - 18); c.closePath(); k.fill('rgba(140,120,160,.14)'); const r = p(7.4, 11); k.ribbon([[J - w - 4, ym], [J + w + 4, ym]], k.SEG.B, false, 7);[...q].forEach((s, i) => k.shown(clamp(r * 13 - i), () => k.tile(s, J - w + n * (i + 0.5), ym, n - 2))); k.shown(p(10.4, 11.2), () => { k.text('2,000', J - 4, ym + 25, 13.5, '#a34a18', 'right', 800); k.text('1,001', J + 4, ym + 25, 13.5, '#a34a18', 'left', 800) }) })
+      // 400 bp 조각
+      const m = W / 2, f = p(13.2, 14.4), r = p(14.4, 16.4), go = p(19.4, 23), at = k.ruler([[1, x0], [1001, x0 + S * 0.2], [2001, x0 + S * 0.8], [3000, W - x0]]), jy = yr - 34
+      if (f > 0) { k.shown(f * (1 - 0.65 * go), () => { k.dna(m - half, yf, [['B', half], ['B', half]], { h: 14, open: 3 }); k.line([[m, yf - 13], [m, yf + 13]], '#26383a', 2); k.text(L('400 bp 조각', '400 bp fragment'), m - half, yf - 21, 13, '#4b6164', 'left', 700) })
+        const L1 = 150 * v, M1 = at(1950) - at(1801), M2 = at(1200) - at(1051); const xa = mix(m - half, at(1801), go), wa = mix(L1, M1, go), xb = mix(m + half, at(1200), go), wb = mix(L1, M2, go)
+        // 자리가 바뀌는 동안 두 read의 높이를 달리한다
+        const off = 13 * Math.sin(Math.PI * go); const ya = mix(yf + 24, jy, go), yb = mix(yf + 24, jy, go)
+        if (r > 0) { k.sread(xa, xa + wa * r, ya - off, { hue: k.SEG.B, w: 13 }); k.sread(xb, xb - wb * r, yb + off, { hue: k.SEG.B, w: 13 }); const e = go < 0.5 ? 21 : -21; k.shown(p(16.4, 17) * (1 - p(19, 19.4)) + p(23, 23.6), () => { k.text('R1', xa + wa / 2, ya + e, 13.5, '#6d4c91', 'center', 800); k.text('R2', xb - wb / 2, yb + e, 13.5, '#6d4c91', 'center', 800) }) } }
+      k.shown(p(17.6, 18.8), () => { k.text(L('참조', 'Reference'), x0, yr - 24, 13.5, '#4b6164', 'left', 700); k.dna(x0, yr, [['A', S * 0.2, 'A'], ['B', S * 0.6, 'B'], ['C', S * 0.2, 'C']], { h: 20, open: 3 }) })
+      k.shown(p(23, 24), () => { for (const [z, s] of [[1051, '1,051'], [1950, '1,950']]) k.text(s, at(z), yr + 24, 13.5, '#a34a18', z < 1500 ? 'left' : 'right', 800); k.text(L('서로 등을 진 두 read', 'Reads point away from each other'), m, yr + 52, 15, '#176b57', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 408] : [722, 400]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

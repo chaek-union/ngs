@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AT를 더한 두 위치와 같은 서열</title>
+</head>
+<body>
+<noscript><img src="ch15-repeat-match-v2.png" alt="AT를 더한 두 위치와 같은 서열" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const U = 'CATATATG'
+  const cues = [
+    [0, '참조에는 AT가 3번, 표본에는 4번 반복된다고 해 보자.', 'Suppose AT repeats three times in the reference and four times in the sample.'],
+    [6, 'I에서는 첫 AT 앞에 AT를 하나 넣는다.', 'In I, one AT is added before the first AT.'],
+    [13, 'II에서는 마지막 AT 뒤에 넣는다. 기록된 위치는 6 bp 떨어져 있다.', 'In II, it is added after the last AT. The recorded positions are 6 bp apart.'],
+    [20, '두 결과는 글자마다 같다. 서열만으로는 어디에 들어갔는지 구별할 수 없다.', 'The two results match letter by letter. The sequence alone cannot tell where the AT went in.'],
+  ]
+  function paint(c, t, view) {
+    const k = svParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 384] : [8, 8, 706, 376], false, (W, H) => {
+      const dx = narrow ? 29 : 46, s = narrow ? 26 : 36, xr = (W - 10 * dx) / 2, y0 = narrow ? 50 : 50, y1 = narrow ? 166 : 164, y2 = narrow ? 270 : 268
+      const X = (i) => xr + dx * (i + 0.5), brace = (x, y) => { c.beginPath(); c.moveTo(x - dx + 3, y + s / 2 + 5); c.lineTo(x - dx + 3, y + s / 2 + 10); c.lineTo(x + dx - 3, y + s / 2 + 10); c.lineTo(x + dx - 3, y + s / 2 + 5); k.stroke('#7d9098', 1.6) }
+      k.text(L('참조', 'Reference'), xr, 18, 13.5, '#4b6164', 'left', 700); [...U].forEach((b, i) => k.shown(p(0.1 + i * 0.3, 0.6 + i * 0.3), () => k.tile(b, X(i), y0, s))); for (let i = 0; i < 3; i++) k.shown(p(2.8 + i * 0.4, 3.4 + i * 0.4), () => brace(X(1 + 2 * i) + dx / 2, y0)); k.shown(p(4, 4.8), () => k.text('AT × 3', X(8) + 6, y0, 15, '#26383a', 'left', 800))
+      const row = (n, y, T, at) => { const a = p(T, T + 1), op = p(T + 1.4, T + 3), dr = p(T + 2.8, T + 5); if (a <= 0) return; k.shown(a, () => { k.text(n, xr, y - s / 2 - 16, 17, '#6d4c91', 'left', 800); [...U].forEach((b, i) => { const x = X(i < at ? i : i + 2 * op); k.tile(b, x, mix(y0, y, p(T, T + 1)), s) }); if (op > 0) k.shown(clamp(op * 3), () => { const yy = y - 44 * (1 - dr); k.tile('A', X(at), yy, s); k.tile('T', X(at + 1), yy, s); if (t < 20.4) k.mark(X(at) - s / 2 - 3, yy - s / 2 - 3, dx + s + 6, s + 6, 1, 6) }) }) }
+      row('I', y1, 6.2, 1); row('II', y2, 13.2, 7)
+      // 글자마다 비교
+      for (let i = 0; i < 10; i++) k.shown(p(20.6 + i * 0.35, 21 + i * 0.35), () => k.line([[X(i), y1 + s / 2 + 4], [X(i), y2 - s / 2 - 4]], '#2b8a6f', 2.2))
+      for (let i = 0; i < 4; i++) k.shown(p(24.4, 25.2), () => brace(X(1 + 2 * i) + dx / 2, y2))
+      k.shown(p(24.8, 25.8), () => k.text(L('둘 다 AT × 4', 'Both have AT × 4'), W / 2, H - 26, 16, '#176b57', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 396] : [722, 392]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
