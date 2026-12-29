@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 양의 포도당을 보태 비교한 두 추출물</title>
+</head>
+<body>
+<noscript><img src="ch38-spike-v2.png" alt="같은 양의 포도당을 보태 비교한 두 추출물" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 추출물에서 포도당(파란색) 피크의 면적이 가는 1,000, 나는 2,000이라고 하자. 가에는 이온화를 방해하는 물질(보라색)이 많다.', 'Suppose the glucose (blue) peak has an area of 1,000 in extract 1 and 2,000 in extract 2. Extract 1 is rich in compounds (violet) that hinder ionization.'],
+    [9, '부피가 같은 두 추출물에 같은 양의 포도당 표준(주황색)을 보탠다. 면적은 가에서 500, 나에서 1,000 늘었다.', 'Add the same amount of glucose standard (orange) to equal volumes. The area grows by 500 in extract 1 and by 1,000 in extract 2.'],
+    [18, '원래 면적은 두 추출물 모두 보탠 면적의 2배다. 면적은 달라도 원래 들어 있던 포도당의 양은 같다.', 'In both, the original area is twice the added area. The areas differ, but the original amount of glucose is the same.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, BL = [122, 174, 224], OR = [243, 170, 62], VI = [184, 158, 220], HH = N ? 252 : 400
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('추출물 나', 'Extract 2') : L('추출물 가', 'Extract 1'), 14, 20, 17, '#1c6a50', 'left', 800)
+      const vx = N ? 26 : 38, vy = N ? 74 : 104, vw = N ? 74 : 92, vh = N ? 156 : 210, q = seeded(6), pts = [], drop = p(9.6, 11.4), S = 5; while (pts.length < (m ? 19 : 33)) { const v = q(), half = (vw / 2 - 11) * (v > 0.52 ? 1 - (v - 0.52) * 1.5 : 1), x = vx + vw / 2 + (q() - 0.5) * 2 * half, y = vy + vh * (0.3 + 0.56 * v); if (pts.every((o) => Math.hypot(o[0] - x, o[1] - y) > (N ? 11 : 14.5)) || q() < 0.004) pts.push([x, y]) }
+      k.vial(vx, vy, vw, vh, { level: 0.76 + 0.03 * drop, hue: [226, 238, 246], cap: false })
+      pts.map((q, i) => [q, i]).reverse().forEach(([[x, y], i]) => { const wx = Math.sin(t * 1.2 + i * 1.9) * 1.8, wy = Math.cos(t * 1 + i * 2.3) * 1.8, r = N ? 5.6 : 7; if (i < 10) k.hex(x + wx, y + wy, r, BL); else if (i < 15) { const j = i - 10, f = p(10.2 + j * 0.25, 11.6 + j * 0.25); if (f > 0) k.hex(mix(vx + vw / 2, x, f) + wx * f, mix(vy - 14, y, f * f) + wy * f, r, OR) } else k.orb(x + wx, y + wy, r * 0.8, VI, { line: 1 }) })
+      // 표준을 넣는 피펫
+      const s = p(9, 9.8) * (1 - p(13.4, 14.4)); k.shown(s, () => { const X = vx + vw / 2, Y = vy - 10 - (1 - s) * 16; c.beginPath(); c.moveTo(X - 7, Y - 32); c.lineTo(X + 7, Y - 32); c.lineTo(X + 2.5, Y); c.lineTo(X - 2.5, Y); c.closePath(); c.fillStyle = '#fbe0b4'; c.fill(); c.strokeStyle = '#7b8a92'; c.lineWidth = 1.6; c.stroke() })
+      // 피크의 면적
+      const x0 = N ? 132 : 158, x1 = W - 16, y0 = H - (N ? 34 : 44), U = (N ? 150 : 242) / 3000, a = m ? 2000 : 1000, g = p(1.2 + 0.8 * m, 4 + 0.8 * m), h = p(12.8, 15.4), cx = (x0 + x1) / 2, f = (u) => k.bell(u, 0.5, 0.135)
+      k.line([[x0, y0], [x1, y0]], '#33484f', 2); k.text(L('시간', 'Time'), x1, y0 + 18, 14, '#4b6164', 'right', 700); k.text(L('포도당 피크', 'Glucose peak'), cx, 20, 15, '#4b6164', 'center', 700)
+      if (h > 0) k.area(f, x0, x1, y0, (a + (a / 2) * h) * U, OR, { fill: 0.85 }); if (h > 0) { c.save(); c.beginPath(); for (let i = 0; i <= 90; i++) c.lineTo(mix(x0, x1, i / 90), y0 - a * U * f(i / 90)); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.restore() } k.area(f, x0, x1, y0, a * U * g, BL, { fill: 0.8 })
+      k.shown(p(4, 5), () => k.text(a.toLocaleString('en'), cx, y0 - Math.min(26, a * U * 0.45), N ? 16 : 19, '#1f4a72', 'center', 800))
+      k.shown(p(15.2, 16.2), () => k.text(`+${(a / 2).toLocaleString('en')}`, cx, y0 - a * 1.5 * U - 14, N ? 16 : 19, '#9a5a00', 'center', 800))
+      const z = p(18.8, 20); k.shown(z, () => { const X = N ? 232 : 74 + 184, Y = N ? H - 15 : H - 18; if (N) { k.mark(x0 + 2, Y - 12, 130, 25, 1, 7); k.text(`${a.toLocaleString('en')} ÷ ${(a / 2).toLocaleString('en')} = 2`, x0 + 67, Y, 13, '#1c6a50', 'center', 800) } else { k.mark(X - 112, Y - 15, 146, 29, 1, 8); k.text(`${a.toLocaleString('en')} ÷ ${(a / 2).toLocaleString('en')} = 2`, X - 39, Y, 15, '#1c6a50', 'center', 800) } })
+    }))
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 522] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

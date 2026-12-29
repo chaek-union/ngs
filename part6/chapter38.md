@@ -57,9 +57,9 @@ C는 A보다 21.9819만큼 크다. 중성 분자가 양성자 대신 나트륨 �
 
 A, B, C가 같은 분자에서 생겼다는 설명은 질량 차이와 RT에 모두 맞는다. 실제로는 같은 시각에 신호가 최대가 됐는지에 더해 피크가 커지고 작아지는 모양, 여러 시료에 걸친 동반 변화, 전하 수와 동위원소 분포를 함께 살핀다. 함께 나왔다는 사실만으로 무관한 물질을 한데 묶을 수도 있다. 거꾸로 셋을 따로 센다면 한 물질의 양이 변한 결과가 대사산물 세 종류의 변화처럼 보인다.
 
-<iframe src="../assets/animations/ch38-features.html" title="여러 이온의 질량과 피크가 나온 시각을 맞춰 보는 과정" loading="lazy" style="display:block;width:100%;height:416px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch38-features-v2.html" title="여러 이온의 질량과 피크가 나온 시각을 맞춰 보는 과정" loading="lazy" style="display:block;width:100%;height:558px;margin:1.5em 0 1em;border:0">
 
-![m/z가 같은 이온 A와 D는 시간축에서 갈라지고 312초에 나온 A, B, C는 면적이 함께 변한다.](../assets/animations/ch38-features.png)
+![m/z가 같은 이온 A와 D는 시간축에서 갈라지고 312초에 나온 A, B, C는 면적이 함께 변한다.](../assets/animations/ch38-features-v2.png)
 
 </iframe>
 
@@ -104,9 +104,9 @@ A, B, C가 같은 분자에서 생겼다는 설명은 질량 차이와 RT에 모
 
 A를 포도당으로 확인했다고 하자. 시료 나에서 면적이 2,000으로 가의 2배였으니 농도도 2배일까? 용매에 일정량의 포도당을 넣으면 면적이 1,000 늘어난다고 해 보자. 시료 가의 추출물에 같은 양을 더했을 때에는 500만 늘었고 나의 추출물에서는 1,000이 늘었다. 원래 있던 포도당도 새로 보탠 것과 같은 효율로 이온이 되었다면 가의 신호 1,000은 두 번 보탤 양에 해당한다. 나의 신호 2,000도 두 번 보탤 양이다. 처음에 넣은 두 추출물의 부피가 같고 농도와 신호가 비례하는 범위라면 농도가 같아도 이 두 면적을 얻는다(**그림38-7b**).
 
-<iframe src="../assets/animations/ch38-spike.html" title="같은 양의 포도당을 보태 비교한 두 추출물" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch38-spike-v2.html" title="같은 양의 포도당을 보태 비교한 두 추출물" loading="lazy" style="display:block;width:100%;height:513px;margin:1.5em 0 1em;border:0">
 
-![같은 양의 표준을 보탠 두 추출물에서 더해진 면적이 원래 면적의 절반이다.](../assets/animations/ch38-spike.png)
+![같은 양의 표준을 보탠 두 추출물에서 더해진 면적이 원래 면적의 절반이다.](../assets/animations/ch38-spike-v2.png)
 
 </iframe>
 
@@ -170,9 +170,9 @@ A를 포도당으로 확인했다고 하자. 시료 나에서 면적이 2,000으
 
 **그림 38-10. 추적자와 내부표준물질, 두 가지 표지율.** (a) 추적자는 살아 있는 세포에, 내부표준물질은 반응을 멈춘 뒤에 넣는다. (b) 자연 상태의 동위원소를 보정한 세린의 분포. 노란 바탕의 분자가 ¹³C를 하나 이상 받은 것이다. M+2에서 표지된 탄소의 위치는 임의로 정했다.
 
-<iframe src="../assets/animations/ch38-carbon-count.html" title="표지 분자를 셀 때와 표지 탄소를 셀 때의 차이" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch38-carbon-count-v2.html" title="표지 분자를 셀 때와 표지 탄소를 셀 때의 차이" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
 
-![같은 세린 분포를 분자 기준으로 세면 40%이고 탄소 기준으로 세면 약 36.7%다.](../assets/animations/ch38-carbon-count.png)
+![같은 세린 분포를 분자 기준으로 세면 40%이고 탄소 기준으로 세면 약 36.7%다.](../assets/animations/ch38-carbon-count-v2.png)
 
 </iframe>
 
@@ -197,9 +197,9 @@ X가 100 nmol씩 있던 두 집단을 다시 보자. X에는 탄소가 하나뿐
 
 집단 가에서는 첫 1분 뒤 원래 분자의 90%가 남았다. 그다음 1분 동안 남아 있던 분자의 90%가 다시 남는다면 처음 것의 0.9 × 0.9 = 0.81, 곧 81%가 남는다. 나머지 19%에 표지가 있다. 집단 나에서는 2분 뒤 남은 비율이 0.6 × 0.6 = 0.36이다. X의 총량이 같은데도 나에서 더 빨리 교체되고 있다(**그림38-11a**).
 
-<iframe src="../assets/animations/ch38-turnover.html" title="같은 양을 유지하는 두 집단에서 달라지는 교체 속도" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch38-turnover-v2.html" title="같은 양을 유지하는 두 집단에서 달라지는 교체 속도" loading="lazy" style="display:block;width:100%;height:531px;margin:1.5em 0 1em;border:0">
 
-![총량이 같은 두 집단에서 처음 분자가 남는 비율이 낮은 쪽이 표지로 더 빨리 채워진다.](../assets/animations/ch38-turnover.png)
+![총량이 같은 두 집단에서 처음 분자가 남는 비율이 낮은 쪽이 표지로 더 빨리 채워진다.](../assets/animations/ch38-turnover-v2.png)
 
 </iframe>
 
@@ -213,9 +213,9 @@ X가 100 nmol씩 있던 두 집단을 다시 보자. X에는 탄소가 하나뿐
 
 **그림 38-11. 표지가 쌓이는 속도와 1분 동안 교체된 양.** (a) **표38-4**의 값과 이를 잇는 곡선. (b) 집단 나에서 1분을 잘게 나눌수록 계산한 교체량이 51.1 nmol(빨간 점선)에 가까워진다. 세로축은 0에서 시작하지 않는다. 새로 들어오는 X에 모두 표지가 붙고 고르게 섞인다고 가정했다.
 
-<iframe src="../assets/animations/ch38-flux.html" title="첫 1분 동안 들어왔다가 빠져나간 양" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch38-flux-v2.html" title="첫 1분 동안 들어왔다가 빠져나간 양" loading="lazy" style="display:block;width:100%;height:556px;margin:1.5em 0 1em;border:0">
 
-![1분 뒤 표지된 X는 40 nmol이지만 구간을 잘게 나눌수록 교체량이 커져 흐름은 약 51.1 nmol/분에 이른다.](../assets/animations/ch38-flux.png)
+![1분 뒤 표지된 X는 40 nmol이지만 구간을 잘게 나눌수록 교체량이 커져 흐름은 약 51.1 nmol/분에 이른다.](../assets/animations/ch38-flux-v2.png)
 
 </iframe>
 
