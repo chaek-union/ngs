@@ -85,9 +85,9 @@
 
 **그림 5-4. 주형의 염기와 새 가닥의 표지.** 사각형은 염기, 원은 표지, 보라색 선은 표지가 달린 긴 연결부다. (a) 새 가닥의 염기마다 그 염기 이름의 표지가 고리 모양으로 달려 있다. (b) 두 서열을 모두 5′ 끝부터 적으면 ACT와 AGT다. 숫자는 염기의 위치다. (c) 고리를 펼치면 표지 사이가 멀어지지만 순서는 A, C, T 그대로다. 가닥은 보라색 연결부를 따라 이어지고 작은 사각형과 주황색 점은 한 X-NTP의 염기와 다음 X-NTP의 인산이다.
 
-<iframe src="../assets/animations/ch05-sbx.html?v=2" title="로슈 SBX의 가닥 확장과 표지 간격" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch05-sbx-v2.html" title="로슈 SBX의 가닥 확장과 표지 간격" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![로슈 SBX의 가닥 확장과 표지 간격](../assets/animations/ch05-sbx.png)
+![로슈 SBX의 가닥 확장과 표지 간격](../assets/animations/ch05-sbx-v2.png)
 
 </iframe>
 
@@ -152,13 +152,13 @@ P–N 결합이 끊어진 뒤에도 197번 A의 3′ 산소는 198번의 인에 
 
 **그림 5-7. 고리를 펼쳐 엑스팬도머를 만드는 과정.** (a) 원 안의 C는 표지, 사각형 안의 C는 염기이고 붉은 선이 산성 용액에서 먼저 끊어지는 P–N 결합이다. 검은 점은 긴 연결부의 두 끝이 붙은 곳이다. (b) 고리가 열리면 새 가닥은 긴 연결부를 따라 이어지고 표지 사이가 멀어진다. 펼친 가닥의 작은 사각형과 주황색 점은 염기와 인산이다. (c) 고리를 펼친 뒤에도 프라이머는 표면에 붙어 있고 빛을 비춰야 떨어진다. 표지의 수와 서열은 모식이다.
 
-<iframe src="../assets/animations/ch05-tether.html?v=2" title="가닥을 펼칠 때 두 고정점 사이의 거리" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch05-tether-v2.html" title="가닥을 펼칠 때 두 고정점 사이의 거리" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![가닥을 펼칠 때 두 고정점 사이의 거리](../assets/animations/ch05-tether.png)
+![가닥을 펼칠 때 두 고정점 사이의 거리](../assets/animations/ch05-tether-v2.png)
 
 </iframe>
 
-두 검은 점 사이의 직선거리가 늘어나는 동안 보라색 표지를 지나는 선의 길이는 그대로다. 고리를 이루느라 휘어 있던 연결부가 펼쳐진 만큼 두 점이 멀어진다. 이웃한 표지 사이도 멀어져 엑스팬도머의 길이는 원래 주형의 50배를 넘는다([로슈의 SBX 설명서](https://diagnostics.roche.com/content/dam/acadia/whitepaper/399/747/SBX002_Google%20DV%20white%20paper_v1-0-0326-MC-US-17767.pdf#page=2)). 시료 DNA 조각의 끝에 붙인 헤어핀은 원래 DNA의 두 가닥을 잇고 합성이 끝난 뒤 펼친 고리는 새 가닥에 넣은 X-NTP마다 하나씩 있었다. 인서트의 한 가닥에서 염기 500개를 복사했다면 이 구간에서만 표지가 달린 고리 500개가 펼쳐진다. 가닥이 펼쳐진 뒤에도 프라이머 쪽 끝은 유로 표면에 붙어 있어 용액이 흘러가도 분자를 통째로 나노포어까지 보낼 수 없다. 프라이머는 산성 용액에서도 표면에 붙어 있지만 표면에 고정한 결합은 빛을 비추면 끊어진다([로슈 포스터](https://diagnostics.roche.com/content/dam/acadia/poster/382/710/redefining-nanopore-sequencing-w-duplex-sequencing-by-expansion-SBX-D%20%281%29.pdf), 그림 2). 산으로 고리를 열고 나서 빛을 비추면 길어진 엑스팬도머가 표면에서 떨어져 용액으로 나온다(**그림5-7c**). 나노포어에 들어가는 이 분자 하나에 원래 DNA의 두 가닥과 그 사이의 헤어핀을 복사하면서 붙인 표지가 모두 달려 있다.
+두 검은 점 사이의 직선거리가 늘어나는 동안 C 표지를 지나는 보라색 선의 길이는 그대로다. 고리를 이루느라 휘어 있던 연결부가 펼쳐진 만큼 두 점이 멀어진다. 이웃한 표지 사이도 멀어져 엑스팬도머의 길이는 원래 주형의 50배를 넘는다([로슈의 SBX 설명서](https://diagnostics.roche.com/content/dam/acadia/whitepaper/399/747/SBX002_Google%20DV%20white%20paper_v1-0-0326-MC-US-17767.pdf#page=2)). 시료 DNA 조각의 끝에 붙인 헤어핀은 원래 DNA의 두 가닥을 잇고 합성이 끝난 뒤 펼친 고리는 새 가닥에 넣은 X-NTP마다 하나씩 있었다. 인서트의 한 가닥에서 염기 500개를 복사했다면 이 구간에서만 표지가 달린 고리 500개가 펼쳐진다. 가닥이 펼쳐진 뒤에도 프라이머 쪽 끝은 유로 표면에 붙어 있어 용액이 흘러가도 분자를 통째로 나노포어까지 보낼 수 없다. 프라이머는 산성 용액에서도 표면에 붙어 있지만 표면에 고정한 결합은 빛을 비추면 끊어진다([로슈 포스터](https://diagnostics.roche.com/content/dam/acadia/poster/382/710/redefining-nanopore-sequencing-w-duplex-sequencing-by-expansion-SBX-D%20%281%29.pdf), 그림 2). 산으로 고리를 열고 나서 빛을 비추면 길어진 엑스팬도머가 표면에서 떨어져 용액으로 나온다(**그림5-7c**). 나노포어에 들어가는 이 분자 하나에 원래 DNA의 두 가닥과 그 사이의 헤어핀을 복사하면서 붙인 표지가 모두 달려 있다.
 
 ---
 
@@ -231,9 +231,9 @@ P–N 결합이 끊어진 뒤에도 197번 A의 3′ 산소는 198번의 인에 
 
 **그림 5-11. 이동 조절 부위와 전압 펄스.** (a) 원은 염기의 종류를 나타내는 부분, 진한 보라색 막대는 이동 조절 부위다. 작은 사각형과 주황색 점은 염기와 인산이다. (b) 200번 C 표지에서 전류를 재다가 전압을 잠깐 높이면 가닥이 한 칸 올라가 201번 C 표지가 좁은 곳에 놓인다. 두 표지가 모두 C여서 전류는 거의 같다. 펄스를 주는 동안의 전류는 그리지 않았다. (c) 점은 전류를 한 번 잰 것이고 보라색 칸은 전압 펄스다. 분홍색은 T, 파란색은 C, 노란색은 G 표지를 잰 때다. 높은 전압을 그대로 두면 표지마다 잴 수 있는 횟수가 줄어든다. 전류와 시간, 분자의 모양은 모식이다.
 
-<iframe src="../assets/animations/ch05-step.html?v=2" title="전압과 전류를 같은 시간축에서 읽는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch05-step-v2.html" title="전압과 전류를 같은 시간축에서 읽는 법" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![전압과 전류를 같은 시간축에서 읽는 법](../assets/animations/ch05-step.png)
+![전압과 전류를 같은 시간축에서 읽는 법](../assets/animations/ch05-step-v2.png)
 
 </iframe>
 
@@ -449,13 +449,13 @@ ACT-CCGT  ACTC-CGT  ACTCC-GT
 
 둘째 가닥에서 G 하나를 놓쳤다면 계산이 달라진다. 염기 300개를 기록하는 동안 실제로는 301곳을 지나왔으므로 마지막 염기는 200번이 되며 반복 구간에서 염기를 더 읽거나 덜 읽으면 서열의 길이만으로 마지막 위치를 정하기 어렵다. 한 read 안에 두 가닥을 다 읽은 구간과 한 가닥만 읽은 구간이 함께 있으면 부분 듀플렉스(partial duplex), 한쪽에서만 읽은 염기를 단일 가닥 염기(simplex base)라고 한다. 둘째 가닥도 1번까지 모두 읽으면 완전한 듀플렉스(full-length duplex)가 된다([로슈 포스터](https://diagnostics.roche.com/content/dam/acadia/poster/382/710/redefining-nanopore-sequencing-w-duplex-sequencing-by-expansion-SBX-D%20%281%29.pdf), 그림 6).
 
-<iframe src="../assets/animations/ch05-duplex.html?v=2" title="두 가닥을 모두 읽은 300 bp의 염기 판정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch05-duplex-v2.html" title="두 가닥을 모두 읽은 300 bp의 염기 판정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
-![두 가닥을 모두 읽은 300 bp의 염기 판정](../assets/animations/ch05-duplex.png)
+![두 가닥을 모두 읽은 300 bp의 염기 판정](../assets/animations/ch05-duplex-v2.png)
 
 </iframe>
 
-이 애니메이션은 두 가닥을 읽으면서 염기를 하나도 빠뜨리지 않은 경우다. 두 화살표가 겹치는 300곳 가운데 한 곳에서 첫 가닥은 C로, 맞은편은 A로 읽었다. 첫 가닥의 C가 맞다면 맞은편에서 G를 읽었어야 하고 둘째 가닥에서 읽은 A가 맞다면 첫 가닥에는 A의 짝염기인 T가 있어야 한다. 두 서열의 방향을 맞추면 이 위치에 C와 T가 나란히 놓이며 이 한 곳만 다르다면 두 판독이 일치하는 곳은 299곳이다. 첫 가닥에서 염기 500개, 둘째 가닥에서 300개를 읽었으므로 인서트의 염기를 읽은 횟수는 모두 800번이지만 둘째 가닥에서 읽은 300개는 모두 첫 가닥에서 이미 읽은 염기쌍의 반대쪽이다. 따라서 한 번이라도 읽은 염기쌍은 500개이고 두 판독이 일치한 299곳에서도 같은 DNA 조각의 두 가닥을 한 번씩 읽었다.
+이 애니메이션은 두 가닥을 읽으면서 염기를 하나도 빠뜨리지 않은 경우다. 두 가닥을 모두 읽은 300곳 가운데 202번에서 첫 가닥은 C로, 맞은편은 A로 읽었다. 첫 가닥의 C가 맞다면 맞은편에서 G를 읽었어야 하고 둘째 가닥에서 읽은 A가 맞다면 첫 가닥에는 A의 짝염기인 T가 있어야 한다. 두 서열의 방향을 맞추면 이 위치에 C와 T가 나란히 놓이며 이 한 곳만 다르다면 두 판독이 일치하는 곳은 299곳이다. 첫 가닥에서 염기 500개, 둘째 가닥에서 300개를 읽었으므로 인서트의 염기를 읽은 횟수는 모두 800번이지만 둘째 가닥에서 읽은 300개는 모두 첫 가닥에서 이미 읽은 염기쌍의 반대쪽이다. 따라서 한 번이라도 읽은 염기쌍은 500개이고 두 판독이 일치한 299곳에서도 같은 DNA 조각의 두 가닥을 한 번씩 읽었다.
 
 ---
 
@@ -564,9 +564,9 @@ C/T인 사람에게서 뽑은 조각을 T로 기록하는 경우는 2가지다. 
 
 **그림 5-23. 한 조각의 두 판독과 한 사람의 유전형.** (a) 아래쪽 가닥의 G와 A는 짝염기인 C와 T로 바꾸어 비교한다. 조각마다 두 가닥은 한 염색체에서 왔으므로 유전형이 C/T여도 방향을 맞춘 두 판독은 일치한다. (b) 오류가 없고 두 염색체에서 조각을 얻을 확률이 같다고 가정한 분포다. (c) C와 T를 서로 잘못 읽을 확률을 0.001로 놓고 구했다. (d) 복사본을 빼면 독립적으로 뽑은 조각은 2개다. 굵은 테두리가 C와 T를 하나씩 뽑는 경우다.
 
-<iframe src="../assets/animations/ch05-two-errors.html?v=2" title="염기 하나를 잘못 읽었을 때 유전형 판정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch05-two-errors-v2.html" title="염기 하나를 잘못 읽었을 때 유전형 판정" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![염기 하나를 잘못 읽었을 때 유전형 판정](../assets/animations/ch05-two-errors.png)
+![염기 하나를 잘못 읽었을 때 유전형 판정](../assets/animations/ch05-two-errors-v2.png)
 
 </iframe>
 

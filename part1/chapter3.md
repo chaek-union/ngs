@@ -14,9 +14,9 @@
 
 **그림 3-1. 통로를 지나는 이온과 DNA, 채널마다 남는 전류.** (a) 막을 관통하는 나노포어의 단면이다. 양이온은 − 극으로, 음이온은 + 극으로 움직인다. (b) 모터 단백질이 이중가닥을 풀면서 진한 파란색 가닥을 통로로 보낸다. 이온은 DNA와 통로 벽 사이를 계속 지난다. (c) DNA가 지나는 동안에는 통로가 비어 있을 때보다 전류가 작지만 0까지 내려가지는 않는다. (d) 채널 3개에서 같은 시간 동안 따로 얻은 기록이다. 가운데 통로에는 DNA가 없다. 분자의 크기와 전류는 모식이다.
 
-<iframe src="../assets/animations/ch03-open-pore.html" title="DNA가 통로에 들어올 때 달라지는 이온 전류" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-open-pore-v2.html" title="DNA가 통로에 들어올 때 달라지는 이온 전류" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![빈 나노포어를 서로 반대 방향으로 지나는 양이온과 음이온, 모터가 DNA 한 가닥을 통과시킬 때 낮아지는 모의 전류](../assets/animations/ch03-open-pore.png)
+![빈 나노포어를 서로 반대 방향으로 지나는 양이온과 음이온, 모터가 DNA 한 가닥을 통과시킬 때 낮아지는 모의 전류](../assets/animations/ch03-open-pore-v2.png)
 
 </iframe>
 
@@ -28,9 +28,9 @@ DNA가 통로에 들어온 상태에서도 DNA와 통로 벽 사이로 이온이
 
 한 채널에서 1초에 5,000번씩 전류를 잰다면 초당 측정 횟수인 표본화 주파수(sampling rate)는 5,000 Hz다. 이웃한 두 점의 시간 간격은 1초를 5,000으로 나눈 0.2밀리초(ms)다. 첫 점을 찍은 시각을 0으로 놓고 이 점에 0번을 매기면 1번은 0.2 ms, 2번은 0.4 ms에 찍힌다. 12번째 점인 11번을 찍을 때까지는 2.2 ms가 걸린다(**그림3-2a**). 11번을 찍고 12번을 찍기 직전까지의 0.2 ms도 포함하면 측정값 12개가 차지하는 시간은 2.4 ms다. 가닥 하나를 10초 동안 읽어 염기 4,000개로 이루어진 서열(read)을 얻었다고 해 보자. 10초 동안 전류를 잰 횟수는 50,000번이므로 염기 하나당 평균 12.5번씩 잰 셈이다.
 
-<iframe src="../assets/animations/ch03-sampling.html" title="같은 시간 동안 움직인 DNA와 멈춘 DNA" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-sampling-v2.html" title="같은 시간 동안 움직인 DNA와 멈춘 DNA" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![0.2 ms마다 두 통로에서 전류를 재면 한 가닥만 움직여도 두 그래프에 각각 비슷한 높이의 점 12개가 찍힐 수 있다.](../assets/animations/ch03-sampling.png)
+![0.2 ms마다 두 통로에서 전류를 재면 한 가닥만 움직여도 두 그래프에 각각 비슷한 높이의 점 12개가 찍힐 수 있다.](../assets/animations/ch03-sampling-v2.png)
 
 </iframe>
 
@@ -54,9 +54,9 @@ POD5의 원래 정수를 전류로 환산할 때는 정수에 `offset`을 더한
 
 **그림 3-3. 원신호의 눈금을 전류로 환산하는 과정.** (a) 연속적으로 변하는 전류를 잰 순간마다 가장 가까운 정수 눈금으로 기록한다. (b) 두 채널 모두 한 칸이 0.2 pA다. 채널 1에서는 눈금 20이, 채널 2에서는 눈금 10이 0 pA이므로 420과 410이 똑같이 80 pA에 해당한다. 가로선은 10칸마다 그었다. (c) 이미 환산한 `signal_pa`의 80에 보정값을 다시 적용하면 12 pA가 된다.
 
-<iframe src="../assets/animations/ch03-calibration.html" title="두 채널에서 기록한 눈금 420과 410의 보정" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-calibration-v2.html" title="두 채널에서 기록한 눈금 420과 410의 보정" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![420과 410에서 각각 20과 10을 빼고 눈금당 0.2 pA를 곱하면 두 채널에서 모두 80 pA가 나온다.](../assets/animations/ch03-calibration.png)
+![420과 410에서 각각 20과 10을 빼고 눈금당 0.2 pA를 곱하면 두 채널에서 모두 80 pA가 나온다.](../assets/animations/ch03-calibration-v2.png)
 
 </iframe>
 
@@ -72,9 +72,9 @@ POD5의 원래 정수를 전류로 환산할 때는 정수에 `offset`을 더한
 
 **그림 3-4. 겹치는 염기 조합과 두 후보 서열의 예상 전류.** 한 번에 염기 3개가 전류에 영향을 준다고 가정했다. (a) 점선 상자가 통로의 좁은 부분이다. 가닥은 아래쪽 5′ 끝부터 통로에 들어가므로 염기 조합은 아래에서 위로 읽는다. 옅은 염기는 좁은 부분을 벗어나 있고 굵은 테두리로 표시한 G가 세 구간에 모두 들어 있다. (b) 첫째 조합의 CG와 셋째 조합의 GT를 겹치면 둘째 조합은 CGT다. (c) **표3-1**의 값이다. 파란 선과 주황색 선은 두 후보에서 예상한 전류이고 흰 점은 측정값이다. (d) 셋째 구간을 여러 분자에서 쟀다고 가정한 전류의 분포다. 두 분포의 폭은 모식이다.
 
-<iframe src="../assets/animations/ch03-pore-v2.html" title="나노포어를 지나는 염기 조합과 전류" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-pore-v3.html" title="나노포어를 지나는 염기 조합과 전류" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![나노포어를 지나는 염기 조합과 전류](../assets/animations/ch03-pore-v2.png)
+![나노포어를 지나는 염기 조합과 전류](../assets/animations/ch03-pore-v3.png)
 
 </iframe>
 
@@ -94,9 +94,9 @@ POD5의 원래 정수를 전류로 환산할 때는 정수에 `offset`을 더한
 | 둘째 100 | CGT 100 | CGA 100 |
 | 셋째 91 | GTA 90 | GAA 76 |
 
-<iframe src="../assets/animations/ch03-candidates.html" title="셋째 구간의 전류로 구별한 ACGTA와 ACGAA" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-candidates-v2.html" title="셋째 구간의 전류로 구별한 ACGTA와 ACGAA" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![두 후보의 예상 전류는 처음 두 구간에서 같다. 셋째 구간에서 잰 91 pA는 GTA의 예상 전류와 1 pA, GAA의 예상 전류와 15 pA 차이가 난다.](../assets/animations/ch03-candidates.png)
+![두 후보의 예상 전류는 처음 두 구간에서 같다. 셋째 구간에서 잰 91 pA는 GTA의 예상 전류와 1 pA, GAA의 예상 전류와 15 pA 차이가 난다.](../assets/animations/ch03-candidates-v2.png)
 
 </iframe>
 
@@ -119,9 +119,9 @@ CAAAAAAG  CAA AAA AAA AAA AAA AAG
 
 **그림 3-5. A가 5개인 가닥과 6개인 가닥의 전류 기록.** (a) 가닥이 한 염기씩 움직일 때 좁은 부분에 있는 염기 3개다. 옅은 초록색 줄이 AAA다. (b) 왼쪽은 A가 5개, 오른쪽은 6개인 가닥이다. 칸 하나가 AAA 하나이고 숫자는 그 위치에서 전류를 잰 횟수다. 둘째 가닥이 더 빨리 움직이면 두 기록에 모두 점 12개가 남는다. (c) 두 가닥이 위치마다 4번씩 측정될 만큼 같은 속도로 움직였다면 횟수는 12번과 16번으로 다르다. 전류는 모의 자료다.
 
-<iframe src="../assets/animations/ch03-run-count.html" title="A가 5개일 때와 6개일 때의 전류 기록" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-run-count-v2.html" title="A가 5개일 때와 6개일 때의 전류 기록" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![A가 5개면 AAA가 3번 나타나고 6개면 4번 나타난다. 각각 4번씩, 3번씩 전류를 재면 모두 12번이다.](../assets/animations/ch03-run-count.png)
+![A가 5개면 AAA가 3번 나타나고 6개면 4번 나타난다. 각각 4번씩, 3번씩 전류를 재면 모두 12번이다.](../assets/animations/ch03-run-count-v2.png)
 
 </iframe>
 
@@ -157,9 +157,9 @@ DNA 한 가닥이 통로를 다 빠져나가도 원신호를 보관해 두면 �
 
 **그림 3-7. 신경망을 이용한 염기 판정과 두 판정기의 비교.** (a) 점선은 조합이 바뀐 시각을 전류만으로 정하기 어려운 곳이다. 전류와 신경망은 모식이다. (b) 초록색 막대는 AAAAA가 놓이는 위치다. A 6개에서는 두 묶음에 가운데 A 4개가 함께 들어간다. (c) 단순한 서열이 지나치게 길게 이어져 비교에서 제외한 read의 비율이다. (d) 같은 전류 기록을 읽은 뒤 참조 서열에 정렬한 결과이며 가로축은 80%에서 시작한다(c와 d는 [Jain et al. 2018](https://doi.org/10.1038/nbt.4060)).
 
-<iframe src="../assets/animations/ch03-overlap-a.html" title="연속한 A의 수에 따른 AAAAA의 출현 횟수" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-overlap-a-v2.html" title="연속한 A의 수에 따른 AAAAA의 출현 횟수" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![A 6개에서는 AAAAA가 2번, 5개에서는 1번, 4개에서는 한 번도 나오지 않는다.](../assets/animations/ch03-overlap-a.png)
+![A 6개에서는 AAAAA가 2번, 5개에서는 1번, 4개에서는 한 번도 나오지 않는다.](../assets/animations/ch03-overlap-a-v2.png)
 
 </iframe>
 
@@ -187,9 +187,9 @@ A 6개에서 찾은 AAAAA 2개에는 가운데 A 4개가 겹친다. 두 묶음�
 
 **그림 3-8. 이동 표와 원신호의 대응.** (a) **표3-2**의 이동 표다. 초록색과 파란색 묶음에서 각각 A와 C를 판독했다. (b) 원신호의 앞 12개를 잘라 내면 이동 표의 0번은 원신호의 12번이다. 점은 1초에 5,000번 잰 전류이며 모의 자료다. (c) 이동 표의 번호에 12를 더하면 원신호의 번호가 된다. (d) 정렬 파일에 역상보 서열 GT가 적혀 있으면 G는 나중에 판독한 C와, T는 먼저 판독한 A와 짝을 이룬다.
 
-<iframe src="../assets/animations/ch03-stride-v2.html" title="판독한 두 염기와 전류 측정 번호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-stride-v3.html" title="판독한 두 염기와 전류 측정 번호" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![판독한 두 염기와 전류 측정 번호](../assets/animations/ch03-stride-v2.png)
+![판독한 두 염기와 전류 측정 번호](../assets/animations/ch03-stride-v3.png)
 
 </iframe>
 
@@ -211,9 +211,9 @@ A 6개에서 찾은 AAAAA 2개에는 가운데 A 4개가 겹친다. 두 묶음�
 
 A를 판독한 묶음은 이동 표의 10에 12를 더한 원신호 22번에서 시작한다(**그림3-8c**). 1초에 5,000번씩 측정했으니 첫 점을 찍고 4.4 ms가 지난 때다. 이동 표의 10번을 원신호의 10번으로 잘못 읽으면 2.4 ms 앞선 곳에서 A를 찾게 된다. 이 read가 참조 유전체의 반대 가닥에 정렬되면 정렬 파일에는 AC의 역상보 서열인 GT가 적힌다. 이동 표의 순서는 전류를 잰 시간순 그대로다. 정렬 파일의 첫 글자 G는 마지막에 판독한 C와 짝을 이루므로 G에 해당하는 원신호는 32~36번이다(**그림3-8d**).
 
-<iframe src="../assets/animations/ch03-raw-offset.html" title="역상보 서열 GT와 원신호의 측정 번호" loading="lazy" style="display:block;width:100%;height:485px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-raw-offset-v2.html" title="역상보 서열 GT와 원신호의 측정 번호" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![이동 표 번호에 12를 더하면 A는 원신호 22~26번, C는 32~36번에 놓인다. 역상보 서열 GT의 첫 G는 C에 대응한다.](../assets/animations/ch03-raw-offset.png)
+![이동 표 번호에 12를 더하면 A는 원신호 22~26번, C는 32~36번에 놓인다. 역상보 서열 GT의 첫 G는 C에 대응한다.](../assets/animations/ch03-raw-offset-v2.png)
 
 </iframe>
 
@@ -231,9 +231,9 @@ AC를 읽었을 때 A의 품질 점수가 Q10이고 C의 품질 점수가 Q30이
 
 **그림 3-9. 품질 점수의 평균과 오류 확률의 평균.** (a, b) 칸 하나는 분자 하나에서 읽은 염기이고 붉은 칸은 예상한 오류다. 네 상자에는 칸이 1,000개씩 있다. 오류의 위치는 임의로 정했다. (c) Q10과 Q30의 오류 확률을 평균하면 0.0505로 약 Q13이다. 점수를 그대로 평균하면 Q20이 된다. (d) 회색은 평균 품질 점수를 계산할 때 빼는 앞의 염기 60개다.
 
-<iframe src="../assets/animations/ch03-phred-pair.html" title="Q10과 Q30에서 예상한 오류 101개" loading="lazy" style="display:block;width:100%;height:500px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-phred-pair-v2.html" title="Q10과 Q30에서 예상한 오류 101개" loading="lazy" style="display:block;width:100%;height:468px;margin:1.5em 0 1em;border:0">
 
-![AC를 1,000번 읽으면 Q10인 A에서 오류 100개, Q30인 C에서 오류 1개를 예상한다. 평균 오류 확률은 0.0505이고 품질 점수는 약 Q13이다.](../assets/animations/ch03-phred-pair.png)
+![AC를 1,000번 읽으면 Q10인 A에서 오류 100개, Q30인 C에서 오류 1개를 예상한다. 평균 오류 확률은 0.0505이고 품질 점수는 약 Q13이다.](../assets/animations/ch03-phred-pair-v2.png)
 
 </iframe>
 
@@ -258,9 +258,9 @@ DNA 한 가닥이 통로를 빠져나가자마자 그 가닥과 짝을 이루던
 
 **그림 3-10. 두 가닥의 전류를 맞추어 다시 추정한 서열.** (a) 두 가닥 모두 5′ 끝부터 통로에 들어간다. (b) 둘째 가닥의 TACGT를 역상보 서열로 바꾸면 첫 가닥의 ACGTA와 같다. (c) 둘째 가닥의 기록은 시간순을 뒤집어 놓았다. 띠와 점선은 짝을 이루는 두 염기의 전류를 잇는다. 첫 가닥의 G에서는 10번, 맞은편 C에서는 3번 전류를 쟀다. (d) 둘째 가닥의 판정은 역상보로 바꾼 염기다. 모델은 두 기록과 서열, 품질 점수를 함께 써서 염기를 다시 추정한다. 전류와 판정 결과는 예시다.
 
-<iframe src="../assets/animations/ch03-duplex-v2.html" title="DNA 한 분자에서 나온 서열 3개" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-duplex-v3.html" title="DNA 한 분자에서 나온 서열 3개" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![DNA 한 분자에서 나온 서열 3개](../assets/animations/ch03-duplex-v2.png)
+![DNA 한 분자에서 나온 서열 3개](../assets/animations/ch03-duplex-v3.png)
 
 </iframe>
 
@@ -289,9 +289,9 @@ DNA 한 가닥이 통로를 빠져나가자마자 그 가닥과 짝을 이루던
 
 **그림 3-11. 세는 단위에 따라 달라지는 듀플렉스 비율.** (a) 분자 1에서는 두 가닥을 모두 읽어 듀플렉스 서열(초록색)을 얻었고 분자 2에서는 한 가닥만 읽었다. 노란 칸은 듀플렉스 서열의 `dx` 값이다. (b) 초록색이 듀플렉스로 센 몫이다. 염기 수로 셀 때는 듀플렉스 판정에 쓴 두 가닥의 12 kb를 단일 가닥 서열 3개의 합 20 kb로 나눈다. (c) 분자 2가 길어지면 분모만 늘어난다.
 
-<iframe src="../assets/animations/ch03-duplex-yield.html" title="분자 수, 서열 수, 염기 수로 계산한 듀플렉스 비율" loading="lazy" style="display:block;width:100%;height:520px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-duplex-yield-v2.html" title="분자 수, 서열 수, 염기 수로 계산한 듀플렉스 비율" loading="lazy" style="display:block;width:100%;height:480px;margin:1.5em 0 1em;border:0">
 
-![분자 2개 중 1개, 서열 4개 중 1개가 듀플렉스다. 단일 가닥에서 읽은 20 kb 중 12 kb를 듀플렉스 판정에 썼으므로 비율은 60%다. 둘째 분자가 16 kb라면 약 43%다.](../assets/animations/ch03-duplex-yield.png)
+![분자 2개 중 1개, 서열 4개 중 1개가 듀플렉스다. 단일 가닥에서 읽은 20 kb 중 12 kb를 듀플렉스 판정에 썼으므로 비율은 60%다. 둘째 분자가 16 kb라면 약 43%다.](../assets/animations/ch03-duplex-yield-v2.png)
 
 </iframe>
 
@@ -319,9 +319,9 @@ DNA 한 가닥이 통로를 빠져나가자마자 그 가닥과 짝을 이루던
 
 **그림 3-12. 넷째 염기를 구별하는 팩바이오의 형광과 나노포어의 전류.** (a) 중합효소가 주형의 A 맞은편에 T를 붙이는 순간이다. 아래는 넷째 염기까지의 기록이며 두 서열에서 넷째 펄스의 색이 다르다. (b) 가닥은 아래쪽 5′ 끝부터 통로에 들어가고 점선 상자가 좁은 부분이다. 굵은 테두리로 표시한 T가 좁은 부분의 가운데로 오면 예상 전류가 90 pA와 76 pA로 갈린다. 흰 점은 측정값이다. (c) 붉은 점선은 넷째 염기를 읽은 직후다. 형광과 전류의 기록은 모의 자료다.
 
-<iframe src="../assets/animations/ch03-hifi-signal-v2.html" title="네 번째 염기가 T일 때의 형광과 전류" loading="lazy" style="display:block;width:100%;height:525px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-hifi-signal-v3.html" title="네 번째 염기가 T일 때의 형광과 전류" loading="lazy" style="display:block;width:100%;height:468px;margin:1.5em 0 1em;border:0">
 
-![주형의 A 맞은편에 T가 붙을 때의 형광과 나노포어에서 CGT가 GTA로 바뀔 때의 모의 전류](../assets/animations/ch03-hifi-signal-v2.png)
+![주형의 A 맞은편에 T가 붙을 때의 형광과 나노포어에서 CGT가 GTA로 바뀔 때의 모의 전류](../assets/animations/ch03-hifi-signal-v3.png)
 
 </iframe>
 
@@ -355,9 +355,9 @@ DNA 한 가닥이 통로를 빠져나가자마자 그 가닥과 짝을 이루던
 
 **그림 3-13. 인서트 길이와 패스 수, read 길이와 정확도.** (a) **표3-4**의 패스 수다. 화살표 하나가 한 패스이고 파랑과 주황은 서로 반대 방향이다. (b) 노란 원은 DNA의 양 끝이다. (c) [Koren et al. 2024](https://doi.org/10.1101/gr.279334.124)의 그림 2에서 본문에 설명한 경향만 옮긴 모식이다. 점은 실제 read가 아니다. (d) 붉은 선은 예상한 오류이며 위치는 임의로 정했다.
 
-<iframe src="../assets/animations/ch03-hifi-length-v2.html" title="인서트 길이에 따른 패스 수와 판독 정확도" loading="lazy" style="display:block;width:100%;height:594px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-hifi-length-v3.html" title="인서트 길이에 따른 패스 수와 판독 정확도" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![총 150 kb를 합성할 때의 패스 수와 나노포어 한 가닥의 판독 횟수, HG002에서 관찰한 HiFi와 듀플렉스의 길이별 품질 경향](../assets/animations/ch03-hifi-length-v2.png)
+![총 150 kb를 합성할 때의 인서트 길이별 패스 수와 나노포어 한 가닥의 판독 횟수](../assets/animations/ch03-hifi-length-v3.png)
 
 </iframe>
 
@@ -377,9 +377,9 @@ PromethION 플로셀 한 장으로 몇 명의 유전체를 평균 30×로 읽을
 
 **그림 3-14. 시퀀싱 깊이를 세는 방법과 여러 사람에게 나눈 깊이.** (a) 한 분자를 10번 읽어도 컨센서스 read는 1개이므로 read가 덮는 위치의 깊이는 1씩 늘어난다. 파란 화살표와 주황색 화살표는 서로 반대 방향으로 읽은 패스이고 굵은 검은 선은 참조 유전체다. 맨 아래 그래프의 초록색이 이 read가 더한 깊이다. (b) 유전체 한 벌을 31억 bp로 잡았다. (c) 두 사람의 평균은 30×지만 둘째 사람은 30×에 7 Gb가 모자란다. (d) 파랑은 나노포어 플로셀, 주황은 팩바이오 SMRT Cell이다. 사람 수는 셀마다 1명씩 배정한 예다.
 
-<iframe src="../assets/animations/ch03-wgs-depth.html" title="120 Gb를 1명부터 4명까지 나눌 때의 평균 깊이" loading="lazy" style="display:block;width:100%;height:540px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-wgs-depth-v2.html" title="120 Gb를 1명부터 4명까지 나눌 때의 평균 깊이" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![한 벌의 길이가 31억 bp일 때 120 Gb를 1명부터 4명까지 균등하게 나누면 1명당 평균 깊이는 각각 38.7×, 19.4×, 12.9×, 9.7×다. 30×에는 1명당 93 Gb가 필요하다.](../assets/animations/ch03-wgs-depth.png)
+![한 벌의 길이가 31억 bp일 때 120 Gb를 1명부터 4명까지 균등하게 나누면 1명당 평균 깊이는 각각 38.7×, 19.4×, 12.9×, 9.7×다. 30×에는 1명당 93 Gb가 필요하다.](../assets/animations/ch03-wgs-depth-v2.png)
 
 </iframe>
 
@@ -417,9 +417,9 @@ DNA 분자 2개에서 똑같이 ACGTA를 읽었다고 해 보자. 한 분자의 
 
 **그림 3-15. C와 5mC가 지날 때의 전류.** 염기 3개가 함께 전류에 영향을 주는 모형이다. (a) 가닥은 아래쪽 5′ 끝부터 통로에 들어간다. 두 가닥 모두 점선 상자로 표시한 좁은 부분에 ACG가 있다. (b) C가 좁은 부분에 있는 ACG와 CGT에서는 두 전류가 다르고 C가 빠져나간 GTA에서는 거의 같다. (c) 위의 두 서열은 C 다음 염기도 다르다. 아래의 두 서열은 메틸기만 다르다. (d) 회색 구간의 전류는 C와 5mC에서 모두 나올 수 있다. 전류의 크기와 분포는 모식이다.
 
-<iframe src="../assets/animations/ch03-modified-current.html" title="같은 서열에서 C와 5mC가 전류에 미치는 영향" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-modified-current-v2.html" title="같은 서열에서 C와 5mC가 전류에 미치는 영향" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![ACGTA 두 가닥에서 C의 메틸화만 다르다. 염기 3개 모형에서 그 C가 들어간 ACG와 CGT의 모의 전류가 다르고 ACG에서 두 집단의 전류 분포는 겹친다.](../assets/animations/ch03-modified-current.png)
+![ACGTA 두 가닥에서 C의 메틸화만 다르다. 염기 3개 모형에서 그 C가 들어간 ACG와 CGT의 모의 전류가 다르고 ACG에서 두 집단의 전류 분포는 겹친다.](../assets/animations/ch03-modified-current-v2.png)
 
 </iframe>
 
@@ -451,9 +451,9 @@ ML:B:C,192,240
 
 **그림 3-16. MM이 가리키는 C와 ML에 적은 확률.** (a) 뒤에 G가 오는 2번과 7번 C만 조사한다. (b) A, G, T는 세지 않고 C만 센다. 점선 원은 판정하지 않은 C다. (c) 값을 256으로 나누면 확률 구간의 시작이 된다. (d) 2번 C의 확률이 기준보다 낮아 기록에서 빠지면 7번 C에 이르기까지 C 2개를 건너뛴다.
 
-<iframe src="../assets/animations/ch03-mm-ml.html" title="MM에 표시한 C의 위치와 ML에 기록한 변형 확률" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-mm-ml-v2.html" title="MM에 표시한 C의 위치와 ML에 기록한 변형 확률" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![ACGTCACG의 2번과 7번 C에 변형 확률 약 75%와 94%가 대응한다. 5번 C는 판정하지 않았다.](../assets/animations/ch03-mm-ml.png)
+![ACGTCACG의 2번과 7번 C에 변형 확률 약 75%와 94%가 대응한다. 5번 C는 판정하지 않았다.](../assets/animations/ch03-mm-ml-v2.png)
 
 </iframe>
 
@@ -469,9 +469,9 @@ ML:B:C,192,240
 
 **그림 3-17. 메틸화 비율의 분모에 넣을 read.** (a) 참조 유전체에 정렬한 read에서 같은 좌표의 염기를 한 열에 맞추고 24개를 12개씩 둘로 나누어 놓았다. read의 길이와 순서는 예시다. (b) 분모에서 A를 읽은 2개와 판정을 보류한 2개를 차례로 뺐다. (c) 변형의 종류를 확인한 5hmC 3개도 분모에 남는다.
 
-<iframe src="../assets/animations/ch03-valid-c-v2.html" title="메틸화 비율의 분모에 포함할 read" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-valid-c-v3.html" title="메틸화 비율의 분모에 포함할 read" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![메틸화 비율의 분모에 포함할 read](../assets/animations/ch03-valid-c-v2.png)
+![메틸화 비율의 분모에 포함할 read](../assets/animations/ch03-valid-c-v3.png)
 
 </iframe>
 
@@ -493,9 +493,9 @@ C에서 3 kb 떨어진 곳의 염기가 한쪽 염색체에서는 A이고 다른
 
 **그림 3-18. 한 가닥에서 함께 읽은 C의 메틸화와 표지.** (a, b) 가로줄 하나가 DNA 분자 하나이고 초록색 표지는 A, 노란색 표지는 G다. 두 표본 모두 20개 중 10개에서 C가 메틸화되어 있지만 A가 있는 염색체와 G가 있는 염색체로 나누면 비율이 다르다. (c) C와 표지 사이를 끊으면 어느 표본에서나 메틸화된 C 10개와 A, G 10개씩만 남는다. 거리는 실제 비율이 아니다.
 
-<iframe src="../assets/animations/ch03-two-halves-v2.html" title="메틸화 비율이 50%로 같은 두 표본" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-two-halves-v3.html" title="메틸화 비율이 50%로 같은 두 표본" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![메틸화 비율이 50%로 같은 두 표본](../assets/animations/ch03-two-halves-v2.png)
+![메틸화 비율이 50%로 같은 두 표본](../assets/animations/ch03-two-halves-v3.png)
 
 </iframe>
 
@@ -540,9 +540,9 @@ C에서 3 kb 떨어진 곳의 염기가 한쪽 염색체에서는 A이고 다른
 
 **그림 3-20. 같은 24 kb에서 구한 중앙값과 N50.** (a) 길이가 13, 5, 3, 2, 1 kb인 read 5개다. (b) 진한 색이 13 kb read의 몫이다. 염기를 고르는 아래쪽에서는 칸 하나가 1 kb다. (c) **표3-6**의 두 경우다. 긴 순서로 이어 놓았을 때 절반인 12 kb에 닿는 노란 read의 길이가 N50이다. (d) 13 kb read를 5, 4, 4 kb로 나누면 두 위치가 서로 다른 read에 담긴다.
 
-<iframe src="../assets/animations/ch03-read-n50.html" title="가장 긴 read를 3조각으로 나누기 전후의 N50" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-read-n50-v2.html" title="가장 긴 read를 3조각으로 나누기 전후의 N50" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![첫 read의 길이 13 kb는 총 24 kb의 절반인 12 kb를 넘는다. 이 read를 5, 4, 4 kb로 나누면 세 번째로 긴 4 kb짜리까지 더해야 12 kb를 넘는다.](../assets/animations/ch03-read-n50.png)
+![첫 read의 길이 13 kb는 총 24 kb의 절반인 12 kb를 넘는다. 이 read를 5, 4, 4 kb로 나누면 세 번째로 긴 4 kb짜리까지 더해야 12 kb를 넘는다.](../assets/animations/ch03-read-n50-v2.png)
 
 </iframe>
 
@@ -569,9 +569,9 @@ L, M, P, Q를 각각 1 kb만 읽어도 어느 서열인지 알아볼 수 있다�
 
 **그림 3-21. 반복 서열의 양쪽을 잇는 read와 NG50의 기준.** (a) L, M, P, Q는 유전체에서 한 곳에만 있는 서열이고 회색은 똑같은 반복 서열이다. (b) 반복 서열의 한쪽 끝만 담은 read로는 어느 둘이 이어지는지 알 수 없다. (c) 숫자는 L, 반복 서열, P에서 읽은 길이(kb)다. 13 kb를 읽어도 4 kb 전부터 시작하면 P에 닿지 못한다. (d) 검은 선은 N50을 구할 때 더하는 길이인 조립 길이의 절반이고 붉은 점선은 NG50을 구할 때 더하는 길이인 유전체 길이의 절반이다. 다시 조립하면 검은 선만 옮겨 간다.
 
-<iframe src="../assets/animations/ch03-repeat-bridge.html" title="시작 위치가 다른 13 kb짜리 두 read" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-repeat-bridge-v2.html" title="시작 위치가 다른 13 kb짜리 두 read" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![반복 서열이 시작되기 4 kb 전부터 13 kb를 읽으면 10 kb 반복 서열의 마지막 1 kb를 읽지 못한다. 2 kb 전부터 읽으면 L과 P를 모두 읽는다.](../assets/animations/ch03-repeat-bridge.png)
+![반복 서열이 시작되기 4 kb 전부터 13 kb를 읽으면 10 kb 반복 서열의 마지막 1 kb를 읽지 못한다. 2 kb 전부터 읽으면 L과 P를 모두 읽는다.](../assets/animations/ch03-repeat-bridge-v2.png)
 
 </iframe>
 

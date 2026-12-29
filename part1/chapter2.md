@@ -14,9 +14,9 @@
 
 **그림 2-1. SMRTbell의 구조와 가닥 치환.** (a) DNA 조각의 양 끝에 머리핀 모양 어댑터를 이으면 끊긴 곳이 없는 원형 주형이 된다. (b) 옅은 갈색과 짙은 갈색은 주형의 위쪽 가닥과 아래쪽 가닥, 파랑과 주황은 각각을 복사한 새 가닥, 자주색은 프라이머다. 첫 바퀴에는 원래의 짝이던 아래쪽 가닥이 풀려나고 두 번째 바퀴에는 첫 바퀴에 합성한 가닥(옅은 파랑)이 5′ 끝부터 밀려난다. 고리 안에서는 두 가닥이 이어져 있다. (c) 두 번째 바퀴의 한 부분이다. 주형 TGAC에서 T와 G에는 새 A와 C가 붙었고 먼저 붙어 있던 A와 C는 떨어져 나왔다. A와 C에는 첫 바퀴의 T와 G가 아직 짝을 이루고 있다.
 
-<iframe src="../assets/animations/ch02-hairpins.html" title="고리를 따라 반대쪽 가닥으로 넘어가는 중합효소" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-hairpins-v2.html" title="고리를 따라 반대쪽 가닥으로 넘어가는 중합효소" loading="lazy" style="display:block;width:100%;height:395px;margin:1.5em 0 1em;border:0">
 
-![고리를 따라 반대쪽 가닥으로 넘어가는 중합효소](../assets/animations/ch02-hairpins.png)
+![고리를 따라 반대쪽 가닥으로 넘어가는 중합효소](../assets/animations/ch02-hairpins-v2.png)
 
 </iframe>
 
@@ -30,9 +30,9 @@
 
 두 번째 바퀴에서 주형의 일부분만 펼쳐 보자. 주형에 왼쪽부터 T, G, A, C가 있고 첫 바퀴에서 그 맞은편에 A, C, T, G를 붙였다고 가정해 보자. 주형의 T를 다시 읽으려면 그 T와 짝을 이루던 A가 먼저 비켜나야 한다(**그림2-1c**). 중합효소가 두 가닥 사이를 벌리면서 새 A를 붙이면 T의 짝이 바뀐다. 주형에서 떨어져 나온 A는 옆의 C와 여전히 연결되어 있다. 중합효소가 다음 G를 읽을 때 C도 A를 따라 밀려난다. 이때 풀리는 것은 서로 마주 보는 염기 사이의 수소 결합이다. 이웃한 뉴클레오타이드를 잇는 한 가닥 안의 공유 결합은 끊어지지 않는다. 한 부분만 확대해 보면 위로 밀려나는 가닥과 아래에서 자라는 가닥이 따로 보이지만 화면 밖으로 이어진 DNA를 따라가면 둘은 한 가닥이다. 첫 바퀴에서 합성한 부분을 앞에서 밀어내면서 그 가닥의 3′ 끝에 계속 염기를 붙이므로 두 번째 바퀴에 새 프라이머는 필요하지 않다.
 
-<iframe src="../assets/animations/ch02-strand-lift.html" title="두 번째 바퀴에서 바뀌는 T의 짝" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-strand-lift-v2.html" title="두 번째 바퀴에서 바뀌는 T의 짝" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![두 번째 바퀴에서 바뀌는 T의 짝](../assets/animations/ch02-strand-lift.png)
+![두 번째 바퀴에서 바뀌는 T의 짝](../assets/animations/ch02-strand-lift-v2.png)
 
 </iframe>
 
@@ -52,9 +52,9 @@
 
 **그림 2-2. ZMW 바닥에서만 강한 빛과 펄스.** (a) SMRT Cell의 금속막에는 구멍이 촘촘히 뚫려 있다. (b) 구멍 하나의 단면이다. 갈색 두 가닥은 SMRTbell이다. 유리 쪽에서 비춘 빛은 바닥 근처에만 남는다. 중합효소가 붙잡은 A의 표지는 밝게 빛나고 위쪽을 떠다니는 표지는 어둡다. 주황색 원은 인산이다. (c) 바닥에서 멀어질수록 빛의 세기가 급격히 약해진다. (d) 중합효소에 붙은 표지는 폭이 넓은 펄스를, 스쳐 간 표지는 짧은 신호를 남긴다. 곡선과 크기는 모식이며 실제 구멍은 분자에 비해 이보다 크다.
 
-<iframe src="../assets/animations/ch02-zmw-field.html" title="ZMW 바닥에 머무는 A와 스쳐 가는 A" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-zmw-field-v2.html" title="ZMW 바닥에 머무는 A와 스쳐 가는 A" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![ZMW 바닥에 머무는 A와 스쳐 가는 A](../assets/animations/ch02-zmw-field.png)
+![ZMW 바닥에 머무는 A와 스쳐 가는 A](../assets/animations/ch02-zmw-field-v2.png)
 
 </iframe>
 
@@ -76,9 +76,9 @@ DNA 중합효소의 촉매 반응에는 마그네슘 이온과 같은 금속 이
 
 **그림 2-3. 결합 뒤 새 가닥에 남는 α 인산과 떠나는 형광 표지.** (a) 주형의 T와 짝을 이룬 dATP다. 형광 표지는 γ 인산에 달려 있다. 앞 당의 3′ 산소가 α 인산에 다가간다. (b) 3′ 산소와 α 인산이 결합하면 β 인산과 γ 인산이 표지를 단 채 떠난다. 분홍색 선이 새 결합이다. (c) T 다음에 A와 C가 차례로 붙은 가닥이다. 산소와 인산에는 그 원자를 가져온 뉴클레오타이드의 색을 칠했다. 결합에 참여하지 않는 산소와 금속 이온은 생략했고 c에서는 당의 5′ 쪽 산소와 두 인산 사이의 산소도 생략했다.
 
-<iframe src="../assets/animations/ch02-phospholink.html" title="새 가닥에 남는 α 인산과 떠나는 형광 표지" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-phospholink-v2.html" title="새 가닥에 남는 α 인산과 떠나는 형광 표지" loading="lazy" style="display:block;width:100%;height:436px;margin:1.5em 0 1em;border:0">
 
-![새 가닥에 남는 α 인산과 떠나는 형광 표지](../assets/animations/ch02-phospholink.png)
+![새 가닥에 남는 α 인산과 떠나는 형광 표지](../assets/animations/ch02-phospholink-v2.png)
 
 </iframe>
 
@@ -96,9 +96,9 @@ DNA 중합효소의 촉매 반응에는 마그네슘 이온과 같은 금속 이
 
 **그림 2-4. 사진의 순서로 세는 A와 펄스로 세는 A.** (a) 주형 TT를 읽는 클러스터다. 붉은 막대로 그린 차단기가 3′ 끝을 막아 모든 가닥이 같은 위치에서 멈춘다. 두 사진에서 모두 A로 판정하면 AA다. (b) ZMW마다 따로 얻은 형광 기록이다. 옆 구멍에서는 같은 시간에 다른 염기를 다른 속도로 읽는다. (c) 두 A 사이에 형광이 약해진 틈이 너무 짧으면 펄스 하나로 보인다. 펄스의 폭과 간격은 모식이다.
 
-<iframe src="../assets/animations/ch02-two-clocks.html" title="주형 TT를 2번의 촬영과 2번의 형광 신호로 읽는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-two-clocks-v2.html" title="주형 TT를 2번의 촬영과 2번의 형광 신호로 읽는 과정" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![주형 TT를 2번의 촬영과 2번의 형광 신호로 읽는 과정](../assets/animations/ch02-two-clocks.png)
+![주형 TT를 2번의 촬영과 2번의 형광 신호로 읽는 과정](../assets/animations/ch02-two-clocks-v2.png)
 
 </iframe>
 
@@ -114,9 +114,9 @@ DNA 중합효소의 촉매 반응에는 마그네슘 이온과 같은 금속 이
 
 다음 C가 들어올 때는 A가 새 가닥의 맨 끝에 있다. 앞서 반응하지 않았던 A의 3′ 수산기에서 산소가 C의 α 인산과 결합한다. 따라서 A의 5′ 쪽 인산은 A와 함께 들어왔고 3′ 쪽 인산은 뒤이어 들어온 C에서 왔다. 이 두 반응에 들어온 인산은 모두 6개다. 완성된 가닥에 2개가 남고 2개씩 짝지은 피로인산 2분자가 형광 표지를 하나씩 달고 떠났다(**그림2-3c**). 마지막 C에는 다음 반응에 쓸 3′ 수산기가 남는다. 이 계산은 인산이 3개인 기질로 설명한 초기 실험의 예이며 제품명이 바뀔 때마다 상용 시약의 인산 수나 연결 고리의 구조까지 같다고 가정할 수는 없다.
 
-<iframe src="../assets/animations/ch02-two-bonds.html" title="2번의 합성에서 산소와 인산의 출처" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-two-bonds-v2.html" title="2번의 합성에서 산소와 인산의 출처" loading="lazy" style="display:block;width:100%;height:372px;margin:1.5em 0 1em;border:0">
 
-![2번의 합성에서 산소와 인산의 출처](../assets/animations/ch02-two-bonds.png)
+![2번의 합성에서 산소와 인산의 출처](../assets/animations/ch02-two-bonds-v2.png)
 
 </iframe>
 
@@ -134,9 +134,9 @@ DNA 중합효소의 촉매 반응에는 마그네슘 이온과 같은 금속 이
 
 **그림 2-5. 펄스의 수와 새 가닥에 붙은 염기 수가 어긋나는 경우.** (a) 두 기록 모두 A의 펄스가 2개다. 위에서는 주형 TT에 A가 2개 붙었다. 아래에서는 첫 dATP가 결합하지 않고 통째로 떠났으므로 주형 TG에 A가 하나만 붙었고 읽은 서열에는 A가 하나 더 들어간다. (b) A를 6개 붙이는 동안의 기록이다. 넷째 신호가 배경에 묻히면 A가 5개로 줄고(분홍색 구간) 넷째 표지의 색을 잘못 구별하면 길이는 같지만 A 하나가 G로 바뀐다. 모의 신호다.
 
-<iframe src="../assets/animations/ch02-binding-pulses.html" title="같은 두 펄스가 남긴 서로 다른 합성 결과" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-binding-pulses-v2.html" title="같은 두 펄스가 남긴 서로 다른 합성 결과" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![같은 두 펄스가 남긴 서로 다른 합성 결과](../assets/animations/ch02-binding-pulses.png)
+![같은 두 펄스가 남긴 서로 다른 합성 결과](../assets/animations/ch02-binding-pulses-v2.png)
 
 </iframe>
 
@@ -150,9 +150,9 @@ DNA 중합효소의 촉매 반응에는 마그네슘 이온과 같은 금속 이
 
 이번에는 네 번째 A를 붙일 때만 표지가 아주 짧게 머물렀다고 해 보자. 똑같이 밝은 표지라도 짧은 시간에 검출기까지 도달하는 광자의 수는 평균적으로 적다. 배경에서도 검출하는 광자 수가 순간마다 조금씩 달라지므로 네 번째 표지에서 온 빛이 그 변동에 묻히면 세 번째와 다섯 번째 사이에 펄스가 하나 더 있었는지 알아내기 어렵다(**그림2-5b**). 첫 A에서 마지막 A까지 걸린 시간으로 놓친 펄스를 알아낼 수 있을까? 세 번째 A를 붙인 뒤 다음 dATP가 늦게 들어와도 전체 시간은 길어진다. 네 번째 반응이 있었는데 빛을 놓쳤을 때와 그 시간 내내 중합효소가 다음 dATP를 기다렸을 때의 차이는 총시간에 드러나지 않는다.
 
-<iframe src="../assets/animations/ch02-lost-pulse.html" title="같은 가닥을 읽을 때 빠진 네 번째 A의 신호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-lost-pulse-v2.html" title="같은 가닥을 읽을 때 빠진 네 번째 A의 신호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
 
-![같은 가닥을 읽을 때 빠진 네 번째 A의 신호](../assets/animations/ch02-lost-pulse.png)
+![같은 가닥을 읽을 때 빠진 네 번째 A의 신호](../assets/animations/ch02-lost-pulse-v2.png)
 
 </iframe>
 
@@ -170,9 +170,9 @@ DNA 중합효소의 촉매 반응에는 마그네슘 이온과 같은 금속 이
 
 **그림 2-6. 펄스의 간격과 폭, CpG 메틸화의 구별.** (a) 두 기록에서 첫 신호와 두 번째 신호가 끝난 시각은 같다. 두 번째 신호가 시작한 시각이 달라 IPD와 PW가 7프레임과 3프레임, 3프레임과 7프레임으로 나뉜다. (b) 주형의 C에 메틸기(분홍색 원)가 붙으면 그 C와 주변 위치에서 평균 IPD가 달라질 수 있다. 분홍색 막대는 달라진 위치이며 막대 안의 가로선은 메틸기가 없을 때의 높이다. 막대의 높이는 모식이다. (c) **표2-1**의 값이다([Tse et al. 2021](https://doi.org/10.1073/pnas.2019768118), 그림 1과 보충 그림 S4). 막대 아래 격자의 가로는 21개 위치, 세로는 판독 횟수이며 분홍색이 판정에 쓴 위치다. 가운데 열이 관심 있는 C다.
 
-<iframe src="../assets/animations/ch02-pulses.html" title="같은 AA를 읽을 때도 달라지는 형광 신호의 길이와 간격" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-pulses-v2.html" title="같은 AA를 읽을 때도 달라지는 형광 신호의 길이와 간격" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![같은 AA를 읽을 때도 달라지는 형광 신호의 길이와 간격](../assets/animations/ch02-pulses.png)
+![같은 AA를 읽을 때도 달라지는 형광 신호의 길이와 간격](../assets/animations/ch02-pulses-v2.png)
 
 </iframe>
 
@@ -203,9 +203,9 @@ DNA 한 가닥을 5′에서 3′으로 따라갈 때 C 바로 다음에 G가 �
 
 같은 21개 위치를 1번, 5번, 10번 읽었을 때 AUC는 각각 0.75, 0.85, 0.93이었다(**그림2-6c**). 10번 읽어도 C 1개 위치의 시간만 쓰면 AUC는 0.70에 머물렀다. 이 실험에서는 C 하나를 10번 읽는 것보다 주변 염기를 포함해 21개 위치를 1번 읽는 편이 메틸화 여부를 더 잘 구별했다.
 
-<iframe src="../assets/animations/ch02-cpg-window.html" title="같은 C를 둘러싼 21개 위치와 판독 횟수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-cpg-window-v2.html" title="같은 C를 둘러싼 21개 위치와 판독 횟수" loading="lazy" style="display:block;width:100%;height:476px;margin:1.5em 0 1em;border:0">
 
-![같은 C를 둘러싼 21개 위치와 판독 횟수](../assets/animations/ch02-cpg-window.png)
+![같은 C를 둘러싼 21개 위치와 판독 횟수](../assets/animations/ch02-cpg-window-v2.png)
 
 </iframe>
 
@@ -225,9 +225,9 @@ AUC라는 이름은 점수의 순서를 곡선으로 나타내는 방법에서 �
 
 첫 세로선 뒤의 A는 인서트의 왼쪽 끝에서 읽었다. 오른쪽 고리를 돌아 반대쪽 가닥으로 오면 같은 염기쌍을 맨 마지막에 읽는다. 처음에는 주형의 T에 A를 붙였고 돌아올 때는 주형의 A에 T를 붙인다. 따라서 첫 구간의 첫 A와 비교할 글자는 둘째 구간의 마지막 T다. 처음 두 구간에서 첫 글자는 각각 A와 G다. 두 번째 구간의 첫 G는 첫 번째 구간에서 맨 나중에 읽은 C와 짝을 이룬다. 오른쪽 고리를 통과한 뒤에는 오른쪽 끝에서부터 읽기 때문이다. 두 번째 구간을 거꾸로 쓰면 `TTCAGG`가 되고 각 글자를 짝이 되는 염기로 바꾸면 `AAGTCC`다. 이렇게 순서를 뒤집고 염기를 상보적인 염기로 바꾼 서열을 역상보 서열(reverse complement)이라고 한다.
 
-<iframe src="../assets/animations/ch02-reverse-pass.html" title="반대 방향에서 읽은 6글자" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-reverse-pass-v2.html" title="반대 방향에서 읽은 6글자" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![반대 방향에서 읽은 6글자](../assets/animations/ch02-reverse-pass.png)
+![반대 방향에서 읽은 6글자](../assets/animations/ch02-reverse-pass-v2.png)
 
 </iframe>
 
@@ -262,9 +262,9 @@ AUC라는 이름은 점수의 순서를 곡선으로 나타내는 방법에서 �
 
 이렇게 서로 대응하는 염기를 같은 열에 놓는 일을 정렬(alignment)이라고 한다. 빈칸을 표시한 `-`를 왼쪽으로 1칸 옮겨도 나머지 염기가 모두 짝을 찾고 2칸 옮겨도 마찬가지다. A가 연달아 있는 구간에서는 어느 A를 빠뜨렸는지 가려낼 수 없어도 A가 몇 개 차이 나는지는 셀 수 있다.
 
-<iframe src="../assets/animations/ch02-gap-shift.html" title="빈칸 하나로 원래 위치를 찾는 GTC" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-gap-shift-v2.html" title="빈칸 하나로 원래 위치를 찾는 GTC" loading="lazy" style="display:block;width:100%;height:325px;margin:1.5em 0 1em;border:0">
 
-![빈칸 하나로 원래 위치를 찾는 GTC](../assets/animations/ch02-gap-shift.png)
+![빈칸 하나로 원래 위치를 찾는 GTC](../assets/animations/ch02-gap-shift-v2.png)
 
 </iframe>
 
@@ -280,9 +280,9 @@ AUC라는 이름은 점수의 순서를 곡선으로 나타내는 방법에서 �
 
 **그림 2-8. 같은 위치를 읽은 5개 기록을 한 열에 놓기.** (a) 3번 줄에서 네 번째 위치의 A가 빠져 그 뒤의 글자가 모두 한 칸씩 어긋난다. (b) 빈칸을 넣으면 3번 줄의 G가 다른 줄의 A와 같은 열에 놓인다. 막대는 합의 서열과 같은 염기를 읽은 줄의 수이며 붉은 막대는 4줄, 나머지는 5줄이다. (c) 한 분자를 5번 읽었다면 A와 G 가운데 하나는 잘못 읽은 염기다. 화살표는 읽은 방향이고 염기는 방향을 맞춘 뒤의 것이다. (d) 다섯 분자를 한 번씩 읽었다면 어머니와 아버지에게서 물려받은 염색체에 서로 다른 염기가 있을 수 있다. 갈색과 보라색으로 두 염색체를 구별했다.
 
-<iframe src="../assets/animations/ch02-hifi.html" title="한 분자를 5번 읽어 얻은 합의 서열" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-hifi-v2.html" title="한 분자를 5번 읽어 얻은 합의 서열" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![한 분자를 5번 읽어 얻은 합의 서열](../assets/animations/ch02-hifi.png)
+![한 분자를 5번 읽어 얻은 합의 서열](../assets/animations/ch02-hifi-v2.png)
 
 </iframe>
 
@@ -298,9 +298,9 @@ AUC라는 이름은 점수의 순서를 곡선으로 나타내는 방법에서 �
 
 후보 서열에 A가 2개 있다고 가정해 보자. 그러면 3개를 읽은 2줄에서는 A를 하나씩 더 읽었고 4개를 읽은 줄에서는 2개를 더 읽어 모두 4염기가 어긋난다. 후보에 A를 하나 보태서 3개로 바꿔 보자. 이번에는 2개를 읽은 2줄에서 하나씩 모자라고 4개를 읽은 줄에서 하나가 남아 모두 3염기가 어긋난다.
 
-<iframe src="../assets/animations/ch02-run-cost.html" title="A를 2개 또는 3개 넣은 후보" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-run-cost-v2.html" title="A를 2개 또는 3개 넣은 후보" loading="lazy" style="display:block;width:100%;height:407px;margin:1.5em 0 1em;border:0">
 
-![A를 2개 또는 3개 넣은 후보](../assets/animations/ch02-run-cost.png)
+![A를 2개 또는 3개 넣은 후보](../assets/animations/ch02-run-cost-v2.png)
 
 </iframe>
 
@@ -320,9 +320,9 @@ Arrow 알고리즘은 먼저 몇 개의 subread로 초안을 만들고 여기에
 
 **그림 2-9. 인서트의 길이, 기록을 시작한 위치와 패스 수.** 화살표 하나는 인서트 한 가닥을 따라 읽은 구간이고 파랑과 주황은 서로 반대 방향이다. 어댑터의 길이는 계산에서 뺐다. (a) 같은 52 kb를 읽어도 인서트가 길면 끝까지 지나는 횟수가 줄어든다. (b) 기록을 인서트의 한가운데서 시작하면 완전한 패스는 4번이다. 처음 5 kb와 마지막 7 kb가 오른쪽에서 겹치므로 위치마다 읽은 횟수가 4번, 5번, 6번으로 다르다. (c) 중합효소가 저마다 150 kb를 읽는다고 가정하면 인서트가 5 kb, 15 kb, 25 kb일 때 30번, 10번, 6번 지난다.
 
-<iframe src="../assets/animations/ch02-passes.html" title="52 kb를 읽는 동안 인서트를 통과하는 횟수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-passes-v2.html" title="52 kb를 읽는 동안 인서트를 통과하는 횟수" loading="lazy" style="display:block;width:100%;height:405px;margin:1.5em 0 1em;border:0">
 
-![52 kb를 읽는 동안 인서트를 통과하는 횟수](../assets/animations/ch02-passes.png)
+![52 kb를 읽는 동안 인서트를 통과하는 횟수](../assets/animations/ch02-passes-v2.png)
 
 </iframe>
 
@@ -343,9 +343,9 @@ Arrow 알고리즘은 먼저 몇 개의 subread로 초안을 만들고 여기에
 
 **표2-2**의 둘째 줄에서 처음 5 kb와 마지막 7 kb를 더하면 12 kb다. 길이만 보면 한 패스가 더 나올 것 같다. 그런데 처음 5 kb는 인서트의 가운데서 오른쪽 끝까지 읽은 부분이고 그 뒤 4번을 온전히 지나면 다시 오른쪽 끝에 이른다. 따라서 마지막 7 kb도 오른쪽 끝에서 시작하므로 두 구간을 포개 보면 처음에 읽은 5 kb가 마지막 7 kb 안에 고스란히 들어 있다.
 
-<iframe src="../assets/animations/ch02-partial-ends.html" title="처음과 끝에서 겹치는 두 토막" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-partial-ends-v2.html" title="처음과 끝에서 겹치는 두 토막" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![처음과 끝에서 겹치는 두 토막](../assets/animations/ch02-partial-ends.png)
+![처음과 끝에서 겹치는 두 토막](../assets/animations/ch02-partial-ends-v2.png)
 
 </iframe>
 
@@ -365,9 +365,9 @@ zm:i:317    np:i:5    rq:f:0.999
 
 BAM 파일에서 `zm`은 ZMW 번호다([팩바이오 BAM 명세](https://pacbiofileformats.readthedocs.io/en/13.1/BAM.html)). `zm:i:317`은 이 분자를 317번 구멍에서 읽었다는 뜻이다. 다른 측정에서도 317번이 나오므로 분자를 구별할 때는 측정 이름과 구멍 번호를 함께 쓴다. 인서트를 5번 끝까지 읽었는데 그중 한 번은 가운데 부분이 초안과 잘 맞지 않았다고 가정해 보자. 이 부분만 빼고 합의 서열을 계산하면 앞뒤에는 5번의 판독을 모두 쓰고 가운데에는 4번만 쓴다. `np`는 합의 서열을 다듬는 데 사용한 완전한 패스 수를 나타낸다. 구간별로 합의 서열을 계산할 때는 구간마다 이용한 패스 수가 다를 수 있으며 CCS 버전 4.0.0부터는 그중 가장 자주 나타난 횟수를 기록한다([CCS 정확도와 패스 수 안내](https://ccs.how/faq/accuracy-vs-passes.html)). 따라서 `np`가 5라도 모든 염기를 5번씩 읽었다고 단정할 수 없다. 이 5번은 모두 같은 분자에서 얻은 관측이다. `rq`는 이 합의 서열에서 염기를 얼마나 정확하게 읽었을지 추정한 값으로, 패스 수가 같아도 매번 같은 서열이 나왔는지에 따라 예상 정확도는 달라진다.
 
-<iframe src="../assets/animations/ch02-bam.html" title="합의 서열의 통과 횟수와 예상 정확도" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-bam-v2.html" title="합의 서열의 통과 횟수와 예상 정확도" loading="lazy" style="display:block;width:100%;height:405px;margin:1.5em 0 1em;border:0">
 
-![합의 서열의 통과 횟수와 예상 정확도](../assets/animations/ch02-bam.png)
+![합의 서열의 통과 횟수와 예상 정확도](../assets/animations/ch02-bam-v2.png)
 
 </iframe>
 
@@ -379,9 +379,9 @@ BAM 파일에서 `zm`은 ZMW 번호다([팩바이오 BAM 명세](https://pacbiof
 
 `rq`가 0.999이면 염기 하나를 잘못 읽었을 확률은 1에서 0.999를 뺀 0.001로 추정한다. 1,000염기당 평균 한 곳꼴이다. 10,000염기인 read에서는 평균 10곳을 틀릴 것으로 예상한다. 이런 read를 여럿 모아 실제 오류를 세면 어떤 read에서는 10곳보다 적게, 다른 read에서는 더 많이 나올 수 있다. 길이가 1 kb인 서열과 10 kb인 서열에서 각각 평균 한 곳만 틀리려면 얼마나 정확히 읽어야 할까? 짧은 쪽은 1,000개 중 하나, 긴 쪽은 10,000개 중 하나까지다. 품질 점수 Q는 오류 확률이 10분의 1로 줄 때마다 10씩 올라가므로 0.001이면 Q30, 0.0001이면 Q40이다.
 
-<iframe src="../assets/animations/ch02-read-q.html" title="오류율과 길이에서 구한 예상 오류 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-read-q-v2.html" title="오류율과 길이에서 구한 예상 오류 수" loading="lazy" style="display:block;width:100%;height:417px;margin:1.5em 0 1em;border:0">
 
-![오류율과 길이에서 구한 예상 오류 수](../assets/animations/ch02-read-q.png)
+![오류율과 길이에서 구한 예상 오류 수](../assets/animations/ch02-read-q-v2.png)
 
 </iframe>
 
@@ -403,13 +403,13 @@ Revio의 합의 서열 계산 과정은 각 바퀴에서 얻은 서열을 모아
 
 **그림 2-10. 계통 오차와 DeepConsensus의 계산 과정.** (a) 화살표의 색은 읽은 방향이다. 왼쪽처럼 우연히 놓치면 판독을 모을수록 6개로 모인다. 오른쪽처럼 한쪽 방향에서 늘 짧게 읽으면 판독을 모아도 5개가 더 많을 수 있다. (b) 초안에는 A가 5개다. 각 바퀴의 서열과 초안을 함께 입력하면 모형이 앞뒤 염기까지 비교해 최종 서열과 염기별 품질을 계산한다. 막대는 품질 점수의 모식이다. (c) 글자 번호대로 비교하면 정답과 4칸이 어긋나지만 빈칸을 허용해 정렬하면 A 하나만 모자란다.
 
-<iframe src="../assets/animations/ch02-alignment-loss.html" title="빠진 A 하나와 뒤따르는 3글자의 평가" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-alignment-loss-v2.html" title="빠진 A 하나와 뒤따르는 3글자의 평가" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![빠진 A 하나와 뒤따르는 3글자의 평가](../assets/animations/ch02-alignment-loss.png)
+![빠진 A 하나와 뒤따르는 3글자의 평가](../assets/animations/ch02-alignment-loss-v2.png)
 
 </iframe>
 
-윗줄은 훈련에 쓰는 정답이고 아랫줄은 예측한 서열이다. 글자 번호대로 비교하면 끝의 4칸이 어긋나지만 빈칸을 넣어 다시 정렬하면 A 하나만 모자란다. 색칠한 칸 수는 비교 방법을 설명하기 위한 값이다.
+윗줄은 훈련에 쓰는 정답이고 아랫줄은 예측한 서열이다. 글자 번호대로 비교하면 끝의 4칸이 어긋나지만 빈칸을 넣어 다시 정렬하면 A 하나만 모자란다. 어긋난 칸 수는 비교 방법을 설명하기 위한 값이다.
 
 2026년 모형 개선 전후 비교에서 Q30 이상에 해당하는 일치율을 보인 read의 비율은 47.9%에서 53.2%로 5.3%포인트 올랐다([팩바이오 DeepConsensus 블로그](https://www.pacb.com/blog/improving-hifi-sequencing-accuracy-with-google-deepconsensus-and-alphaevolve/)). 이 비율은 각 read의 길이가 달라도 한 개씩 센다. 긴 read에 높은 품질의 염기가 많아도 일부 구간의 오류 때문에 read 전체는 기준에 못 미칠 수 있으므로 장비 사양에 표시한 ‘Q30 이상인 염기의 비율’과 이 수치를 비교하려면 먼저 분모를 맞춰야 한다.
 
@@ -433,9 +433,9 @@ ri     7   9   3  12   4   2
 
 **그림 2-11. 같은 염기쌍을 지나는 두 방향의 시간.** (a) 합의 서열의 세 번째 G에 해당하는 위치다. 같은 방향으로 합성할 때는 주형의 C에 G를 붙이고 반대 방향으로 합성할 때는 주형의 G에 C를 붙인다. (b) 본문의 `fi`와 `ri`를 같은 위치에 맞춘 결과이며 막대의 높이는 프레임 수다. `ri`는 합의 서열의 오른쪽 끝부터 저장하므로 순서를 뒤집어 놓았다. 세 번째 위치에서 대조할 값은 8과 12다.
 
-<iframe src="../assets/animations/ch02-reverse-ipd.html" title="세 번째 G에 대응하는 2개의 시간" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-reverse-ipd-v2.html" title="세 번째 G에 대응하는 2개의 시간" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![세 번째 G에 대응하는 2개의 시간](../assets/animations/ch02-reverse-ipd.png)
+![세 번째 G에 대응하는 2개의 시간](../assets/animations/ch02-reverse-ipd-v2.png)
 
 </iframe>
 
@@ -455,9 +455,9 @@ ri     7   9   3  12   4   2
 
 **그림 2-12. 패스 수로 센 비율과 분자 수로 센 비율.** (a) 분자 1에서는 A(초록)를, 분자 2에서는 G(노랑)를 읽었다. 옅은 화살표는 분자 1을 6번 더 읽은 패스다. (b) 패스마다 세면 G의 비율은 12번 중 3번이고 분자 1을 더 읽으면 18번 중 3번으로 낮아진다. 분자마다 세면 늘 2개 중 1개다.
 
-<iframe src="../assets/animations/ch02-count-molecules.html" title="패스가 늘어날 때 달라지는 G의 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-count-molecules-v2.html" title="패스가 늘어날 때 달라지는 G의 비율" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![패스가 늘어날 때 달라지는 G의 비율](../assets/animations/ch02-count-molecules.png)
+![패스가 늘어날 때 달라지는 G의 비율](../assets/animations/ch02-count-molecules-v2.png)
 
 </iframe>
 
@@ -477,9 +477,9 @@ ri     7   9   3  12   4   2
 
 **그림 2-13. 떨어진 두 위치를 한 분자에서 읽는 조건.** (a) 위와 아래는 한 쌍의 상동 염색체다. 첫 위치의 A와 C, 두 번째 위치의 G와 T를 따로 세면 두 조합의 결과가 같다. (b) 12 kb read 하나는 두 위치를 함께 읽지만 6 kb read 2개로는 A와 G가 같은 염색체에 있는지 알 수 없다. (c) 첫 위치를 덮은 read 30개를 시작점이 고르게 퍼지도록 놓았다. 초록색은 두 번째 위치까지 닿은 read다. 왼쪽은 12 kb, 오른쪽은 10 kb read다.
 
-<iframe src="../assets/animations/ch02-two-sites.html" title="12 kb짜리 read 하나와 6 kb짜리 read 2개" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-two-sites-v2.html" title="12 kb짜리 read 하나와 6 kb짜리 read 2개" loading="lazy" style="display:block;width:100%;height:413px;margin:1.5em 0 1em;border:0">
 
-![12 kb짜리 read 하나와 6 kb짜리 read 2개](../assets/animations/ch02-two-sites.png)
+![12 kb짜리 read 하나와 6 kb짜리 read 2개](../assets/animations/ch02-two-sites-v2.png)
 
 </iframe>
 
@@ -493,9 +493,9 @@ ri     7   9   3  12   4   2
 
 따라서 0번이 read의 처음 4,000개 위치 안에 있어야 두 위치를 모두 읽는다. 0번이 12,000개 위치 중 어디에나 같은 확률로 놓인다면 두 번째 위치까지 읽을 확률은 4,000을 12,000으로 나눈 3분의 1이다. 첫 위치를 덮은 30개 가운데 평균 10개에서 두 위치를 함께 보게 되며 관측한 30개 중 몇 개가 실제로 둘을 이었는지는 정렬 결과에서 직접 셀 수 있다(**그림2-13c**).
 
-<iframe src="../assets/animations/ch02-span-window.html" title="두 위치에 모두 닿는 시작점의 범위" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-span-window-v2.html" title="두 위치에 모두 닿는 시작점의 범위" loading="lazy" style="display:block;width:100%;height:438px;margin:1.5em 0 1em;border:0">
 
-![두 위치에 모두 닿는 시작점의 범위](../assets/animations/ch02-span-window.png)
+![두 위치에 모두 닿는 시작점의 범위](../assets/animations/ch02-span-window-v2.png)
 
 </iframe>
 
@@ -509,9 +509,9 @@ ri     7   9   3  12   4   2
 
 사람 표준 시료 HG002의 유전체를 팩바이오 Sequel 장비로 읽은 초기 연구에서 목표로 삼은 인서트 길이는 15 kb였다([Wenger et al. 2019](https://doi.org/10.1038/s41587-019-0217-9), 그림 1과 보충 그림 1). 중합효소 하나가 약 150 kb를 읽을 것으로 예상했고 당시 자료에서 Q30 정도의 정확도를 얻으려면 약 10패스가 필요하다고 보았다. 어댑터의 길이를 무시하면 150 kb를 10으로 나눈 값이 15 kb다. 20 kb짜리 인서트라면 150 kb를 합성하는 동안 7번을 온전히 지나고 여덟 번째에는 절반까지 간다. 절반은 8번, 나머지는 7번 읽어 어느 쪽도 목표였던 10번에 이르지 못한다. 평균 길이를 15 kb로 맞춰도 같은 문제가 생긴다. 가령 5 kb와 25 kb짜리 조각을 같은 수만큼 섞어도 평균은 15 kb지만 중합효소가 분자마다 150 kb씩 읽는다면 짧은 쪽은 30패스, 긴 쪽은 6패스다(**그림2-9c**). 짧은 분자를 아무리 여러 번 읽어도 긴 분자에 있는 염기를 확인하는 데 쓸 수는 없으므로 되도록 15 kb에 가까운 조각을 고르는 크기 선별이 필요했다.
 
-<iframe src="../assets/animations/ch02-insert-budget.html" title="같은 150 kb에서 얻는 패스 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-insert-budget-v2.html" title="같은 150 kb에서 얻는 패스 수" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![같은 150 kb에서 얻는 패스 수](../assets/animations/ch02-insert-budget.png)
+![같은 150 kb에서 얻는 패스 수](../assets/animations/ch02-insert-budget-v2.png)
 
 </iframe>
 
@@ -533,9 +533,9 @@ ri     7   9   3  12   4   2
 
 초기 Revio 설계에서 눈에 띄는 변화는 칩 한 장에 ZMW가 2,500만 개나 있다는 점이다([팩바이오 Revio 출시 발표](https://www.pacb.com/press_releases/pacbio-announces-revio-a-revolutionary-new-long-read-sequencing-system-designed-to-provide-15-times-more-hifi-data-and-human-genomes-at-scale-for-under-1000/)). 한 구멍에 한 분자씩 들어가면 동시에 그만큼 많은 분자를 관찰할 수 있으므로 칩의 구멍 수를 그대로 두고 더 많은 분자를 읽으려면 비어 있는 구멍을 줄여야 한다. 2024년 Revio용으로 발표된 [SPRQ](https://www.pacb.com/blog/lighting-a-sprq-how-new-revio-chemistry-fuels-innovative-research/)는 ‘스파크’라고 읽으며 중합효소를 바꾸고 시약을 조정해 칩 표면까지 도달하는 DNA 분자의 수를 늘린 시약이다. 그 효과를 최종 결과에서 보려면 각 칩에서 얻은 HiFi read의 수와 길이를 함께 살펴야 한다. SPRQ를 적용한 전장 유전체 라이브러리 준비에서는 처음 필요한 DNA 질량이 2 µg에서 500 ng으로 줄었다([팩바이오 SPRQ 출시 발표](https://www.pacb.com/press_releases/pacbio-announces-sprq-chemistry-for-revio-sequencing-systems-a-major-advance-reducing-the-cost-of-a-hifi-human-genome-to-less-than-500/)). 2 µg은 2,000 ng이므로 종전의 4분의 1이다. 이 질량은 어댑터를 붙이기 전에 재며 조각을 고르고 어댑터를 붙여 중합효소와 결합시키는 동안 DNA 일부가 빠지고 칩에 넣은 분자가 모두 구멍에 자리 잡지도 않는다. 따라서 처음 준비한 DNA의 질량만으로 구멍에 들어간 분자 수를 계산할 수는 없다. 발표된 SPRQ의 칩당 산출량은 120 Gb로 초기 Revio보다 약 33% 많았다. 앞에서 쓴 600만 개와 800만 개는 그 차이를 평균 길이를 고정해 설명하려고 정한 수이며 실제 두 실험에서 평균 길이가 같았는지, 유효한 분자 수만 달라졌는지는 총량 2개만으로 알 수 없다.
 
-<iframe src="../assets/animations/ch02-sprq-yield.html" title="평균 길이를 고정하고 HiFi read 수를 바꾼 두 칩" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-sprq-yield-v2.html" title="평균 길이를 고정하고 HiFi read 수를 바꾼 두 칩" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![평균 길이를 고정하고 HiFi read 수를 바꾼 두 칩](../assets/animations/ch02-sprq-yield.png)
+![평균 길이를 고정하고 HiFi read 수를 바꾼 두 칩](../assets/animations/ch02-sprq-yield-v2.png)
 
 </iframe>
 
@@ -553,9 +553,9 @@ Revio의 측정 보고서에서 P1이 60%이고 HiFi read가 800만 개라고 �
 
 **그림 2-14. P0, P1, P2의 분류와 활성 비율.** (a) 구멍의 상태와 형광 기록의 예다. 분류는 구멍 안의 효소 개수가 아니라 기록에서 얻은 신호로 정한다. (b) 가로 막대는 합성이 이어진 시간이다. 붉은 세로선의 시각에 활성인 구멍은 4개지만 측정이 끝난 뒤 P1으로 분류한 구멍(초록)은 6개다. 옅은 초록색은 그 시각에 이미 합성을 마친 구멍, 회색은 P1이 아닌 구멍이다. (c) 본문의 예에서 ZMW 2,500만 개를 나눈 결과다. P1이어도 합의 서열을 얻지 못하거나 예상 품질이 Q20에 못 미치면 HiFi read 수에서 빠진다.
 
-<iframe src="../assets/animations/ch02-zmw-activity.html" title="시간에 따라 달라지는 활성 비율과 P1" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-zmw-activity-v2.html" title="시간에 따라 달라지는 활성 비율과 P1" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![시간에 따라 달라지는 활성 비율과 P1](../assets/animations/ch02-zmw-activity.png)
+![시간에 따라 달라지는 활성 비율과 P1](../assets/animations/ch02-zmw-activity-v2.png)
 
 </iframe>
 
@@ -575,9 +575,9 @@ Revio의 측정 보고서에서 P1이 60%이고 HiFi read가 800만 개라고 �
 
 **그림 2-15. 길이 밀도 그림에서 읽는 합성의 끝.** (a) 평균 약 15 kb인 인서트를 가정한 모의 자료이며 두 축은 로그 눈금이다. 대각선 A에서는 두 길이가 같고 C에서는 전체 길이가 가장 긴 구간의 2배다. B는 두 대각선 사이, D는 여러 번 읽은 분자가 모인 곳이다. 수평선 E는 짧은 분자를 걸러 낸 길이다. 노란 점은 15 kb 인서트를 2번, 4번, 8번 읽은 경우다. (b) A, B, D에 놓이는 분자의 예다. 화살표는 읽은 구간이다. (c) 15 kb씩 4번 읽고 마지막 어댑터를 놓치면 구간은 15, 15, 30 kb가 된다. 파랑과 주황은 읽은 방향이고 회색은 어댑터다. 어댑터의 길이는 뺐다.
 
-<iframe src="../assets/animations/ch02-revio-lengths.html" title="같은 인서트에서 전체 기록만 길어질 때" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-revio-lengths-v2.html" title="같은 인서트에서 전체 기록만 길어질 때" loading="lazy" style="display:block;width:100%;height:421px;margin:1.5em 0 1em;border:0">
 
-![같은 인서트에서 전체 기록만 길어질 때](../assets/animations/ch02-revio-lengths.png)
+![같은 인서트에서 전체 기록만 길어질 때](../assets/animations/ch02-revio-lengths-v2.png)
 
 </iframe>
 
@@ -608,13 +608,13 @@ SMRT Link에서 Total bases는 P1 구멍 수에 중합효소가 읽은 평균 �
 
 **그림 2-16. 보고서의 염기 수, N50, 길이와 품질.** (a) 막대의 길이는 같은 눈금으로 그린 염기 수다. 흰 선은 128.5 Gb마다 그었다. 한 분자를 여러 번 읽어도 합의 서열은 하나다. (b) 길이가 긴 기록부터 이어 놓았다. 붉은 선은 전체 염기 수의 50%와 95%를 가리키며 그 자리에 놓인 기록의 길이가 N50과 N95다. 아래 막대는 같은 기록을 개수와 염기 수로 센 결과다. (c) 두 시료 모두 10 kb와 20 kb, Q18과 Q32가 50개씩이지만 짝이 다르다. 점선 위에 남는 염기의 양은 2배 차이 난다.
 
-<iframe src="../assets/animations/ch02-report-yield.html" title="한 칩의 중합효소 기록과 HiFi 산출량" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-report-yield-v2.html" title="한 칩의 중합효소 기록과 HiFi 산출량" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![한 칩의 중합효소 기록과 HiFi 산출량](../assets/animations/ch02-report-yield.png)
+![한 칩의 중합효소 기록과 HiFi 산출량](../assets/animations/ch02-report-yield-v2.png)
 
 </iframe>
 
-가로 막대의 길이는 같은 눈금으로 그린 염기 수다. 1,348 Gb는 반복 통과한 기록을 포함하며 아래 두 줄은 같은 HiFi 산출량을 미리 추정한 값과 최종 집계한 값이다.
+1,348 Gb 막대는 반복 통과한 기록을 포함하며 흰 선은 128.5 Gb마다 그었다. 맨 아래 막대는 HiFi 산출량만 크게 그린 것이다. 점선은 측정이 끝나기 1시간 전에 예상한 값이고 막대의 끝은 최종 집계한 값이다.
 
 두 값의 비가 약 10.5이므로 한 분자당 평균 10.5패스라고 생각하기 쉽다. 하지만 인서트를 읽다 중간에 멈춰 합의 서열을 얻지 못한 구멍도 P1이면 1,348 Gb에는 들어가고 128.5 Gb에서는 빠진다. HiFi read를 만드는 데 평균 몇 패스를 썼는지 알고 싶다면 각 read의 패스 수를 합한 뒤 read 수로 나눠야 한다. Read quality의 중앙값 Q34는 820만 개를 예상 품질 순으로 늘어놓았을 때 한가운데에 해당하는 값이다. Q34이면 염기 하나를 잘못 읽었을 확률이 약 0.00040이므로 평균 2,500염기당 한 번꼴로 오류가 날 것으로 예상한다. 바로 옆의 Q30+ bases 93%는 염기 수로 계산해 128.5 Gb 가운데 약 119.5 Gb가 Q30 이상임을 뜻한다. 중앙값을 구할 때는 긴 read도 짧은 read도 한 개씩 세지만 염기를 셀 때는 20 kb짜리 하나가 10 kb짜리 2개와 같은 비중을 차지한다. 93%를 보고 read 100개 중 93개에는 오류가 전혀 없다고 해석하면 안 된다.
 
@@ -624,9 +624,9 @@ SMRT Link에서 Total bases는 P1 구멍 수에 중합효소가 읽은 평균 �
 
 사람 표준 시료 HG002로 만든 17 kb 라이브러리를 2개 칩에서 나란히 읽었다([Revio 측정 결과 해설서](https://www.pacb.com/wp-content/uploads/Revio-run-evaluation-and-troubleshooting-guide.pdf#page=5), 그림 1). 왼쪽이 Acq29, 오른쪽이 Acq30이며 **표2-3**의 시료와는 다른 실험이고 화면은 SMRT Link v13.0이다. 두 칩 모두 상태는 Complete지만 이 화면에서 확인할 수 있는 HiFi 산출량은 종료 1시간 전에 예상한 값이다. 화면의 Max는 관측 중 가장 높았던 비율이고 Latest는 화면을 열었을 때 가장 최근의 비율이다. 진행 중인 측정이라면 Latest가 곡선의 끝을 따라 계속 바뀌지만 이 화면에서는 두 칩 모두 관측을 마쳐 24시간의 끝에서 나란히 비교된다. Sequencing ZMWs의 가로축은 관측 시작 후 지난 시간이고 세로축은 그때 합성 신호가 보이는 구멍의 비율이다. Acq29의 최고점은 38.4%, 마지막 표시값은 29.6%이며 Acq30은 37.5%에서 27.9%로 내려왔다. 최고점에서 마지막까지 각각 8.8%포인트와 9.6%포인트가 줄어 최고점 차이는 0.9%포인트였는데 마지막에는 1.7%포인트로 벌어졌다.
 
-<iframe src="../assets/animations/ch02-activity-pair.html" title="HG002를 읽은 두 칩의 활성 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-activity-pair-v2.html" title="HG002를 읽은 두 칩의 활성 비율" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![HG002를 읽은 두 칩의 활성 비율](../assets/animations/ch02-activity-pair.png)
+![HG002를 읽은 두 칩의 활성 비율](../assets/animations/ch02-activity-pair-v2.png)
 
 </iframe>
 
@@ -646,9 +646,9 @@ SMRT Link에서 Total bases는 P1 구멍 수에 중합효소가 읽은 평균 �
 
 N50을 구할 때도 염기를 센다. 가장 긴 서열부터 길이를 더해 가다가 전체 염기 수의 절반에 이르거나 처음으로 절반을 넘었을 때 멈추며 마지막으로 더한 서열의 길이가 N50이다. 위 예에서는 첫 서열 하나로 50 kb를 넘으므로 N50은 60 kb다(**그림2-16b**). 길이의 중앙값은 10 kb이고 평균은 20 kb다. 같은 방식으로 95 kb까지 더해 보면 네 번째 서열까지는 90 kb라서 한 줄을 더 써야 하므로 그 마지막 줄의 길이 10 kb가 N95다.
 
-<iframe src="../assets/animations/ch02-n50-bases.html" title="같은 5개 기록을 개수와 염기 수로 비교" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-n50-bases-v2.html" title="같은 5개 기록을 개수와 염기 수로 비교" loading="lazy" style="display:block;width:100%;height:389px;margin:1.5em 0 1em;border:0">
 
-![같은 5개 기록을 개수와 염기 수로 비교](../assets/animations/ch02-n50-bases.png)
+![같은 5개 기록을 개수와 염기 수로 비교](../assets/animations/ch02-n50-bases-v2.png)
 
 </iframe>
 
@@ -674,13 +674,13 @@ SMRT Link v25.3의 길이 분포 그래프에서는 같은 길이의 막대라�
 
 길이를 따로 세고 품질을 따로 세면 어느 길이에서 품질이 낮았는지가 빠진다. 두 시료에서 각각 10 kb짜리와 20 kb짜리 합의 서열을 50개씩 얻었고 두 시료 모두 Q18이 50개, Q32가 50개라고 가정해 보자. 그런데 첫 시료에서는 긴 50개가 모두 Q18이고 둘째 시료에서는 짧은 50개가 모두 Q18이라면 품질을 구분하지 않고 길이만 그린 그래프도, 길이를 구분하지 않고 품질만 그린 그래프도 두 시료에서 똑같이 생겼다. Read Length vs Predicted Accuracy는 각 read를 길이와 예상 정확도가 만나는 칸에 넣고 그 수를 색의 진하기로 표시한다. Q20의 점선은 예상 정확도 99%에 해당한다. 첫 시료에서 점선 아래의 짙은 칸은 긴 쪽에 있어 점선 위에 남는 50개는 10 kb씩 총 0.5 Mb지만 두 번째에서는 긴 쪽이 남아 1.0 Mb다(**그림2-16c**). 합의한 개수와 통과율이 모두 같은데 얻은 양이 2배 차이 난다.
 
-<iframe src="../assets/animations/ch02-quality-pairs.html" title="Q20을 넘은 50개의 길이에 따라 달라지는 양" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-quality-pairs-v2.html" title="Q20을 넘은 50개의 길이에 따라 달라지는 양" loading="lazy" style="display:block;width:100%;height:405px;margin:1.5em 0 1em;border:0">
 
-![Q20을 넘은 50개의 길이에 따라 달라지는 양](../assets/animations/ch02-quality-pairs.png)
+![Q20을 넘은 50개의 길이에 따라 달라지는 양](../assets/animations/ch02-quality-pairs-v2.png)
 
 </iframe>
 
-두 시료에서 색이 짙은 칸마다 합의 서열 50개가 들어 있다. 점선 위에 남은 50개의 길이는 왼쪽이 10 kb, 오른쪽이 20 kb다. 길이와 품질을 짝짓는 방법만 바꾼 계산 예다.
+같은 색으로 묶은 선 5개는 합의 서열 50개를 나타낸다. 점선 위에 남은 50개의 길이는 왼쪽이 10 kb, 오른쪽이 20 kb다. 길이와 품질을 짝짓는 방법만 바꾼 계산 예다.
 
 실제 화면에서 긴 쪽에 낮은 품질이 몰리면 같은 길이의 중합효소 기록으로 긴 인서트를 몇 번 지날 수 있었는지 따져 본다. 60 kb를 합성하는 동안 10 kb는 6번, 20 kb는 3번쯤 지나므로 같은 위치를 거듭 관찰한 횟수가 다르다. 짧은 쪽까지 함께 낮아졌다면 인서트 길이만으로는 설명이 부족하며 이때는 서열을 미리 아는 대조 DNA의 길이 분포와 일치율을 함께 비교해야 시료 문제와 장비나 시약의 문제를 가를 수 있다.
 
@@ -718,9 +718,9 @@ Control Polymerase RL의 가로축은 대조 분자 하나를 거듭 읽은 총�
 
 **그림 2-17. 같은 칩으로 세 시료를 읽는 과정.** (a) 붉은 원은 317번 구멍이다. 세척한 뒤 다음 시료의 분자가 같은 구멍에 들어오며 측정마다 파일이 따로 남는다. (b) 두 번째 측정에서 A의 바코드를 읽은 분자는 B의 분석에서 제외한다. 분자의 비율은 실제보다 크게 그렸다. (c) 측정마다 120 Gb를 얻는다고 가정한 계산이다. 90 Gb도 비교를 위해 정한 값이다. 맨 아래 막대의 세 색은 시료 A, B, C를 읽은 측정이다.
 
-<iframe src="../assets/animations/ch02-nx-reuse.html" title="같은 SMRT Cell에서 따로 얻은 3개 시료의 기록" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-nx-reuse-v2.html" title="같은 SMRT Cell에서 따로 얻은 3개 시료의 기록" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![같은 SMRT Cell에서 따로 얻은 3개 시료의 기록](../assets/animations/ch02-nx-reuse.png)
+![같은 SMRT Cell에서 따로 얻은 3개 시료의 기록](../assets/animations/ch02-nx-reuse-v2.png)
 
 </iframe>
 
@@ -742,9 +742,9 @@ A의 DNA가 남아서 두 번째 측정에서도 읽히는 현상을 이월(carr
 
 이번에는 재사용의 효과만 따로 보려고 SPRQ-Nx에서도 측정할 때마다 120 Gb가 나온다고 가정해 보자. 두 번째 측정이 끝나면 이 칩에서 얻은 양은 누적 240 Gb이고 세 번째까지 마치면 360 Gb다(**그림2-17c**). 한 번 측정할 때 얻은 평균은 360 Gb를 3번으로 나눈 120 Gb이며 이 계산에서는 한 번의 측정이 끝날 때마다 똑같은 양이 늘어난다. 세 조건의 첫 칸끼리 비교하면 시약을 바꿨을 때 한 번에 얻는 양이 얼마나 달라졌는지 드러나고 한 장에서 얻는 누적 산출량을 비교하려면 맨 아래 줄에서 세 번째 측정까지 기다려야 한다.
 
-<iframe src="../assets/animations/ch02-revio-totals.html" title="측정할 때마다 늘어나는 칩 한 장의 누적 산출량" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-revio-totals-v2.html" title="측정할 때마다 늘어나는 칩 한 장의 누적 산출량" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![측정할 때마다 늘어나는 칩 한 장의 누적 산출량](../assets/animations/ch02-revio-totals.png)
+![측정할 때마다 늘어나는 칩 한 장의 누적 산출량](../assets/animations/ch02-revio-totals-v2.png)
 
 </iframe>
 
@@ -762,13 +762,13 @@ Revio에서 한 번에 100~120 Gb를 얻는 라이브러리 길이별 조건은 
 
 상염색체 한 쌍을 떠올려 보자. 하나는 어머니에게서, 다른 하나는 아버지에게서 물려받았다. 두 염색체에서 읽은 서열이 같은 참조 위치에 정렬되면 그곳의 깊이에 둘 다 들어가므로 양쪽을 고르게 읽었다면 합계 30×에서 한쪽의 몫은 평균 15× 정도다. 어느 위치에서나 정확히 15개씩 관찰한다는 보장은 없으며 한 분자를 15패스 읽어 만든 HiFi read 한 개도 그 위치를 한 번만 덮는다. 이제 **표2-3**의 128.5 Gb가 모두 한 사람의 DNA에서 나왔다고 가정해 보자. 정렬하기 전 총량으로 계산한 평균 깊이는 128.5를 3.1로 나눈 약 41.5×다. 2명에게서 정확히 절반씩 읽었다면 한 사람당 64.25 Gb로 약 20.7×에 머물고 2명 모두 30×로 읽으려면 186 Gb가 필요하므로 57.5 Gb가 부족하다.
 
-<iframe src="../assets/animations/ch02-human-depth.html" title="한 번 얻은 128.5 Gb를 1명과 2명에게 배정한 깊이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-human-depth-v2.html" title="한 번 얻은 128.5 Gb를 1명과 2명에게 배정한 깊이" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![한 번 얻은 128.5 Gb를 1명과 2명에게 배정한 깊이](../assets/animations/ch02-human-depth.png)
+![한 번 얻은 128.5 Gb를 1명과 2명에게 배정한 깊이](../assets/animations/ch02-human-depth-v2.png)
 
 </iframe>
 
-세로선은 한 사람에게 필요한 93 Gb다. 공개된 산출량을 정렬 손실 없이 배정한다고 가정했으며 아래 두 막대의 합은 위 막대 하나와 같다.
+가로 점선은 한 사람에게 필요한 93 Gb다. 공개된 산출량을 정렬 손실 없이 배정한다고 가정했으며 A와 B에 쌓인 양을 더하면 한 사람에게 모두 배정한 양과 같다.
 
 Revio의 SPRQ-Nx로 15~20 kb 라이브러리를 24시간 관측할 때 한 번의 예상 산출량은 100~120 Gb이므로 한 사람에게 모두 배정하면 약 32.3~38.7×다([팩바이오 Revio 제품 안내](https://www.pacb.com/revio/)). 위의 128.5 Gb는 공개된 별도 측정에서 나온 값이므로 다음 실험에서도 이만큼 나오리라고 예산을 잡으면 부족할 수 있다. 실제로 100 Gb를 얻었다면 한 사람을 30×로 읽었다고 보고해도 될까? 목표가 참조 유전체에 정렬한 뒤의 평균 깊이라면 이 사람의 DNA로 확인된 read 중 참조에 정렬된 부분만 센다. 바코드가 불분명해서 누구의 DNA인지 모르는 read나 참조에 붙지 않은 부분은 빠지고 같은 read의 같은 부분이 여러 곳에 정렬되었을 때 중복해서 세지 않고 품질 기준에 맞는 염기만 남긴다. 이 합을 평가 대상인 참조 구간의 총길이로 나눈다. 예를 들어 분모를 3.1 Gb로 유지하고 전체의 90%만 깊이 계산에 남는다고 가정해 보자. 100 Gb에서 남는 90 Gb는 약 29.0×이고 120 Gb에서 남는 108 Gb는 약 34.8×다. 같은 조건에서 30×를 목표로 거꾸로 계산하면 93을 0.90으로 나눈 약 103.3 Gb가 필요하다. 여기서 90%는 계산 예로 정한 비율이며 보고서의 Q30+ bases나 대조 DNA의 일치율에서 가져올 수 있는 값이 아니다.
 
@@ -792,9 +792,9 @@ Revio의 SPRQ-Nx로 15~20 kb 라이브러리를 24시간 관측할 때 한 번�
 
 **그림 2-18. 염기서열만으로 구별할 수 없는 변형 염기.** (a) 시토신의 5번 탄소에 붙은 화학기가 달라도 G와 이루는 수소 결합(점선)은 같다. (b) 보라색 구슬은 효소가 붙인 6mA다. 단백질이 덮은 곳에는 표지가 붙지 않아 아래쪽 기록에서 표지가 끊긴 구간으로 나타난다. 표지의 위치는 모식이다. (c) 본문의 분자 10개다. 분홍색은 5mC, 주황색은 5hmC다. 염기서열로는 모두 C지만 변형 판정을 함께 보면 세 무리로 나뉜다.
 
-<iframe src="../assets/animations/ch02-c-mods.html" title="염기서열에 남은 C 10개와 변형 판정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-c-mods-v2.html" title="염기서열에 남은 C 10개와 변형 판정" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
 
-![염기서열에 남은 C 10개와 변형 판정](../assets/animations/ch02-c-mods.png)
+![염기서열에 남은 C 10개와 변형 판정](../assets/animations/ch02-c-mods-v2.png)
 
 </iframe>
 
@@ -823,9 +823,9 @@ READ     CTAA-GACGGCA
 
 처음 4개 위치와 그 뒤의 G, C, 맨 끝의 CA가 일치하므로 일치한 염기는 8개다. T 위치에 A가 들어간 치환이 1개 있고 참조 쪽에만 있는 A는 1염기 결실이며 판독 쪽에만 있는 GG는 2염기 삽입이다. 삽입이 일어난 곳은 한 군데지만 어긋난 길이에는 2염기를 더한다.
 
-<iframe src="../assets/animations/ch02-match-bases.html" title="삽입한 GG가 일치율의 분모에 들어가는 과정" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-match-bases-v2.html" title="삽입한 GG가 일치율의 분모에 들어가는 과정" loading="lazy" style="display:block;width:100%;height:370px;margin:1.5em 0 1em;border:0">
 
-![삽입한 GG가 일치율의 분모에 들어가는 과정](../assets/animations/ch02-match-bases.png)
+![삽입한 GG가 일치율의 분모에 들어가는 과정](../assets/animations/ch02-match-bases-v2.png)
 
 </iframe>
 
@@ -845,9 +845,9 @@ HG002 자료에서 합의 서열의 평균 일치율은 99.8%였고 참조와 �
 
 **그림 2-19. A 하나가 짧은 read를 해석하는 기준.** (a) HG002의 합의 서열이 참조와 어긋난 염기의 구성이다([Wenger et al. 2019](https://doi.org/10.1038/s41587-019-0217-9), 보충 표 2). (b) 틀린 횟수가 같아도 분모에 따라 비율이 달라진다. 반복 구간의 횟수는 계산을 위해 가정한 값이다. (c) 가로줄 하나가 분자 하나이고 초록색은 A, 파란색과 노란색은 양옆의 C와 G, 붉은 선은 모자란 A다. (d) 결실이 있는 분자가 1%일 때 서로 다른 분자를 뽑아도 결실을 만나지 못할 확률이다. (e) c와 같은 표시이며 앞쪽의 색은 근처에 있는 T(붉은색) 또는 C(파란색)다.
 
-<iframe src="../assets/animations/ch02-error-denominator.html" title="같은 오류 920건과 3가지 분모" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-error-denominator-v2.html" title="같은 오류 920건과 3가지 분모" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![같은 오류 920건과 3가지 분모](../assets/animations/ch02-error-denominator.png)
+![같은 오류 920건과 3가지 분모](../assets/animations/ch02-error-denominator-v2.png)
 
 </iframe>
 
@@ -863,9 +863,9 @@ HG002 자료에서 합의 서열의 평균 일치율은 99.8%였고 참조와 �
 
 결실이 몸속 일부 세포에만 있어 DNA 분자 100개 중 하나꼴로 나타난다고 가정해 보자. 무작위로 뽑은 첫 분자에 결실이 없을 확률은 0.99다. 두 번째 분자를 독립적으로 뽑으면 둘 다 결실이 없을 확률은 0.99에 0.99를 곱한 0.9801이고 20개를 뽑으면 0.99를 20번 곱한 약 82%가 된다(**그림2-19d**). 결실이 있는 분자가 하나도 뽑히지 않았다면 20분자를 모두 정확히 읽어도 결실을 발견할 수 없다.
 
-<iframe src="../assets/animations/ch02-rare-molecules.html" title="시료에서 드문 결실을 지닌 분자를 하나도 뽑지 못할 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-rare-molecules-v2.html" title="시료에서 드문 결실을 지닌 분자를 하나도 뽑지 못할 확률" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![시료에서 드문 결실을 지닌 분자를 하나도 뽑지 못할 확률](../assets/animations/ch02-rare-molecules.png)
+![시료에서 드문 결실을 지닌 분자를 하나도 뽑지 못할 확률](../assets/animations/ch02-rare-molecules-v2.png)
 
 </iframe>
 
@@ -893,9 +893,9 @@ HG002 자료에서 합의 서열의 평균 일치율은 99.8%였고 참조와 �
 
 팩바이오 시퀀싱에서 이런 선택적 깊이 저하가 유독 자주 생기는 곳이 G와 A(반대 가닥에서는 C와 T)가 길게 반복되는 구간이다. 단일 가닥으로 풀린 긴 GA 반복 서열은 일반적인 이중나선(B-DNA) 대신 스스로 접히거나 세 가닥이 꼬이는 삼중나선(H-DNA) 같은 non-B DNA 이차 구조를 형성하기 쉽다([Mellor et al. 2022](https://doi.org/10.1080/10409238.2022.2121803)). 원형 SMRTbell에서 중합효소가 이 구간을 만나면 합성 속도가 떨어지고 도중에 멈추기 쉬워진다(**그림2-20a**). 첫 바퀴에서 멈추거나 패스를 충분히 쌓지 못하면 read 길이와 합의 품질이 함께 낮아져 HiFi 필터에서 걸러진다([Nurk et al. 2020](https://doi.org/10.1101/gr.263566.120); [Nurk et al. 2022](https://doi.org/10.1126/science.abj6987); [Rabanal et al. 2022](https://doi.org/10.1093/nar/gkac1115)).
 
-<iframe src="../assets/animations/ch02-ga-dropout.html" title="GA 반복 확장 allele에서 중합효소 정체로 생기는 allele dropout" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-ga-dropout-v2.html" title="GA 반복 확장 allele에서 중합효소 정체로 생기는 allele dropout" loading="lazy" style="display:block;width:100%;height:407px;margin:1.5em 0 1em;border:0">
 
-![GA 반복 확장 allele에서 중합효소 정체로 생기는 allele dropout](../assets/animations/ch02-ga-dropout.png)
+![GA 반복 확장 allele에서 중합효소 정체로 생기는 allele dropout](../assets/animations/ch02-ga-dropout-v2.png)
 
 </iframe>
 
@@ -940,9 +940,9 @@ GA 반복 구간의 깊이 누락은 유전체 전체를 새로 조립할 때도
 
 마지막 위치까지 읽은 read 하나를 빼도 처음 99개 위치는 여전히 10개 이상이 덮으므로 10번 이상 읽은 위치의 비율은 99% 그대로다. 하지만 마지막 위치에는 이제 read가 하나도 없어 엑손 전체를 빈틈없이 읽었는지를 묻는 두 번째 기준에서는 이 엑손이 빠진다.
 
-<iframe src="../assets/animations/ch02-exon-depth.html" title="마지막 read 하나가 바꾸는 엑손 평가" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch02-exon-depth-v2.html" title="마지막 read 하나가 바꾸는 엑손 평가" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![마지막 read 하나가 바꾸는 엑손 평가](../assets/animations/ch02-exon-depth.png)
+![마지막 read 하나가 바꾸는 엑손 평가](../assets/animations/ch02-exon-depth-v2.png)
 
 </iframe>
 

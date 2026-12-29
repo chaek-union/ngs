@@ -138,9 +138,9 @@ NovaSeq 6000에서는 두 채널이 다 밝을 때 A로 판정한다([일루미�
 
 첫 사진에서 밝게 빛나던 10개의 점 가운데 다음 사진에서는 9개만 빛났다고 해 보자. 두 장을 포개면 어느 점이 어두워졌는지는 쉽게 알 수 있다. 그러나 2번 다 빛을 내지 않은 클러스터가 하나 더 있었다면 그 두 장만으로는 처음부터 비어 있던 곳과 구별하기 어렵다. 기존 MiSeq처럼 클러스터가 생기는 위치가 미리 정해지지 않은 플로셀에서는 처음 몇 사이클의 영상을 겹쳐 각 점의 위치를 정한다(**그림1-6a**). 이 과정(template generation)에는 장비와 시약에 따라 첫 4~7사이클이 쓰인다([일루미나 템플릿 생성 안내](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000001543)). 이때 만드는 것은 클러스터가 어디에 몇 개 있는지 표시한 위치 지도이며 중합효소가 따라 읽는 DNA 주형과는 쓰임이 다르다. 규칙적으로 홈을 파 놓은 패턴 플로셀에서는 클러스터가 생길 수 있는 위치를 미리 안다. 이때도 촬영한 영상과 홈의 위치를 맞춰야 하며 실제로 DNA가 증폭된 홈을 가려내야 한다. 또 같은 사이클에 여러 클러스터에서 얻은 신호를 비교해야 4종류의 염기가 밝기에 따라 어떻게 구분되는지 알 수 있다.
 
-<iframe src="../assets/animations/ch01-diversity-v2.html" title="한 read의 염기 조성과 한 사이클의 염기 조성" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-diversity-v3.html" title="한 read의 염기 조성과 한 사이클의 염기 조성" loading="lazy" style="display:block;width:100%;height:476px;margin:1.5em 0 1em;border:0">
 
-![한 read의 염기 조성과 한 사이클의 염기 조성](../assets/animations/ch01-diversity-v2.png)
+![한 read의 염기 조성과 한 사이클의 염기 조성](../assets/animations/ch01-diversity-v3.png)
 
 </iframe>
 
@@ -162,9 +162,9 @@ NovaSeq 6000에서는 두 채널이 다 밝을 때 A로 판정한다([일루미�
 
 **그림 1-7. 두 인덱스를 읽는 순서와 i5의 방향.** (a) 이중 인덱스 분자에서 각 서열을 읽는 위치와 순서다. I2를 읽는 방향은 장비에 따라 다르다. (b) 왼쪽은 처음 주형이 표면의 P5 가닥과 결합한 상태에서 이 가닥을 늘리며 i5를 읽는 방식이다. 오른쪽은 처음 주형에 상보적인 가닥을 새로 만든 뒤 읽는 방식이며 i5가 역상보 서열로 나온다. (c) 본문의 i5 서열 AACCGTCA를 두 방식으로 읽은 기록이다. 구간의 길이는 실제 비율이 아니다.
 
-<iframe src="../assets/animations/ch01-index-orientation.html" title="i5를 어느 가닥에서 읽었을까" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-index-orientation-v2.html" title="i5를 어느 가닥에서 읽었을까" loading="lazy" style="display:block;width:100%;height:452px;margin:1.5em 0 1em;border:0">
 
-![i5를 어느 가닥에서 읽었을까](../assets/animations/ch01-index-orientation.png)
+![i5를 어느 가닥에서 읽었을까](../assets/animations/ch01-index-orientation-v2.png)
 
 </iframe>
 
@@ -249,9 +249,9 @@ R2  AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT
 
 13번째 C까지는 똑같고 14번째가 R1에서는 A, R2에서는 G다. 어댑터를 10염기만 읽었다면 양쪽에서 똑같이 `AGATCGGAAG`가 보인다. 이 짧은 서열이 일치한다고 해서 두 파일에 같은 검색 서열을 쓰면 어댑터를 길게 읽은 R2에서 오히려 어댑터를 놓칠 수 있다.
 
-<iframe src="../assets/animations/ch01-adapter-prefix.html" title="14번째 염기로 구별하는 R1과 R2의 어댑터" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-adapter-prefix-v2.html" title="14번째 염기로 구별하는 R1과 R2의 어댑터" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![14번째 염기로 구별하는 R1과 R2의 어댑터](../assets/animations/ch01-adapter-prefix.png)
+![14번째 염기로 구별하는 R1과 R2의 어댑터](../assets/animations/ch01-adapter-prefix-v2.png)
 
 </iframe>
 
@@ -278,9 +278,9 @@ FASTQ 파일에는 read마다 4줄씩 기록한다. 첫째 줄은 이름, 둘째
 
 **그림 1-10. FASTQ의 4줄과 품질 점수.** (a) read 하나의 기록이다. (b) 품질 문자의 코드에서 33을 빼면 품질 점수 Q가 되고 Q마다 예상 오류 확률이 정해진다. (c) 점 하나가 염기 하나다. 점수가 실제 오류 빈도를 잘 반영한다면 1,000개 가운데 Q20에서는 평균 10개, Q30에서는 평균 1개가 틀린다. 틀린 염기(붉은 점)의 위치는 무작위로 정했다.
 
-<iframe src="../assets/animations/ch01-fastq-column.html" title="FASTQ에서 염기와 품질 문자를 짝짓는 법" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-fastq-column-v2.html" title="FASTQ에서 염기와 품질 문자를 짝짓는 법" loading="lazy" style="display:block;width:100%;height:415px;margin:1.5em 0 1em;border:0">
 
-![FASTQ에서 염기와 품질 문자를 짝짓는 법](../assets/animations/ch01-fastq-column.png)
+![FASTQ에서 염기와 품질 문자를 짝짓는 법](../assets/animations/ch01-fastq-column-v2.png)
 
 </iframe>
 
@@ -326,9 +326,9 @@ Cutadapt의 품질 다듬기 방식으로 기준 점수를 20으로 정하고 �
 
 **그림 1-12. 위치별 품질 분포와 read마다 정하는 절단 위치.** (a) 위치마다 많은 read의 품질 점수를 모아 그린 상자 그림이다. 붉은 선은 중앙값, 점선은 Q20이다. 10염기씩 묶어 그린 모식 자료다. (b) 본문에 나온 read의 마지막 8염기다. 막대는 품질 점수에서 20을 뺀 값이다. (c) (b)의 값을 끝에서부터 차례로 더했다. 6번째 염기까지 더한 −26이 가장 작으므로 붉은 점선에서 자르고 뒤의 3염기를 버린다.
 
-<iframe src="../assets/animations/ch01-tail-sum.html" title="Read의 끝에서부터 품질 점수를 더하는 이유" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-tail-sum-v2.html" title="Read의 끝에서부터 품질 점수를 더하는 이유" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![Read의 끝에서부터 품질 점수를 더하는 이유](../assets/animations/ch01-tail-sum.png)
+![Read의 끝에서부터 품질 점수를 더하는 이유](../assets/animations/ch01-tail-sum-v2.png)
 
 </iframe>
 
@@ -342,9 +342,9 @@ Cutadapt의 품질 다듬기 방식으로 기준 점수를 20으로 정하고 �
 
 인서트 길이가 120 bp라면 양쪽에서 읽은 120개 염기 전부를 대조할 수 있다. 방향을 맞춘 두 서열이 서로 다르면 적어도 한쪽은 잘못 읽었으므로 이런 불일치가 얼마나 자주 나타나는지 세면 기종별로 오류율을 비교할 수 있을 듯하다. 그런데 인서트가 250 bp이면 150개 중 마지막 50개 염기만 비교에 들어가는 반면 길이가 120 bp라면 처음부터 비교할 수 있다. 판독 후반에 오류가 더 잦은 장비에서는 같은 기계로 2번 측정해도 긴 인서트가 많은 시료의 오류율이 더 높게 나올 수 있다.
 
-<iframe src="../assets/animations/ch01-overlap-bias-v2.html" title="인서트 길이에 따라 달라지는 오류율 비교 구간" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-overlap-bias-v3.html" title="인서트 길이에 따라 달라지는 오류율 비교 구간" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![인서트 길이에 따라 달라지는 오류율 비교 구간](../assets/animations/ch01-overlap-bias-v2.png)
+![인서트 길이에 따라 달라지는 오류율 비교 구간](../assets/animations/ch01-overlap-bias-v3.png)
 
 </iframe>
 
@@ -366,9 +366,9 @@ NovaSeq 6000은 두 채널 중 녹색 채널에서만 형광이 보이면 T로 �
 
 **그림 1-13. 어두운 T와 두 기종에서 달리 나온 G.** (a) NovaSeq 6000에서 T의 녹색 신호가 약해지면 두 채널이 모두 어두운 G와 구별하기 어렵다. (b) 참조 염기가 T인 19번 염색체의 한 위치에서 G로 읽은 서열만 그렸다. T로 읽은 서열은 두 기종 모두 그리지 않았다. (c) 한 기종에서만 참조와 다른 염기를 정확히 3번 읽은 위치를 100칸으로 나타냈다. T가 G로 바뀌면 상보 가닥에서는 A가 C로 바뀌므로 둘을 한 종류로 셌다. (b)와 (c)의 수치는 [Fu et al. 2026](https://doi.org/10.1186/s13059-026-04081-3)에서 가져왔다. (a)는 가능한 원인을 설명한 그림이며 (b)의 G 6개가 이렇게 생겼는지는 알 수 없다.
 
-<iframe src="../assets/animations/ch01-six-g.html" title="한 위치의 G 개수와 여러 위치에서의 치환 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-six-g-v2.html" title="한 위치의 G 개수와 여러 위치에서의 치환 비율" loading="lazy" style="display:block;width:100%;height:415px;margin:1.5em 0 1em;border:0">
 
-![한 위치의 G 개수와 여러 위치에서의 치환 비율](../assets/animations/ch01-six-g.png)
+![한 위치의 G 개수와 여러 위치에서의 치환 비율](../assets/animations/ch01-six-g-v2.png)
 
 </iframe>
 
@@ -386,9 +386,9 @@ NovaSeq 6000은 두 채널 중 녹색 채널에서만 형광이 보이면 T로 �
 
 **그림 1-14. 한 위치의 깊이와 GC 함량에 따른 차이.** (a) 파란 화살표는 R1, 초록 화살표는 R2이며 둘 사이의 가는 막대는 읽지 않은 부분이다. 붉은 점선 위치를 읽은 read는 8개다. 조각 1은 양 끝에서 읽은 두 read가 모두 이 위치를 지나므로 DNA 조각은 7개다. 옅은 색은 이 위치를 지나지 않는 read다. (b) 다음 절에서 다룰 예다. 결실이 의심된 구간과 GC 함량이 비슷한 다른 염색체의 구간은 모두 8×이고 GC 함량이 중간인 구간은 32×다. 막대 하나가 read 하나다. (c) 처음에 같은 수로 들어온 조각이라도 PCR에서 덜 복제되면 플로셀에 생기는 클러스터가 적다. 개수는 설명을 위해 정했다.
 
-<iframe src="../assets/animations/ch01-count-once.html" title="Read 8개는 몇 개의 DNA 조각에서 왔을까" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-count-once-v2.html" title="Read 8개는 몇 개의 DNA 조각에서 왔을까" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![Read 8개는 몇 개의 DNA 조각에서 왔을까](../assets/animations/ch01-count-once.png)
+![Read 8개는 몇 개의 DNA 조각에서 왔을까](../assets/animations/ch01-count-once-v2.png)
 
 </iframe>
 
@@ -400,9 +400,9 @@ NovaSeq 6000은 두 채널 중 녹색 채널에서만 형광이 보이면 T로 �
 
 평균 깊이가 30×인 유전체에서 유독 한 구간만 8×로 읽혔다고 해 보자. 실제로 이 구간에 결실이 있다면 그만큼 적은 수의 DNA 조각이 이곳에 정렬되겠지만 시퀀싱 과정에서 이 구간의 DNA를 다른 구간만큼 잘 읽지 못했을 수도 있다. 두 가능성을 구별하는 데 다른 염색체의 서열이 도움이 된다. 깊이가 8×였던 구간에는 G와 C가 유난히 많았는데 전체 염기 중 G와 C가 차지하는 비율을 GC 함량이라고 한다. 다른 염색체에서 GC 함량이 비슷한 구간을 골랐더니 그곳도 대부분 8×였고 반면에 GC 함량이 중간 정도인 구간에서는 깊이가 32×였다고 가정해 보자(**그림1-14b**). 처음 의심한 결실 하나로는 다른 염색체에서 관찰한 차이를 설명하기 어렵다.
 
-<iframe src="../assets/animations/ch01-gc-depth.html" title="다른 염색체의 GC 함량과 깊이도 살펴보는 이유" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-gc-depth-v2.html" title="다른 염색체의 GC 함량과 깊이도 살펴보는 이유" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![다른 염색체의 GC 함량과 깊이도 살펴보는 이유](../assets/animations/ch01-gc-depth.png)
+![다른 염색체의 GC 함량과 깊이도 살펴보는 이유](../assets/animations/ch01-gc-depth-v2.png)
 
 </iframe>
 

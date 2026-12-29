@@ -21,9 +21,9 @@ T  G  C  A  T  G
 
 **그림 4-1. 플로마다 공급한 염기와 새로 붙은 염기.** 3′-TTTCA-5′ 주형에 T, G, C, A 순으로 공급한다. 굵은 테두리는 그 차례에 새로 붙은 염기이고 보라색 별은 형광체다. 4번째에 A가 3개, 6번째에 G가 1개 붙는다. 새 가닥이 길어지지 않은 1, 2, 3, 5번째에는 구슬이 어둡고 0으로 기록한다. 한 구슬에는 같은 주형이 많이 붙어 있으며 그중 한 가닥만 그렸다. 형광체는 일부 가닥에만 들어가므로 6번째에 그린 가닥에는 없다.
 
-<iframe src="../assets/animations/ch04-flows.html" title="울티마 플로별 합성 길이와 염기서열" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-flows-v2.html" title="울티마 플로별 합성 길이와 염기서열" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![울티마 플로별 합성 길이와 염기서열](../assets/animations/ch04-flows.png)
+![울티마 플로별 합성 길이와 염기서열](../assets/animations/ch04-flows-v2.png)
 
 </iframe>
 
@@ -63,9 +63,9 @@ T  G  C  A  T  G
 
 이제 두 가닥을 분리하면 첫 A는 어느 쪽에 남을까? A와 T 사이의 수소 결합이 풀려도 A는 프라이머에 연결된 채로 남는다. 반응에 쓰인 수산기는 원래 프라이머 끝에 있던 것이다. 새로 들어온 A의 당에는 3′ 수산기가 그대로 남아 있다. 바로 이 산소가 다음 결합에 참여한다. 첫 A를 붙인 뒤 주형과 새 가닥을 잠시 벌려 보면 두 가닥을 가로지르던 점선은 사라져도 새 가닥을 따라 이어진 실선은 끊어지지 않는다. 결합을 구별하기 위해 가닥을 벌려 그렸다. 실제로 둘째 A를 붙일 때 중합효소는 첫 A가 주형과 짝을 이룬 상태에서 다음 T를 만난다.
 
-<iframe src="../assets/animations/ch04-primer-oxygen.html" title="첫 A가 붙을 때 두 수산기의 역할" loading="lazy" style="display:block;width:100%;height:382px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-primer-oxygen-v2.html" title="첫 A가 붙을 때 두 수산기의 역할" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![첫 A가 붙을 때 두 수산기의 역할](../assets/animations/ch04-primer-oxygen.png)
+![첫 A가 붙을 때 두 수산기의 역할](../assets/animations/ch04-primer-oxygen-v2.png)
 
 </iframe>
 
@@ -146,9 +146,9 @@ KlenTaq DNA 중합효소에 작은 고리 모양의 표지가 달린 dTTP와 가
 
 울티마는 한 플로에 같은 염기를 가진 2종류의 기질을 함께 넣는다. A 차례라면 대부분은 천연 dATP이고 일부에만 형광체가 달려 있다. 대부분 천연 기질로 합성하면서 서열을 읽는다는 뜻에서 이 방식을 mostly natural sequencing by synthesis (mnSBS)라고 부른다([Almogy et al. 2022](https://doi.org/10.1101/2022.05.29.493900), 사전 공개 논문, [Simmons et al. 2023](https://doi.org/10.1038/s41587-022-01452-6)). 주형에 T가 3개 이어져 있다고 해 보자. 일루미나와 울티마가 각각 첫 사진을 찍을 때 프라이머가 어디까지 자라는지 비교해 볼 수 있다. 울티마 쪽에는 첫 A에만 형광체가 달린 가닥을 그렸고 한 클러스터나 구슬에 모인 여러 가닥이 함께 낸 빛이 하나의 밝은 점으로 나타난다. 두 방식의 첫 촬영 시점을 맞췄으므로 화면에서 흐른 시간으로 반응 속도를 비교할 수는 없다.
 
-<iframe src="../assets/animations/ch04-three-ends.html" title="첫 A의 3′ 끝과 둘째 A가 붙는 시점" loading="lazy" style="display:block;width:100%;height:401px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-three-ends-v2.html" title="첫 A의 3′ 끝과 둘째 A가 붙는 시점" loading="lazy" style="display:block;width:100%;height:405px;margin:1.5em 0 1em;border:0">
 
-![첫 A의 3′ 끝과 둘째 A가 붙는 시점](../assets/animations/ch04-three-ends.png)
+![첫 A의 3′ 끝과 둘째 A가 붙는 시점](../assets/animations/ch04-three-ends-v2.png)
 
 </iframe>
 
@@ -178,9 +178,9 @@ A  A  A
 
 증폭할 때 새로 합성한 가닥들이 이제 서열을 읽을 때의 주형이 된다. 증폭할 때는 구슬 위의 주형 수가 늘고 판독할 때는 각 주형에서 자라는 새 가닥의 길이가 늘어난다. 이때는 합성을 시작할 위치까지 맞아야 한다. 같은 TTT 구간이라도 첫 T 앞에서 출발한 가닥은 A를 3개 받고 둘째 T 앞에서 출발한 가닥은 2개 받는다. 복제본마다 같은 어댑터 서열에 판독용 프라이머가 결합하면 3′ 끝을 같은 위치에 놓을 수 있다(**그림4-5d**). 첫 A가 결합하는 순간까지 일치할 필요는 없다. A의 공급이 끝나기 전에 모두 셋째 A까지 도달하면 다음 플로도 같은 위치에서 맞는다. 끝 염기만 다른 두 조각이 서로 다른 물방울에 들어갔다고 해 보자. 물방울을 터뜨린 뒤에도 구슬마다 각기 다른 주형이 남아 두 구슬에서 모두 AAAG까지 자랐을 때 다음 C는 해당 주형을 지닌 구슬에만 결합한다. 구슬마다 주형 3가닥만 그렸다.
 
-<iframe src="../assets/animations/ch04-clonal-copy.html" title="두 물방울에서 따로 증폭한 주형을 같은 위치부터 읽는 원리" loading="lazy" style="display:block;width:100%;height:395px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-clonal-copy-v2.html" title="두 물방울에서 따로 증폭한 주형을 같은 위치부터 읽는 원리" loading="lazy" style="display:block;width:100%;height:444px;margin:1.5em 0 1em;border:0">
 
-![두 물방울에서 따로 증폭한 주형을 같은 위치부터 읽는 원리](../assets/animations/ch04-clonal-copy.png)
+![두 물방울에서 따로 증폭한 주형을 같은 위치부터 읽는 원리](../assets/animations/ch04-clonal-copy-v2.png)
 
 </iframe>
 
@@ -210,9 +210,9 @@ A  A  A
 
 첫 A에만 형광체가 달린 가닥을 A*AA로 표시했다. 연결기를 확대한 쪽은 유라실 유도체의 예이며 물결선은 연결기의 일부를 생략했다는 표시다(특허 출원 그림 14A). 황 원자 2개를 잇던 결합이 끊어지고 나서도 염기 쪽에는 연결기의 일부 원자들이 그대로 남는다.
 
-<iframe src="../assets/animations/ch04-dye-cycle.html" title="세척과 촬영 뒤에도 DNA에 남는 것" loading="lazy" style="display:block;width:100%;height:448px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-dye-cycle-v2.html" title="세척과 촬영 뒤에도 DNA에 남는 것" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![세척과 촬영 뒤에도 DNA에 남는 것](../assets/animations/ch04-dye-cycle.png)
+![세척과 촬영 뒤에도 DNA에 남는 것](../assets/animations/ch04-dye-cycle-v2.png)
 
 </iframe>
 
@@ -226,9 +226,9 @@ A  A  A
 
 구슬에 가닥이 1,000개 붙어 있고 모두 A를 1개씩 받아들였다고 해 보자. 표지 달린 A가 들어갈 기회가 1,000번이다. 가닥마다 A가 3개씩 들어갔다면 그 기회는 3,000번으로 늘어난다.
 
-<iframe src="../assets/animations/ch04-bead.html" title="구슬 하나에 붙은 DNA 가닥과 형광 표지의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-bead-v2.html" title="구슬 하나에 붙은 DNA 가닥과 형광 표지의 수" loading="lazy" style="display:block;width:100%;height:485px;margin:1.5em 0 1em;border:0">
 
-![구슬 하나에 붙은 DNA 가닥과 형광 표지의 수](../assets/animations/ch04-bead.png)
+![구슬 하나에 붙은 DNA 가닥과 형광 표지의 수](../assets/animations/ch04-bead-v2.png)
 
 </iframe>
 
@@ -244,11 +244,11 @@ A  A  A
 
 형광체가 빛을 흡수한 뒤 처음의 에너지 상태로 돌아오는 길은 여럿이다. 빛을 내며 돌아올 수도 있고 분자의 진동 등을 거쳐 에너지를 주위에 넘길 수도 있다. 이웃 분자와 상호 작용해 빛을 내지 않고 돌아오는 비율이 커지면 같은 양의 빛을 흡수해도 방출하는 빛의 양이 줄어든다. 이렇게 형광이 약해지는 현상을 소광(quenching)이라고 한다. 같은 종류의 형광체끼리 가까이 놓일 때도 소광이 일어날 수 있다. DNA에서는 이웃한 두 염기에 형광체가 달리면 둘이 가까워질 수 있다. 그 거리는 염기 사이의 간격만으로 정해지지 않는다. 형광체가 긴 연결기 끝에 달려 있다면 연결기가 어느 쪽으로 얼마나 뻗는지에 따라서도 달라진다.
 
-연결기 길이가 다른 두 분자를 비교한 실험에서도 이 효과가 드러난다([울티마 특허 출원](https://patentimages.storage.googleapis.com/9a/9f/bd/c9360a6b640d00/US20240132955A1.pdf#page=13), 그림 9C부터 9E). 여기서는 주형 쪽에 A가 연이어 있고 그 맞은편에 T처럼 A와 짝을 이루는 유라실(U)을 가진 디옥시뉴클레오타이드를 넣었다. 연달아 들어가는 U마다 형광체가 하나씩 달려 있다. 이 실험에서 U가 2개씩 들어간 가닥 2개를 골랐다고 해 보자. 4개의 U에 모두 형광체가 하나씩 달려 있다. 두 가닥에서 형광체 사이의 거리가 달라지면 에너지가 빛으로 방출되거나 빛을 내지 않고 소실되는 경로가 갈린다. 초록색 물결선은 형광으로 방출된 빛을, 붉은 곡선은 빛을 내지 않고 에너지를 잃는 과정을 나타낸다. 두 경로의 차이를 보여 주기 위해 각각 한 경우씩 그렸다.
+연결기 길이가 다른 두 분자를 비교한 실험에서도 이 효과가 드러난다([울티마 특허 출원](https://patentimages.storage.googleapis.com/9a/9f/bd/c9360a6b640d00/US20240132955A1.pdf#page=13), 그림 9C부터 9E). 여기서는 주형 쪽에 A가 연이어 있고 그 맞은편에 T처럼 A와 짝을 이루는 유라실(U)을 가진 디옥시뉴클레오타이드를 넣었다. 연달아 들어가는 U마다 형광체가 하나씩 달려 있다. 이 실험에서 U가 2개씩 들어간 가닥 2개를 골랐다고 해 보자. 4개의 U에 모두 형광체가 하나씩 달려 있다. 두 가닥에서 형광체 사이의 거리가 달라지면 에너지가 빛으로 방출되거나 빛을 내지 않고 소실되는 경로가 갈린다. 보라색 물결선은 형광으로 방출된 빛을, 붉은 곡선은 빛을 내지 않고 에너지를 잃는 과정을 나타낸다. 두 경로의 차이를 보여 주기 위해 각각 한 경우씩 그렸다.
 
-<iframe src="../assets/animations/ch04-quenching.html" title="이웃한 형광체의 거리와 소광" loading="lazy" style="display:block;width:100%;height:380px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-quenching-v2.html" title="이웃한 형광체의 거리와 소광" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
-![이웃한 형광체의 거리와 소광](../assets/animations/ch04-quenching.png)
+![이웃한 형광체의 거리와 소광](../assets/animations/ch04-quenching-v2.png)
 
 </iframe>
 
@@ -377,9 +377,9 @@ AAGC   0 0 0 2 0 1 1
 
 어느 쪽에서나 A를 끝까지 붙이고 나면 다음에 필요한 염기가 G다. 5번째에 T가 올 때는 기다리고 6번째에 G를 받아들인다. 7번째에는 C가 붙는다. 한 방향으로는 각 칸을 지나며 수를 더하면 된다. AAAGC의 6번째 칸까지 더한 값은 4이므로 그때 붙은 G가 4번째 염기다. 반대 방향으로 서열의 두 번째 염기를 찾는다면 누적한 수가 처음으로 2 이상이 되는 칸을 찾는다. 4번째 칸에서 한꺼번에 0에서 3으로 뛰었으므로 첫째, 둘째, 셋째 A가 모두 이 칸에 속한다. 5번째 칸에서는 누적한 수가 늘지 않는다.
 
-<iframe src="../assets/animations/ch04-space.html" title="염기서열의 위치와 플로의 번호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-space-v2.html" title="염기서열의 위치와 플로의 번호" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![염기서열의 위치와 플로의 번호](../assets/animations/ch04-space.png)
+![염기서열의 위치와 플로의 번호](../assets/animations/ch04-space-v2.png)
 
 </iframe>
 
@@ -457,9 +457,9 @@ T가 들어갔다는 근거는 둘째 줄과 셋째 줄에 다 어울린다. G�
 
 이번에는 웨이퍼 위에 이웃한 구슬 2개를 골라 처음 4번의 플로만 지켜보자. 한쪽에서 새로 합성할 서열은 TTTGGCA로 시작한다. 처음 T를 공급할 때 3개가 들어가고 G를 공급할 때 2개가 들어간다. 그다음 C와 A까지 1개씩 들어가면 벌써 7개 위치를 읽었다. 다른 쪽에서 새로 합성할 서열은 ATGC로 시작한다. 여기에도 T, G, C가 다 있지만 맨 앞에 A를 먼저 붙여야 한다. T와 G와 C를 공급하는 동안은 합성이 진행되지 않는다.
 
-<iframe src="../assets/animations/ch04-same-flows.html" title="4번의 플로에서 한쪽은 7염기, 다른 쪽은 1염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-same-flows-v2.html" title="4번의 플로에서 한쪽은 7염기, 다른 쪽은 1염기" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![4번의 플로에서 한쪽은 7염기, 다른 쪽은 1염기](../assets/animations/ch04-same-flows.png)
+![4번의 플로에서 한쪽은 7염기, 다른 쪽은 1염기](../assets/animations/ch04-same-flows-v2.png)
 
 </iframe>
 
@@ -642,9 +642,9 @@ R1은 1번부터 5번까지, R2는 12번부터 5번까지 읽었다. 두 read가
 
 **그림 4-12. 원래 두 가닥의 정보를 함께 읽는 ppmSeq.** 파란색은 윗가닥, 주황색은 아랫가닥에서 온 복제본이며 염기는 모두 윗가닥 방향으로 적었다. (a) 시료에 있던 변이는 두 가닥이 모두 T를 지지한다. 한쪽 C만 손상되면 손상된 가닥은 T를, 반대쪽 가닥은 C를 지지한다. (b) 어댑터 표지에서는 A 6개가 서로 마주 보아 짝을 이루지 않는다. 그래서 윗가닥의 복제본은 A를, 아랫가닥의 복제본은 T를 읽는다. (c) 복제본이 50개씩 모인 구슬에서 7번째부터 12번째 플로까지 붙은 염기 수. 두 무리의 서열이 다르면 약한 신호가 여러 번 이어진다.
 
-<iframe src="../assets/animations/ch04-strand-tags.html" title="어댑터로 구분하는 DNA의 두 가닥" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-strand-tags-v2.html" title="어댑터로 구분하는 DNA의 두 가닥" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![어댑터로 구분하는 DNA의 두 가닥](../assets/animations/ch04-strand-tags.png)
+![어댑터로 구분하는 DNA의 두 가닥](../assets/animations/ch04-strand-tags-v2.png)
 
 </iframe>
 
