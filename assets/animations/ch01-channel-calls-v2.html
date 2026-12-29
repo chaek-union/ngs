@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 채널이 모두 밝을 때 장비별 염기 판정</title>
+</head>
+<body>
+<noscript><img src="ch01-channel-calls-v2.png" alt="두 채널이 모두 밝을 때 장비별 염기 판정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const R = [255, 96, 88], G = [92, 226, 128], B = [104, 158, 255], W = [214, 226, 232], DIM = [66, 88, 100]
+  const START = { A: 1.4, C: 6.4, T: 11.4, G: 16.4 }
+  // 표 1-1의 신호 조합
+  const DEVICES = [
+    { name: 'HiSeq 2500', ko: '채널 4개', en: '4 channels', hues: [W, W, W, W], marks: ['A', 'C', 'G', 'T'], on: { A: [0], C: [1], G: [2], T: [3] } },
+    { name: 'NovaSeq 6000', ko: '적색과 녹색', en: 'Red and green', hues: [R, G], marks: [['적', 'R'], ['녹', 'G']], on: { A: [0, 1], C: [0], G: [], T: [1] } },
+    { name: 'NovaSeq X', ko: '청색과 녹색', en: 'Blue and green', hues: [B, G], marks: [['청', 'B'], ['녹', 'G']], on: { A: [0], C: [0, 1], G: [], T: [1] } },
+  ]
+  const cues = [
+    [0, 'NovaSeq 6000은 클러스터의 빛을 적색과 녹색 채널로 나누어 기록한다. A가 붙으면 두 채널이 모두 밝다.', 'NovaSeq 6000 records the light of a cluster in a red and a green channel. With A, both are bright.'],
+    [6.2, 'C가 붙으면 적색 채널만 밝다. 4채널인 HiSeq 2500에서는 C 채널 하나가 밝다.', 'With C only the red channel is bright. On the four-channel HiSeq 2500, the C channel lights up.'],
+    [11.2, 'T가 붙으면 녹색 채널만 밝다.', 'With T only the green channel is bright.'],
+    [16.2, 'G가 붙으면 두 채널이 모두 어둡다. 클러스터가 있는 위치를 알고 있으므로 어두움도 신호가 된다.', 'With G both channels stay dark. Since the cluster position is known, darkness is a signal too.'],
+    [21.6, '두 채널이 모두 밝은 조합을 NovaSeq 6000은 A로, NovaSeq X는 C로 읽는다.', 'When both channels are bright, NovaSeq 6000 calls A and NovaSeq X calls C.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch01Parts(c, t, view), { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const [box, grid] = narrow ? [[6, 6, 338, 232], [6, 246, 338, 306]] : [[8, 8, 216, 396], [232, 8, 482, 396]]
+    const order = ['A', 'C', 'T', 'G'], now = order.filter((b) => t >= START[b] - 0.6).pop() ?? 'A', at = START[now]
+    const seen = p(at, at + 0.7) * (now === 'G' ? 1 : 1 - p(at + 4, at + 4.6)), light = (p(at + 1, at + 1.5) * (now === 'G' ? 1 : 1 - p(at + 3.6, at + 4.2)))
+    const channels = DEVICES[1].on[now], hue = channels.length === 2 ? [244, 214, 120] : channels[0] === 0 ? R : G, power = channels.length ? light : 0
+
+    k.panel(box, true, (w, H) => {
+      const mx = narrow ? 118 : 92, floor = H - (narrow ? 52 : 74), z = narrow ? 0.68 : 0.92, tall = 78 * z
+      const lens = floor - tall - (narrow ? 24 : 44), size = narrow ? 0.42 : 0.6, top = lens - 150 * size, my = top - (narrow ? 14 : 26)
+      k.surface(mx, floor, narrow ? 200 : 184, power, hue)
+      k.beam(mx, lens, 16 * size, floor - tall * 0.62, 62 * z, hue, power)
+      for (const s of k.STRANDS) {
+        const x = mx + s.x * z, y = floor + s.y * z
+        k.filament(x, y, tall * s.tall, s, '#86a5d6'); k.disc(x, y, 1.8); k.fill('#e6f1f4')
+        const end = k.filament(x, y, tall * s.tall, s, '#d38db4', 0.6, 0.97, 3.4)
+        k.shown(seen, () => { const [ex, ey] = end(0.6); k.disc(ex, ey, 2.4); k.fill('#8fa3ab'); k.halo(ex, ey, 6 + 9 * light, hue, power) })
+      }
+      k.objective(mx, lens, size, power, hue)
+      // 빛을 나누는 거울과 두 채널의 검출기
+      const camX = mx + (narrow ? 64 : 66), camY = my - (narrow ? 4 : 44), on = (i) => (channels.includes(i) ? light : 0)
+      const ray = (x0, y0, x1, y1, color, a) => k.shown(a, () => { k.line([[x0, y0], [x1, y1]], k.rgb(color, 0.35), 12); k.line([[x0, y0], [x1, y1]], k.rgb(k.tint(color, k.WHITE, 0.35)), 4) })
+      ray(mx, top, mx, my, hue, power)
+      if (narrow) { ray(mx, my, camX, my, R, on(0)); ray(mx, my, mx - 56, my, G, on(1)) } else { ray(mx, my, camX, my, R, on(0)); ray(mx, my, mx, camY, G, on(1)) }
+      k.line([[mx - 14, my + 14], [mx + 14, my - 14]], '#0f1c22', 6); k.line([[mx - 14, my + 14], [mx + 14, my - 14]], '#bfe2ee', 3.4)
+      const camera = (x, y, i, color, words) => {
+        k.round(x - 22, y - 15, 44, 30, 5); k.fill('#50656f'); k.stroke('#9fb6bf', 1.2)
+        k.round(x - 15, y - 10, 30, 20, 3); k.fill('#0c171c'); k.halo(x, y, 14, color, on(i))
+        return words
+      }
+      const red = L('적색 채널', 'Red'), green = L('녹색 채널', 'Green')
+      if (narrow) { camera(camX + 22, my, 0, R); camera(mx - 78, my, 1, G); k.text(red, camX + 50, my, 12, '#ffb4ae', 'left', 700); k.text(green, mx - 78, my + 26, 12, '#a9eebf', 'center', 700) }
+      else { camera(camX + 24, my, 0, R); camera(mx, camY - 14, 1, G); k.text(red, camX + 24, my + 27, 12.5, '#ffb4ae', 'center', 700); k.text(green, mx + 32, camY - 14, 12.5, '#a9eebf', 'left', 700) }
+      k.text('NovaSeq 6000', narrow ? w - 12 : 12, H - 15, 13, '#dfeaec', narrow ? 'right' : 'left', 700)
+      k.shown(seen, () => { const tx = narrow ? w - 44 : w - 44, ty = narrow ? lens + 30 : lens - 26; k.tile(now, tx, ty, 30); k.text(L('붙은 염기', 'Added base'), tx, ty + 27, 12, '#dfeaec', 'center') })
+    })
+
+    k.card(...grid)
+    const [gx, gy, gw] = grid, x0 = gx + (narrow ? 12 : 127), cw = narrow ? 80 : 89, y0 = gy + (narrow ? 64 : 62), dy = narrow ? 82 : 112, ph = narrow ? 40 : 60
+    ;[...'ACGT'].forEach((b, i) => {
+      const cx = x0 + cw * i + (cw - 12) / 2
+      k.tile(b, cx, gy + (narrow ? 22 : 30), narrow ? 26 : 30)
+      const a = START[b], develop = p(a + 1.3, a + 2.2)
+      DEVICES.forEach((d, r) => {
+        const y = y0 + dy * r, n = d.hues.length, gap = n === 4 ? 2 : 4, pw = (cw - 12 - gap * (n - 1)) / n
+        d.hues.forEach((h, j) => {
+          const x = x0 + cw * i + (pw + gap) * j, bright = d.on[b].includes(j)
+          k.photo(x, y, pw, ph, develop, [[0.5, 0.5, n === 4 ? 10 : 19, bright ? h : DIM, bright ? 1 : 0.35]])
+          const m = d.marks[j]
+          k.text(Array.isArray(m) ? L(...m) : m, x + pw / 2, y + ph + 9, 11, '#55706e')
+        })
+        const both = (r === 1 && b === 'A') || (r === 2 && b === 'C')
+        if (both) k.shown(p(21.8, 22.6), () => { k.round(x0 + cw * i - 5, y - 5, cw - 2, ph + (narrow ? 20 : 24), 8); k.stroke('#ffcd48', 3.2) })
+      })
+    })
+    DEVICES.forEach((d, r) => {
+      const y = y0 + dy * r
+      if (narrow) { k.text(d.name, gx + 12, y - 16, 13, undefined, 'left', 700); k.text(L(d.ko, d.en), gx + 116, y - 16, 12, '#55706e', 'left') }
+      else { k.text(d.name, gx + 14, y + 20, 14, undefined, 'left', 700); k.text(L(d.ko, d.en), gx + 14, y + 41, 12.5, '#55706e', 'left') }
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 558] : [722, 414]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

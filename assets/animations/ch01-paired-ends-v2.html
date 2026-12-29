@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인서트 길이에 따라 달라지는 R1과 R2의 겹침</title>
+</head>
+<body>
+<noscript><img src="ch01-paired-ends-v2.png" alt="인서트 길이에 따라 달라지는 R1과 R2의 겹침" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const READ = 150, INSERTS = [400, 250]
+  const cues = [
+    [0, '인서트가 400 bp인 분자와 250 bp인 분자의 양 끝을 150개씩 읽는다고 해 보자.', 'Suppose we read 150 bases from each end of a 400 bp insert and a 250 bp insert.'],
+    [2.6, 'R1은 인서트의 왼쪽 끝에서 시작해 150번에서 끝난다.', 'Read 1 starts at the left end of the insert and stops at position 150.'],
+    [8.6, 'R1을 다 읽으면 주형이 다리 모양으로 휘고 상보적인 가닥이 새로 만들어진다.', 'After Read 1 the template bends into a bridge, and the complementary strand is made.'],
+    [14.8, '처음 주형을 제거하면 반대 방향의 가닥만 표면에 고정돼 있다.', 'Once the first template is removed, only the opposite strand is anchored on the surface.'],
+    [18.6, '이 가닥에서 읽는 R2는 인서트의 오른쪽 끝에서 시작해 왼쪽으로 나아간다.', 'Read 2 on this strand starts at the right end of the insert and moves left.'],
+    [24.6, '400 bp에서는 가운데 100 bp를 읽지 못하고, 250 bp에서는 101번부터 150번까지를 2번 읽는다.', 'In the 400 bp insert the middle 100 bp stays unread. In the 250 bp insert positions 101 to 150 are read twice.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch01Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const [cell, map] = narrow ? [[6, 6, 338, 262], [6, 276, 338, 292]] : [[8, 8, 262, 384], [278, 8, 436, 384]]
+    const n1 = READ * Math.max(0, Math.min(1, (t - 3.2) / 4.8)), n2 = READ * Math.max(0, Math.min(1, (t - 19.4) / 4.8))
+
+    k.panel(cell, false, (W, H) => {
+      const floor = H - 50, long = narrow ? 178 : 236, d = 13, x0 = W / 2 - long / Math.PI + 4
+      const slab = c.createLinearGradient(0, floor, 0, H)
+      slab.addColorStop(0, '#c6d6dc'); slab.addColorStop(1, '#93abb5')
+      c.fillStyle = slab; c.fillRect(0, floor, W, H); k.line([[0, floor], [W, floor]], '#5e7a86', 1.6)
+      const B = k.bridge(x0, floor, long, d, p(9.8, 11.8) - p(14.8, 16.6))
+      const ONE = [[0, 0.12, PART.P7], [0.12, 0.23, PART.site2], [0.23, 0.77, PART.insert], [0.77, 0.88, PART.site1], [0.88, 1, PART.P5c]]
+      const TWO = [[0, 0.12, PART.P5], [0.12, 0.23, PART.site1], [0.23, 0.77, PART.insertc], [0.77, 0.88, PART.site2], [0.88, 1, PART.P7c]]
+      const made = mix(0.12, 1, p(12, 14.4)), pair = (q) => B.one(1 - q)
+      const enzyme = (layer) => {
+        const a = B.two(Math.min(made, 0.985)), b = pair(Math.min(made, 0.985)), e = B.two(Math.min(made, 0.985) + 0.01)
+        k.placed((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1, () => { c.scale(1, -1); k.polymerase(0, 0, p(11.2, 11.9) - p(14.4, 14.9), 1, layer, { size: narrow ? 0.27 : 0.32 }) }, Math.atan2(e[1] - a[1], e[0] - a[0]))
+      }
+      if (t > 11 && t < 15) enzyme('back')
+      k.shown(p(11.5, 12) * (1 - p(14.6, 15.2)), () => k.rungs(B.two, pair, 0.02, made))
+      const removed = p(16.8, 18.2)
+      k.shown(1 - removed, () => { c.save(); c.translate(-20 * removed, -120 * removed); k.thread(B.one, ONE); c.restore() })
+      k.thread(B.two, TWO, 7, 0, made)
+      if (t > 11 && t < 15) enzyme('front')
+      // 프라이머와 판독 가닥. reach는 읽은 비율이다
+      const reading = (on, beside, dock, reach, hue, away) => k.shown(dock * (1 - away), () => {
+        c.save(); c.translate((1 - dock) * 40 + 30 * away, -60 * away)
+        const end = 0.77 - 0.36 * reach
+        k.shown(dock > 0.95 && away < 0.05 ? 1 : 0, () => k.rungs(on, beside, end, 0.88))
+        const at = (q) => beside(1 - q)
+        k.thread(at, [[0.12, 0.23, PART.plum], [0.23, 1, hue]], 7, 0.12, 1 - end)
+        if (reach > 0) { const [sx, sy] = beside(end - 0.03); k.star(sx, sy + 2, 'ACTG'[Math.floor(reach * 23) % 4], 0.35, 8) }
+        c.restore()
+      })
+      reading(B.one, B.besideOne, p(1.8, 3), n1 / READ, PART.read1, p(8.4, 9.6))
+      reading(B.two, B.besideTwo, p(18.2, 19.2), n2 / READ, PART.read2, 0)
+      for (const x of [x0, B.x1]) { k.disc(x, floor, 4); k.fill('#fff'); k.stroke('#3c5058', 1.4) }
+      k.text('P7', x0 - 12, floor - 14, 13, '#8d4d75', 'right', 700); k.text('P5', B.x1 + (t > 11.6 && t < 15.4 ? 22 : 12), floor - 14, 13, '#2c7489', 'left', 700)
+      const y = floor - long * 0.6
+      k.shown(p(3.4, 4.2) - p(8.4, 9.2), () => k.text('R1', x0 + d + 16, y, 15, '#3c5fa8', 'left', 700))
+      k.shown(p(19.6, 20.4), () => k.text('R2', B.x1 - d - 16, y, 15, '#2f7558', 'right', 700))
+      k.text(L('플로셀 표면', 'Flow cell surface'), 14, H - 18, 13, '#22363e', 'left', 700)
+    })
+
+    k.panel(map, false, (W, H) => {
+      const s = narrow ? 0.67 : 0.92, tail = narrow ? 13 : 24, amp = narrow ? 10 : 13
+      INSERTS.forEach((bp, r) => {
+        const y0 = (narrow ? 12 : 20) + (H / 2 - 2) * r, a = (W - bp * s) / 2, b = a + bp * s, cy = y0 + (narrow ? 34 : 48)
+        if (r) k.line([[14, y0 - (narrow ? 8 : 10)], [W - 14, y0 - (narrow ? 8 : 10)]], '#d9e4e6', 1.2)
+        k.text(L(`인서트 ${bp} bp`, `${bp} bp insert`), 14, y0 + 8, 14, undefined, 'left', 700)
+        const last = p(24.6, 25.6), gap = bp - 2 * READ
+        // 두 번 읽은 곳
+        if (gap < 0) k.shown(last, () => { k.round(a + (bp - READ) * s, cy - amp - 6, -gap * s, amp * 2 + (narrow ? 56 : 74), 5); k.fill('#ffcd4870') })
+        k.helix([[a - tail, a, PART.P5, PART.P5c], [a, b, PART.insert, PART.insertc], [b, b + tail, PART.P7, PART.P7c]], cy, { amp, turn: narrow ? 24 : 30, w: narrow ? 3.2 : 4 })
+        if (gap > 0) k.shown(last, () => {
+          const g0 = a + READ * s, g1 = b - READ * s
+          k.round(g0, cy - amp - 5, g1 - g0, 2 * amp + 10, 4); k.fill('#f8fafbd8'); c.save(); c.setLineDash([5, 4]); k.stroke('#a32d30', 1.6); c.restore()
+        })
+        const y1 = cy + amp + (narrow ? 15 : 20), y2 = y1 + (narrow ? 20 : 26), w = narrow ? 6 : 7.5
+        const arrow = (from, to, y, hue, name, d, num) => {
+          if (Math.abs(to - from) < 2) return
+          k.ribbon([[from, y], [to, y]], hue, false, w)
+          k.head(to, y, d, hue)
+          k.text(name, from - 9 * d, y, 13.5, k.rgb(k.tint(hue, k.INK, 0.35)), d > 0 ? 'right' : 'left', 700)
+          if (num) k.text(num, to + 8 * d, y, 12.5, '#40585b', d > 0 ? 'left' : 'right', 700)
+        }
+        arrow(a, a + n1 * s, y1, PART.read1, 'R1', 1, `${Math.max(1, Math.round(n1))}`)
+        arrow(b, b - n2 * s, y2, PART.read2, 'R2', -1, `${bp - Math.max(1, Math.round(n2)) + 1}`)
+        k.shown(last, () => gap > 0
+          ? k.text(L('읽지 못한 100 bp', '100 bp unread'), W / 2, y2 + (narrow ? 20 : 27), 14, '#a32d30', 'center', 700)
+          : k.text(L('2번 읽은 50 bp', '50 bp read twice'), W / 2, y2 + (narrow ? 20 : 27), 14, '#7a5a00', 'center', 700))
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 576] : [722, 402]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

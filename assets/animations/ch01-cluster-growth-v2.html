@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 분자에서 자란 클러스터가 한 점으로 보이는 이유</title>
+</head>
+<body>
+<noscript><img src="ch01-cluster-growth-v2.png" alt="한 분자에서 자란 클러스터가 한 점으로 보이는 이유" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const cues = [
+    [0, '라이브러리 분자의 한쪽 끝이 플로셀 표면의 P7 가닥과 짝을 이룬다.', 'One end of a library molecule pairs with a P7 oligo on the flow cell.'],
+    [4, '중합효소가 P7 가닥의 끝에서부터 새 가닥을 만들고, 처음 분자는 씻겨 나간다.', 'A polymerase extends the P7 oligo into a copy, and the first molecule is washed away.'],
+    [10, '표면에 고정된 가닥이 다리처럼 휘어 가까운 P5 가닥과 만나고 반대쪽 가닥이 만들어진다.', 'The anchored strand bends like a bridge to a nearby P5 oligo, and the opposite strand is made.'],
+    [16.6, '두 가닥이 떨어져도 저마다 한쪽 끝은 표면에 고정돼 있다. 같은 일이 되풀이되면 가닥이 좁은 곳에 모인다.', 'After separation each strand stays tethered. Repeating this packs copies into a small patch.'],
+    [24.4, '한쪽 방향의 가닥을 제거하면 남은 가닥에서 같은 염기가 함께 합성된다.', 'With one orientation removed, the remaining strands all add the same base together.'],
+    [28.4, '여러 가닥에서 나온 형광이 사진에는 한 점으로 찍힌다.', 'Light from many strands lands on the photograph as one spot.'],
+  ]
+  const BORN = (n) => (n === 0 ? [4.4, 8] : n === 1 ? [13, 16.2] : n < 4 ? [18.8, 20.2] : n < 8 ? [20, 21.4] : n < 16 ? [21.2, 22.6] : [22.4, 23.8])
+  function paint(c, t, view) {
+    const k = ch01Parts(c, t, view), { PART, GLOW } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const [main, dark, pic] = narrow
+      ? [[6, 6, 338, 290], [6, 304, 200, 220], [214, 304, 130, 220]]
+      : [[8, 8, 446, 392], [464, 8, 250, 258], [464, 276, 250, 124]]
+    const light = p(28.4, 29.2)
+
+    k.panel(main, false, (W, H) => {
+      const floor = H - 52, L0 = narrow ? 184 : 264, d = 13, x0 = W / 2 - L0 / Math.PI + 4, x1 = x0 + (2 * L0) / Math.PI - d
+      const slab = c.createLinearGradient(0, floor, 0, H)
+      slab.addColorStop(0, '#c6d6dc'); slab.addColorStop(1, '#93abb5')
+      c.fillStyle = slab; c.fillRect(0, floor, W, H); k.line([[0, floor], [W, floor]], '#5e7a86', 1.6)
+      const arc = (x, side, len, K) => (q) => (K < 0.02 ? [x + side * 1.5 * Math.sin(1.1 * t + x) * q * q, floor - len * q] : [x + side * (len / K) * (1 - Math.cos(K * q)), floor - (len / K) * Math.sin(K * q)])
+      const bend = Math.PI * (p(10, 12.6) - p(16.6, 18.8))
+      const M = arc(x0, 1, L0, bend)
+      const O = arc(x1, -1, mix(L0, L0 - d * Math.PI, p(9.9, 10) * (1 - p(16.6, 18.8))), bend)
+      const side = (q) => { const K = bend * q, [x, y] = M(q); return [x + d * Math.cos(K), y + d * Math.sin(K)] }
+      const straight = (q) => [x0 + d, floor - L0 * q]
+      const FWD = [[0, 0.17, PART.P7], [0.17, 0.83, PART.insert], [0.83, 1, PART.P5c]]
+      const REV = [[0, 0.17, PART.P5], [0.17, 0.83, PART.insertc], [0.83, 1, PART.P7c]]
+      const FIRST = [[0, 0.17, PART.P7c], [0.17, 0.83, PART.insertc], [0.83, 1, PART.P5]]
+      // 표면의 짧은 가닥
+      for (let i = 0, x = 16; x < W - 8; i++, x += narrow ? 25 : 27) {
+        if (Math.abs(x - x0 + 12) < 26 || Math.abs(x - x1 - 12) < 26 || Math.abs(x - x0 - d) < 12 || Math.abs(x - x1) < 14) continue
+        k.shown(0.5, () => k.thread((q) => [x, floor - L0 * q], [[0, 0.15, i % 2 ? PART.P5 : PART.P7]], 5))
+      }
+      // 마지막 장면에 남겨 두는 다리 모양
+      const ghost = 0.3 * p(24.8, 26)
+      const A = arc(x0, 1, L0, Math.PI), B = arc(x1, -1, L0 - d * Math.PI, Math.PI)
+      k.shown(ghost, () => { k.rungs(A, (q) => B(1 - q), 0.02, 0.98); k.thread(A, FWD); k.thread(B, REV) })
+
+      const copy = p(4.4, 8), back = p(13, 16.2)
+      const gone = p(8.4, 10), arrive = p(0.4, 3)
+      const drift = (q) => { const [x, y] = straight(q); return [x + 90 * (1 - arrive) * q + 26 * (1 - arrive) + 30 * gone, y - 260 * (1 - arrive) - 230 * gone] }
+      const enzyme = (at, twin, q, from, to, layer) => {
+        const a = at(q), b = twin(q), e = at(q + 0.01)
+        const turn = Math.atan2(e[1] - a[1], e[0] - a[0])
+        k.placed((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1, () => { c.scale(1, -1); k.polymerase(0, 0, p(from - 0.7, from) - p(to, to + 0.7), 1, layer, { size: narrow ? 0.27 : 0.33 }) }, turn)
+      }
+      const q1 = mix(0.17, 1, copy), q2 = mix(0.17, 1, back), pair = (q) => M(1 - q)
+      if (t < 9) enzyme(M, side, Math.min(q1, 0.985), 4.2, 8, 'back')
+      if (t > 11 && t < 17.5) enzyme(O, pair, Math.min(q2, 0.985), 12.8, 16.2, 'back')
+      k.shown(1 - gone, () => {
+        k.shown(arrive > 0.97 ? 1 - p(8, 8.6) : 0, () => k.rungs(M, side, 0.01, q1))
+        k.thread(drift, FIRST)
+      })
+      k.shown((p(12.2, 12.7)) * (1 - p(16.4, 17)), () => k.rungs(O, pair, 0.02, q2))
+      k.thread(M, FWD, 7, 0, q1)
+      k.shown(1 - p(24.6, 25.8), () => k.thread(O, REV, 7, 0, q2))
+      k.shown(p(24.6, 25.8), () => k.thread(O, REV, 7, 0, 0.17))
+      // 읽을 때 붙는 새 가닥과 형광
+      k.shown(p(26, 26.8), () => {
+        const end = mix(0.8, 0.6, p(26.4, 28.2)), N = (q) => side(1 - q)
+        k.rungs(M, side, end, 0.95); k.thread(N, [[0, 1, PART.plum]], 7, 0.05, 1 - end)
+        const [sx, sy] = side(end - 0.035); k.star(sx + 1, sy + 3, 'A', light, 9)
+      })
+      if (t < 9) enzyme(M, side, Math.min(q1, 0.985), 4.2, 8, 'front')
+      if (t > 11 && t < 17.5) enzyme(O, pair, Math.min(q2, 0.985), 12.8, 16.2, 'front')
+      for (const x of [x0, x1]) { k.disc(x, floor, 4); k.fill('#fff'); k.stroke('#3c5058', 1.4) }
+
+      k.text('P7', x0 - 15, floor - 18, 13, '#8d4d75', 'right', 700)
+      k.shown(1 - p(10, 10.8) + p(17, 18.6), () => k.text('P5', x1 + 19, floor - 18, 13, '#2c7489', 'left', 700))
+      k.shown(p(12, 12.7) - p(16.8, 17.4), () => k.text('P5', x1 - 14, floor - 18, 13, '#2c7489', 'right', 700))
+      k.shown(p(2.2, 3) - p(5.8, 6.4), () => k.text(L('처음 분자', 'First molecule'), x0 + d + 14, floor - L0 * 0.9, 13, '#6f5a34', 'left', 700))
+      k.shown(p(6.8, 7.4) - p(10, 10.6), () => k.text(L('새 가닥', 'Copy'), x0 - 13, floor - L0 * 0.32, 13, '#8a6426', 'right', 700))
+      k.shown(p(26.6, 27.4), () => k.text(L('형광 표지', 'Dye'), x0 + d + 18, side(0.6)[1] + 12, 13, '#27705f', 'left', 700))
+      k.text(L('플로셀 표면', 'Flow cell surface'), 14, H - 18, 13, '#22363e', 'left', 700)
+    })
+
+    k.panel(dark, true, (W, H) => {
+      const mx = W / 2, floor = H - 72, z = narrow ? 0.86 : 1, tall = 72 * z, lens = 78 * z
+      k.surface(mx, floor, W, light)
+      k.beam(mx, lens, 14 * z, floor - tall * 0.6, 72 * z, GLOW.A, light)
+      const removed = p(24.6, 25.8), sites = []
+      for (const s of k.STRANDS) {
+        const [a, b] = BORN(s.order), forward = s.order % 2 === 0, g = p(a, b)
+        if (g <= 0) continue
+        k.shown(forward ? 1 : 1 - removed, () => {
+          const at = k.filament(mx + s.x * z, floor + s.y * z - (forward ? 0 : 40 * removed), tall * s.tall, s, forward ? '#d9a45c' : '#f0dcb4', 0, Math.max(0.05, g))
+          k.disc(mx + s.x * z, floor + s.y * z, 2); k.fill('#e6f1f4')
+          if (forward) sites.push([s, at])
+        })
+      }
+      k.shown(p(26, 27.8), () => sites.forEach(([s]) => {
+        const at = k.filament(mx + s.x * z, floor + s.y * z, tall * s.tall, s, '#d38db4', 0.62, 0.97, 3.6)
+        k.halo(...at(0.62), 4.5 + 10 * light, GLOW.A, 0.7 + 0.3 * light)
+      }))
+      k.shown(p(26, 27.6), () => { k.objective(mx, lens, z, light); k.text(L('대물렌즈', 'Objective'), narrow ? mx - 30 : mx + 36, 20, narrow ? 11 : 12, '#c4d5d8', narrow ? 'right' : 'left') })
+      k.text(L('클러스터', 'Cluster'), 12, H - 14 + (narrow ? 1 : 0), 12.5, '#dfeaec', 'left', 700)
+    })
+
+    k.card(...pic)
+    const [px, py] = pic, shot = p(29, 30.2), spot = [[0.5, 0.5, narrow ? 24 : 27, GLOW.A, 1]]
+    if (narrow) { k.text(L('사진', 'Photograph'), px + 65, py + 24, 14, undefined, 'center', 700); k.photo(px + 14, py + 44, 102, 102, shot, spot); k.shown(p(30, 30.8), () => k.text(L('한 점', 'One spot'), px + 65, py + 172, 14, '#2d6a6a', 'center', 700)) }
+    else { k.photo(px + 14, py + 14, 120, 96, shot, spot); k.text(L('사진', 'Photograph'), px + 150, py + 40, 14, undefined, 'left', 700); k.shown(p(30, 30.8), () => k.text(L('한 점', 'One spot'), px + 150, py + 66, 14, '#2d6a6a', 'left', 700)) }
+  }
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 532] : [722, 410]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

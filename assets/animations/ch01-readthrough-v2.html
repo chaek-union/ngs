@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인서트가 짧을 때 R1과 R2에서 읽히는 어댑터</title>
+</head>
+<body>
+<noscript><img src="ch01-readthrough-v2.png" alt="인서트가 짧을 때 R1과 R2에서 읽히는 어댑터" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp, flash } = motion
+  // R1에서 읽히는 어댑터 서열은 본문의 AGATCGGAAGAGC다. 인서트 끝의 서열은 지어낸 예다.
+  const TAIL = 'CTGACTTG', ADAPTER = 'AGATCGGAAG', READ = 150
+  const cues = [
+    [0, '인서트가 250 bp인 분자와 120 bp인 분자에서 R1을 150개씩 읽는다고 해 보자.', 'Suppose Read 1 covers 150 bases on a 250 bp insert and on a 120 bp insert.'],
+    [5.4, '120 bp인 분자에서는 120번째 염기에서 인서트가 끝난다.', 'On the shorter molecule the insert ends at base 120.'],
+    [9.4, '중합효소는 경계에서 멈추지 않고 어댑터까지 그대로 읽는다. 이것이 리드스루다.', 'The polymerase does not stop at the boundary and reads into the adapter. This is read-through.'],
+    [15.6, 'R2는 오른쪽 끝에서 왼쪽으로 읽으며 짧은 분자에서는 반대편 어댑터까지 들어간다.', 'Read 2 runs leftward from the right end and also enters the adapter on the shorter molecule.'],
+    [21.2, '250 bp에서는 50 bp가 겹치고 어댑터는 읽히지 않는다. 120 bp에서는 두 read의 마지막 30개가 어댑터 서열이다.', 'At 250 bp the reads overlap by 50 bp with no adapter. At 120 bp the last 30 bases of each read are adapter.'],
+  ]
+  // 경계 부근은 천천히 지나간다
+  const first = (t) => (t < 2 ? 0 : t < 5.4 ? mix(0, 112, (t - 2) / 3.4) : t < 14 ? mix(112, 130, (t - 5.4) / 8.6) : mix(130, READ, clamp((t - 14) / 1.4)))
+  const second = (t) => READ * clamp((t - 15.8) / 4.6)
+  function paint(c, t, view) {
+    const k = ch01Parts(c, t, view), { PART, PAIR, PITCH, HALF } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const [top, zoom] = narrow ? [[6, 6, 338, 286], [6, 300, 338, 160]] : [[8, 8, 706, 252], [8, 268, 706, 160]]
+    const n1 = first(t), n2 = second(t), s = narrow ? 0.94 : 1.62, tail = narrow ? 34 : 62
+    let ring = [0, 0]
+    k.panel(top, false, (W, H) => {
+      ;[250, 120].forEach((bp, r) => {
+        const a = narrow ? 52 : 196, b = a + bp * s, amp = narrow ? 11 : 14, cy = (narrow ? 50 : 50) + (H / 2 - 2) * r, last = p(21.2, 22.2)
+        if (r) k.line([[14, H / 2 - 2], [W - 14, H / 2 - 2]], '#d9e4e6', 1.2)
+        k.text(L(`인서트 ${bp} bp`, `${bp} bp insert`), 14, narrow ? cy - 32 : cy, 14, undefined, 'left', 700)
+        const y1 = cy + amp + 18, y2 = y1 + 24, over = Math.min(bp, 2 * READ - bp)
+        const o0 = bp > READ ? bp - READ : 0, o1 = bp > READ ? READ : bp
+        k.shown(last, () => { k.round(a + o0 * s, cy - amp - 6, (o1 - o0) * s, 2 * amp + 62, 5); k.fill('#ffcd4860') })
+        k.helix([[a - tail, a, PART.P5, PART.P5c], [a, b, PART.insert, PART.insertc], [b, b + tail, PART.P7, PART.P7c]], cy, { amp, turn: narrow ? 25 : 32, w: narrow ? 3.3 : 4.2 })
+        if (r) ring = [b, cy]
+        const read = (from, d, n, y, hue, beyond, name) => {
+          if (n < 1) return
+          const inside = Math.min(n, bp), w = narrow ? 6 : 8, x = from + d * inside * s, e = from + d * n * s
+          if (n > bp) k.ribbon([[x, y], [e, y]], beyond, false, w)
+          k.ribbon([[from, y], [x, y]], hue, false, w)
+          k.head(e, y, d, n > bp ? beyond : hue)
+          k.text(name, from - 10 * d, y, 13.5, k.rgb(k.tint(hue, k.INK, 0.35)), d > 0 ? 'right' : 'left', 700)
+          if (n > bp + 28) k.shown(d > 0 ? p(14.6, 15.4) : p(20, 20.8), () => k.text(L('어댑터 30개', '30 adapter'), narrow && d < 0 ? 12 : e + 10 * d, narrow && d < 0 ? y + 21 : y, 13, d > 0 ? '#8d4d75' : '#2c7489', d > 0 || narrow ? 'left' : 'right', 700))
+        }
+        const NARROWNAME = narrow && r
+        read(a, 1, n1, y1, PART.read1, PART.P7, NARROWNAME ? '' : 'R1'); read(b, -1, n2, y2, PART.read2, PART.P5, NARROWNAME ? '' : 'R2')
+        if (NARROWNAME) { if (n1 > 1) k.text('R1', 12, y1, 13.5, '#3c5fa8', 'left', 700); k.shown(p(16, 16.6), () => k.text('R2', b + 10, y2, 13.5, '#2f7558', 'left', 700)) }
+        k.shown(last, () => k.text(L(`${over} bp를 2번 읽음`, `${over} bp read twice`), narrow ? W - 12 : W - 16, cy - 32, 13.5, '#7a5a00', 'right', 700))
+      })
+      k.shown(p(4.6, 5.4), () => { k.disc(ring[0], ring[1], narrow ? 17 : 21); k.stroke('#ffcd48', 2.4) })
+    })
+
+    k.panel(zoom, false, (W, H) => {
+      const z = narrow ? 0.5 : 0.64, ins = narrow ? TAIL.slice(-4) : TAIL, ad = narrow ? ADAPTER.slice(0, 7) : ADAPTER
+      const seq = ins + ad, X = narrow ? 60 : 92, cy = narrow ? 82 : 84, at = (i) => PITCH * (i + 0.5)
+      const step = clamp((t - 5.8) / 8) * seq.length, grown = (i) => clamp((step - i - 0.55) / 0.12), count = [...seq].reduce((a, _, i) => a + grown(i), 0)
+      const walk = Math.floor(step) + clamp((step % 1 - 0.8) / 0.2), ex = at(Math.min(seq.length - 1, step >= seq.length ? seq.length - 1 : walk))
+      const here = p(4.8, 5.6) * (1 - p(14.4, 15.2)), edge = X + z * PITCH * ins.length
+      k.placed(X, cy, z, () => {
+        k.polymerase(ex, 0, here, 1, 'back', { size: 0.76 })
+        k.untwisting({
+          left: -X / z - 8, start: 0, cy: 0, top: PITCH * seq.length + 14, bottom: PITCH * count, rung: 12, w: 7,
+          between: () => [...seq].forEach((b, i) => { k.base(PAIR[b], at(i), 0, true, { faint: 0.3 }); if (grown(i) > 0.5) k.base(b, at(i), 0, false) }),
+        })
+        k.polymerase(ex, 0, here, 1, 'front', { size: 0.76 })
+        const i = Math.floor(step)
+        if (i < seq.length && t > 5.8) {
+          const f = step - i, b = seq[i]
+          if (f < 0.55) k.nucleotide(b, mix(at(i) + 90, at(i), phase(f, 0, 0.5)), mix(30, 0, phase(f, 0, 0.5)), mix(0.62, 1, phase(f, 0, 0.5)))
+          else { k.dye(at(i) + 3, 34, b, 0.8 * (1 - phase(f, 0.7, 1))); k.blocker(at(i) + 22, HALF) }
+        }
+      })
+      const zone = (x0, x1, hue, words) => { k.round(x0 + 1, 12, x1 - x0 - 2, 20, 5); k.fill(k.rgb(k.tint(hue, k.WHITE, 0.5))); k.text(words, (x0 + x1) / 2, 22, 13, undefined, 'center', 700) }
+      zone(8, edge, PART.insert, L('인서트', 'Insert')); zone(edge, Math.min(W - 8, X + z * (PITCH * seq.length + 14)), PART.P7, L('어댑터', 'Adapter'))
+      k.dash([[edge, 34], [edge, H - 24]], '#a32d30', 1.6)
+      k.shown(p(9, 9.8), () => { k.note('120', edge - z * PITCH * 0.5, H - 13, 13, '#40585b'); k.note('121', edge + z * PITCH * 0.5 + 3, H - 13, 13, '#8d4d75') })
+      if (!narrow) k.shown(p(15, 15.8), () => { k.text(L('R1의 경계 부근', 'Read 1 at the boundary'), W - 14, H - 14, 12.5, '#55706e', 'right'); k.disc(W - L(108, 164), H - 14, 6.5); k.stroke('#ffcd48', 2.4) })
+    })
+    k.shown(p(4.8, 5.6) * (1 - p(14, 14.8)), () => {
+      const [x, y] = [top[0] + ring[0], top[1] + ring[1]], [zx, zy, zw] = zoom, R = narrow ? 17 : 21
+      k.shown(0.75, () => { k.line([[x - R * 0.8, y + R * 0.6], [zx + 14, zy]], '#ffcd48', 1.4); k.line([[x + R * 0.8, y + R * 0.6], [zx + zw - 14, zy]], '#ffcd48', 1.4) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 438]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 표본의 공통 어댑터 서열과 서로 다른 인덱스</title>
+</head>
+<body>
+<noscript><img src="ch01-library-map-v2.png" alt="두 표본의 공통 어댑터 서열과 서로 다른 인덱스" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix } = motion
+  const INSERT = 'GATTCAG'
+  const cues = [
+    [0, '두 사람의 DNA에서 양 끝까지 서열이 똑같은 조각이 하나씩 나왔다고 해 보자.', 'Suppose the DNA of two people yields one fragment each, identical from end to end.'],
+    [4.4, '조각의 양쪽에 어댑터를 붙인다. 어댑터에는 공통 서열과 표본마다 다른 인덱스가 들어 있다.', 'Adapters join both ends. They carry shared sequences and an index chosen for each sample.'],
+    [10.4, '양 끝의 P5와 P7은 플로셀에 결합하는 서열이며 두 표본에서 같다.', 'P5 and P7 at the ends bind the flow cell and are the same in both samples.'],
+    [15, '프라이머가 결합하는 곳도 같으므로 두 표본을 같은 프라이머로 읽는다.', 'The primer sites are also shared, so one set of primers reads both samples.'],
+    [19.6, '인덱스 i5와 i7은 표본마다 다르다. 섞은 뒤에도 이 서열로 누구의 조각인지 구별한다.', 'The indexes i5 and i7 differ between samples. After mixing, they tell whose fragment it is.'],
+    [25.4, 'P5 쪽에 i5, P7 쪽에 i7이 있는 이중 인덱스 분자다. 구간의 길이는 실제 비율이 아니다.', 'In this dual-index molecule, i5 lies on the P5 side and i7 on the P7 side. Lengths are not to scale.'],
+  ]
+  function paint(c, t, view) {
+    const k = ch01Parts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const wide = narrow ? [36, 34, 49, 80, 49, 34, 36] : [64, 52, 88, 168, 88, 52, 64], left = narrow ? 10 : 118
+    const edge = wide.reduce((a, w) => [...a, a.at(-1) + w], [left])
+    const join = p(5, 8.6), W0 = narrow ? 338 : 706
+    const names = ['P5', 'i5', 'Read 1', L('인서트', 'Insert'), 'Read 2', 'i7', 'P7']
+    const ROWS = [
+      { name: L('표본 1', 'Sample 1'), i5: PART.i5, i7: PART.i7, liquid: [238, 186, 110] },
+      { name: L('표본 2', 'Sample 2'), i5: [120, 180, 104], i7: [170, 140, 216], liquid: [150, 190, 140] },
+    ]
+    const focus = [[p(10.6, 11.4) - p(14.4, 15), [0, 6]], [p(15.2, 16) - p(19, 19.6), [2, 4]], [p(19.8, 20.6) - p(25, 25.8), [1, 5]]]
+    k.panel(narrow ? [6, 6, 338, 372] : [8, 8, 706, 340], false, (W, H) => {
+      const rowY = (r) => (narrow ? 120 + 196 * r : 96 + 158 * r)
+      // 두 표본에서 견주는 구간을 세로로 잇는다
+      focus.forEach(([a, cols], f) => k.shown(a, () => cols.forEach((i) => {
+        k.round(edge[i] + 1, rowY(0) - 44, wide[i] - 2, rowY(1) - rowY(0) + 88, 8); k.fill(f === 2 ? '#ffcd4840' : '#dbe8ec')
+      })))
+      ROWS.forEach((row, r) => {
+        const cy = rowY(r)
+        const tx = narrow ? 32 : 48, ty = narrow ? cy - 86 : cy - 34
+        k.tube(tx, ty, narrow ? 0.56 : 0.86, row.liquid)
+        k.text(row.name, narrow ? 62 : tx, narrow ? cy - 66 : cy + 60, 13.5, undefined, narrow ? 'left' : 'center', 700)
+        const out = p(0.1 + 0.3 * r, 2.2 + 0.3 * r)
+        const colors = [[PART.P5, PART.P5c], [row.i5, k.tint(row.i5, k.WHITE, 0.4)], [PART.site1, k.tint(PART.site1, k.WHITE, 0.35)], [PART.insert, PART.insertc], [PART.site2, k.tint(PART.site2, k.WHITE, 0.35)], [row.i7, k.tint(row.i7, k.WHITE, 0.4)], [PART.P7, PART.P7c]]
+        const seg = (from, to, dx) => Array.from({ length: to - from }, (_, j) => [edge[from + j] + dx, edge[from + j + 1] + dx, ...colors[from + j]])
+        const amp = narrow ? 11 : 15, opt = { amp, turn: narrow ? 28 : 36, w: narrow ? 3.4 : 4.4 }, shift = 9 * (1 - join), lift = 34 * (1 - join)
+        c.save()
+        c.translate(mix(narrow ? -40 : -200, 0, out), mix(narrow ? -60 : 0, 0, out))
+        k.shown(out, () => {
+          if (join > 0.98) k.helix(seg(0, 7, 0), cy, opt)
+          else {
+            k.helix(seg(3, 4, 0), cy, opt)
+            k.shown(p(4.6, 5.6), () => { k.helix(seg(0, 3, -shift), cy - lift, opt); k.helix(seg(4, 7, shift), cy - lift, opt) })
+          }
+          // 두 조각의 서열이 같음을 보인다
+          const size = narrow ? 9.5 : 20, x0 = (edge[3] + edge[4]) / 2 - (size + 2) * 3
+          k.shown(p(1.6 + 0.3 * r, 3), () => [...INSERT].forEach((b, i) => {
+            const x = x0 + (size + 2) * i, y = cy + amp + (narrow ? 17 : 22)
+            narrow ? k.text(b, x, y, 12, k.rgb(k.tint(k.HUE[b], k.INK, 0.3)), 'center', 700) : k.tile(b, x, y, size)
+          }))
+        })
+        c.restore()
+        names.forEach((n, i) => k.shown(i === 3 ? p(2.4, 3.2) : p(8.4, 9.2), () => k.text(n, (edge[i] + edge[i + 1]) / 2, cy - amp - (narrow ? 14 : 18), narrow ? 11.5 : 13, i === 1 || i === 5 ? k.rgb(k.tint(r ? row[n] : row[n], k.INK, 0.45)) : '#3c5054', 'center', 700)))
+        // 프라이머
+        const dock = p(15.4, 17), end = p(25.2, 25.9)
+        k.shown(dock * (1 - 0.5 * end), () => [[2, 1], [4, -1]].forEach(([i, d]) => {
+          const y = cy + amp + 14 + 34 * (1 - dock), a = edge[i] + 6, b = edge[i + 1] - 6, far = d > 0 ? b : a
+          k.ribbon([[a, y], [b, y]], PART.plum, false, 5)
+          k.head(far - (narrow ? 3 : 1) * d, y, d, PART.plum, narrow ? 7 : 8)
+        }))
+        k.shown(p(20, 20.8), () => [1, 5].forEach((i) => { k.round(edge[i] + 1, cy - amp - 5, wide[i] - 2, 2 * amp + 10, 7); k.stroke('#ffcd48', 2.6) }))
+      })
+      const my = (rowY(0) + rowY(1)) / 2 + (narrow ? 2 : 6)
+      const tell = (a, words) => k.shown(a, () => k.note(words, narrow ? W / 2 + 40 : (edge[0] + edge[7]) / 2, narrow ? my - 8 : my, 14, '#1d5a50'))
+      tell(focus[0][0], L('플로셀에 결합, 두 표본이 같음', 'Binds the flow cell, shared'))
+      tell(focus[1][0], L('프라이머가 결합, 두 표본이 같음', 'Primer sites, shared'))
+      tell(p(20, 20.8), L('인덱스, 표본마다 다름', 'Indexes differ by sample'))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 386] : [722, 358]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
