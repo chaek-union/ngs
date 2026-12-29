@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>200개 염기 조각이 시작할 수 있는 곳</title>
+</head>
+<body>
+<noscript><img src="ch16-starts-v2.png" alt="200개 염기 조각이 시작할 수 있는 곳" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '길이가 1,000개 염기인 전사산물에서 200개 염기 조각을 얻는다. 조각마다 시작점이 다를 수 있다.', 'Take 200-base fragments from a 1,000-base transcript. Each fragment may start at a different base.'],
+    [6, '시작점을 하나씩 옮긴다. 801번째에서 시작한 조각이 마지막 염기에 닿으므로 시작점은 801곳이다.', 'Move the start one base at a time. A fragment starting at 801 reaches the last base, so there are 801 starts.'],
+    [14, '2,000개 염기인 전사산물에서는 같은 조각이 1,801곳에서 시작할 수 있다.', 'In a 2,000-base transcript the same fragment can start at 1,801 places.'],
+    [21, '길이는 2배지만 시작할 수 있는 곳은 1,801 ÷ 801로 약 2.25배다.', 'The length is twice as long, but the possible starts are 1,801 ÷ 801, about 2.25 times.'],
+  ]
+  function paint(c, t, view) {
+    const k = rnaParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 384] : [8, 8, 706, 364], false, (W, H) => {
+      const x0 = narrow ? 18 : 50, S = W - 2 * x0, u = S / 2000, ys = narrow ? [84, 230] : [80, 214]
+      ;[[1000, 'a', 0.2, 6.4, 12], [2000, 'b', 14.2, 15.4, 20]].forEach(([n, hue, T, Ta, Tb], i) => { const a = i ? p(T, T + 1) : 1, y = ys[i], w = n * u, g = p(T, T + 1.8); if (a <= 0) return; k.shown(a, () => { k.text(L(`${n.toLocaleString('en-US')}개 염기`, `${n.toLocaleString('en-US')} bases`), x0, y - 48, 14.5, '#26383a', 'left', 800); k.rna(x0, y, [[hue, w * Math.max(0.05, g)]], { w: 10, teeth: 7, amp: 0.7, seed: i })
+          const s = i === 0 && t < 6.4 ? 60 * p(3, 5.6) : (n - 200) * p(Ta, Tb), on = i ? p(15, 15.6) : p(1.8, 2.8), X = x0 + s * u
+          // 지나온 시작점
+          const y2 = y + 40; k.shown(on, () => { k.rna(X, y - 20, [[hue, 200 * u]], { w: 8, teeth: 5, amp: 0.4 }); k.line([[X, y - 14], [X, y2 - 4]], '#a34a18', 1.7); const done = Math.round(s) + 1; k.line([[x0, y2], [x0 + Math.max(2, s * u), y2]], '#e08a4a', 8); k.text(done.toLocaleString('en-US'), Math.max(X + (narrow ? 2 : 0), x0 + 8), y2 + 18, 14.5, '#a34a18', X < x0 + 34 ? 'left' : narrow ? 'right' : 'center', 800); if (s >= n - 200) k.shown(p(Tb, Tb + 0.8), () => { k.line([[x0 + (n - 200) * u + 2, y2], [x0 + w, y2]], '#c9d3d7', 8); k.text('199', x0 + (n - 100) * u + (narrow ? 8 : 6), y2 + 18, 13, '#5d7177', 'center', 700) }) }) }) })
+      k.shown(p(3.4, 4.2) * (1 - p(6, 6.8)), () => k.text(L('200개 염기 조각', '200-base fragment'), x0 + 260 * u + 10, ys[0] - 20, 13.5, '#3b66a4', 'left', 700))
+      // 비교
+      const yb = H - 46, bw = (narrow ? 236 : 470) / 1801, q = p(21.4, 23.6); if (q > 0) { [[801, 'a'], [1801, 'b']].forEach(([m, h], i) => { const y = yb - 16 + i * 26, x = narrow ? 58 : 130; k.text(m.toLocaleString('en-US'), x - 10, y, 14.5, '#26383a', 'right', 800); c.fillStyle = rgb(tint(k.EX[h], WHITE, 0.15)); c.beginPath(); c.roundRect(x, y - 8, m * bw * q, 16, 3); c.fill() }); k.shown(p(23.8, 24.8), () => k.text(L('약 2.25배', 'About 2.25×'), narrow ? W - 18 : 130 + 801 * bw + 20, yb - 16, 16, '#176b57', narrow ? 'right' : 'left', 800)) }
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 396] : [722, 380]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

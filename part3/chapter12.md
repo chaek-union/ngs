@@ -28,9 +28,9 @@ X의 DNA에서 세포가 어떤 RNA를 만들어 내는지 앞선 연구로 밝�
 
 서로 다른 유전자에서 나온 mRNA 수천 종류를 생각해 보자. 유전자마다 서열이 다른데도 같은 물질로 한꺼번에 모을 수 있는 이유는 이들이 공통으로 갖는 꼬리에 있다. [Illumina Stranded mRNA Prep](https://www.illumina.com/content/dam/illumina-support/documents/documentation/chemistry_documentation/illumina_prep/1000000124518_03-illumina-stranded-mrna-reference-guide.pdf)에서는 자석에 끌리는 작은 입자에 티민(T)이 이어진 짧은 DNA를 붙여 둔다. 이 DNA를 oligo(dT)라고 한다. RNA의 A와 DNA의 T가 서로 짝을 이루므로 A가 여러 개 연이어 있으면 한 입자에 붙은 DNA와 여러 위치에서 짝을 이룰 수 있다. 자석을 가까이 대면 입자들이 모인다. RNA가 자석에 끌리는 성질은 없다. 입자에 결합한 RNA가 입자를 따라 움직이는 것이다. 입자를 남겨 두고 액체를 덜어 내면 그 안에 떠 있던 RNA는 빠져나간다. 이렇게 꼬리가 달린 RNA를 모으는 방법을 poly(A) 선택법이라고 한다.
 
-<iframe src="../assets/animations/ch16-polya.html" title="3′ 말단 poly(A) 꼬리로 선별한 RNA 조각" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch16-polya-v2.html" title="3′ 말단 poly(A) 꼬리로 선별한 RNA 조각" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![3′ 말단 poly(A) 꼬리로 선별한 RNA 조각](../assets/animations/ch16-polya.png)
+![3′ 말단 poly(A) 꼬리로 선별한 RNA 조각](../assets/animations/ch16-polya-v2.png)
 
 </iframe>
 
@@ -42,9 +42,9 @@ RNA가 중간에서 끊어지면 3′ 쪽 조각에만 poly(A) 꼬리가 붙어 
 
 두 방법으로 얻은 자료를 비교하기 전에 X가 세포 안에서 어떤 모습으로 있었는지도 살펴볼 필요가 있다. 지금까지는 가공이 끝난 mRNA를 생각했다. 사람이 기증한 조직에는 세포핵도 있고 그 안에는 한창 만들어지던 RNA도 있다. 이 전구 mRNA(pre-mRNA)에는 성숙한 mRNA에서 서로 붙어 있는 두 구간 사이에 다른 서열이 길게 들어 있을 수 있다. X의 500번과 501번이 그런 경계라고 해 보자. 맨 처음에는 두 염기 사이의 서열도 DNA에서 RNA로 전사된다. 그 뒤 가운데 부분이 잘려 나가고 양옆이 이어진다. 이 과정을 스플라이싱(splicing)이라고 한다. 잘려 나가는 부분이 인트론(intron)이고 성숙한 RNA에 이어져 남는 각 부분이 엑손(exon)이다. 500번과 501번이라는 연속된 번호는 스플라이싱을 마친 RNA에 매긴 것이다. 이제 막 전사된 RNA에서는 두 위치가 아직 이웃하지 않을 수 있다.
 
-<iframe src="../assets/animations/ch16-rrna.html" title="리보솜 RNA(rRNA) 제거 후 검출되는 인트론" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch16-rrna-v2.html" title="리보솜 RNA(rRNA) 제거 후 검출되는 인트론" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![리보솜 RNA(rRNA) 제거 후 검출되는 인트론](../assets/animations/ch16-rrna.png)
+![리보솜 RNA(rRNA) 제거 후 검출되는 인트론](../assets/animations/ch16-rrna-v2.png)
 
 </iframe>
 
@@ -175,9 +175,9 @@ TTGGAATTCTCGGG
 
 두 read 모두 23번째 염기가 T다. RA3가 여기서 시작했다면 24번째에는 G가 나와야 한다. 첫 번째 read에서는 예상대로 G가 나오고 36번째까지 14개 염기가 RA3의 앞부분과 계속 일치한다. 두 번째 read의 24번째 염기는 또 T다. 염기를 틀리지 않고 읽었다고 가정하면 23번째부터 RA3였다는 설명은 맞지 않는다. 두 번째 T부터 대조하면 `TGGAATTCTCGGG`의 13개 염기가 모두 RA3의 앞부분과 맞는다. 이 경우 23번째 T는 miRNA의 마지막 염기에 해당하며 Read 1이 원래 RNA와 같은 방향이므로 이 위치에 있던 RNA 염기는 유라실(U)이다. 같은 miRNA에도 말단의 길이나 서열이 조금씩 다른 변이형이 있으며 이런 변이형을 isomiR이라고 한다. 첫 번째 read의 23번째 T까지 miRNA에 포함하면 실제로는 없던 U를 말단에 1개 더 붙인 셈이 되고 반대로 두 번째 read에서 같은 위치의 T를 어댑터에 포함하면 원래 있던 U를 잃는다. 두 번째 read에서 연이어 나온 T 2개 가운데 첫 번째 T는 23개 염기 길이인 miRNA의 마지막 위치에 속하고 바로 옆의 두 번째 T에서 RA3가 시작한다.
 
-<iframe src="../assets/animations/ch16-ra3.html" title="작은 RNA의 마지막 염기와 RA3의 첫 염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch16-ra3-v2.html" title="작은 RNA의 마지막 염기와 RA3의 첫 염기" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![작은 RNA의 마지막 염기와 RA3의 첫 염기](../assets/animations/ch16-ra3.png)
+![작은 RNA의 마지막 염기와 RA3의 첫 염기](../assets/animations/ch16-ra3-v2.png)
 
 </iframe>
 
@@ -235,9 +235,9 @@ POS    CIGAR
 
 만약 어느 길이의 RNA에서든 처음 100개 염기만 잘 읽히지 않는다고 가정해 보자. 이때에는 맨 앞의 100개씩을 나란히 놓는 편이 낫다. 긴 RNA에서 처음 200개를 한꺼번에 평균하면 뒤에 보탠 100개는 잘 읽힌 구간이어서 처음 100개에서 깊이가 낮았던 정도가 절반으로 줄어 보인다. 반대로 긴 RNA든 짧은 RNA든 양 끝에 비해 가운데를 얼마나 자주 읽었는지가 궁금할 때는 각 전사산물의 길이를 기준으로 위치를 나타낸다. 두 끝을 먼저 맞추고 그 사이를 똑같은 수의 구간으로 나누는 것이다.
 
-<iframe src="../assets/animations/ch16-coverage.html" title="전사산물 길이와 상대 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch16-coverage-v2.html" title="전사산물 길이와 상대 위치" loading="lazy" style="display:block;width:100%;height:438px;margin:1.5em 0 1em;border:0">
 
-![전사산물 길이와 상대 위치](../assets/animations/ch16-coverage.png)
+![전사산물 길이와 상대 위치](../assets/animations/ch16-coverage-v2.png)
 
 </iframe>
 
@@ -329,9 +329,9 @@ C와 B의 연결을 놓쳐도 B에서 읽은 조각은 X의 카운트에 들어�
 
 **그림12-2**의 짧은 전사산물은 염기 1,000개로 이루어져 있고 긴 전사산물은 염기 2,000개로 이루어져 있다. 두 종류의 RNA가 똑같이 100분자씩 들어 있다고 해 보자. 길이가 200개 염기인 조각을 얻는다면 짧은 쪽에서는 분자당 5조각, 긴 쪽에서는 10조각을 얻을 것 같다. 한쪽 끝에서부터 200개 염기마다 정확히 잘랐다면 맞는 계산이다. 그런데 같은 종류의 전사산물에서 얻은 조각들을 나란히 맞춰 보니 첫 염기에서 시작한 조각도 있고 두 번째 염기에서 시작한 조각도 있다고 가정해 보자. 첫 조각의 끝은 200번째 염기이고 그다음 조각의 끝은 201번째 염기다. 두 조각은 염기 199개를 공유하므로 한 가닥에서 첫 조각을 떼어 내면 두 번째 조각에 필요한 처음 199개 염기도 함께 떨어져 나간다. 똑같은 서열을 가진 여러 분자가 서로 다른 위치에서 끊어졌기에 두 조각을 모두 얻을 수 있다. 이제 관측한 조각의 길이가 모두 200개 염기라는 조건만 두고 시작점을 한 칸씩 옮겨 보자. 첫 염기에서 시작한 조각의 끝을 찾으려면 시작 위치도 조각에 들어 있으므로 시작점에 199를 더한다. 짧은 전사산물에서는 시작점에 199를 더한 수가 1,000을 넘을 수 없다.
 
-<iframe src="../assets/animations/ch16-starts.html" title="전사산물 길이에 따른 조각의 시작점 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch16-starts-v2.html" title="전사산물 길이에 따른 조각의 시작점 수" loading="lazy" style="display:block;width:100%;height:454px;margin:1.5em 0 1em;border:0">
 
-![전사산물 길이에 따른 조각의 시작점 수](../assets/animations/ch16-starts.png)
+![전사산물 길이에 따른 조각의 시작점 수](../assets/animations/ch16-starts-v2.png)
 
 </iframe>
 
@@ -409,9 +409,9 @@ Donor   Library   Run 1   Run 2
 
 이제 세포마다 유전자별로 중복을 정리하면 그 세포에서 어떤 유전자의 RNA를 얼마나 검출했는지 알 수 있다. 면역세포에서 주로 발현되는 여러 유전자가 함께 검출된 세포들을 찾으면 그중 어떤 세포가 면역세포인지 추정할 수 있다. 세포 바코드는 어느 read를 한데 모을지 알려 주고 그렇게 모은 유전자들의 발현 양상은 세포의 유형을 판단하는 근거가 된다. 이렇게 같은 유형으로 분류된 세포라도 기증자가 다르면 따로 합산한다. 첫 번째 기증자의 면역세포 200개에서 X의 UMI 수를 더해 발현량 표의 첫 열에 적고 다른 기증자 2명에게서 같은 종류의 세포를 골라 둘째와 셋째 열을 채운다. 이처럼 단일세포 자료에서 세포 유형을 구별한 채 기증자별로 합산한 자료를 pseudobulk 자료라고 한다.
 
-<iframe src="../assets/animations/ch16-donors.html" title="세포 수와 사람별 UMI 합계" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch16-donors-v2.html" title="세포 수와 사람별 UMI 합계" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
 
-![세포 수와 사람별 UMI 합계](../assets/animations/ch16-donors.png)
+![세포 수와 사람별 UMI 합계](../assets/animations/ch16-donors-v2.png)
 
 </iframe>
 
