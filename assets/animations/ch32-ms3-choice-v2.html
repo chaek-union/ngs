@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MS3에서 리포터를 얻을 조각을 다시 고르는 이유</title>
+</head>
+<body>
+<noscript><img src="ch32-ms3-choice-v2.png" alt="MS3에서 리포터를 얻을 조각을 다시 고르는 이유" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'P(회색)와 Q(자주색)를 함께 골라 분해했다고 하자. MS2에는 표지가 남은 조각과 표지를 잃은 조각이 섞여 있다.', 'Suppose P (gray) and Q (purple) were selected and fragmented together. MS2 holds pieces with and without the tag.'],
+    [6, '표지가 남은 P의 조각만 다시 골라 분해하면 P의 리포터를 얻는다.', 'Selecting only the tagged piece of P and fragmenting it again gives the reporters of P.'],
+    [13, '표지를 잃은 조각을 고르면 리포터가 나오지 않는다.', 'Selecting a piece that lost its tag gives no reporter.'],
+    [18.5, 'Q의 표지가 남은 조각까지 함께 고르면 Q의 리포터가 더해져 간섭이 남는다.', 'If the tagged piece of Q is selected as well, its reporters add in and the interference remains.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, ORG, GRY, PNK } = k, SKY = 'rgba(122,190,240,.26)'
+    k.panel(N ? [6, 6, 338, 262] : [8, 8, 706, 226], false, (W, H) => {
+      const x0 = N ? 18 : 40, x1 = W - (N ? 18 : 40), y0 = H - 30, X = N ? [64, 170, 276] : [140, 354, 568], hh = N ? [96, 74, 84] : [92, 70, 82], on = (i) => i === 0 ? Math.max(p(6.3, 7.3) * (1 - p(12.4, 13)), p(18.8, 19.8)) : i === 1 ? p(13.2, 14.2) * (1 - p(17.8, 18.4)) : p(18.8, 19.8), r = N ? 5 : 8
+      k.text(L('MS2 조각', 'MS2 pieces'), N ? W / 2 : 16, 20, 16, '#1c6a50', N ? 'center' : 'left', 800); k.axis(x0, x1, y0, []); k.text('m/z', x1, y0 + 16, 14, '#5b7179', 'right', 700)
+      X.forEach((x, i) => { const e = p(0.3 + i * 0.7, 2 + i * 0.7), w = N ? 90 : 150, top = N ? 46 : 38; k.shown(on(i), () => { k.round(x - w / 2, top, w, y0 - top, 7); c.fillStyle = SKY; c.fill(); k.stroke('#3f8fc4', 2) }); k.stick(x, y0, hh[i] * e, i === 2 ? PNK : GRY, { w: N ? 11 : 14 }); const yy = y0 - hh[i] - (N ? 34 : 34); if (i === 1) k.pep(x, yy + (N ? 10 : 8), [GRY, GRY, GRY], r, { alpha: e, seed: 2 }); else { const wd = r * (1.3 + 0.7 + 3.2 + 0.7 + 1 + 1.72), body = i ? PNK : GRY; k.tmt(x - wd * 0.82, yy, BLU, body, r, { n: 3, alpha: e, seed: i }); k.tmt(x - wd * 0.82, yy + r * 3, ORG, body, r, { n: 3, alpha: e, seed: i + 4 }) } })
+      k.shown(p(3, 4), () => { if (!N) { k.text('P', X[0] - 62, y0 - 20, 18, '#4b5b64', 'center', 800); k.text('P', X[1] - 40, y0 - 20, 18, '#4b5b64', 'center', 800); k.text('Q', X[2] - 62, y0 - 20, 18, '#8a3f74', 'center', 800) } else ['P', 'P', 'Q'].forEach((s, i) => k.text(s, X[i] - 26, y0 - 18, 17, i === 2 ? '#8a3f74' : '#4b5b64', 'center', 800)) })
+    })
+    const PW = N ? 110 : 230
+    ;[[7.6, L('P의 조각', 'Tagged P'), 100, 400, 0], [14.4, L('표지 잃은 조각', N ? 'Untagged' : 'Untagged piece'), 0, 0, 0], [20, L('P와 Q의 조각', 'P and Q'), 100, 400, 200]].forEach(([T, name, a, b, q], i) => k.panel(N ? [6 + i * 114, 274, PW, 236] : [8 + i * 238, 240, PW, 200], false, (W, H) => {
+      const y0 = H - 32, U = N ? 0.21 : 0.17, xs = N ? [36, 76] : [84, 146], w = N ? 26 : 34, e = p(T + 1.4, T + 3.2), st = p(T - 1.2, T - 0.2); k.text(name, W / 2, 20, N ? 14 : 16, '#33484f', 'center', 800); k.text('MS3', N ? W / 2 : 14, N ? 40 : 20, 14, '#1c6a50', N ? 'center' : 'left', 800); k.axis(xs[0] - w, xs[1] + w, y0, []); [0, 1].forEach((j) => k.text(j ? L('나', 'B') : L('가', 'A'), xs[j], y0 + 16, 15, j ? '#8a5a00' : '#2f5a9e', 'center', 800))
+      // 다시 고른 조각이 떨어져 분해된다
+      const f = p(T - 0.6, T + 1.2); if (f > 0 && f < 1) { const rr = N ? 4 : 6, yy = mix(-20, y0 - 60, f); if (i !== 1) { k.tmt(W / 2 - rr * 5.4, yy, ORG, GRY, rr, { n: 3, alpha: 1 - clamp((f - 0.85) / 0.15) }); if (i === 2) k.tmt(W / 2 - rr * 5.4, yy - rr * 4, BLU, PNK, rr, { n: 3, alpha: 1 - clamp((f - 0.85) / 0.15) }) } else k.pep(W / 2, yy, [GRY, GRY, GRY], rr, {}) } else if (i === 1 && f >= 1) k.pep(W / 2, mix(y0 - 60, y0 - 12, p(T + 1.2, T + 2.2)), [GRY, GRY, GRY], N ? 4 : 6, {})
+      ;[a, b].forEach((v, j) => { k.bar(xs[j] - w / 2, y0, w, v * U * e, j ? ORG : BLU, { r: 1 }); if (q) k.bar(xs[j] - w / 2, y0 - v * U * e, w, q * U * p(T + 2.6, T + 4), PNK, { r: 1 }) })
+      const g = p(T + 3.6, T + 4.6); k.shown(g, () => { if (i === 1) k.text(L('리포터 없음', N ? 'No reporter' : 'No reporter'), W / 2, y0 - (N ? 56 : 56), N ? 14 : 16, '#a8432e', 'center', 800); else if (N) k.text(i ? L('2배', '2×') : L('4배', '4×'), 26, 74, 18, i ? '#c8102e' : '#1c6a50', 'center', 800); else k.text(i ? L('2배', '2×') : L('4배', '4×'), 38, 74, 22, i ? '#c8102e' : '#1c6a50', 'center', 800) })
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 516] : [722, 448]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -51,9 +51,9 @@
 
 **그림 32-4. MS2에서 함께 읽는 서열과 채널.** (a) MS1에서 한 피크로 겹친 두 시료의 펩타이드를 충돌시키면 서열을 알려 주는 조각과 두 리포터가 나온다. (b) 펩타이드가 달라도 리포터의 m/z는 같다. (c) 채널에 배정한 사람이 묶음마다 다른 예. 피크의 높이는 임의로 정했다.
 
-<iframe src="../assets/animations/ch32-reporters.html" title="한 전구체의 신호에서 두 채널을 구별하는 과정" loading="lazy" style="display:block;width:100%;height:376px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch32-reporters-v2.html" title="한 전구체의 신호에서 두 채널을 구별하는 과정" loading="lazy" style="display:block;width:100%;height:537px;margin:1.5em 0 1em;border:0">
 
-![같은 펩타이드에 가와 나 표지를 달면 MS1에서 한 신호로 겹치고 충돌 뒤에는 리포터의 두 피크로 갈린다.](../assets/animations/ch32-reporters.png)
+![같은 펩타이드에 가와 나 표지를 달면 MS1에서 한 신호로 겹치고 충돌 뒤에는 리포터의 두 피크로 갈린다.](../assets/animations/ch32-reporters-v2.png)
 
 </iframe>
 
@@ -91,9 +91,9 @@
 
 **그림 32-6. 함께 골라낸 펩타이드가 일으키는 비율 압축.** (a) 분홍 배경은 장비가 통과시킨 m/z 범위다. P(회색)와 Q(자주색)가 함께 들어오면 두 펩타이드에서 나온 같은 채널의 리포터를 구별할 수 없다. (b) **표32-2**의 값. 자주색이 Q에서 온 200이다. (c) Q가 두 채널에 같은 양을 더할 때의 비 1 + 300 ÷ (100 + x). 점선은 비 1이다.
 
-<iframe src="../assets/animations/ch32-compression.html" title="두 리포터에 같은 신호가 더해질 때 달라지는 비" loading="lazy" style="display:block;width:100%;height:376px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch32-compression-v2.html" title="두 리포터에 같은 신호가 더해질 때 달라지는 비" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
-![두 채널에 Q의 신호가 200씩 더해지면 차이는 300으로 같지만 나와 가의 비는 4에서 2로 줄어든다.](../assets/animations/ch32-compression.png)
+![두 채널에 Q의 신호가 200씩 더해지면 차이는 300으로 같지만 나와 가의 비는 4에서 2로 줄어든다.](../assets/animations/ch32-compression-v2.png)
 
 </iframe>
 
@@ -149,9 +149,9 @@ P와 Q의 리포터는 구별할 수 없어도 두 사슬의 서열이 다르면
 
 **그림 32-10. MS3에서 고르는 조각과 리포터.** (a) 하늘색 배경이 MS2에서 다시 고른 범위다. P의 조각(회색)만 고르고 Q의 조각(자주색)은 고르지 않았다. (b) 고른 조각에 따라 달라지는 리포터. 조각은 하나씩 그렸지만 리포터는 두 시료에서 온 여러 분자의 신호를 모은 것이다. 맨 아래는 Q의 조각이 함께 뽑힌 경우다. (c) 조각 하나에서 리포터 5개를 얻는다고 가정하면 3종을 함께 고를 때 15개가 된다.
 
-<iframe src="../assets/animations/ch32-ms3-choice.html" title="MS3에서 리포터를 얻을 조각을 다시 고르는 이유" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch32-ms3-choice-v2.html" title="MS3에서 리포터를 얻을 조각을 다시 고르는 이유" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
 
-![P와 Q를 함께 골랐을 때 P의 조각만 다시 골라 분해하면 P의 리포터를 얻지만 Q의 조각이 섞이면 간섭이 남는다.](../assets/animations/ch32-ms3-choice.png)
+![P와 Q를 함께 골랐을 때 P의 조각만 다시 골라 분해하면 P의 리포터를 얻지만 Q의 조각이 섞이면 간섭이 남는다.](../assets/animations/ch32-ms3-choice-v2.png)
 
 </iframe>
 
@@ -176,9 +176,9 @@ P와 Q의 리포터는 구별할 수 없어도 두 사슬의 서열이 다르면
 
 **그림 32-11. 같은 질량의 단백질을 취할 때 달라지는 표적의 양.** **표32-3**의 두 시료를 작은 원 하나에 1 μg씩 나타냈다. 세포 수와 표적(빨간색)의 양이 같아도 총단백질을 50 μg씩 취하면 가의 표적은 절반만 들어간다.
 
-<iframe src="../assets/animations/ch32-aliquot.html" title="같은 수의 세포에서 얻은 총단백질량을 맞추는 과정" loading="lazy" style="display:block;width:100%;height:384px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch32-aliquot-v2.html" title="같은 수의 세포에서 얻은 총단백질량을 맞추는 과정" loading="lazy" style="display:block;width:100%;height:517px;margin:1.5em 0 1em;border:0">
 
-![총단백질량이 100 μg과 50 μg인 두 시료에서 50 μg씩 취하면 표적은 1 μg과 2 μg이 되어 비중 2%와 4%로 읽힌다.](../assets/animations/ch32-aliquot.png)
+![총단백질량이 100 μg과 50 μg인 두 시료에서 50 μg씩 취하면 표적은 1 μg과 2 μg이 되어 비중 2%와 4%로 읽힌다.](../assets/animations/ch32-aliquot-v2.png)
 
 </iframe>
 
@@ -203,9 +203,9 @@ P와 Q의 리포터는 구별할 수 없어도 두 사슬의 서열이 다르면
 
 **그림 32-12. 공통 시료로 잇는 두 묶음과 집단의 배치.** (a) **표32-4**의 신호. 각 묶음에서 공통 시료(보라색)로 나누면 가는 2, 나는 3이다. 오른쪽 점선은 공통 시료와 같은 값이다. (b) 집단과 묶음이 겹치면 묶음의 효과와 질환의 차이를 구별할 수 없다. 두 집단을 묶음마다 나누어 넣으면 같은 묶음 안에서 비교할 수 있다.
 
-<iframe src="../assets/animations/ch32-reference.html" title="공통 시료가 연결하는 두 실험 묶음" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch32-reference-v2.html" title="공통 시료가 연결하는 두 실험 묶음" loading="lazy" style="display:block;width:100%;height:517px;margin:1.5em 0 1em;border:0">
 
-![공통 시료의 신호로 나누면 가 시료는 2배, 나 시료는 3배다. 나 시료의 값은 가 시료의 1.5배다.](../assets/animations/ch32-reference.png)
+![공통 시료의 신호로 나누면 가 시료는 2배, 나 시료는 3배다. 나 시료의 값은 가 시료의 1.5배다.](../assets/animations/ch32-reference-v2.png)
 
 </iframe>
 

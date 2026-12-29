@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 전구체의 신호에서 두 채널을 구별하는 과정</title>
+</head>
+<body>
+<noscript><img src="ch32-reporters-v2.png" alt="한 전구체의 신호에서 두 채널을 구별하는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '첫째 사람의 펩타이드에는 가 표지(파란색), 둘째 사람의 같은 펩타이드에는 나 표지(주황색)를 달았다고 하자.', 'Suppose a peptide from the first person carries tag A (blue) and the same peptide from the second person carries tag B (orange).'],
+    [4.5, '두 표지는 전체 질량이 같다. MS1에서는 두 사람의 펩타이드가 피크 1개로 겹친다.', 'The two tags have the same total mass. In MS1 the peptides of both people overlap in one peak.'],
+    [11, '충돌시키면 리포터(육각형)가 떨어지고 펩타이드도 여러 조각으로 끊어진다.', 'Collision releases the reporter (hexagon) and also breaks the peptide into pieces.'],
+    [16, 'MS2에서 두 리포터는 질량이 달라 피크가 따로 나타난다. 회색 피크는 서열을 알려 주는 조각이다.', 'In MS2 the two reporters differ in mass and give separate peaks. The gray peaks are pieces that reveal the sequence.'],
+    [23, '채널 배정표를 보아야 가 피크가 첫째 사람, 나 피크가 둘째 사람의 것임을 안다.', 'Only the channel assignment tells that peak A belongs to the first person and peak B to the second.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, ORG, GRY } = k, SEQ = [0, 1, 1, 0, 1, 1], HU = [BLU, ORG], cutT = 11.6
+    k.panel(N ? [6, 6, 338, 512] : [8, 8, 706, 446], false, (W, H) => {
+      const r = N ? 5.4 : 9.4, mx = N ? 26 : 40, my = (i) => (N ? 28 : 40) + i * (N ? 25 : 30), ax = N ? 226 : 446, aw = N ? 88 : 190, ay = N ? 176 : 196, mh = N ? 124 : 136, px = ax + aw * 0.5
+      // MS1: 두 색이 한 피크로 쌓인다
+      k.text('MS1', N ? ax + aw / 2 : ax + aw / 2, N ? 20 : 24, 16, '#1c6a50', 'center', 800); k.axis(ax, ax + aw, ay, []); if (!N) k.shown(p(4.6, 5.4), () => k.arrow(262, 110, 372, 110, '#4b7088', 3)); k.text('m/z', ax + aw, ay + 15, 14, '#5b7179', 'right', 700)
+      const arr = SEQ.map((_, i) => p(5 + i * 0.6, 6.4 + i * 0.6)), u = mh / 6, order = [0, 3, 1, 2, 4, 5]; let y = ay; order.forEach((i) => { const h = u * arr[i]; k.bar(px - 9, y, 18, h, HU[SEQ[i]], { r: 0 }); y -= h })
+      SEQ.forEach((s, i) => { const f = arr[i]; if (f > 0 && f < 1) { const X = mix(mx, px - 30, f), Y = mix(my(i), ay - 40, f); k.tmt(X, Y, HU[s], GRY, r * mix(1, 0.6, f), { seed: i, alpha: 0.75 * (1 - clamp((f - 0.8) / 0.2)) }) } })
+      // MS2
+      const by = N ? 470 : 402, bx = N ? 22 : 40, bw = N ? 296 : 620, bh = N ? 150 : 118, X = (v) => bx + bw * v, REP = [0.07, 0.17], h2 = [0.5, 1], FR = [[0.34, 0.42], [0.45, 0.72], [0.56, 0.3], [0.68, 0.85], [0.79, 0.48], [0.9, 0.62]]
+      k.text('MS2', bx, N ? 226 : 234, 16, '#1c6a50', 'left', 800); k.axis(bx - 6, bx + bw, by, []); k.text('m/z', bx + bw, by + 16, 14, '#5b7179', 'right', 700)
+      REP.forEach((v, s) => { const e = p(16 + s * 0.5, 18.4 + s * 0.5); k.stick(X(v), by, bh * h2[s] * e, HU[s], { w: N ? 14 : 20 }); k.shown(p(17.4, 18.4), () => k.text(s ? L('나', 'B') : L('가', 'A'), X(v), by + 16, 16, s ? '#8a5a00' : '#2f5a9e', 'center', 800)) })
+      FR.forEach(([v, h], i) => k.stick(X(v), by, bh * h * p(16.4 + i * 0.16, 18.4 + i * 0.16), GRY, { w: N ? 7 : 9 }))
+      // 표지를 단 펩타이드와 끊어진 뒤의 조각
+      SEQ.forEach((s, i) => { const T = cutT + i * 0.22, off = t > T, e = p(0.1 + i * 0.25, 1.1 + i * 0.25), x0 = mx - (1 - e) * 60, yy = my(i), fl = p(T + 0.5, T + 4.4), R = r * 1.3
+        k.tmt(x0, yy, HU[s], GRY, r, { seed: i, alpha: e, off })
+        if (off) { const tx = X(REP[s]), ty = by - 12; if (fl < 1) k.hex(mix(x0 - 5 * p(T, T + 0.5), tx, fl), mix(yy, ty, fl), R, HU[s], { charge: 1 }); const q = p(T + 1, T + 4.8), [a] = FR[i]; if (q > 0 && q < 1) k.pep(mix(x0 + r * 9, X(a), q), mix(yy, by - 10, q), Array(1 + (i % 4)).fill(GRY), r, { seed: i, charge: 1 }); k.burst(x0 + R + r * 0.4, yy, r * 2, clamp(1 - Math.abs(t - T - 0.15) / 0.5)) } })
+      // 배정표
+      REP.forEach((v, s) => { const e = p(23.3 + s * 0.8, 24.5 + s * 0.8), top = by - bh * h2[s] - 5; k.person(X(v), top, N ? 40 : 38, { alpha: e }) })
+      k.shown(p(23.3, 24.5), () => { const x = N ? 116 : 196, y = N ? 246 : 240; k.mark(x, y, N ? 206 : 226, 54, 1, 8); [0, 1].forEach((s) => { k.hex(x + 20, y + 15 + s * 24, 8, HU[s]); k.text(s ? L('나 = 둘째 사람', 'B = second person') : L('가 = 첫째 사람', 'A = first person'), x + 38, y + 15 + s * 24, 15, '#33484f', 'left', 800) }) })
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 524] : [722, 462]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 리포터에 같은 신호가 더해질 때 달라지는 비</title>
+</head>
+<body>
+<noscript><img src="ch32-compression-v2.png" alt="두 리포터에 같은 신호가 더해질 때 달라지는 비" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '육각형 1개를 리포터의 세기 100이라고 하자. 펩타이드 P(회색)에서 가 리포터는 1개, 나 리포터는 4개가 나온다.', 'Let one hexagon stand for a reporter intensity of 100. Peptide P (gray) yields one A reporter and four B reporters.'],
+    [7, 'P만 있으면 나와 가의 비는 400 ÷ 100 = 4다.', 'With P alone, the ratio of B to A is 400 ÷ 100 = 4.'],
+    [11, '펩타이드 Q(자주색)가 함께 들어왔다. Q에서 나온 리포터가 두 채널에 200씩 쌓인다.', 'Peptide Q (purple) came through as well. Its reporters add 200 to each channel.'],
+    [19, '차이는 300 그대로인데 비는 600 ÷ 300 = 2로 줄었다. 실제로는 4배인 P가 2배로 읽힌다.', 'The difference stays at 300 but the ratio falls to 600 ÷ 300 = 2. A true fourfold difference in P reads as twofold.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, ORG, GRY, PNK } = k, HU = [BLU, ORG], PP = [0, 1, 1, 1, 1], QQ = [0, 0, 1, 1]
+    k.panel(N ? [6, 6, 338, 540] : [8, 8, 706, 410], false, (W, H) => {
+      const r = N ? 5.4 : 7.6, R = r * 1.3, x0 = N ? 34 : 70, gy = N ? 23 : 32, yP = N ? 22 : 34, yQ = yP + 5 * gy + (N ? 8 : 18), by = N ? 482 : 350, bx = N ? [92, 172] : [448, 548], s = N ? 12.5 : 17, dy = s * 2.02, cnt = [0, 0]
+      k.axis(bx[0] - 46, bx[1] + 46, by, []); [0, 1].forEach((i) => k.text(i ? L('나', 'B') : L('가', 'A'), bx[i], by + 18, 17, i ? '#8a5a00' : '#2f5a9e', 'center', 800))
+      const go = (list, y, body, T, ring, name, seed) => { k.shown(p(T, T + 0.8), () => k.text(name, x0 - (N ? 16 : 30), y + ((list.length - 1) * gy) / 2, 20, ring ? '#8a3f74' : '#4b5b64', 'center', 800)); list.forEach((h, i) => { const e = p(T + i * 0.15, T + 0.9 + i * 0.15), T2 = T + 2 + i * 0.35, off = t > T2, f = p(T2 + 0.3, T2 + 1.9), yy = y + i * gy, slot = cnt[h]++, tx = bx[h], ty = by - s * 1.12 - slot * dy, x = x0 + (N ? 14 : 14) - (1 - e) * 60; k.tmt(x, yy, HU[h], body, r, { alpha: e, off, seed: i + seed }); if (off) { k.hex(mix(x, tx, f), mix(yy, ty, f) - Math.sin(f * Math.PI) * 24, mix(R, ring ? s * 0.86 : s, f), HU[h], { ring: ring && f > 0 ? PNK : undefined }); k.burst(x + R + r * 0.4, yy, r * 2, clamp(1 - Math.abs(t - T2 - 0.1) / 0.4)) } }) }
+      go(PP, yP, GRY, 0.2, 0, 'P', 0); go(QQ, yQ, PNK, 11.4, 1, 'Q', 7)
+      const qn = p(15.4, 16.6), pn = p(4.6, 5.6), v = qn > 0.5 ? [300, 600] : [100, 400], n = qn > 0.5 ? [3, 6] : [1, 4]; if (t < 11.4 || qn > 0.5) [0, 1].forEach((i) => k.shown(qn > 0.5 ? (qn - 0.5) * 2 : pn, () => k.text(v[i], bx[i], by - n[i] * dy - 14, 18, '#1c2b33', 'center', 800)))
+      // 비
+      const rx = N ? 268 : 652, a = p(7.2, 8.2), b = p(19.3, 20.4), Y = N ? [330, 420] : [118, 230], line = (y, e, who, eq, col, on) => k.shown(e, () => { if (on > 0) k.mark(rx - 36, y - 6, 72, 40, on, 8); k.text(who, rx, y - 20, 15, '#4b6164', 'center', 700); k.text(eq, rx, y + 15, 24, col, 'center', 800) })
+      line(Y[0], a, L('P만', 'P alone'), L('4배', '4×'), '#1c6a50', a * (1 - p(10.5, 11.4))); line(Y[1], b, L('P와 Q', 'P and Q'), L('2배', '2×'), '#c8102e', b)
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 552] : [722, 426]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공통 시료가 연결하는 두 실험 묶음</title>
+</head>
+<body>
+<noscript><img src="ch32-reference-v2.png" alt="공통 시료가 연결하는 두 실험 묶음" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '한 시험관의 공통 시료(보라색)를 두 실험 묶음에 똑같이 나누어 넣었다고 하자.', 'Suppose one shared sample (purple) was split equally between two experimental batches.'],
+    [5.5, '묶음 1에서 가 시료의 신호는 300, 공통 시료는 150이다. 묶음 2에서 나 시료는 180, 공통 시료는 60이다.', 'In batch 1 sample A reads 300 and the shared sample 150. In batch 2 sample B reads 180 and the shared sample 60.'],
+    [12, '각 묶음에서 공통 시료의 막대를 자로 삼아 잰다. 가 시료는 2개, 나 시료는 3개 높이다.', 'In each batch the shared bar serves as a ruler. Sample A is two bars high and sample B is three.'],
+    [19, '공통 시료의 높이를 같게 맞추면 나 시료가 가 시료의 1.5배다. 감도가 한 묶음의 모든 채널에 같은 배율로 작용할 때만 옳다.', 'With the shared bars set to equal height, B is 1.5 times A. This holds only if sensitivity scales every channel of a batch equally.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, { BLU, ORG } = k, PUR = [178, 158, 220]
+    k.panel(N ? [6, 6, 338, 548] : [8, 8, 706, 426], false, (W, H) => {
+      // 공통 시료를 두 묶음에 나누는 시험관과 방울
+      const vx = N ? 143 : 36, vy = N ? 14 : 124, vw = N ? 52 : 62, vh = N ? 96 : 150, lv = 0.72 - 0.4 * p(1, 5); k.vial(vx, vy, vw, vh, { level: lv, hue: PUR, cap: false }); k.text(L('공통 시료', 'Shared sample'), N ? vx + vw / 2 : vx + vw / 2 + 4, N ? vy + vh + 14 : vy + vh + 22, 15, '#5e4a94', 'center', 800)
+      const U = N ? 0.4 : 0.42, y0 = N ? 316 : 176, B = [[N ? 46 : 188, y0, 300, 150, BLU, L('가', 'A'), 1], [N ? 208 : 188, N ? 316 : 384, 180, 60, ORG, L('나', 'B'), 2]], bw = N ? 40 : 46, dx = N ? 58 : 78
+      B.forEach(([x, y, v, q, hue, name, no], s) => { const cxB = x + dx + bw / 2; for (let i = 0; i < 4; i++) { const f = clamp((t - 1 - i * 0.9 - s * 0.45) / 1.4); if (f > 0 && f < 1) { const sx = vx + vw / 2, sy = vy + 26; k.drop(mix(sx, cxB, f), mix(sy, y - 6, f) - Math.sin(f * Math.PI) * (N ? 10 : 60), 7, { hue: PUR, edge: [110, 88, 160] }) } }
+        k.shown(p(0.3, 1.2), () => { k.axis(x - 14, x + dx + bw + 14, y, []); k.text(name, x + bw / 2, y + 17, 16, s ? '#8a5a00' : '#2f5a9e', 'center', 800); k.text(L('공통', 'Shared'), cxB, y + 17, 15, '#5e4a94', 'center', 800); k.text(L(`묶음 ${no}`, `Batch ${no}`), N ? x + (dx + bw) / 2 : x + dx + bw + 22, N ? y + 40 : y - 12, 16, '#33484f', N ? 'center' : 'left', 800) })
+        const e = p(5.8 + s * 2, 7.4 + s * 2), h = v * U * e, hq = q * U * e; k.bar(x, y, bw, h, hue, { r: 1 }); k.bar(x + dx, y, bw, hq, PUR, { r: 1 }); k.shown(p(7 + s * 2, 7.8 + s * 2), () => { k.text(v, x + bw / 2, y - v * U - 13, 18, '#1c2b33', 'center', 800); k.text(q, cxB, y - q * U - 13, 18, '#1c2b33', 'center', 800) })
+        // 공통 시료의 막대를 옮겨 쌓아 잰다
+        for (let i = 0; i < v / q; i++) { const f = p(12.4 + s * 2.6 + i * 0.8, 13.6 + s * 2.6 + i * 0.8); if (f > 0) { const qh = q * U; k.round(mix(x + dx, x, f), y - qh - i * qh * f, bw, qh, 1); c.fillStyle = `rgba(178,158,220,${0.55 * (1 - f)})`; c.fill(); k.stroke('#4b3a80', 2.4); k.shown(clamp((f - 0.8) / 0.2), () => k.text(i + 1, x + bw / 2, y - (i + 0.5) * qh, Math.min(18, qh * 0.8), '#1c2b33', 'center', 800)) } } })
+      // 공통 시료를 1로 맞춘 비교
+      const g = p(19.4, 20.4), rx = N ? 70 : 440, ry = N ? 520 : 384, u = N ? 38 : 92, w2 = N ? 48 : 58, gp = N ? 66 : 82, grow = (s) => p(20 + s * 0.8, 22 + s * 0.8)
+      k.shown(g, () => { k.axis(rx - 16, rx + gp * 2 + w2 + 16, ry, []); if (!N) k.text(L('공통 시료를 1로 맞춤', 'Shared sample set to 1'), rx + gp + w2 / 2, 40, 16, '#33484f', 'center', 800) })
+      ;[[2, BLU, L('가', 'A')], [3, ORG, L('나', 'B')], [1, PUR, L('공통', 'Shared')]].forEach(([m, hue, name], s) => { const e = grow(s), x = rx + s * gp; k.bar(x, ry, w2, m * u * e, hue, { r: 1 }); k.shown(e, () => { for (let i = 1; i < m; i++) k.line([[x, ry - i * u], [x + w2, ry - i * u]], '#4b3a80', 1.8); k.text(L(m === 1 ? '1' : `${m}배`, m === 1 ? '1' : `${m}×`), x + w2 / 2, ry - m * u - 13, 18, '#1c2b33', 'center', 800); k.text(name, x + w2 / 2, ry + 15, 15, '#33484f', 'center', 800) }) })
+      const z = p(23.4, 24.6); k.shown(z, () => { const X = N ? 264 : 0; if (N) { k.mark(250, 400, 76, 32, 1, 8); k.text('3 ÷ 2', 288, 384, 15, '#4b6164', 'center', 700); k.text(L('1.5배', '1.5×'), 288, 416, 21, '#c8102e', 'center', 800) } else { k.mark(rx + gp * 2 - 8, 176, 92, 38, 1, 8); k.text('3 ÷ 2', rx + gp * 2 + 38, 158, 16, '#4b6164', 'center', 700); k.text(L('1.5배', '1.5×'), rx + gp * 2 + 38, 195, 24, '#c8102e', 'center', 800) } })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 560] : [722, 442]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
