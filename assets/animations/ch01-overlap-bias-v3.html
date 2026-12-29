@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 read가 겹치는 염기의 합성 사이클</title>
+</head>
+<body>
+<noscript><img src="ch01-overlap-bias-v3.png" alt="두 read가 겹치는 염기의 합성 사이클" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const READ = 150
+  const CASES = [{ bp: 250, at: 0.8 }, { bp: 120, at: 11 }]
+  const cues = [
+    [0, '인서트 250 bp의 양 끝에서 150염기씩 읽는다. 가운데의 50 bp를 두 read가 함께 읽는다.', 'Reading 150 bases from each end of a 250 bp insert, both reads cover the 50 bp in the middle.'],
+    [6, '두 read를 대조해 불일치를 셀 수 있는 곳은 R1의 사이클 101부터 150까지다.', 'Mismatches between the two reads can be counted only at cycles 101 to 150 of Read 1.'],
+    [11, '인서트가 120 bp이면 끝에서 끝까지 두 번 읽는다.', 'A 120 bp insert is read twice from end to end.'],
+    [16.4, '이때는 R1의 사이클 1부터 120까지 대조할 수 있다.', 'Now cycles 1 to 120 of Read 1 can be compared.'],
+    [21.6, '인서트의 길이에 따라 비교하는 합성 사이클이 다르다. 판독 후반에 오류가 잦은 장비에서는 긴 인서트의 오류율이 더 높게 나올 수 있다.', 'The insert length decides which cycles are compared. On instruments with more errors late in the read, long inserts can show a higher error rate.'],
+  ]
+  function paint(c, t, view) {
+    const k = ngsParts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const s = narrow ? 0.98 : 2.04, h = narrow ? 214 : 190
+    CASES.forEach(({ bp, at }, r) => k.panel(narrow ? [6, 6 + (h + 8) * r, 338, h] : [8, 8 + (h + 8) * r, 706, h], false, (W, H) => {
+      const tail = narrow ? 30 : 60, a = narrow ? 44 : 118, b = a + bp * s, cy = 48, amp = narrow ? 11 : 13, y1 = cy + 32, y2 = y1 + 24
+      const n1 = READ * p(at, at + 2.4), n2 = READ * p(at + 2.2, at + 4.6), o0 = Math.max(0, bp - READ), o1 = Math.min(bp, READ)
+      const both = p(at + 4.8, at + 5.6)
+      k.text(L(`인서트 ${bp} bp`, `${bp} bp insert`), narrow ? 14 : 14, 20, 14, undefined, 'left', 700)
+      k.shown(both, () => { k.round(a + o0 * s, cy - amp - 6, (o1 - o0) * s, y2 - cy + amp + 20, 6); k.fill('#ffcd4866') })
+      k.helix([[a - tail, a, PART.site1, k.tint(PART.site1, k.WHITE, 0.4)], [a, b, PART.insert, PART.insertc], [b, b + tail, PART.site2, k.tint(PART.site2, k.WHITE, 0.4)]], cy, { amp, turn: narrow ? 25 : 34, w: narrow ? 3.4 : 4 })
+      const read = (from, d, n, y, hue, name) => {
+        k.text(name, from - 18 * d, y, 13.5, k.rgb(k.tint(hue, k.INK, 0.35)), 'center', 700)
+        if (n < 1) return
+        const lim = Math.min(n, bp + tail / s - 6 / s), e = from + d * lim * s
+        if (n > bp) k.ribbon([[from + d * bp * s, y], [e, y]], PART.gray, false, 8)
+        k.ribbon([[from, y], [from + d * Math.min(n, bp) * s, y]], hue, false, 8); k.head(e, y, d, n > bp ? PART.gray : hue)
+      }
+      read(a, 1, n1, y1, PART.read1, 'R1'); read(b, -1, n2, y2, PART.read2, 'R2')
+      // R1의 사이클마다 찍은 사진 150장. 대조할 수 있는 사이클의 사진만 노랗게 두른다.
+      const fx = narrow ? 14 : 118, fw = narrow ? 310 : 510, fy = H - (narrow ? 60 : 56), fh = 26, u = fw / READ, seen = p(at + 5.4, at + 7.2)
+      if (narrow) k.text(L('R1의 사이클', 'Read 1 cycles'), 14, fy - 14, 13, '#3c5fa8', 'left', 700)
+      else k.text(L('R1의 사이클', 'Read 1 cycles'), 14, fy + fh / 2, 13, '#3c5fa8', 'left', 700)
+      k.round(fx, fy, fw, fh, 4); k.fill('#dfe8f2')
+      c.save(); k.round(fx, fy, fw, fh, 4); c.clip()
+      for (let i = 0; i < READ; i++) {
+        if (i >= n1) break
+        const inside = i >= o0 && i < o1
+        c.fillStyle = inside && (i - o0) / (o1 - o0) < seen ? '#ffcd48' : k.rgb(k.tint(PART.read1, k.WHITE, 0.45)); c.fillRect(fx + i * u + 0.4, fy, u - 0.7, fh)
+      }
+      c.restore(); k.round(fx, fy, fw, fh, 4); k.stroke('#64789a', 1.2)
+      const tick = (n, x, strong) => { k.line([[x, fy + fh], [x, fy + fh + 5]], '#55706e', 1.2); k.text(n, x, fy + fh + 14, 13, strong ? '#7a5a00' : '#55706e', 'center', 700) }
+      if (!(seen > 0.9 && o0 === 0)) tick(1, fx + 3); if (!(seen > 0.9 && o1 === READ)) tick(150, fx + fw - 6)
+      k.shown(seen, () => { tick(o0 + 1, fx + Math.max(o0 * u, 3) + 2, true); tick(o1, fx + o1 * u - 5, true) })
+      k.shown(seen, () => k.text(L(`두 read가 겹치는 ${o1 - o0} bp`, `${o1 - o0} bp read by both`), narrow ? W - 12 : W - 16, narrow ? 20 : 20, 13.5, '#7a5a00', 'right', 700))
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 448] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

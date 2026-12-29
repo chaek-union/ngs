@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read 8개는 몇 개의 DNA 조각에서 왔을까</title>
+</head>
+<body>
+<noscript><img src="ch01-count-once-v2.png" alt="Read 8개는 몇 개의 DNA 조각에서 왔을까" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  // 조각의 시작 위치와 길이(bp). 위치 0이 변이가 의심되는 자리다. on은 그 자리를 지나는 read다.
+  const FRAGS = [
+    { from: -122, long: 250, on: [1, 2] }, { from: -64, long: 262, on: [1] }, { from: -205, long: 256, on: [2] },
+    { from: -28, long: 250, on: [1] }, { from: -222, long: 260, on: [2] }, { from: -92, long: 258, on: [1] }, { from: -180, long: 250, on: [2] },
+  ]
+  const READ = 150, READS = FRAGS.flatMap((f, i) => f.on.map((r) => ({ i, r })))
+  const cues = [
+    [0, '한 위치를 지나는 read가 8개다.', 'Eight reads pass over one position.'],
+    [6.4, '각 read가 어느 DNA 조각의 끝에서 왔는지 짝을 찾는다.', 'Trace each read back to the DNA fragment it came from.'],
+    [12.4, '맨 위의 두 read는 한 조각의 양 끝에서 출발해 가운데에서 겹쳤다.', 'The top two reads started at both ends of one fragment and overlap in the middle.'],
+    [17.6, '이 두 read를 DNA 조각 1개로 센다.', 'These two reads count as one DNA fragment.'],
+    [21.6, '다른 6개가 모두 다른 조각에서 왔더라도 이 위치를 읽은 DNA 조각은 많아야 7개다.', 'Even if the other six all came from different fragments, at most seven fragments were read here.'],
+  ]
+  function paint(c, t, view) {
+    const k = ngsParts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 436] : [8, 8, 706, 356], false, (W, H) => {
+      const s = narrow ? 0.72 : 1.0, X = narrow ? 169 : 236, y0 = narrow ? 44 : 44, dy = narrow ? 41 : 41
+      const Y = (i) => y0 + dy * i + (i ? 12 : 0), bottom = Y(6) + 26
+      k.shown(p(0, 0.5), () => k.dash([[X, 26], [X, bottom]], '#cc3e3e', 1.8))
+      k.text(L('같은 위치', 'Same position'), X, 15, 13, '#a32d30', 'center', 700)
+      const whole = (i) => p(6.6 + 0.6 * i, 7.8 + 0.6 * i)
+      FRAGS.forEach((f, i) => {
+        const a = X + f.from * s, b = a + f.long * s, y = Y(i)
+        k.shown(whole(i), () => {
+          k.helix([[a, b, PART.insert, PART.insertc]], y - 6, { amp: 7, turn: narrow ? 18 : 21, w: 2.8 })
+          for (const r of [1, 2]) if (!f.on.includes(r)) { const [u, v] = r === 1 ? [a, a + READ * s] : [b, b - READ * s]; k.shown(0.32, () => { k.ribbon([[u, y + 11], [v, y + 11]], r === 1 ? PART.read1 : PART.read2, false, 6); k.head(v, y + 11, r === 1 ? 1 : -1, r === 1 ? PART.read1 : PART.read2, 7) }) }
+        })
+      })
+      READS.forEach(({ i, r }, n) => {
+        const f = FRAGS[i], a = X + f.from * s, b = a + f.long * s, y = Y(i) + (r === 2 && f.on.length > 1 ? 24 : 11), [u, v] = r === 1 ? [a, a + READ * s] : [b, b - READ * s]
+        const q = p(0.4 + 0.55 * n, 1.3 + 0.55 * n), hue = r === 1 ? PART.read1 : PART.read2
+        k.shown(q * 2, () => { k.ribbon([[u, y - 14 * (1 - q)], [v, y - 14 * (1 - q)]], hue, false, 6); k.head(v, y - 14 * (1 - q), r === 1 ? 1 : -1, hue, 7); k.disc(X, y - 14 * (1 - q), 4.4); k.fill('#fff'); k.stroke('#a32d30', 1.6) })
+      })
+      const a0 = X + FRAGS[0].from * s
+      k.mark(a0 - 8, Y(0) - 19, 250 * s + 16, 52, p(12.4, 13), 10)
+      // read와 조각의 수
+      const nRead = READS.filter((_, n) => t > 0.9 + 0.55 * n).length, nFrag = FRAGS.filter((_, i) => t > 17.8 + 0.4 * i).length
+      const col = (x, y, title, n, max, draw, on, hue) => k.shown(on, () => {
+        if (narrow) { k.text(`${title} ${n}${L('개', '')}`, x, y, 15, hue, 'center', 700); for (let i = 0; i < n; i++) draw(x - 60 + (i % 4) * 40, y + 20 + 15 * Math.floor(i / 4)) }
+        else { k.text(title, x, y, 14, hue, 'center', 700); for (let i = 0; i < n; i++) draw(x, y + 28 + 25 * i); k.text(`${n}${L('개', '')}`, x, y + 28 + 25 * max + 12, 22, hue, 'center', 700) }
+      })
+      const mini = (x, y) => { const w = narrow ? 13 : 28; k.ribbon([[x - w, y], [x + w - 4, y]], k.tint(PART.read1, PART.read2, 0.35), false, 6); k.head(x + w, y, 1, k.tint(PART.read1, PART.read2, 0.35), 6) }
+      const dna = (x, y) => { const w = narrow ? 15 : 34; k.helix([[x - w, x + w, PART.insert, PART.insertc]], y, { amp: narrow ? 4.5 : 7, turn: narrow ? 14 : 21, w: narrow ? 2.1 : 2.8 }) }
+      if (narrow) { const y = bottom + 24; col(92, y, 'Read', nRead, 8, mini, p(0.4, 0.9), '#3c5fa8'); col(250, y, L('DNA 조각', 'Fragments'), nFrag, 7, dna, p(17.6, 18.2), '#8a5f22') }
+      else { k.line([[494, 22], [494, H - 22]], '#d9e4e6', 1.4); col(552, 34, 'Read', nRead, 8, mini, p(0.4, 0.9), '#3c5fa8'); col(646, 34, L('DNA 조각', 'Fragments'), nFrag, 8, dna, p(17.6, 18.2), '#8a5f22') }
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 448] : [722, 372]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

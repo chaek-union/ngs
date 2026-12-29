@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>i5를 어느 가닥에서 읽었을까</title>
+</head>
+<body>
+<noscript><img src="ch01-index-orientation-v2.png" alt="i5를 어느 가닥에서 읽었을까" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, mix, clamp } = motion
+  const I5 = 'AACCGTCA', RC = 'TGACGGTT', A0 = 9, B0 = 16, STEP = 0.72
+  const cues = [
+    [0, '클러스터 1개에서 R1을 150염기, i7과 i5를 8염기씩, R2를 150염기 차례로 읽는다고 해 보자.', 'Suppose one cluster is read in this order: Read 1 for 150 bases, i7 and i5 for 8 each, Read 2 for 150.'],
+    [8.2, 'i5를 읽는 방식은 두 가지다. 처음 주형을 따라 P5 가닥을 늘리면 AACCGTCA가 기록된다.', 'There are two ways to read i5. Extending the P5 strand along the first template records AACCGTCA.'],
+    [15.4, '상보적인 가닥을 새로 만든 뒤 그 가닥을 주형으로 읽으면 반대편에서 읽어 TGACGGTT가 기록된다.', 'When the complementary strand is built first and then read, reading runs from the other side and records TGACGGTT.'],
+    [22.8, '두 서열 AACCGTCA와 TGACGGTT는 같은 i5를 서로 반대편에서 읽은 기록이다.', 'AACCGTCA and TGACGGTT are records of the same i5 read from opposite sides.'],
+  ]
+  function paint(c, t, view) {
+    const k = ngsParts(c, t, view), { PART } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const boxes = narrow ? [[6, 6, 338, 176], [6, 190, 338, 196], [6, 394, 338, 196]] : [[8, 8, 706, 146], [8, 162, 349, 208], [365, 162, 349, 208]]
+    let i5 = [0, 0, 0]
+    k.panel(boxes[0], false, (W, H) => {
+      const u = narrow ? 1 : 2.12, x0 = narrow ? 12 : 26, cy = 56
+      const long = [['P5', 34], ['i5', 40], ['site1', 34], ['insert', 98], ['site2', 34], ['i7', 40], ['P7', 34]]
+      let x = x0
+      const seg = Object.fromEntries(long.map(([n, w]) => { const a = x; x += w * u; return [n, [a, x]] }))
+      const pale = (n) => (n === 'insert' ? PART.insertc : n === 'P5' ? PART.P5c : n === 'P7' ? PART.P7c : k.tint(PART[n], k.WHITE, 0.4))
+      k.helix(long.map(([n]) => [...seg[n], PART[n], pale(n)]), cy, { amp: 12, turn: narrow ? 27 : 32, w: 3.8 })
+      for (const [n, w] of [['i5', 'i5'], ['i7', 'i7'], ['insert', L('인서트', 'Insert')]]) k.text(w, (seg[n][0] + seg[n][1]) / 2, cy - 28, 13.5, undefined, 'center', 700)
+      if (!narrow) for (const n of ['P5', 'P7']) k.text(n, (seg[n][0] + seg[n][1]) / 2, cy - 28, 13, '#55706e', 'center', 700)
+      i5 = [boxes[0][0] + seg.i5[0], boxes[0][0] + seg.i5[1], boxes[0][1] + cy]
+      // 읽은 차례
+      const read = (n, a, b, y, hue, from, to, name, size, d) => {
+        const q = p(from, to), e = mix(a, b, q)
+        if (q <= 0) return
+        k.ribbon([[a, y], [e, y]], hue, false, 7); if (d) k.head(e, y, d, hue, 8)
+        const mx = (a + b) / 2
+        k.shown(p(from, from + 0.4), () => {
+          const words = narrow ? name : `${name}  ${size}${L('염기', ' nt')}`, lx = mx - (narrow ? 14 : 44)
+          k.disc(lx, y + 23, 9.5); k.fill(k.rgb(k.tint(hue, k.INK, 0.25))); k.text(n, lx, y + 23, 12, '#fff', 'center', 700); k.text(words, lx + 15, y + 23, 13, undefined, 'left', 700)
+        })
+      }
+      const [s0, s1] = seg.insert, w = s1 - s0
+      read(1, s0, s0 + w * (narrow ? 0.72 : 0.56), 92, PART.read1, 0.6, 2.6, 'R1', 150, 1)
+      read(2, seg.i7[0], seg.i7[1], 92, PART.i7, 2.8, 3.9, 'I1', 8)
+      read(3, seg.i5[0], seg.i5[1], 92, PART.i5, 4.1, 5.2, 'I2', 8)
+      read(4, s1, s1 - w * (narrow ? 0.72 : 0.4), narrow ? 138 : 92, PART.read2, 5.4, 7.4, 'R2', 150, -1)
+      k.mark(seg.i5[0] - 4, cy - 19, seg.i5[1] - seg.i5[0] + 8, 38, p(7.6, 8.2))
+    })
+    const zoom = (box, words, read, dx, dy, start, ends) => k.panel(box, false, (W, H) => {
+      const size = 0.6, long = size * k.PITCH * 8, x = dx > 0 ? W - long - 30 : 30 + long, y = 82
+      const step = clamp((t - start) / (STEP * 8)) * 8, i = Math.min(7, Math.floor(step)), f = step - Math.floor(step), grown = step >= 8 ? 8 : i + (f > 0.3 ? 1 : 0)
+      k.text(words, 14, 22, 14, '#2d6a6a', 'left', 700)
+      const at = k.pairs(x, y, size, read, { grown, left: 90, dx, dy, faint: 0.35 })
+      if (step > 0 && step < 8) k.arrive(read[i], at(i), y, size, f, { from: [44, 26], dx, dy })
+      const [xa, xb] = [x + dx * long * 0, x + dx * (long + 19)]
+      k.text(ends[0], dx > 0 ? W - 13 : 15, y - 27 * dy, 13, '#46608a', 'center', 700)
+      // 장비가 적은 서열
+      const ty = H - 26, tx = 116
+      k.shown(p(start - 0.6, start), () => { k.text(L('기록', 'Record'), 14, ty, 13, '#55706e', 'left', 700); k.text('5′', tx - 24, ty, 13, '#8d4d75', 'center', 700) })
+      ;[...read].forEach((b, j) => k.shown(clamp((step - j - 0.5) * 5), () => k.tile(b, tx + 25.5 * j, ty, 23)))
+      k.shown(clamp((step - 7.6) * 3), () => k.text('3′', tx + 25.5 * 8 - 1, ty, 13, '#8d4d75', 'center', 700))
+      k.mark(tx - 15, ty - 15, 25.5 * 8 + 4, 30, p(22.8, 23.6))
+      // 읽는 방향
+      k.shown(p(start - 0.6, start), () => k.arrow(dx > 0 ? x + 4 : x - 4, y + dy * 42, dx > 0 ? x + 4 + (long - 8) * clamp(step / 8) + 0.01 : x - 4 - (long - 8) * clamp(step / 8) - 0.01, y + dy * 42, k.rgb(PART.plum), 2.2))
+    })
+    zoom(boxes[1], L('P5 가닥을 늘리며 읽기', 'Extending the P5 strand'), I5, 1, -1, A0, ['5′'])
+    zoom(boxes[2], L('새로 만든 가닥에서 읽기', 'Reading the newly built strand'), RC, -1, 1, B0, ['5′'])
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 596] : [722, 378]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
