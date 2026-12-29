@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이가 같은 두 삽입을 서열로 구분하기</title>
+</head>
+<body>
+<noscript><img src="ch13-merge-alleles-v4.png" alt="길이가 같은 두 삽입을 서열로 구분하기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 사람의 염색체 4개다. 그중 2개의 같은 자리에 100 bp짜리 서열이 끼어들어 있다.', 'Four chromosomes from two people. Two of them have a 100 bp sequence inserted at the same place.'],
+    [7.8, '길이만 비교하면 두 삽입은 같아 보인다. 하나로 세면 빈도는 2/4다.', 'By length alone the two insertions look the same. Counted as one, the frequency is 2/4.'],
+    [14.6, '삽입된 서열을 확대해 50번째 염기를 비교한다. 하나는 A이고 다른 하나는 T다.', 'Zoom into the inserted sequences and compare base 50. One has A and the other T.'],
+    [21.6, '서로 다른 삽입이므로 따로 센다. 50번째가 T인 삽입의 빈도는 1/4이다.', 'They are different insertions, so count them separately. The insertion with T at base 50 has a frequency of 1/4.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 440] : [8, 8, 706, 424], false, (W, H) => {
+      const X0 = narrow ? 44 : 86, X1 = W - (narrow ? 14 : 170), mid = (X0 + X1) / 2, ins = narrow ? 88 : 150, y0 = narrow ? 34 : 44, dy = narrow ? 40 : 44, hues = [[128, 158, 206], [226, 160, 118]], diff = p(19.6, 20.8)
+      ;[0, 1].forEach((n) => k.shown(p(0.1 + 0.4 * n, 1 + 0.4 * n), () => k.person(narrow ? 21 : 44, y0 + (n * 2 + 1) * dy + (narrow ? 0 : 8), narrow ? 56 : 66)))
+      const open = (i) => p(2.6 + (i ? 1.2 : 0), 4.6 + (i ? 1.2 : 0)), row = (i) => y0 + i * dy
+      ;[0, 1, 2, 3].forEach((i) => {
+        const y = row(i), has = i === 0 || i === 2, f = has ? open(i) : 0, hw = (ins * f) / 2, on = p(0.5 + 0.3 * i, 1.4 + 0.3 * i)
+        k.shown(on, () => { if (f <= 0) { k.ribbon([[X0, y], [X1, y]], hues[i % 2], false, 11); return } k.ribbon([[X0, y], [mid - hw, y]], hues[i % 2], false, 11); k.ribbon([[mid + hw, y], [X1, y]], hues[i % 2], false, 11); if (has && f > 0) { k.shown(Math.min(1, f * 2), () => { k.ribbon([[mid - hw, y - (1 - f) * 22], [mid + hw, y - (1 - f) * 22]], diff > 0.5 && i === 2 ? [150, 112, 176] : ALT, false, 13); if (f > 0.95) k.text('100 bp', mid, y, 12, '#fff', 'center', 800) }) } })
+        if (t > 8.2 && t < 14.6 && has) k.mark(mid - ins / 2 - 5, y - 13, ins + 10, 26, 1, 8)
+      })
+      // 빈도
+      const fx = narrow ? 14 : X1 + 24, fy = narrow ? H - 30 : y0 + 1.5 * dy
+      k.shown(p(10, 11) * (1 - p(21.6, 22.2)), () => { k.text(L('길이로 세면', 'By length'), fx, fy - (narrow ? 0 : 16), 14, '#4b6164', 'left', 700); k.text('2/4', narrow ? 124 : fx, fy + (narrow ? 0 : 14), 26, '#26383a', 'left', 800) })
+      // 확대한 서열: 삽입의 46~54번째 염기
+      const N = narrow ? 7 : 9, s = narrow ? 24 : 32, dx = s + (narrow ? 5 : 8), half = (N - 1) / 2, zx = narrow ? W / 2 : mid, zy = narrow ? 248 : 282, zg = narrow ? 62 : 70, z = p(14.8, 16.4)
+      ;[[0, 0], [2, 1]].forEach(([i, j]) => k.shown(z, () => {
+        const y = zy + j * zg, yy = mix(row(i), y, z), sc = mix(0.3, 1, z), hue = j && diff > 0.5 ? [150, 112, 176] : ALT; if (z > 0.95 && j === 0) { c.beginPath(); c.moveTo(mid - 9, row(2) + 8); c.lineTo(mid + 9, row(2) + 8); c.lineTo(zx + (half + 0.8) * dx, zy - s / 2 - 22); c.lineTo(zx - (half + 0.8) * dx, zy - s / 2 - 22); c.closePath(); k.fill('rgba(140,120,80,.09)') }
+        c.save(); c.translate(zx, yy); c.scale(sc, sc); k.ribbon([[-(half + 0.8) * dx, 0], [(half + 0.8) * dx, 0]], hue, false, 8); for (let m = 0; m < N; m++) { const v = p(16 + 0.14 * m + 0.5 * j, 16.6 + 0.14 * m + 0.5 * j); k.shown(v, () => k.tile(j && m === half ? 'T' : 'A', (m - half) * dx, 0, s)) } c.restore()
+        if (!j) k.text(L('50번째', 'Base 50'), zx, zy - s / 2 - 13, 13, '#7a5a00', 'center', 800)
+      }))
+      k.shown(p(19, 19.8), () => k.mark(zx - s / 2 - 5, zy - s / 2 - 5, s + 10, zg + s + 10, 1, 8))
+      k.shown(p(22, 23), () => {
+        if (narrow) { k.text(L('A인 삽입', 'With A'), 14, H - 46, 14, '#a34a18', 'left', 700); k.text('1/4', 124, H - 46, 21, '#a34a18', 'left', 800); k.text(L('T인 삽입', 'With T'), 14, H - 20, 14, '#6d4c91', 'left', 700); k.text('1/4', 124, H - 20, 21, '#6d4c91', 'left', 800) } else [[zy, 'A', '#a34a18'], [zy + zg, 'T', '#6d4c91']].forEach(([y, b, color]) => { k.text(L(`${b}인 삽입`, `With ${b}`), fx + 14, y - 13, 14, color, 'left', 700); k.text('1/4', fx + 14, y + 13, 25, color, 'left', 800) })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 440]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

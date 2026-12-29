@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대체 염기가 늘어날 때 옮겨 적는 PL</title>
+</head>
+<body>
+<noscript><img src="ch13-pl-order-v4.png" alt="대체 염기가 늘어날 때 옮겨 적는 PL" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const OLD = [['A', 'A', '0/0', 40], ['A', 'T', '0/1', 0], ['T', 'T', '1/1', 60]], NEW = [['A', 'A', '0/0'], ['A', 'G', '0/1'], ['G', 'G', '1/1'], ['A', 'T', '0/2'], ['G', 'T', '1/2'], ['T', 'T', '2/2']], TO = [0, 3, 5]
+  const cues = [
+    [0, '샘플 D만 보았을 때 대체 염기는 T 하나다. PL은 AA, AT, TT 순서로 40, 0, 60이다.', 'Seen alone, sample D has one alternate base, T. Its PL values are 40, 0, 60 for AA, AT, TT.'],
+    [7.6, '샘플 A의 G까지 합쳐 대체 염기를 G, T 순으로 적으면 유전형은 여섯 가지가 된다. T의 번호는 1에서 2로 바뀐다.', 'Combined with G from sample A, the alternates are G, T and there are six genotypes. T changes from 1 to 2.'],
+    [15, '염기 조합을 맞추어 값을 옮긴다. AT의 0은 넷째 칸으로, TT의 60은 여섯째 칸으로 간다.', 'Move each value to its own base pair. The 0 of AT goes to the fourth cell and the 60 of TT to the sixth.'],
+    [22.6, 'G가 든 세 칸은 D의 PL로는 알 수 없다. 0을 쓰면 가장 그럴듯한 유전형이라는 뜻이 되므로 비워 둔다.', 'The three cells with G cannot be known from the PL of D. Writing 0 would mean the most likely genotype, so leave them open.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 440] : [8, 8, 706, 416], false, (W, H) => {
+      const dx = narrow ? 53 : 104, x0 = (W - 6 * dx) / 2, cw = narrow ? 48 : 92, ch = narrow ? 92 : 104, y1 = narrow ? 112 : 104, y2 = narrow ? 326 : 306, hot = t >= 15 && t < 22.6
+      const X1 = (i) => W / 2 + (i - 1) * (narrow ? 70 : 124) + (narrow ? 0 : 0), X2 = (i) => x0 + dx * (i + 0.5), s = narrow ? 20 : 30, g = narrow ? 11 : 17
+      const cell = (x, y, a, b, gt, on, { q, mark } = {}) => k.shown(on, () => {
+        k.round(x - cw / 2, y - ch / 2, cw, ch, 8); k.fill(q ? '#f3f1ec' : '#fffdf6'); k.stroke(q ? '#c3b8a2' : '#c9c1a4', 1.3)
+        k.tile(a, x - g, y - ch / 2 + (narrow ? 18 : 23), s); k.tile(b, x + g, y - ch / 2 + (narrow ? 18 : 23), s); k.text(gt, x, y + (narrow ? 0 : 1), narrow ? 13 : 14.5, '#4b6164', 'center', 700)
+        if (q) k.text('?', x, y + (narrow ? 27 : 31), 22, '#8a7a5a', 'center', 800); if (mark) k.mark(x - cw / 2, y - ch / 2, cw, ch, 1, 8)
+      })
+      const alts = (list, y, on, w) => k.shown(on, () => { let x = narrow ? 14 : 24; k.text(w, x, y, 14, '#26383a', 'left', 800); x = narrow ? 112 : 170; list.forEach(([b, n], i) => { const xx = x + i * (narrow ? 62 : 84); k.text(String(n), xx, y, 15, '#4b6164', 'center', 800); k.tile(b, xx + 22, y, narrow ? 21 : 24) }) })
+      alts([['A', 0], ['T', 1]], narrow ? 26 : 26, p(0.2, 1), L('샘플 D', 'Sample D')); alts([['A', 0], ['G', 1], ['T', 2]], narrow ? 240 : 226, p(7.8, 8.8), L('여러 샘플', 'Combined'))
+      OLD.forEach(([a, b, gt], i) => cell(X1(i), y1, a, b, gt, p(0.8 + 0.5 * i, 1.6 + 0.5 * i), { mark: hot && t > 15.2 + 2.2 * i && t < 17.2 + 2.2 * i }))
+      NEW.forEach(([a, b, gt], i) => cell(X2(i), y2, a, b, gt, p(9 + 0.6 * i, 9.8 + 0.6 * i), { q: !TO.includes(i) && t > 22.8 + 0.4 * i, mark: hot && TO.some((v, j) => v === i && t > 15.2 + 2.2 * j && t < 17.2 + 2.2 * j) }))
+      // PL 값
+      OLD.forEach(([, , , v], i) => { const f = p(15.4 + 2.2 * i, 17 + 2.2 * i), on = p(3 + 0.5 * i, 3.8 + 0.5 * i), dy = narrow ? 27 : 31, xa = X1(i), ya = y1 + dy, xb = X2(TO[i]), yb = y2 + dy, color = v ? '#26383a' : '#1f6a63'
+        k.shown(on, () => { k.text(String(v), xa, ya, narrow ? 19 : 23, color, 'center', 800); if (f > 0) k.text(String(v), mix(xa, xb, f), mix(ya, yb, f), narrow ? 19 : 23, color, 'center', 800) })
+        if (f > 0) k.shown(narrow ? 0.75 * (1 - p(22, 22.6)) : 0.75, () => k.dash([[xa, y1 + ch / 2 + 5], [mix(xa, xb, f), mix(y1 + ch / 2 + 5, y2 - ch / 2 - 5, f)]], '#8c97a6', 1.6)) })
+      k.shown(p(4.6, 5.4), () => k.text('PL', X1(0) - cw / 2 - (narrow ? 14 : 20), y1 + (narrow ? 27 : 31), 13, '#4b6164', 'center', 700))
+      void H
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 432]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

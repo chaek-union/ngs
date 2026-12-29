@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 변이가 놓인 염색체와 함께 물려줄 확률</title>
+</head>
+<body>
+<noscript><img src="ch13-linked-v4.png" alt="두 변이가 놓인 염색체와 함께 물려줄 확률" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  // 204~207번. 참조 서열은 TACG다
+  const PHASE = [['TGCG', 'TA-G'], ['TG-G', 'TACG']]
+  const cues = [
+    [0, 'I과 II는 모두 205번 치환(A→G)과 206번 C의 결실을 하나씩 지녔다. 다만 I에서는 서로 다른 염색체에 있다.', 'Both I and II carry one A-to-G substitution at 205 and one deletion of C at 206. In I they lie on different chromosomes.'],
+    [8, 'II에서는 두 변이가 같은 염색체에 있다. 생식세포는 두 염색체 중 하나를 받는다.', 'In II both changes lie on the same chromosome. A gamete receives one of the two chromosomes.'],
+    [15.4, '이 구간을 그대로 물려줄 때 I의 생식세포에는 두 변이 중 하나만 들어간다.', 'When this segment is passed on intact, a gamete from I gets only one of the two changes.'],
+    [21.4, 'II에서는 생식세포의 절반이 두 변이를 함께 받는다. 확률은 I에서 0, II에서 1/2이다.', 'From II, half of the gametes get both together. The probability is 0 in I and 1/2 in II.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 349, h = narrow ? 330 : 420
+    ;[0, 1].forEach((r) => k.panel(narrow ? [6, 6 + r * (h + 8), w, h] : [8 + r * 357, 8, w, h], false, (W, H) => {
+      const s = narrow ? 25 : 27, dx = s + 4, X = W / 2 - 1.5 * dx, y0 = narrow ? 58 : 72, gap = narrow ? 44 : 54, hues = [[128, 158, 206], [226, 160, 118]], T = r ? 21.6 : 15.6, cy = H - (narrow ? 118 : 146), R = narrow ? 58 : 66
+      k.text(r ? 'II' : 'I', 14, 18, 15, '#26383a', 'left', 800); k.nums(['204', '205', '206', '207'], (i) => X + i * dx, narrow ? 24 : 32, { size: 12.5, hot: [1, 2] })
+      const strand = (x, y, seq, hue, q, ext) => { k.ribbon([[x - dx * ext, y], [x + 3 * dx + dx * ext, y]], hue, false, 7); [...seq].forEach((b, i) => { const xx = x + i * dx; if (b === '-') { k.round(xx - s * 0.5, y - s * 0.4, s, s * 0.8, 4); k.fill('#fff'); k.dash([[xx - s * 0.42, y], [xx + s * 0.42, y]], '#a32d30', 2.4) } else { k.tile(b, xx, y, s); if (i === 1 && b === 'G' && q) k.frame(xx - s / 2 - 2, y - s / 2 - 2, s + 4, s + 4, '#a32d30', 1, 6, 2) } }) }
+      const cellOn = p(8.6, 9.6)
+      PHASE[r].forEach((seq, i) => {
+        const x = X, y = y0 + i * gap, on = p(0.2 + 0.7 * i, 1.4 + 0.7 * i); k.shown(on, () => strand(x + (1 - on) * (i ? 40 : -40), y, seq, hues[i], t > 3, narrow ? 1.6 : 1.7))
+        const ex = W / 2 + (i ? 1 : -1) * (narrow ? 82 : 86), f = p(10 + 0.8 * i, 12.4 + 0.8 * i); k.shown(cellOn, () => { k.disc(ex, cy, R * 1.0); const g = c.createRadialGradient(ex - R * 0.3, cy - R * 0.35, R * 0.1, ex, cy, R); g.addColorStop(0, '#fff8ec'); g.addColorStop(1, '#f3dcb6'); k.fill(g); k.stroke('#b98a4e', 1.2) })
+        if (f > 0) { const q = 1 - 0.24 * f; c.save(); c.translate(mix(W / 2, ex, f), mix(y, cy, f)); c.scale(q, q); strand(-1.5 * dx, 0, seq, hues[i], true, 0.72); c.restore() }
+        const both = r && !i, words = r ? (i ? L('변이 없음', 'No change') : L('두 변이 모두', 'Both changes')) : i ? L('결실만', 'Deletion only') : L('치환만', 'Substitution only')
+        k.shown(p(T + i, T + 0.8 + i), () => { k.text(words, ex, cy + R + 17, narrow ? 13.5 : 14, both ? '#1f6a63' : '#4b6164', 'center', 800); if (both) { k.disc(ex, cy, R + 4); k.stroke('#ffcd48', 3) } })
+      })
+      k.shown(p(13.6, 14.4), () => k.text(L('생식세포', 'Gametes'), W / 2, cy - R - (narrow ? 6 : 14), 13, '#7a5a2a', 'center', 700))
+      k.shown(p(T + 2, T + 3), () => k.text(L(`함께 받을 확률 ${r ? '1/2' : '0'}`, `Both together: ${r ? '1/2' : '0'}`), W / 2, H - (narrow ? 18 : 28), narrow ? 16 : 18, r ? '#1f6a63' : '#a32d30', 'center', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 680] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

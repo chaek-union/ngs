@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상동 염색체의 105번 염기쌍</title>
+</head>
+<body>
+<noscript><img src="ch13-two-strands-v4.png" alt="상동 염색체의 105번 염기쌍" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const TOP = ['CTAGC', 'CTGGC'], FILE = ['GCTAG', 'GCCAG']
+  const cues = [
+    [0, '한 사람의 7번 염색체 2개에서 103번부터 107번까지를 펼쳤다. 105번 염기쌍만 다르다.', 'Positions 103 to 107 on the two copies of chromosome 7 of one person. Only the pair at 105 differs.'],
+    [6.6, '아랫가닥은 5′ 말단이 오른쪽이므로 거기서부터 읽는다. I에서는 GCTAG, II에서는 GCCAG가 나온다.', 'The lower strand has its 5′ end on the right, so it is read from there. I gives GCTAG and II gives GCCAG.'],
+    [14, '읽은 순서를 뒤집고 염기를 짝으로 바꾸면 윗가닥과 같은 방향의 서열이 된다.', 'Reverse the order and replace each base with its partner. Now it runs the same way as the upper strand.'],
+    [21, '두 염색체의 105번은 한쪽이 A, 다른 쪽이 G다. 이 사람의 유전형은 AG다.', 'At 105, one chromosome has A and the other G. This person’s genotype is AG.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 349, h = narrow ? 252 : 368
+    ;[0, 1].forEach((r) => k.panel(narrow ? [6, 6 + r * (h + 8), w, h] : [8 + r * 357, 8, w, h], false, (W, H) => {
+      const dx = narrow ? 46 : 50, X = (W - 5 * dx) / 2, at = (i) => X + dx * (i + 0.5), size = narrow ? 0.68 : 0.94, d = 46 * size, y = narrow ? 86 : 108, y2 = narrow ? 200 : 276, s = narrow ? 30 : 36, hue = r ? ALT : READ
+      k.text(['I', 'II'][r], 22, 22, 17, r ? '#a34a18' : '#3a5aa6', 'center', 800); if (!narrow) k.chrom(42, 150, 22, 13, { hue: tint(hue, WHITE, 0.15) })
+      k.nums(['103', '104', '105', '106', '107'], at, y - d - 20, { size: 13, hot: [2] })
+      k.shown(p(0.1 + r * 0.6, 1.2 + r * 0.6), () => k.duplex(TOP[r], X, y + (1 - p(0.1 + r * 0.6, 1.4 + r * 0.6)) * 16, dx, { size, upper: hue, lower: tint(hue, INK, 0.25) }))
+      const e = X - 16, e2 = X + 5 * dx + 16; k.text('5′', e, y - d, 13.5, '#3f5a5c', 'center', 800); k.text('3′', e2, y - d, 13.5, '#3f5a5c', 'center', 700); k.text('3′', e, y + d, 13.5, '#3f5a5c', 'center', 700); k.text('5′', e2, y + d, 13.5, '#3f5a5c', 'center', 800)
+      k.shown(p(2.4, 3.2) * (1 - p(6.4, 7)), () => k.mark(at(2) - dx / 2 + 1, y - d - 6, dx - 2, 2 * d + 12, 1, 7))
+      k.shown(p(6.8, 7.2) * (1 - p(12.6, 13.4)), () => k.arrow(at(4) + dx * 0.4, y + d + 13, mix(at(4), at(0) - dx * 0.4, clamp((t - 7) / 4.6)), y + d + 13, '#e0a200', 2.8))
+      k.shown(p(7, 7.8), () => { k.ribbon([[at(0) - dx * 0.42, y2 + s / 2], [at(4) + dx * 0.42, y2 + s / 2]], tint(hue, INK, 0.25), false, s * 0.2); k.text(t < 17 ? L('읽은 순서', 'As read') : L('윗가닥 방향', 'Upper-strand direction'), W / 2, y2 + s / 2 + (narrow ? 17 : 24), 13.5, '#4b6164', 'center', 700) })
+      ;[...FILE[r]].forEach((b, i) => {
+        const f = p(7.2 + 0.85 * i, 8.6 + 0.85 * i); if (f <= 0) return
+        const q = p(14.6 + 0.4 * i, 16.6 + 0.4 * i), x = mix(mix(at(4 - i), at(i), f), at(4 - i), q), yy = mix(y + d / 2, y2 - 2, f) + (i === 2 ? 0 : (i < 2 ? -1 : 1) * Math.sin(Math.PI * q) * s * 0.6)
+        c.save(); c.translate(x, yy); c.scale(Math.max(0.06, Math.abs(Math.cos(Math.PI * q))), 1); k.tile(q < 0.5 ? b : PAIR[b], 0, 0, mix(s * 0.75, s, f)); c.restore()
+      })
+      k.shown(p(21.2, 22), () => k.mark(at(2) - dx / 2 + 2, y2 - s / 2 - 7, dx - 4, s + 15, 1, 7))
+      if (!narrow) k.shown(p(23, 24), () => k.text(L(`105번 ${r ? 'G' : 'A'}`, `105 is ${r ? 'G' : 'A'}`), W / 2, H - 24, 17, r ? '#8a5a00' : '#1f6a63', 'center', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 524] : [722, 384]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

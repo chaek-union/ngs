@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 지역을 합쳤을 때의 GG와 AG</title>
+</head>
+<body>
+<noscript><img src="ch13-strata-v4.png" alt="두 지역을 합쳤을 때의 GG와 AG" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '자녀가 1만 명씩 태어난 두 지역이다. 사람 그림 하나가 100명이고 G의 빈도는 I에서 1%, II에서 9%다.', 'Two regions with 10,000 children each. One figure is 100 children. The frequency of G is 1% in I and 9% in II.'],
+    [7.4, '어머니에게서 G를 받은 자녀(주황색)는 I에서 100명, II에서 900명이다. 10명 중 9명이 II에 있다.', 'Children who got G from the mother (orange) number 100 in I and 900 in II. Nine in ten are in II.'],
+    [14.4, '아버지도 같은 지역 사람이다. 이 자녀들이 아버지에게서도 G를 받아 GG가 되는 수는 1명과 81명이다.', 'The father is from the same region. Of these children, 1 and 81 also get G from him and are GG.'],
+    [21.6, '두 지역의 평균 5%를 모두에게 적용하면 GG는 32명 적게, AG는 64명 많게 예측한다.', 'Applying the average of 5% to everyone predicts 32 too few GG and 64 too many AG.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 166 : 349, h = narrow ? 276 : 252, CAR = [214, 140, 30]
+    ;[0, 1].forEach((r) => k.panel(narrow ? [6 + r * 172, 6, w, h] : [8 + r * 357, 8, w, h], false, (W, H) => {
+      const n = r ? 9 : 1, per = narrow ? 10 : 20, u = (W - (narrow ? 16 : 28)) / per, v = narrow ? 18.6 : 25, x0 = narrow ? 8 : 14, y0 = narrow ? 50 : 58, ph = narrow ? 16.5 : 21.5, rows = 100 / per
+      k.text(r ? 'II' : 'I', x0 + 2, 18, 15, '#26383a', 'left', 800); k.text(r ? 'G 9%' : 'G 1%', W - x0 - 2, 18, 14, '#8a5a00', 'right', 800)
+      for (let i = 0; i < 100; i++) k.shown(p(0.055 * i, 0.6 + 0.055 * i) * (i >= n ? 1 - 0.5 * p(7.6, 8.4) : 1), () => k.person(x0 + u * ((i % per) + 0.5), y0 + v * Math.floor(i / per), ph, { hue: i < n && t > 7.6 + 0.12 * i ? CAR : k.SKIN }))
+      const yb = y0 + v * (rows - 1) + (narrow ? 22 : 28)
+      k.shown(p(8.6, 9.4), () => { k.text(L(narrow ? '어머니의 G' : '어머니에게서 G를 받은 자녀', narrow ? 'G from mother' : 'Children with G from the mother'), x0 + 2, yb, narrow ? 12 : 13.5, '#4b6164', 'left', 700); if (!narrow) k.text(L(r ? '900명' : '100명', r ? '900' : '100'), W - 16, yb, 16, '#8a5a00', 'right', 800); else k.text(L(r ? '900명' : '100명', r ? '900' : '100'), W - 10, yb, 13, '#8a5a00', 'right', 800) })
+      if (!narrow) k.shown(p(14.8, 15.8), () => { k.text(L('아버지에게서도 G를 받은 GG', 'GG, with G from the father too'), x0 + 2, yb + 34, 13.5, '#4b6164', 'left', 700); k.text(L(r ? '81명' : '1명', r ? '81' : '1'), W - 16, yb + 34, 18, '#a34a18', 'right', 800) })
+      else k.shown(p(14.8, 15.8), () => k.text(L(r ? 'GG 81명' : 'GG 1명', r ? 'GG 81' : 'GG 1'), x0 + 2, yb + 21, 14, '#a34a18', 'left', 800))
+      void H
+    }))
+    k.panel(narrow ? [6, 288, 338, 274] : [8, 268, 706, 208], false, (W, H) => {
+      // 어머니에게서 G를 받은 1,000명
+      const u = narrow ? 31 : 34, x0 = narrow ? 14 : 20, y0 = narrow ? 68 : 80, ph = narrow ? 40 : 48
+      k.shown(p(10, 11), () => k.text(L('어머니에게서 G를 받은 1,000명', '1,000 children with G from the mother'), x0, 16, 13.5, '#26383a', 'left', 800))
+      for (let i = 0; i < 10; i++) { const f = p(10.2 + 0.3 * i, 11.2 + 0.3 * i); k.shown(f, () => { const x = x0 + u * (i + 0.5), y = y0 - (1 - f) * 34; k.person(x, y, ph, { hue: CAR }); k.text(i ? 'II' : 'I', x, y + 12, 12.5, i ? '#4b6164' : '#26383a', 'center', 700) }); k.shown(p(15.4 + 0.3 * i, 16.2 + 0.3 * i), () => k.text(i ? '9' : '1', x0 + u * (i + 0.5), y0 + 31, 14.5, '#a34a18', 'center', 800)) }
+      k.shown(p(18.6, 19.6), () => { k.text(L('GG', 'GG'), x0 + u * 10 + (narrow ? -10 : 14), y0 + 31, narrow ? 0.1 : 13.5, '#a34a18', 'left', 800); if (!narrow) k.text(L('82명, 8.2%', '82, or 8.2%'), x0 + u * 10 + 40, y0 + 31, 17, '#a34a18', 'left', 800); else k.text(L('GG 82명, 8.2%', 'GG 82, or 8.2%'), x0, y0 + 52, 14.5, '#a34a18', 'left', 800) })
+      const y1 = narrow ? 166 : 154, bar = (y, name, real, pred, max, T, X0) => { const bx = X0 + (narrow ? 32 : 36), bw = narrow ? 176 : 170; [[real, ['실제 ', '명', 'Actual '], ALT], [pred, ['예측 ', '명', 'Predicted '], [150, 164, 172]]].forEach(([n, l, hue], j) => k.shown(p(T + j * 0.5, T + 0.8 + j * 0.5), () => { const yy = y + j * 18; if (!j) k.text(name, X0, y + 9, 15, '#26383a', 'left', 800); const f = p(T + j * 0.5, T + 1.2 + j * 0.5); k.round(bx, yy - 7, (bw * n * f) / max, 14, 3); k.fill(rgb(hue)); k.text(L(l[0] + n.toLocaleString('en-US') + l[1], l[2] + n.toLocaleString('en-US')), bx + (bw * n) / max + 8, yy, 12.5, j ? '#4b6164' : '#a34a18', 'left', 700) })) }
+      bar(y1, 'GG', 82, 50, 82, 21.8, x0); bar(y1 + (narrow ? 52 : 0), 'AG', 1836, 1900, 1900, 23.4, narrow ? x0 : 366)
+      void H
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 570] : [722, 484]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

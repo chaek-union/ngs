@@ -27,9 +27,9 @@ II   5'  C    T    G    G    C  3'
 
 염색체 I에서 위쪽 가닥의 105번을 읽으면 A가 나온다. 아래쪽 가닥에서는 같은 염기쌍의 T를 읽게 된다. 염색체 II에서는 위쪽의 G와 아래쪽의 C가 짝을 이룬다. 아래쪽 가닥을 5′에서 3′ 방향으로 읽으면 오른쪽에서 왼쪽 순서로 염기가 나온다. 염색체 I의 아래쪽 가닥에서 읽은 서열은 GCTAG다. 이 순서를 뒤집어 GATCG로 쓰고 각 염기를 짝이 되는 염기로 바꾸면 위쪽 가닥의 서열 CTAGC가 된다. 같은 방법으로 염색체 II의 서열을 위쪽 가닥의 방향에 맞추면 CTGGC다. 두 서열은 양옆 4개 위치에서 일치하고 가운데 105번에서만 A와 G로 다르다.
 
-<iframe src="../assets/animations/ch13-two-strands-v3.html" title="상동 염색체의 105번 염기쌍" loading="lazy" style="display:block;width:100%;height:423px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-two-strands-v4.html" title="상동 염색체의 105번 염기쌍" loading="lazy" style="display:block;width:100%;height:458px;margin:1.5em 0 1em;border:0">
 
-![상동 염색체의 105번 염기쌍](../assets/animations/ch13-two-strands-v3.png)
+![상동 염색체의 105번 염기쌍](../assets/animations/ch13-two-strands-v4.png)
 
 </iframe>
 
@@ -78,9 +78,9 @@ II      9    0    1    2/20
 
 집단 II에서는 GG인 1명이 G가 있는 염색체 2개를 모두 지녔다. G의 빈도는 집단 I과 같지만 G를 지닌 사람의 비율은 1/10이다. 염기를 잘못 읽는 일이 없다면 같은 사람의 DNA에서 A와 G를 모두 읽을 수 있는 경우는 유전형이 AG일 때뿐이다. 집단 I에는 AG인 사람이 2명 있고 집단 II에는 1명도 없다.
 
-<iframe src="../assets/animations/ch13-two-copies-v3.html" title="G를 가진 사람과 염색체의 수" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-two-copies-v4.html" title="G를 가진 사람과 염색체의 수" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![G를 가진 사람과 염색체의 수](../assets/animations/ch13-two-copies-v3.png)
+![G를 가진 사람과 염색체의 수](../assets/animations/ch13-two-copies-v4.png)
 
 </iframe>
 
@@ -111,9 +111,9 @@ Egg   A   90     81       9
 
 난자와 정자에서 모두 G를 물려받을 확률은 1/10 × 1/10이므로 GG인 수정란은 100개 중 평균 1개다. 한쪽에서만 G를 물려받는 경우는 이 조합에 2번 나온다. 난자에서 A를 받고 정자에서 G를 받는 수정란이 평균 9개, 난자에서 G를 받고 정자에서 A를 받는 수정란도 평균 9개다. 어느 쪽에서 G를 받았는지 구별하지 않고 AG로 세면 18개다. 나머지 81개는 AA다.
 
-<iframe src="../assets/animations/ch13-pairing-v3.html" title="난자와 정자의 염기 조합과 수정란의 유전형" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-pairing-v4.html" title="난자와 정자의 염기 조합과 수정란의 유전형" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![난자와 정자의 염기 조합과 수정란의 유전형](../assets/animations/ch13-pairing-v3.png)
+![난자와 정자의 염기 조합과 수정란의 유전형](../assets/animations/ch13-pairing-v4.png)
 
 </iframe>
 
@@ -141,9 +141,9 @@ G를 발견할 확률은 이렇게 달라도 두 방법에서 G를 읽는 횟수
 
 100명에게서 1번씩 읽었더니 10명에게서 G가 나왔다고 하자. 집단에 G가 있다는 사실은 확인했지만 그 10명의 유전형이 각각 AG인지 GG인지는 알 수 없다. 한쪽 염색체에서 G를 읽었어도 다른 쪽 염색체는 읽지 못했기 때문이다. A를 읽은 90명 중에도 AG인 사람이 있을 수 있다. 여러 사람에게서 조각을 1개씩 얻으면 집단에 있는 G를 발견할 기회는 늘어나지만 각 사람의 유전형을 알아내기에는 자료가 부족하다.
 
-<iframe src="../assets/animations/ch13-discovery-v3.html" title="DNA 조각 100개에서 G를 한 번이라도 읽을 확률" loading="lazy" style="display:block;width:100%;height:547px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-discovery-v4.html" title="DNA 조각 100개에서 G를 한 번이라도 읽을 확률" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![DNA 조각 100개에서 G를 한 번이라도 읽을 확률](../assets/animations/ch13-discovery-v3.png)
+![DNA 조각 100개에서 G를 한 번이라도 읽을 확률](../assets/animations/ch13-discovery-v4.png)
 
 </iframe>
 
@@ -214,9 +214,9 @@ GT:DP:MIN_DP  0/0:29:24
 
 105번에서 A를 30번 읽었지만 블록에는 29와 24만 적혀 있다. 위치별 판독 깊이 5개를 작은 수부터 나열하면 24, 28, 29, 30, 31이다. GATK 4.6.1.0은 참조 블록을 만들 때 DP에 이 수들의 중앙값인 29를 쓰고 MIN_DP에는 최솟값인 24를 쓴다([GATK HomRefBlock](https://github.com/broadinstitute/gatk/blob/4.6.1.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/HomRefBlock.java#L65-L88); [GVCFBlock](https://github.com/broadinstitute/gatk/blob/4.6.1.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/GVCFBlock.java#L65-L74)). 처음 5줄에서 29는 107번의 깊이였고 24는 104번의 깊이였다. 105번은 서열의 한가운데에 있지만 판독 깊이를 크기순으로 늘어놓으면 30은 넷째다.
 
-<iframe src="../assets/animations/ch13-min-depth-v3.html" title="한 블록의 최소 판독 깊이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-min-depth-v4.html" title="한 블록의 최소 판독 깊이" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![한 블록의 최소 판독 깊이](../assets/animations/ch13-min-depth-v3.png)
+![한 블록의 최소 판독 깊이](../assets/animations/ch13-min-depth-v4.png)
 
 </iframe>
 
@@ -314,9 +314,9 @@ POS  REF  ALT  FORMAT  A    B    C
 
 샘플 A와 B의 GT에서 번호 `1`은 샘플 A에만 1번 나온다. 유전형을 알아낸 2명의 염색체 4개 중 1개에 G가 있으므로 G의 빈도는 1/4이다. B와 C의 빈칸에 모두 `0/0`을 썼을 때의 1/6과 둘 다 제외했을 때의 1/2 사이에 있다. 3명 전체의 빈도는 C의 유전형에 따라 달라진다. C가 AA라면 염색체 6개 중 G가 1개에 있고 AG라면 2개, GG라면 3개에 있다.
 
-<iframe src="../assets/animations/ch13-same-site-v3.html" title="샘플 A에서 발견한 G와 샘플 B, C의 유전형" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-same-site-v4.html" title="샘플 A에서 발견한 G와 샘플 B, C의 유전형" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![샘플 A에서 발견한 G와 샘플 B, C의 유전형](../assets/animations/ch13-same-site-v3.png)
+![샘플 A에서 발견한 G와 샘플 B, C의 유전형](../assets/animations/ch13-same-site-v4.png)
 
 </iframe>
 
@@ -464,9 +464,9 @@ G의 빈도 q가 0.01인 집단에서 A, A, G를 읽은 경우로 옮겨 보자.
 
 AG일 확률을 구할 때는 GG인 사람에게서도 A, A, G를 읽을 수 있다는 점을 고려한다. 1만 명 중 A, A, G를 차례로 읽을 사람은 AA에서 평균 9,801 × 0.009801명, AG에서 198 × 0.125명, GG에서 1 × 0.000099명이다. 세 수의 합은 약 120.81명이고 그중 AG인 사람은 평균 24.75명이다. 따라서 A, A, G를 읽은 사람이 AG일 확률은 24.75/120.81로 약 20.5%다.
 
-<iframe src="../assets/animations/ch13-same-reads-v3.html" title="A, A, G를 읽은 사람 중 AG인 비율" loading="lazy" style="display:block;width:100%;height:439px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-same-reads-v4.html" title="A, A, G를 읽은 사람 중 AG인 비율" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
 
-![A, A, G를 읽은 사람 중 AG인 비율](../assets/animations/ch13-same-reads-v3.png)
+![A, A, G를 읽은 사람 중 AG인 비율](../assets/animations/ch13-same-reads-v4.png)
 
 </iframe>
 
@@ -512,9 +512,9 @@ A만 3번 읽을 확률은 G가 전혀 없는 집단에서 더 높다. G의 빈�
 
 0%와 10%만 비교해서는 어느 빈도에서 이 자료를 얻을 확률이 가장 높은지 알 수 없다. 가능한 빈도마다 관찰한 자료의 우도를 구하고 그 값이 가장 큰 빈도를 찾는 방법을 최대 우도 추정법이라고 한다([Li 2011](https://doi.org/10.1093/bioinformatics/btr509)). 어떤 위치를 변이로 보고하려면 우도 비가 얼마나 커야 하는지는 별도로 정해야 한다.
 
-<iframe src="../assets/animations/ch13-ten-likelihoods-v3.html" title="G의 빈도가 10%일 때와 0%일 때의 우도 비" loading="lazy" style="display:block;width:100%;height:430px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-ten-likelihoods-v4.html" title="G의 빈도가 10%일 때와 0%일 때의 우도 비" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![G의 빈도가 10%일 때와 0%일 때의 우도 비](../assets/animations/ch13-ten-likelihoods-v3.png)
+![G의 빈도가 10%일 때와 0%일 때의 우도 비](../assets/animations/ch13-ten-likelihoods-v4.png)
 
 </iframe>
 
@@ -533,9 +533,9 @@ G의 빈도가 7%일 때와 8%일 때 우도 비를 소수 둘째 자리까지 �
 
 다만 빈도를 8%로 추정할 때 첫 번째 사람이 제공한 자료도 이미 썼다. 이 사람을 빼면 A, A, G를 읽은 1명과 A만 3번씩 읽은 8명이 남는다. 이 9명의 자료로 같은 101개 값을 비교하면 우도가 가장 큰 빈도는 2%다. 1명만 빼도 추정값이 8%에서 2%로 달라질 만큼 조사한 사람이 적다. 앞에서 구한 69%는 G의 빈도를 8%로 고정하고 계산한 확률이므로 빈도 추정에 따르는 불확실성은 반영하지 못한다.
 
-<iframe src="../assets/animations/ch13-back-to-one-v3.html" title="10명에게서 추정한 G 빈도와 첫 번째 사람의 유전형" loading="lazy" style="display:block;width:100%;height:449px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-back-to-one-v4.html" title="10명에게서 추정한 G 빈도와 첫 번째 사람의 유전형" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![10명에게서 추정한 G 빈도와 첫 번째 사람의 유전형](../assets/animations/ch13-back-to-one-v3.png)
+![10명에게서 추정한 G 빈도와 첫 번째 사람의 유전형](../assets/animations/ch13-back-to-one-v4.png)
 
 </iframe>
 
@@ -558,9 +558,9 @@ II AAA|AGG|AAA|AAA|AAA|AAA|AAA|AAA|AAA|AAA
 
 세 확률에 각각 AA, AG, GG의 빈도를 곱해 더하면 0.81 × 0.000099 + 0.18 × 0.125 + 0.01 × 0.009801 = 0.0226782다. 집단에 G가 전혀 없을 때 A, G, G를 읽을 확률 0.000099의 약 229배다. 나머지 9명에게서는 A만 3번씩 읽었으므로 이 비에 0.8084422/0.970299를 9번 곱한다. 10명 전체의 우도 비는 아랫줄에서 약 44.3이고 윗줄에서는 약 2.24다. 같은 샘플에서 얻은 조각 3개는 모두 그 사람의 상동 염색체 한 쌍에서 나온다. 그 사람이 AG라면 G를 1번 읽고 나서 다른 조각에서도 G를 읽을 확률은 1/2이다. 새로 뽑은 사람에게서 G를 읽을 확률을 구할 때는 그 사람의 유전형을 다시 고려해야 한다. 이 집단에서 무작위로 뽑은 사람이 AA일 확률은 81%나 된다.
 
-<iframe src="../assets/animations/ch13-whose-reads-v3.html" title="같은 샘플에서 G를 2번 읽은 경우의 우도 비" loading="lazy" style="display:block;width:100%;height:447px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-whose-reads-v4.html" title="같은 샘플에서 G를 2번 읽은 경우의 우도 비" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![같은 샘플에서 G를 2번 읽은 경우의 우도 비](../assets/animations/ch13-whose-reads-v3.png)
+![같은 샘플에서 G를 2번 읽은 경우의 우도 비](../assets/animations/ch13-whose-reads-v4.png)
 
 </iframe>
 
@@ -582,9 +582,9 @@ II AAA|AGG|AAA|AAA|AAA|AAA|AAA|AAA|AAA|AAA
 
 어머니에게서 G를 받을 것으로 예상한 1,000명 중 8.2%인 82명이 GG다. 여기에 전체 빈도 5%를 적용하면 50명으로 32명 적다. GG인 사람 32명에게는 G가 있는 염색체가 64개 있다. 두 계산 모두 자녀 세대에 G가 있는 염색체가 평균 2,000개일 것으로 예상한다. 그러므로 GG인 자녀에게서 64개를 덜 세면 AG인 자녀에게서 그만큼 더 세게 된다. AG인 사람은 각자 염색체 1개에만 G가 있으므로 예상 인원도 64명 늘어난다. 이처럼 allele 빈도가 다른 집단을 합쳤을 때 실제 이형접합자의 비율이 전체 빈도로 예측한 비율보다 낮은 현상을 [Wahlund effect](https://ebooks.inflibnet.ac.in/antp08/chapter/population-sub-division/)라고 한다. 모든 사람의 유전형을 정확히 알아도 두 비율은 다를 수 있다.
 
-<iframe src="../assets/animations/ch13-strata-v3.html" title="지역별 G 빈도와 이형접합자 수" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-strata-v4.html" title="지역별 G 빈도와 이형접합자 수" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
 
-![지역별 G 빈도와 이형접합자 수](../assets/animations/ch13-strata-v3.png)
+![지역별 G 빈도와 이형접합자 수](../assets/animations/ch13-strata-v4.png)
 
 </iframe>
 
@@ -606,9 +606,9 @@ AG와 AA 중 어느 유전형일 확률이 높은지 비교하려고 AG의 확�
 
 반면 1,000명에게서 구한 q = 1/2,000을 대입하면 사전 오즈는 2/1,999다. AG일 확률이 더 높으려면 우도 비가 999.5를 넘어야 한다. 같은 200을 곱해도 사후 오즈는 400/1,999로 약 0.2에 그친다. 두 유전형 중 사후확률이 더 높은 것을 택하면 이 사람도 AA로 분류해 1,000명 중 G를 가진 사람은 1명도 없는 것으로 기록한다.
 
-<iframe src="../assets/animations/ch13-singleton-v3.html" title="1명에게서만 G를 발견한 경우의 유전형 추정" loading="lazy" style="display:block;width:100%;height:423px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-singleton-v4.html" title="1명에게서만 G를 발견한 경우의 유전형 추정" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
 
-![1명에게서만 G를 발견한 경우의 유전형 추정](../assets/animations/ch13-singleton-v3.png)
+![1명에게서만 G를 발견한 경우의 유전형 추정](../assets/animations/ch13-singleton-v4.png)
 
 </iframe>
 
@@ -655,9 +655,9 @@ D      40   ?    ?    0    ?    60
 
 `Bases` 줄에서 GT는 G와 T가 짝을 이룬 유전형이다. 샘플 D의 원래 파일에는 G를 포함한 유전형의 PL이 없으므로 마지막 줄에서 AG, GG, GT에 해당하는 칸을 물음표로 표시했다. 이제 둘째 칸에 0을 그대로 두면 D에서 관측한 read를 얻을 확률이 AG에서 가장 높다는 뜻이 된다. AT는 `0/2`이므로 0을 넷째 칸으로 옮긴다. TT는 `1/1`에서 `2/2`로 번호가 바뀌므로 PL 60을 셋째 칸에서 여섯째 칸으로 옮긴다.
 
-<iframe src="../assets/animations/ch13-pl-order-v3.html" title="대체 염기의 번호와 PL 순서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-pl-order-v4.html" title="대체 염기의 번호와 PL 순서" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
 
-![대체 염기의 번호와 PL 순서](../assets/animations/ch13-pl-order-v3.png)
+![대체 염기의 번호와 PL 순서](../assets/animations/ch13-pl-order-v4.png)
 
 </iframe>
 
@@ -754,9 +754,9 @@ G가 있는 염색체의 수를 구할 때는 GT에 1이 몇 번 나오는지도
 
 **그림 9-2. 대체 allele 빈도의 분모.** 샘플 A와 B의 염색체 4개 중 1개에 G가 있다. 샘플 C에서는 105번의 염기를 읽지 못했다.
 
-<iframe src="../assets/animations/ch13-joint-v3.html" title="대체 염기의 빈도를 계산할 때 세는 염색체" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-joint-v4.html" title="대체 염기의 빈도를 계산할 때 세는 염색체" loading="lazy" style="display:block;width:100%;height:519px;margin:1.5em 0 1em;border:0">
 
-![대체 염기의 빈도를 계산할 때 세는 염색체](../assets/animations/ch13-joint-v3.png)
+![대체 염기의 빈도를 계산할 때 세는 염색체](../assets/animations/ch13-joint-v4.png)
 
 </iframe>
 
@@ -901,13 +901,13 @@ Z를 제공한 사람이 자녀에게 치환과 결실을 함께 물려줄 확�
 
 II에서 자녀가 205번에 G를 받으면 바로 뒤의 결실도 함께 물려받는다. 나머지 절반의 경우에는 AC를 물려받으므로 두 변이 중 어느 것도 받지 않는다. 따라서 두 변이를 함께 물려받을 확률이 1/2이다. 치환과 결실을 따로 보면 I과 II에서 각각의 변이를 물려받을 확률은 모두 1/2이다. 이 두 확률을 곱해 1/4을 얻으려면 205번에서 어떤 염기를 받는지와 206번에서 결실을 물려받는지가 서로 독립이어야 한다. 여기서는 자녀가 205번과 206번을 같은 염색체에서 함께 물려받으므로 어느 염색체에서 이 구간을 받느냐에 따라 두 위치의 서열이 한꺼번에 정해진다.
 
-<iframe src="../assets/animations/ch13-linked-v3.html" title="치환과 결실을 함께 물려줄 확률" loading="lazy" style="display:block;width:100%;height:423px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-linked-v4.html" title="치환과 결실을 함께 물려줄 확률" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![치환과 결실을 함께 물려줄 확률](../assets/animations/ch13-linked-v3.png)
+![치환과 결실을 함께 물려줄 확률](../assets/animations/ch13-linked-v4.png)
 
 </iframe>
 
-왼쪽의 TGCG에서는 205번의 G 다음에 206번의 C가 있다. 오른쪽의 TGG에서는 206번의 C가 빠져 205번의 G 다음에 바로 207번의 G가 온다. 두 경우 모두 치환과 결실이 각각 한쪽 염색체에 있다. 이 구간을 그대로 물려줄 때 두 변이가 함께 전해질 확률은 서로 다른 염색체에 있으면 0이고 같은 염색체에 있으면 1/2이다.
+I의 TGCG에서는 205번의 G 다음에 206번의 C가 있다. II의 TGG에서는 206번의 C가 빠져 205번의 G 다음에 바로 207번의 G가 온다. 두 경우 모두 치환과 결실이 각각 한쪽 염색체에 있다. 이 구간을 그대로 물려줄 때 두 변이가 함께 전해질 확률은 서로 다른 염색체에 있으면 0이고 같은 염색체에 있으면 1/2이다.
 
 같은 염색체에서 가까운 두 위치의 allele이 이처럼 함께 전해지는 경향을 [유전적 연관(genetic linkage)](https://www.genome.gov/genetics-glossary/Linkage)이라고 한다. I에서도 205번과 206번은 가깝다. 다만 I에서 G와 함께 전해지는 것은 206번에 남아 있는 C다. 두 위치가 가깝다는 사실만으로는 G와 함께 전해지는 것이 C인지 결실인지 구별할 수 없다.
 
@@ -957,9 +957,9 @@ Y     CAAAAG
 
 삽입된 서열을 왼쪽부터 나란히 읽으면 50번째 염기가 1명에게서는 A이고 다른 1명에게서는 T다. 앞서 CAAAG에 A가 1개 더 들어갔을 때는 정렬에서 가로선을 어디에 그어도 두 사람이 가진 서열이 같았다. 여기서는 가로선을 어디로 옮기더라도 A가 100개 이어지는 서열에서 T를 찾을 수 없다. 두 사람의 원래 DNA에서도 이 차이를 확인했다면 이들은 서로 다른 삽입을 지녔다.
 
-<iframe src="../assets/animations/ch13-merge-alleles-v3.html" title="삽입의 분류에 따른 allele 빈도" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-merge-alleles-v4.html" title="삽입의 분류에 따른 allele 빈도" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![삽입의 분류에 따른 allele 빈도](../assets/animations/ch13-merge-alleles-v3.png)
+![삽입의 분류에 따른 allele 빈도](../assets/animations/ch13-merge-alleles-v4.png)
 
 </iframe>
 
@@ -1007,9 +1007,9 @@ Truvari와 SURVIVOR는 위치나 길이, 서열이 조금씩 달라도 같은 �
 
 자녀가 어머니에게서 G를 물려받았다면 수정란이 처음으로 분열하기 전에 G가 있는 염색체도 복제된다. 분열이 끝나면 새로 생긴 두 세포 모두 105번에 G가 있는 염색체를 하나씩 갖는다. 세포 분열이 거듭된 뒤 여러 세포에서 DNA를 얻었으므로 샘플 A의 서로 다른 조각 7개에서 읽은 G가 모두 수정란에 있던 그 G에서 유래할 수 있다.
 
-<iframe src="../assets/animations/ch13-trio-v3.html" title="부모의 유전형에 따라 자녀가 AG일 확률" loading="lazy" style="display:block;width:100%;height:530px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch13-trio-v4.html" title="부모의 유전형에 따라 자녀가 AG일 확률" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![부모의 유전형에 따라 자녀가 AG일 확률](../assets/animations/ch13-trio-v3.png)
+![부모의 유전형에 따라 자녀가 AG일 확률](../assets/animations/ch13-trio-v4.png)
 
 </iframe>
 

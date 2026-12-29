@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 자료인데 표본이 커지면 달라지는 유전형</title>
+</head>
+<body>
+<noscript><img src="ch13-singleton-v4.png" alt="같은 자료인데 표본이 커지면 달라지는 유전형" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '100명 중 1명만 AG로 분류되었다(주황색). 이 사람의 read는 AG일 때 나올 확률이 AA일 때의 200배다.', 'Of 100 people only one was called AG (orange). That person\'s reads are 200 times more probable if AG than if AA.'],
+    [8, '염색체 200개 중 1개에 G가 있으므로 read를 보기 전의 AG 대 AA는 2/199다. 200을 곱하면 약 2가 되어 AG를 고른다.', 'One of 200 chromosomes has G, so before the reads AG to AA is 2/199. Times 200 gives about 2, so AG is chosen.'],
+    [16, 'AA인 900명을 더 조사했다. 염색체 2,000개 중 1개이므로 출발점이 2/1,999로 낮아진다.', 'Add 900 people who are AA. Now it is one of 2,000 chromosomes, and the starting point falls to 2/1,999.'],
+    [23, '같은 200을 곱해도 약 0.2다. 자료는 그대로인데 이 사람을 AA로 분류하게 된다.', 'The same factor of 200 gives only about 0.2. With the same reads, this person is now called AA.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 349, h = narrow ? 316 : 416, CAR = [214, 140, 30]
+    ;[0, 1].forEach((r) => k.panel(narrow ? [6, 6 + r * (h + 8), w, h] : [8 + r * 357, 8, w, h], false, (W, H) => {
+      const N = r ? 1000 : 100, per = r ? 50 : 20, area = narrow ? 158 : 230, top = 34, u = (W - 28) / per, v = area / (r ? 20 : 5), ph = Math.min(v * 0.9, u * 1.95), me = r ? 524 : 29, T = r ? 16 : 0.1, S = r ? 0.0045 : 0.02
+      k.text(L(`${N.toLocaleString('en-US')}명`, `${N.toLocaleString('en-US')} people`), 14, 17, 15, '#26383a', 'left', 800)
+      for (let i = 0; i < N; i++) { const f = clamp((t - T - S * i) / 0.6); if (f <= 0) continue; const x = 14 + u * ((i % per) + 0.5), y = top + v * (Math.floor(i / per) + 0.94); if (i === me) { k.shown(f, () => k.person(x, y, ph, { hue: CAR })); continue }
+        if (r) { c.globalAlpha = f; c.fillStyle = 'rgb(140,162,175)'; c.beginPath(); c.arc(x, y - ph * 0.84, ph * 0.14, 0, 7); c.fill(); c.fillRect(x - ph * 0.17, y - ph * 0.68, ph * 0.34, ph * 0.36); c.fillRect(x - ph * 0.13, y - ph * 0.36, ph * 0.11, ph * 0.34); c.fillRect(x + ph * 0.02, y - ph * 0.36, ph * 0.11, ph * 0.34); c.globalAlpha = 1 } else k.shown(f, () => k.person(x, y, ph)) }
+      const mx = 14 + u * ((me % per) + 0.5), my = top + v * (Math.floor(me / per) + 0.94), pad = r ? 6 : 4; k.shown(p(T + 2.6, T + 3.4), () => k.mark(mx - ph * 0.3 - pad, my - ph - pad, ph * 0.6 + 2 * pad, ph + 2 * pad, 1, 6))
+      // AG 대 AA의 비: 로그 눈금
+      const x0 = 24, x1 = W - 24, X = (q) => x0 + ((x1 - x0) * (Math.log10(q) + 3.3)) / 4.3, y = H - (narrow ? 56 : 74), prior = r ? 2 / 1999 : 2 / 199, B = r ? 18.6 : 8.2, f = r ? p(23.2, 25.4) : p(11.4, 13.6)
+      k.shown(p(r ? 16.4 : 6.6, r ? 17.4 : 7.6), () => {
+        c.fillStyle = 'rgba(58,142,128,.12)'; c.fillRect(x0, y - 9, X(1) - x0, 18); c.fillStyle = 'rgba(214,140,30,.2)'; c.fillRect(X(1), y - 9, x1 - X(1), 18); k.line([[x0, y], [x1, y]], '#8ba0a3', 1.3); k.line([[X(1), y - 14], [X(1), y + 14]], '#5a7072', 1.6)
+        ;[0.001, 0.01, 0.1, 1, 10].forEach((q) => { k.line([[X(q), y - 4], [X(q), y + 4]], '#8ba0a3', 1.2); k.text(q === 1 ? '1' : String(q), X(q), y + 23, 12, '#5a7072', q === 10 ? 'right' : 'center', 700) })
+        k.text(L('AA로 분류', 'Called AA'), x0, y + 41, 12.5, '#1f6a63', 'left', 700); k.text(L('AG로 분류', 'Called AG'), x1, y + 41, 12.5, '#8a5a00', 'right', 700)
+      })
+      k.shown(p(B, B + 0.8), () => { k.disc(X(prior), y, 6); k.fill('#5a7072'); k.stroke('#fff', 1.4); k.text(r ? '2/1,999' : '2/199', X(prior), y - 22, 13.5, '#4b6164', 'center', 800) })
+      if (f > 0) { const xe = mix(X(prior), X(prior * 200), f), color = r ? '#1f6a63' : '#a34a18'; k.arrow(X(prior) + 8, y, xe - 9, y, color, 2.6); k.text('× 200', (X(prior) + X(prior * 200)) / 2, y - 14, 13.5, '#26383a', 'center', 800); k.disc(xe, y, 7); k.fill(color); k.stroke('#fff', 1.4); k.shown(p(r ? 25.2 : 13.4, r ? 26 : 14.2), () => k.text(L(`약 ${r ? 0.2 : 2}`, `about ${r ? 0.2 : 2}`), X(prior * 200), y - 24, 16, color, 'center', 800)) }
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 652] : [722, 432]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
