@@ -49,7 +49,7 @@
       else k.strand(x1 - A + 6 + dr, yR + 6 + 3 * Math.cos(t), [[A - 8, Q.TRU]], { ...o, side: -1, alpha: clamp(an * 2) * 0.9 })
       // 주기마다 늘어나는 가닥
       const cyc = t < 19.6 ? 0 : t < 22 ? 1 : t < 24.4 ? 2 : 3, cnt = m ? [2, 4, 8, 16] : [2, 3, 4, 5], bx = N ? 24 : 474, bw = N ? 62 : 46, gx = N ? 77 : 58, yb = N ? H - 41 : H - 38
-      ;[0, 1, 2, 3].forEach((q) => { const T = [2, 19.6, 22, 24.4][q], a = q ? p(T, T + 1) : p(17.8, 18.8), xx = bx + q * gx; k.shown(a, () => { for (let i = 0; i < cnt[q]; i++) { const yy = yb - i * (N ? 3.2 : 6.4), e = clamp((t - (q ? T : 17.8)) * 2.5 - i * 0.12); if (e > 0) { k.round(xx, yy - 4, bw * e, N ? 2.8 : 5, 1.3); k.fill(rgb(i % 2 ? w(IN) : IN)); k.stroke(rgb(tint(IN, INK, 0.4)), 0.7) } } k.text(cnt[q], xx + bw / 2, yb - cnt[q] * (N ? 3.2 : 6.4) - 11, 17, m ? '#1c6a50' : '#2f5a9e', 'center', 800); k.text(q, xx + bw / 2, yb + 13, 14, '#5b7179', 'center', 700) }) })
+      ;[0, 1, 2, 3].forEach((q) => { const T = [2, 19.6, 22, 24.4][q], a = q ? p(T, T + 1) : p(17.8, 18.8), xx = bx + q * gx; k.shown(a, () => { for (let i = 0; i < cnt[q]; i++) { const yy = yb - i * (N ? 2.65 : 6.4), e = clamp((t - (q ? T : 17.8)) * 2.5 - i * 0.12); if (e > 0) { k.round(xx, yy - 4, bw * e, N ? 2.35 : 5, 1.1); k.fill(rgb(i % 2 ? w(IN) : IN)); k.stroke(rgb(tint(IN, INK, 0.4)), 0.7) } } k.text(cnt[q], xx + bw / 2, yb - cnt[q] * (N ? 2.65 : 6.4) - 11, 17, m ? '#1c6a50' : '#2f5a9e', 'center', 800); k.text(q, xx + bw / 2, yb + 13, 14, '#5b7179', 'center', 700) }) })
       k.shown(p(17.8, 18.8), () => k.text(L('PCR 주기', 'PCR cycle'), N ? W / 2 : bx + 2 * gx - 6, yb + (N ? 30 : 28), 14, '#5b7179', 'center', 700)); void cyc
     }))
   }
