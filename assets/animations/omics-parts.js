@@ -59,7 +59,11 @@ window.omicsParts = (c, t, view) => {
   }
   /** 모의 지도의 접촉 수. ends는 도메인이 끝나는 구간 번호 목록이다. */
   const mock = (ends = [6]) => (i, j) => { const d = Math.abs(i - j), a = Math.min(i, j), b = Math.max(i, j), cut = ends.some((e) => a <= e && b > e); return d === 0 ? 60 : cut ? [12, 8, 4, 3, 2.5][d - 1] ?? 2 : [50, 30, 18, 13, 10][d - 1] ?? 7 }
+  /** 작게 그린 항체. (x, y)는 두 팔과 줄기가 만나는 곳이고 turn이 0이면 팔이 위로 벌어진다. s가 1이면 팔의 길이가 14다. */
+  const mini = (x, y, s, turn, hue, { alpha = 1 } = {}) => k.shown(alpha, () => { c.save(); c.translate(x, y); c.rotate(turn); c.scale(s, s); c.lineCap = 'round'; for (const [w, h] of [[6.4, tint(hue, INK, 0.45)], [4, hue]]) for (const p of [[[0, 0], [0, 13]], [[0, 0], [-9.5, -10]], [[0, 0], [9.5, -10]]]) k.line(p, rgb(h), w); c.restore() })
+  /** 표면이 울퉁불퉁한 구형 단백질 */
+  function glob(x, y, r, { hue = [178, 158, 222], label = '', size = r * 0.9, seed = 1, alpha = 1 } = {}) { k.shown(alpha, () => { const n = r > 14 ? 16 : 8; k.disc(x, y, r * 0.82); k.fill(rgb(hue)); k.stroke(rgb(tint(hue, INK, 0.4)), Math.max(1, r * 0.09)); for (let i = 0; i < n; i++) { const a = (i / (n - 1)) * TAU + seed, q = i === n - 1 ? 0 : i % 2 && n > 8 ? 0.42 : 0.68, e = [x + Math.cos(a * (n > 8 ? 2.4 : 1)) * r * q, y + Math.sin(a * (n > 8 ? 2.4 : 1)) * r * q]; k.disc(...e, r * 0.31); const g = c.createRadialGradient(e[0] - r * 0.12, e[1] - r * 0.13, r * 0.02, ...e, r * 0.31); g.addColorStop(0, rgb(tint(hue, WHITE, 0.6))); g.addColorStop(1, rgb(hue)); k.fill(g); k.stroke(rgb(tint(hue, INK, 0.28)), Math.max(0.7, r * 0.04)) } if (label) k.text(label, x, y + 0.5, size, '#2c1c4a', 'center', 800) }) }
   /** 이어지는 바코드의 이름표 */
   const badge = (word, x, y, hue, { size = 15, alpha = 1, w = 30, h = 22 } = {}) => k.shown(alpha, () => { k.round(x - w / 2, y - h / 2, w, h, 6); k.fill(rgb(hue)); k.stroke(rgb(tint(hue, INK, 0.4)), 1.3); k.text(word, x, y + 0.5, size, rgb(tint(hue, INK, 0.75)), 'center', 800) })
-  return { ...k, Q, strand, duo, plate, nuke, biotin, strep, badge, heat, chroma, lying, curve, twofold, mock, D1, D2, EH, XH }
+  return { ...k, Q, strand, duo, plate, nuke, biotin, strep, badge, heat, chroma, lying, curve, twofold, mock, mini, glob, D1, D2, EH, XH }
 }

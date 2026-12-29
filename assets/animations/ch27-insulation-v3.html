@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선의 양쪽을 잇는 4칸의 접촉 수</title>
+</head>
+<body>
+<noscript><img src="ch27-insulation-v3.png" alt="선의 양쪽을 잇는 4칸의 접촉 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '마름모 창은 선의 왼쪽 두 구간과 오른쪽 두 구간을 잇는 4칸을 고른다. 선이 4번과 5번 사이에 있으면 합은 128쌍이다.', 'The diamond window picks the 4 cells joining two bins left of a line to two bins right of it. Between bins 4 and 5 they sum to 128 pairs.'],
+    [8, '선을 1칸 옮기면 합은 92쌍이다. 6번과 7번 사이에서는 8, 4, 12, 8을 더해 32쌍이다.', 'One step to the right, the sum is 92. Between bins 6 and 7 it is 8 + 4 + 12 + 8 = 32 pairs.'],
+    [18, '계속 옮기면 합은 다시 92쌍, 128쌍으로 늘어난다.', 'Moving on, the sum climbs back to 92 and then 128 pairs.'],
+    [25, '6번과 7번 사이에서 합이 가장 작다. 염색질의 두 뭉치가 나뉘는 곳이다.', 'The sum is smallest between bins 6 and 7, where the two chromatin globules divide.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, val = k.mock([6]), g = N ? 40 : 54, lo = N ? 3 : 1, hi = N ? 10 : 12
+    k.panel(N ? [6, 6, 338, 416] : [8, 8, 706, 400], false, (W, H) => {
+      const x0 = (W - (hi - lo + 1) * g) / 2 - (lo - 1) * g, y = N ? 146 : 152, ST = [[4, 0, 3.4], [5, 8, 9.4], [6, 12, 13.4], [7, 18, 19.4], [8, 21.4, 22.8], [6, 25, 26.6]]
+      let kk = 2.4; ST.forEach(([v, a, b], i) => { const f = i ? ST[i - 1][0] : 2.4; if (t >= a) kk = mix(f, v, p(a, b)) })
+      const map = k.lying(x0, y, g, 12, val, { deep: 3, show: (i, j) => (i >= lo && j <= hi ? 1 : 0) }), at = map.at, near = Math.round(kk), snug = 1 - clamp(Math.abs(kk - near) * 6), X = (v) => x0 + v * g
+      // 염색질과 구간 번호
+      const yf = y + 16, span = hi - lo + 1; k.chroma([[X(lo - 1), yf], [X(hi), yf]], { w: 13, hue: (u) => { const i = lo + Math.floor(Math.min(0.999, u) * span), on = i > near - 2 && i <= near + 2, h = i < 7 ? k.D1 : k.D2; return on ? h : tint(h, WHITE, 0.55) } })
+      for (let i = lo; i <= hi; i++) { const on = i > near - 2 && i <= near + 2; k.text(i, X(i - 0.5), yf + 21, 15, on ? '#1c2b33' : '#8494a0', 'center', 800) }
+      // 창
+      const cxw = X(kk), dia = (r) => { c.beginPath(); c.moveTo(cxw, y - g * 1 - r); c.lineTo(cxw + r, y - g); c.lineTo(cxw, y - g + r); c.lineTo(cxw - r, y - g); c.closePath() }
+      c.save(); dia(g); c.globalAlpha *= 0.22; c.fillStyle = '#ffcd48'; c.fill(); c.restore(); dia(g); c.lineJoin = 'round'; c.strokeStyle = near === 6 ? '#c8102e' : '#1c2b33'; c.lineWidth = 3.6; c.stroke()
+      k.dash([[cxw, y + 2], [cxw, yf + 34]], near === 6 ? '#c8102e' : '#1c2b33', 2.4)
+      const q = near, cells = [[q - 1, q + 1], [q - 1, q + 2], [q, q + 1], [q, q + 2]]; k.shown(snug, () => cells.forEach(([i, j]) => { const v = val(i, j), a = at(i, j); k.text(v, a[0], a[1] + 0.5, N ? 15 : 17, v > 21 ? '#ffffff' : '#1c2b33', 'center', 800) }))
+      const S = (v) => 128 - (Math.abs(v - 6) === 1 ? 36 : v === 6 ? 96 : 0)
+      const yq = N ? 212 : 222; k.shown(snug * (t > 1.6 ? 1 : 0), () => { const v = cells.map(([i, j]) => val(i, j)); k.text(v.join(' + ') + ' = ' + S(q), clamp((cxw - 118) / (W - 236)) * (W - 236) + 118, yq, N ? 17 : 19, q === 6 ? '#c8102e' : '#1c2b33', 'center', 800) })
+      // 합
+      const yb = N ? 372 : 366, h = N ? 98 : 96, bw = N ? 26 : 34; k.line([[X(lo - 1), yb], [X(hi), yb]], '#7a8a90', 1.8)
+      ;[[4, 3.6], [5, 9.8], [6, 13.8], [7, 19.8], [8, 23.2]].forEach(([v, T]) => { const e = p(T, T + 1.4), s1 = S(v); k.shown(e, () => { k.bar(X(v) - bw / 2, yb, bw, Math.max(2, (s1 / 128) * h * e), v === 6 ? [214, 72, 66] : [92, 132, 196]); k.text(s1, X(v), yb - (s1 / 128) * h * e - 12, 16, v === 6 ? '#c8102e' : '#2f5a9e', 'center', 800) }) })
+      k.shown(p(0.6, 1.6), () => { k.text(L('4칸의 합', 'Sum of 4 cells'), N ? 14 : X(0), N ? 238 : yb - h, 15, '#33484f', 'left', 800); if (!N) k.text(L('선의 위치', 'Line position'), X(0), yb + 17, 15, '#33484f', 'left', 800); for (let v = 4; v <= 8; v++) k.text(`${v} | ${v + 1}`, X(v), yb + 17, 14, v === 6 ? '#c8102e' : '#5b7179', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 31,
+    size: ({ narrow }) => (narrow ? [350, 428] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시작점과 끝점으로 구한 TAD 길이</title>
+</head>
+<body>
+<noscript><img src="ch27-tad-length-v3.png" alt="시작점과 끝점으로 구한 TAD 길이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '구간 하나의 너비는 40 kb다. 접촉 지도에서 6번, 12번, 16번 구간의 끝이 TAD 경계라고 하자.', 'Each bin is 40 kb wide. Say the contact map shows TAD boundaries at the ends of bins 6, 12 and 16.'],
+    [9, '첫 구간이 0 kb에서 시작하므로 경계는 6 × 40 = 240 kb, 12 × 40 = 480 kb, 16 × 40 = 640 kb다.', 'The first bin starts at 0 kb, so the boundaries are at 6 × 40 = 240, 12 × 40 = 480 and 16 × 40 = 640 kb.'],
+    [16, '7번부터 12번까지는 구간이 6개다. 길이는 6 × 40 = 240 kb이고 480 − 240과 같다.', 'Bins 7 to 12 are 6 bins. The length is 6 × 40 = 240 kb, the same as 480 − 240.'],
+    [24, '13번부터 16번까지는 4개이므로 160 kb다. 17번부터는 끝을 알 수 없어 길이를 정하지 않는다.', 'Bins 13 to 16 are 4 bins, or 160 kb. From bin 17 on the end is unknown, so no length is given.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, val = k.mock([6, 12, 16]), g = N ? 13.2 : 28, DD = [k.D1, k.D2, [104, 194, 164], [176, 186, 198]], dom = (i) => (i <= 6 ? 0 : i <= 12 ? 1 : i <= 16 ? 2 : 3), E = [6, 12, 16]
+    k.panel(N ? [6, 6, 338, 372] : [8, 8, 706, 384], false, (W, H) => {
+      const x0 = N ? 11 : 17, y = N ? 58 : 92, X = (v) => x0 + v * g, fill = clamp(t / 5); k.lying(x0, y, g, 24, (i, j) => val(i, j), { deep: 4, show: (i, j) => clamp(fill * 30 - (i + j) / 2 + 2) })
+      // 뭉친 염색질이 펴진다
+      const un = p(5.4, 8.6), yf = N ? 128 : 172, pts = []; [[0, 6], [6, 12], [12, 16], [16, 24]].forEach(([a, b], q) => { const c0 = X((a + b) / 2), n = 40, R = Math.min(N ? 22 : 34, ((b - a) * g) / 2.6); for (let i = 0; i <= n; i++) { const v = i / n, th = v * Math.PI * 4 + t * 0.12, w = Math.sin(v * Math.PI), kx = mix(X(a), X(b), v) * (1 - w) + (c0 + R * Math.cos(th + q) * (0.6 + 0.4 * Math.sin(v * 9 + q))) * w, ky = yf + R * 0.8 * Math.sin(th * 1.3 + q) * w; pts.push([mix(kx, mix(X(a), X(b), v), un), mix(ky, yf, un)]) } })
+      const seg = (u) => { const L = [6, 12, 16, 24]; void L; return u }; void seg
+      k.chroma(pts, { w: N ? 9 : 13, hue: (u) => { if (un > 0.98) return DD[dom(Math.floor(Math.min(0.9999, u) * 24) + 1)]; return DD[lenAt(pts, u)] } })
+      // 구간
+      const by = N ? 150 : 200, bh = N ? 20 : 26, bon = p(7.6, 9); k.shown(bon, () => { for (let i = 1; i <= 24; i++) { const h = DD[dom(i)], a = (i >= 7 && i <= 12 && t > 16.4 && t < 24) || (i >= 13 && i <= 16 && t > 24.2) ? 1 : 0; const T = i <= 12 ? 16.6 + (i - 7) * 0.45 : 24.4 + (i - 13) * 0.45, on = a * p(T, T + 0.3); k.round(X(i - 1) + 0.8, by, g - 1.6, bh, N ? 2 : 4); k.fill(rgb(tint(h, WHITE, on > 0.5 ? 0.05 : 0.55))); k.stroke(rgb(tint(h, INK, 0.3)), 1.1); if (!N) k.text(i, X(i - 0.5), by + bh / 2 + 0.5, 13, '#1c2b33', 'center', 800) } if (N) [1, 6, 7, 12, 13, 16, 17, 24].forEach((i) => k.text(i, X(i - 0.5) + ([6, 12, 16].includes(i) ? -2 : [7, 13, 17].includes(i) ? 2 : 0), by + bh / 2 + 0.5, 11, '#1c2b33', 'center', 800)) })
+      // 경계
+      E.forEach((e, i) => { const T = 4.2 + i * 0.4, a = p(T, T + 0.8), y1 = N ? 196 : 254, T2 = 9.4 + i * 1.7, b = p(T2, T2 + 1); k.shown(a, () => k.dash([[X(e), y - g * 2.6], [X(e), mix(y + 4, y1, bon)]], '#c8102e', 2.4)); k.shown(b, () => { if (!N) { k.text(`${e} × 40`, X(e), y1 + 15, 15, '#4b6164', 'center', 700); k.text(`${e * 40} kb`, X(e), y1 + 36, 17, '#c8102e', 'center', 800) } else k.text(e * 40, X(e), y1 + 13, 15, '#c8102e', 'center', 800) }) })
+      const y1 = N ? 196 : 254; k.shown(p(9, 10), () => { k.text(N ? '0' : '0 kb', X(0) + (N ? 4 : 14), y1 + (N ? 13 : 36), N ? 15 : 17, '#33484f', 'center', 800); if (N) k.text('kb', X(18.6), y1 + 13, 15, '#33484f', 'center', 800) })
+      // 길이
+      const yl = N ? 226 : 316, hl = N ? 24 : 30; [[0, 6, 14.4, '240 kb'], [6, 12, 19.6, '240 kb'], [12, 16, 26.6, '160 kb']].forEach(([a, b, T, w], q) => { const e = p(T, T + 1.2); k.shown(e, () => { k.round(X(a) + 1.5, yl, Math.max(6, (X(b) - X(a) - 3) * e), hl, 5); k.fill(rgb(tint(DD[q], WHITE, 0.35))); k.stroke(rgb(tint(DD[q], INK, 0.35)), 1.6); if (e > 0.8) k.text(N && q === 2 ? '160' : w, (X(a) + X(b)) / 2, yl + hl / 2 + 0.5, N ? 15 : 17, '#1c2b33', 'center', 800) }) })
+      const eq = (a, T, q, s, yy) => k.shown(a, () => k.text(s, N ? W / 2 : q, yy, N ? 16 : 16.5, '#1f5f59', 'center', 800)); void eq
+      const l1 = L('7~12번  6개 × 40 = 240 kb', 'Bins 7 to 12  6 × 40 = 240 kb'), l2 = L('13~16번  4개 × 40 = 160 kb', 'Bins 13 to 16  4 × 40 = 160 kb')
+      k.shown(p(20.4, 21.4), () => k.text(l1, N ? 14 : X(0) + 4, N ? 282 : 368, 16, '#96560f', 'left', 800)); k.shown(p(22, 23), () => { if (N) k.text('480 − 240 = 240 kb', 14, 306, 16, '#96560f', 'left', 800); else k.text('= 480 − 240', X(0) + 222, 368, 16, '#96560f', 'left', 800) }); k.shown(p(27.2, 28.2), () => k.text(l2, N ? 14 : W - 18, N ? 336 : 368, 16, '#1c6a50', N ? 'left' : 'right', 800))
+      k.shown(p(28.4, 29.4), () => k.text(L('끝을 알 수 없음', N ? 'End unknown' : 'End unknown'), N ? X(20.2) : X(20), yl + hl / 2, N ? 14 : 15.5, '#5b7179', 'center', 700))
+    })
+  }
+  // 이어진 점들에서 길이의 비율 u에 놓인 도메인
+  const lenAt = (pts, u) => { let s = 0; const d = pts.map((a, i) => (i ? (s += Math.hypot(a[0] - pts[i - 1][0], a[1] - pts[i - 1][1])) : 0)), q = u * s; let i = d.findIndex((v) => v >= q); if (i < 0) i = pts.length - 1; return Math.min(3, Math.floor(i / 41)) }
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 384] : [722, 400]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

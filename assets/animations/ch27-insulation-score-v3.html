@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>접촉 수의 합과 insulation score의 극솟값</title>
+</head>
+<body>
+<noscript><img src="ch27-insulation-score-v3.png" alt="접촉 수의 합과 insulation score의 극솟값" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '마름모 창을 9곳에 차례로 놓고 4칸의 합을 4로 나누어 칸당 평균을 구한다. 6번 뒤에서는 32 ÷ 4 = 8쌍이다.', 'Place the window at nine positions and divide each 4-cell sum by 4. After bin 6 the mean is 32 ÷ 4 = 8 pairs per cell.'],
+    [13, '아홉 평균을 작은 값부터 늘어놓으면 5번째 값인 중앙값은 32쌍이다.', 'Line up the nine means from small to large. The fifth, the median, is 32 pairs.'],
+    [19, '각 평균을 중앙값 32로 나누고 log₂를 취한 값이 insulation score다. 6번 뒤에서는 8/32 = 1/4이므로 −2다.', 'Divide each mean by the median 32 and take log₂ to get the insulation score. After bin 6, 8/32 = 1/4 gives −2.'],
+    [26.5, '점수는 두 도메인 사이에서 가장 낮다. 양쪽의 0에서 2만큼 내려간 극솟값이다.', 'The score is lowest between the two domains, a minimum 2 below the 0 on either side.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, val = k.mock([6]), g = N ? 26 : 50, M = [32, 32, 32, 23, 8, 23, 32, 32, 32], BL = [92, 132, 196], RD = [214, 72, 66]
+    k.panel(N ? [6, 6, 338, 504] : [8, 8, 706, 420], false, (W, H) => {
+      const x0 = N ? 18 : 54, y = N ? 72 : 112, X = (v) => x0 + v * g, map = k.lying(x0, y, g, 12, val, { deep: 3 })
+      const kk = t < 11.5 ? clamp((t - 0.4) / 10) * 8.4 + 1.8 : mix(10.2, 6, p(24.4, 26)), near = clamp((Math.round(kk) - 2) / 8) * 8 + 2, r = g
+      const yf = y + 11; k.chroma([[X(0), yf], [X(12), yf]], { w: N ? 9 : 11, hue: (u) => (u < 0.5 ? k.D1 : k.D2) }); for (let i = 1; i <= 12; i++) k.text(i, X(i - 0.5), yf + 17, 13, '#5b7179', 'center', 800)
+      const cxw = X(kk), wa = t < 11.5 ? 1 - p(10.6, 11.4) : p(24.4, 25.4); k.shown(wa, () => { c.beginPath(); c.moveTo(cxw, y - 2 * r); c.lineTo(cxw + r, y - r); c.lineTo(cxw, y); c.lineTo(cxw - r, y - r); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = t > 24 ? '#c8102e' : '#ffcd48'; c.lineWidth = 3.6; c.stroke() })
+      // 칸당 평균
+      const y1 = N ? 240 : 252, h1 = N ? 78 : 76, sort = p(13.4, 15.4) * (1 - p(18, 19.4)), ord = [8, 23, 23, 32, 32, 32, 32, 32, 32], rank = [3, 4, 5, 1, 0, 2, 6, 7, 8], bw = N ? 17 : 24, bot = p(0.4, 1.2)
+      const lx = N ? 18 : X(0); k.shown(bot, () => { k.text(L('칸당 평균', 'Mean per cell'), N ? lx : lx, y1 - h1 - (N ? 38 : 18), 15, '#33484f', 'left', 800); k.line([[X(1), y1], [X(11), y1]], '#7a8a90', 1.8) }); void ord
+      M.forEach((m, i) => { const pos = i + 2, T = 0.4 + ((pos - 1.8) / 8.4) * 10, e = p(T, T + 0.8), x = mix(X(pos), X(rank[i] + 2), sort), mid = rank[i] === 4 ? p(15.6, 16.4) : 0; if (e <= 0) return; k.shown(e, () => { k.bar(x - bw / 2, y1, bw, Math.max(2, (m / 32) * h1 * e), m === 8 ? RD : mid > 0.5 && t < 19 ? [240, 180, 60] : BL); k.text(m, x, y1 - (m / 32) * h1 * e - 10, N ? 13.5 : 15, m === 8 ? '#c8102e' : '#2f5a9e', 'center', 800) }) })
+      k.shown(p(15.8, 16.8) * (1 - p(18, 18.8)), () => { k.mark(X(6) - bw / 2 - 4, y1 - h1 - 20, bw + 8, h1 + 24, 1, 6); k.text(L('중앙값 32', 'Median 32'), X(6), y1 + 18, 16, '#8a5a00', 'center', 800) })
+      k.shown(p(19.4, 20.4), () => k.dash([[X(1), y1 - h1], [X(11), y1 - h1]], '#c89600', 1.8))
+      const z = near === 6 && t < 11.5 ? 1 : 0; if (z) k.text('32 ÷ 4 = 8', X(6), y1 - h1 / 4 - 34, 16, '#c8102e', 'center', 800)
+      // 점수
+      const y2 = N ? 318 : 306, u = N ? 72 : 48, sc = (m) => y2 - Math.log2(m / 32) * u; k.shown(p(19.2, 20.2), () => { k.text('insulation score', N ? 18 : X(0), y2 - (N ? 36 : 26), 15, '#33484f', 'left', 800); k.dash([[X(1), y2], [X(11), y2]], '#7a8a90', 1.4); [0, -1, -2].forEach((v) => k.text(v < 0 ? '−' + -v : v, X(1) - 12, y2 - v * u, 14, '#5b7179', 'right', 700)); k.line([[X(1) - 5, y2 - 6], [X(1) - 5, y2 + 2 * u + 8]], '#7a8a90', 1.4) })
+      const go = clamp((t - 20) / 4), pts = M.map((m, i) => [X(i + 2), sc(m)]), n = go * 8; if (go > 0) { const L0 = pts.slice(0, Math.floor(n) + 1), f = n - Math.floor(n); if (f > 0) { const a = pts[Math.floor(n)], b = pts[Math.floor(n) + 1]; L0.push([mix(a[0], b[0], f), mix(a[1], b[1], f)]) } if (L0.length > 1) k.line(L0, rgb(BL), 3); pts.forEach((q, i) => { if (i <= n + 0.01) { k.disc(q[0], q[1], i === 4 ? 6.5 : 4.8); k.fill(rgb(i === 4 ? RD : BL)); k.stroke('#fff', 1.4) } }) }
+      k.shown(p(22.4, 23.4), () => { k.text('−2', X(6) + 13, sc(8) + 6, 18, '#c8102e', 'left', 800); k.text('log₂(8 ÷ 32)', X(6) - 14, sc(8) + 6, 16, '#c8102e', 'right', 800); if (!N) k.text('−0.48', X(7) + 10, sc(23) + 8, 15, '#2f5a9e', 'left', 700); else k.text('−0.48', X(7) + 9, sc(23) + 10, 14, '#2f5a9e', 'left', 700) })
+      const f = p(26.6, 27.8); k.shown(f, () => { const xd = X(9.2); k.line([[X(6) + 40, sc(8)], [xd + 8, sc(8)]], '#a9b4bb', 1.4); k.arrow(xd, y2 + 3, xd, y2 + (2 * u - 3) * f, '#8a5a00', 2.6); k.text(L('깊이 2', 'Depth 2'), xd + 10, y2 + u, 16, '#8a5a00', 'left', 800); k.dash([[X(6), y + 2], [X(6), y + 6]], '#c8102e', 2) })
+    })
+  }
+  conceptAnimation({
+    seconds: 32,
+    size: ({ narrow }) => (narrow ? [350, 516] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

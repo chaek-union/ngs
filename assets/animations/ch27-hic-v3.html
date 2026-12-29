@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hi-C 접촉 행렬의 대칭성</title>
+</head>
+<body>
+<noscript><img src="ch27-hic-v3.png" alt="Hi-C 접촉 행렬의 대칭성" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '조절 부위 후보 E(붉은색)와 유전자 X의 프로모터(파란색)는 서열에서 100만 염기 떨어져 있다. 염색질이 접히면 둘이 가까워질 수 있다.', 'Candidate enhancer E (red) and the promoter of gene X (blue) lie 1 Mb apart. Folded chromatin can bring them close.'],
+    [6.5, '두 구간이 이어진 분자 1개는 E 행 X 열과 X 행 E 열에 1씩 적힌다. 두 칸은 같은 접촉이다.', 'One ligated molecule writes 1 at row E, column X and at row X, column E. Both cells are the same contact.'],
+    [13, '여러 핵에서 접촉을 모으면 지도가 채워진다. E와 X를 잇는 쌍이 30개 나왔다고 하자.', 'Pooling contacts from many nuclei fills the map. Suppose 30 pairs join E and X.'],
+    [21, '서열에서 같은 거리만큼 떨어진 칸(주황색 선)의 평균은 5쌍이다. E와 X의 접촉은 그 6배다.', 'Cells at the same distance (orange line) average 5 pairs. E and X have six times as many.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, EH = k.EH, XH = k.XH, n = 20, iE = 6, iX = 15
+    k.panel(N ? [6, 6, 338, 652] : [8, 8, 706, 396], false, (W, H) => {
+      const g = N ? 13.6 : 15.2, x0 = N ? 48 : 380, y0 = N ? 252 : 56, S = g * n, r01 = (i, j) => { const v = Math.sin(Math.min(i, j) * 12.9 + Math.max(i, j) * 78.2) * 43758.5; return v - Math.floor(v) }
+      const val = (i, j) => { const d = Math.abs(i - j); if (d === iX - iE && Math.min(i, j) === iE) return 30; const cut = Math.min(i, j) <= 10 && Math.max(i, j) > 10; return d === iX - iE ? 4 + 2 * r01(i, j) : 64 * Math.exp(-d / (cut ? 2.4 : 4.2)) * (0.85 + 0.3 * r01(i, j)) + 1.5 }
+      const cell = (i, j) => [x0 + (j - 0.5) * g, y0 + (i - 0.5) * g]
+      const orb = (x, y, r, h) => { k.disc(x, y, r); const G = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r); G.addColorStop(0, rgb(tint(h, WHITE, 0.6))); G.addColorStop(1, rgb(h)); k.fill(G); k.stroke(rgb(tint(h, INK, 0.45)), 1.5) }
+      // 염색질 고리
+      const fold = (cx, cy, s, d, w) => { const len = 300 * s, R = len / (2 * Math.PI - 2 * d), qy = cy - 22 * s, at = (a) => [cx + R * Math.cos(a), qy + R * Math.sin(a)], a0 = Math.PI / 2 + d, a1 = Math.PI / 2 + 2 * Math.PI - d, E = at(a0), X = at(a1), pts = [[cx - 74 * s, cy + 74 * s], [(cx - 74 * s + E[0]) / 2 + 6 * s, (cy + 74 * s + E[1]) / 2 + 6 * s]]; for (let i = 0; i <= 36; i++) pts.push(at(a0 + ((a1 - a0) * i) / 36)); pts.push([(cx + 74 * s + X[0]) / 2 - 6 * s, (cy + 74 * s + X[1]) / 2 + 6 * s], [cx + 74 * s, cy + 74 * s]); k.chroma(k.curve(pts, 3), { w, hue: [158, 168, 186] }); [[E, EH], [X, XH]].forEach(([q, h]) => orb(q[0], q[1], Math.max(3.6, 11 * s), h)); return [E, X, qy] }
+      const big = N ? [W / 2, 112, 104] : [172, 196, 140], sr = N ? 34 : 44, gx = N ? [70, 169, 268] : [66, 172, 278], gy = N ? [66, 154] : [78, 186], sh = p(13, 15), D = [0.17, 0.95, 0.19, 0.2, 0.17, 1.15]
+      const dd = mix(1.25, 0.17, p(0.6, 5.2)) + 0.03 * Math.sin(t * 1.3)
+      ;[1, 2, 3, 4, 5, 0].forEach((q) => { const c0 = [gx[q % 3], gy[(q / 3) | 0]], a = q ? p(14 + q * 0.25, 15 + q * 0.25) : p(0, 0.6), P = q ? [...c0, sr] : [mix(big[0], c0[0], sh), mix(big[1], c0[1], sh), mix(big[2], sr, sh)]; k.shown(a, () => { k.nuke(P[0], P[1], P[2], { thread: null, hue: [222, 212, 236] }); const s = P[2] / 122, Z = fold(P[0], P[1] + 4 * s, s, q ? D[q] + 0.03 * Math.sin(t + q) : dd, Math.max(4, 13 * s)); if (!q) k.shown(1 - sh, () => { k.text('E', Z[0][0] - 27, Z[0][1] + 13, 18, '#a43a30', 'center', 800); k.text('X', Z[1][0] + 27, Z[1][1] + 13, 18, '#2f5a9e', 'center', 800); k.text(L('100만 염기', '1 Mb'), P[0], Z[2] - 6, 16, '#4b6164', 'center', 700) }) }) })
+      // 지도
+      const fill = clamp((t - 14.5) / 6), one = p(9, 9.8)
+      k.shown(p(0.4, 1.4), () => { k.round(x0, y0, S, S, 1); k.fill('#f7f8fa')
+        if (fill > 0) for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) { const a = clamp(fill * 1.6 - 0.6 * r01(i, j)); if (a > 0) { c.fillStyle = rgb(k.heat(val(i, j) * a, 58)); c.fillRect(x0 + (j - 1) * g, y0 + (i - 1) * g, g + 0.4, g + 0.4) } }
+        k.round(x0, y0, S, S, 1); k.stroke('#4b5a66', 1.4); k.dash([[x0, y0], [x0 + S, y0 + S]], fill > 0.4 ? '#ffffff' : '#9aa7ad', 1.6)
+        ;[['E', iE, EH, '#a43a30'], ['X', iX, XH, '#2f5a9e']].forEach(([w, i, h, col]) => { const a = cell(i, i); k.round(a[0] - g / 2, y0 - 12, g, 9, 2); k.fill(rgb(h)); k.round(x0 - 12, a[1] - g / 2, 9, g, 2); k.fill(rgb(h)); k.text(w, a[0], y0 - 25, 17, col, 'center', 800); k.text(w, x0 - 25, a[1], 17, col, 'center', 800) }) })
+      const A = cell(iE, iX), B = cell(iX, iE)
+      if (one > 0 && fill < 0.3) k.shown(one * (1 - clamp(fill * 4)), () => [A, B].forEach((q) => { c.fillStyle = rgb(k.heat(12)); c.fillRect(q[0] - g / 2, q[1] - g / 2, g, g); k.text('1', q[0], q[1] + 0.5, 13, '#1c2b33', 'center', 800) }))
+      const lead = p(9, 10) * (1 - p(13, 14)); k.shown(lead, () => { [[A, iE, iX], [B, iX, iE]].forEach(([q]) => { k.dash([[x0, q[1]], [q[0] - g / 2 - 3, q[1]]], '#7a8a90', 1.4); k.dash([[q[0], y0], [q[0], q[1] - g / 2 - 3]], '#7a8a90', 1.4) }) })
+      k.shown(p(9, 10), () => [A, B].forEach((q) => { k.round(q[0] - g / 2 - 2.5, q[1] - g / 2 - 2.5, g + 5, g + 5, 2); k.stroke('#c8102e', 2.8) }))
+      // 이어진 분자가 두 칸으로
+      const f = p(6.8, 9), start = [big[0], big[1] + (N ? 26 : 32)]
+      if (t > 5.2 && t < 9.4) [A, B].forEach((q) => { const xx = mix(start[0], q[0], f), yy = mix(start[1], q[1], f) - Math.sin(f * Math.PI) * 26, l = mix(30, 7, f), a = p(5.2, 6) * (1 - p(9, 9.4)); k.shown(a, () => { k.straight(xx - l, xx, yy, { w: mix(11, 5, f), hues: [EH, tint(EH, WHITE, 0.4)] }); k.straight(xx, xx + l, yy, { w: mix(11, 5, f), hues: [XH, tint(XH, WHITE, 0.4)] }) }) })
+      // 거리가 같은 칸
+      const o = p(21.2, 22.6); k.shown(o, () => { const d = iX - iE, h = g / 2, a = cell(1, 1 + d), b = cell(n - d, n), u = h * 0.98; c.beginPath(); c.moveTo(a[0] - h - 1, a[1] - h - 3); c.lineTo(a[0] + h, a[1] - h - 3); c.lineTo(b[0] + h + 1, b[1] - h); c.lineTo(b[0] + h + 1, b[1] + h + 1); c.lineTo(b[0] - h, b[1] + h + 1); c.lineTo(a[0] - h - 1, a[1] + h); c.closePath(); c.strokeStyle = '#ec9634'; c.lineWidth = 2.6; c.stroke(); void u })
+      // 막대
+      const bx = N ? 24 : 22, by = N ? 556 : 272, u = N ? 5.6 : 6.4, cnt = Math.round(mix(1, 30, fill)), z = p(15, 16)
+      k.shown(z, () => { k.text(L('E와 X', 'E and X'), bx, by, 15, '#a43a30', 'left', 800); k.hbar(bx, by + 20, Math.max(2, cnt * u), 18, EH); k.text(cnt + L('쌍', ' pairs'), bx + cnt * u + 10, by + 20, 16, '#8e3426', 'left', 800) })
+      k.shown(o, () => { k.text(L('같은 거리의 평균', 'Mean at the same distance'), bx, by + 48, 15, '#96560f', 'left', 800); k.hbar(bx, by + 68, 5 * u, 18, [236, 150, 52]); k.text(L('5쌍', '5 pairs'), bx + 5 * u + 10, by + 68, 16, '#96560f', 'left', 800) })
+      k.shown(p(24, 25.2), () => k.text(L('30 ÷ 5 = 6배', '30 ÷ 5 = 6 times'), N ? W - 22 : bx + 150, by + (N ? 68 : 68), 18, '#1f5f59', N ? 'right' : 'left', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 664] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

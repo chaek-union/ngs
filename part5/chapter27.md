@@ -48,9 +48,9 @@ GM12878 실험에서는 짧은 가닥에 4개 염기를 채울 때 비오틴(bio
 
 길이가 400 bp인 인서트 1개에 E 쪽 DNA와 X 쪽 DNA가 200 bp씩 들어 있다고 해 보자. 페어드엔드 시퀀싱(paired-end sequencing)으로 왼쪽에서 150 bp를 읽은 서열을 Read 1(R1)이라 부른다. 오른쪽에서 반대 방향으로 150 bp를 읽은 서열이 Read 2(R2)다. R1을 다 읽었을 때 연결부까지는 E 쪽 서열이 50 bp 남아 있다. R2가 끝난 위치에서도 연결부까지 X 쪽 서열이 50 bp 남는다. 이 두 서열을 합친 100 bp는 어느 쪽에서도 읽지 않았다. 시퀀싱 결과에서 두 조각이 이어진 서열을 찾는다면 이 분자를 놓친다. R1과 R2를 담은 두 FASTQ 파일에는 같은 클러스터에서 읽은 두 서열에 공통으로 붙인 이름이 있다. 이름으로 짝을 찾고 두 서열을 각각 참조 유전체에 정렬하면 한쪽은 E에서, 다른 쪽은 X의 프로모터에서 왔다는 것을 알 수 있다.
 
-<iframe src="../assets/animations/ch27-junction-v2.html" title="Hi-C 인서트에서 연결부를 읽는 경우" loading="lazy" style="display:block;width:100%;height:385px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-junction-v3.html" title="Hi-C 인서트에서 연결부를 읽는 경우" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
 
-![Hi-C 인서트에서 연결부를 읽는 경우](../assets/animations/ch27-junction-v2.png)
+![Hi-C 인서트에서 연결부를 읽는 경우](../assets/animations/ch27-junction-v3.png)
 
 </iframe>
 
@@ -148,9 +148,9 @@ E와 X의 서열이 든 인서트 1개를 중합효소 연쇄반응(PCR)으로 �
 
 유전체를 나눈 순서대로 가로와 세로에 똑같이 구간 번호를 적는다. 100번과 300번 구간을 잇는 쌍을 하나 얻을 때마다 100번 행과 300번 열이 만나는 칸에 1을 더한다. 이런 식으로 두 구간 사이에서 관측한 쌍을 세어 채운 표가 접촉 행렬(contact matrix)이다. 칸의 값이 클수록 진한 색을 칠하면 접촉 지도(contact map)가 된다. 100번 구간을 E, 300번 구간을 X로 줄여 쓰자. 여기서 X는 유전자 전체를 가리키지 않고 그 프로모터가 든 5 kb 구간을 가리킨다. 5 kb 지도에서 두 구간의 번호 차이는 200이다. 그림과 애니메이션에서는 두 칸이 한 화면에 보이도록 중간 구간을 생략했다. **그림27-10b**에서 E 행과 X 열이 만나는 칸을 대각선 너머로 접으면 X 행과 E 열이 만나는 칸과 포개진다.
 
-<iframe src="../assets/animations/ch27-hic-v2.html" title="Hi-C 접촉 행렬의 대칭성" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-hic-v3.html" title="Hi-C 접촉 행렬의 대칭성" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
 
-![Hi-C 접촉 행렬의 대칭성](../assets/animations/ch27-hic-v2.png)
+![Hi-C 접촉 행렬의 대칭성](../assets/animations/ch27-hic-v3.png)
 
 </iframe>
 
@@ -199,9 +199,9 @@ Cooler의 기본 가중치인 `weight`를 곱하는 예를 들어 보자([Cooler
 
 4칸의 수를 더하면 45다(**그림27-13a**). 계산을 간단히 하려고 비교에 쓰는 다른 곳에서는 작은 칸마다 평균이 5라고 가정해 보자. 이곳도 4칸씩 합치면 평균이 20이 된다.
 
-<iframe src="../assets/animations/ch27-bins-v2.html" title="Hi-C 지도의 구간 너비와 상대 접촉 빈도" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-bins-v3.html" title="Hi-C 지도의 구간 너비와 상대 접촉 빈도" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
 
-![Hi-C 지도의 구간 너비와 상대 접촉 빈도](../assets/animations/ch27-bins-v2.png)
+![Hi-C 지도의 구간 너비와 상대 접촉 빈도](../assets/animations/ch27-bins-v3.png)
 
 </iframe>
 
@@ -229,9 +229,9 @@ Cooler의 기본 가중치인 `weight`를 곱하는 예를 들어 보자([Cooler
 
 접촉 지도에서 이웃한 12개 구간을 잘라 내어 1번부터 12번까지 다시 번호를 붙였다고 가정해 보자(**그림27-15a**). 처음 6개 구간이 바깥 구간과 접촉할 때보다 서로 더 자주 접촉하면 1~6번 행과 1~6번 열이 만나는 곳에 진한 정사각형이 생긴다(**그림27-15b**). 대칭인 칸을 한 번씩만 그리려고 대각선 한쪽을 가리면 정사각형이 삼각형으로 보인다. 서열에서 가까운 두 구간은 원래 접촉이 잦다. 그래서 대각선 부근이 진하다는 것만으로는 1~6번이 한 도메인인지 판단하기 어렵다. 간격이 2칸으로 같은 두 쌍을 비교해 보자. 4번과 6번은 모두 첫 삼각형 안에 있지만 5번과 7번 중에서는 7번만 밖에 있다(**그림27-15c**).
 
-<iframe src="../assets/animations/ch27-domains-v2.html" title="접촉 지도의 삼각형과 도메인 사이의 접촉" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-domains-v3.html" title="접촉 지도의 삼각형과 도메인 사이의 접촉" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![접촉 지도의 삼각형과 도메인 사이의 접촉](../assets/animations/ch27-domains-v2.png)
+![접촉 지도의 삼각형과 도메인 사이의 접촉](../assets/animations/ch27-domains-v3.png)
 
 </iframe>
 
@@ -281,9 +281,9 @@ B = C(i, i + 1) + C(i, i + 2)
 
 6번에서는 30²/50 + (−30)²/50 = 18 + 18 = 36이다. 7번에서도 제곱하고 나면 36이다. 이 통계량에 오른쪽 접촉이 더 많으면 양의 부호를, 왼쪽이 더 많으면 음의 부호를 붙인다. 이렇게 부호를 붙인 값이 방향성 지수(directionality index, DI)다([Dixon et al. 2012](https://doi.org/10.1038/nature11082), 보충 방법 식 1).
 
-<iframe src="../assets/animations/ch27-di-v2.html" title="6번과 7번 구간의 방향성 지수" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-di-v3.html" title="6번과 7번 구간의 방향성 지수" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![6번과 7번 구간의 방향성 지수](../assets/animations/ch27-di-v2.png)
+![6번과 7번 구간의 방향성 지수](../assets/animations/ch27-di-v3.png)
 
 </iframe>
 
@@ -338,9 +338,9 @@ S(k) = C(k − 1, k + 1) + C(k − 1, k + 2) + C(k, k + 1) + C(k, k + 2)
 
 앞의 예처럼 k가 6일 때는 S(6) = C(5, 7) + C(5, 8) + C(6, 7) + C(6, 8)이다. 접촉 수를 순서대로 넣으면 8 + 4 + 12 + 8 = 32다. 대각선을 따라 반대편에도 같은 4칸이 있다. 그쪽까지 더하면 같은 접촉을 2번 센다.
 
-<iframe src="../assets/animations/ch27-insulation-v2.html" title="선의 양쪽을 잇는 4칸의 접촉 수" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-insulation-v3.html" title="선의 양쪽을 잇는 4칸의 접촉 수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![선의 양쪽을 잇는 4칸의 접촉 수](../assets/animations/ch27-insulation-v2.png)
+![선의 양쪽을 잇는 4칸의 접촉 수](../assets/animations/ch27-insulation-v3.png)
 
 </iframe>
 
@@ -372,9 +372,9 @@ I(k) = log₂[M(k) / 중앙값]
 | 7번과 8번 사이 | 92 | 23 | −0.48 |
 | 8번과 9번 사이 | 128 | 32 | 0 |
 
-<iframe src="../assets/animations/ch27-insulation-score-v2.html" title="접촉 수의 합과 insulation score의 극솟값" loading="lazy" style="display:block;width:100%;height:412px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-insulation-score-v3.html" title="접촉 수의 합과 insulation score의 극솟값" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![접촉 수의 합과 insulation score의 극솟값](../assets/animations/ch27-insulation-score-v2.png)
+![접촉 수의 합과 insulation score의 극솟값](../assets/animations/ch27-insulation-score-v3.png)
 
 </iframe>
 
@@ -390,9 +390,9 @@ I(k) = log₂[M(k) / 중앙값]
 
 모의 지도에서 DI가 음수에서 양수로 바뀌고 동시에 insulation score가 극솟값을 보이는 곳은 6번, 12번, 16번 구간의 끝이다. 두 방법을 비교하려고 이 예에서는 둘이 일치한 곳을 TAD 경계로 정했다. 실제 분석에서는 한 방법만 쓰기도 한다. 1번 구간이 0 kb에서 시작하고 한 구간의 너비가 40 kb라면 k번 구간은 k × 40 kb에서 끝난다. 따라서 6번은 240 kb, 12번은 480 kb, 16번은 640 kb에서 끝난다.
 
-<iframe src="../assets/animations/ch27-tad-length-v2.html" title="시작점과 끝점으로 구한 TAD 길이" loading="lazy" style="display:block;width:100%;height:430px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-tad-length-v3.html" title="시작점과 끝점으로 구한 TAD 길이" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![시작점과 끝점으로 구한 TAD 길이](../assets/animations/ch27-tad-length-v2.png)
+![시작점과 끝점으로 구한 TAD 길이](../assets/animations/ch27-tad-length-v3.png)
 
 </iframe>
 
@@ -455,9 +455,9 @@ TAD 길이 = 마지막 구간의 끝 좌표 − 첫 구간의 시작 좌표
 
 E와 X를 잇는 쌍을 30개 보았고 같은 거리의 평균은 5개였다. 그런데 X의 왼쪽 구간과 E를 잇는 쌍도 30개, 오른쪽 구간과 E를 잇는 쌍도 30개라면 E가 X와 유독 자주 접촉한다고 하기는 어렵다. E와 X의 칸을 가운데 두고 가로 5칸, 세로 5칸을 잘라 냈다고 가정해 보자. 중심을 빼면 같은 행에 4칸이 남는다. 이 4칸에서 E는 그대로 두고 상대만 바꾸었다. 같은 열에 남은 4칸에서는 X를 그대로 두고 상대를 바꾸었다.
 
-<iframe src="../assets/animations/ch27-background-v2.html" title="Hi-C에서 한 점과 한 줄을 구별하는 방법" loading="lazy" style="display:block;width:100%;height:370px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-background-v3.html" title="Hi-C에서 한 점과 한 줄을 구별하는 방법" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![Hi-C에서 한 점과 한 줄을 구별하는 방법](../assets/animations/ch27-background-v2.png)
+![Hi-C에서 한 점과 한 줄을 구별하는 방법](../assets/animations/ch27-background-v3.png)
 
 </iframe>
 
@@ -558,9 +558,9 @@ X의 프로모터와 접촉하는 빈도가 같은 두 후보 E와 F가 있다�
 
 **그림 27-28. 고리 양 끝의 단백질과 CTCF 결합 서열의 방향.** (a) 고리의 양 끝에 CTCF와 코헤신이 놓인 모식도. 붉은 화살표는 CTCF 결합 motif의 방향이다. (b) GM12878에서 접촉 피크의 양 끝 가운데 각 단백질의 결합 신호가 나온 비율([Rao et al. 2014](https://doi.org/10.1016/j.cell.2014.11.021)). (c) 한 motif를 두 가닥에서 5′에서 3′ 방향으로 읽으면 서열이 다르다. (d) 두 motif의 배치 3가지.
 
-<iframe src="../assets/animations/ch27-orientation-v2.html" title="접촉 피크와 CTCF 결합 서열의 방향" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-orientation-v3.html" title="접촉 피크와 CTCF 결합 서열의 방향" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![접촉 피크와 CTCF 결합 서열의 방향](../assets/animations/ch27-orientation-v2.png)
+![접촉 피크와 CTCF 결합 서열의 방향](../assets/animations/ch27-orientation-v3.png)
 
 </iframe>
 
