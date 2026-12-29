@@ -8,9 +8,9 @@
 
 대뇌피질에서 세포를 꺼내 배양한 뒤 유전자의 작용을 바꾸면 그때부터 세포는 배양 조건에서 변화에 반응한다. 반대로 살아 있는 생쥐의 대뇌피질에서 유전자의 작용이 달라지면 세포는 이웃과 접촉하고 신호를 주고받는 동안 그 변화의 영향을 받는다. 생체 안에서 교란이 일어난 뒤 세포마다 교란의 종류와 RNA 발현을 함께 읽는 방법이 생체 내 Perturb-seq(in vivo Perturb-seq)다([Jin et al. 2020](https://doi.org/10.1126/science.aaz6063)). 두 실험 모두 RNA를 읽을 때는 세포를 하나씩 분리할 수 있다. 차이는 교란이 일어난 때부터 세포를 회수할 때까지 세포가 어디에 있었는가에 있다. 가령 발달 중인 뇌에서 전구세포(progenitor cell) 1개의 분열이 늦어졌다고 해 보자. 전구세포는 분열하면서 여러 종류의 세포로 분화할 자손을 만든다. 같은 날 꺼내 보면 그 전구세포에서 나온 자손의 수나 성숙한 정도가 다른 전구세포의 자손과 다를 수 있다.
 
-<iframe src="../assets/animations/ch41-lineage.html" title="전구세포의 분열 시점과 같은 날 관찰한 자손" loading="lazy" style="display:block;width:100%;height:415px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch41-lineage-v2.html" title="전구세포의 분열 시점과 같은 날 관찰한 자손" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
-![전구세포의 분열 시점과 같은 날 관찰한 자손](../assets/animations/ch41-lineage.png)
+![전구세포의 분열 시점과 같은 날 관찰한 자손](../assets/animations/ch41-lineage-v2.png)
 
 </iframe>
 
@@ -44,11 +44,11 @@
 
 첫째 경우에는 X의 RNA가 많은 가 유형이 25개뿐이고 그 대신 X의 RNA가 적은 나 유형이 75개다. 유형마다 평균이 그대로여도 합계는 25 × 8 + 75 × 2 = 350으로 줄어든다. 둘째 경우에는 가 유형이 대조군과 같은 50개지만 이 유형에서만 평균이 8에서 5로 내려갔다. 합계는 50 × 5 + 50 × 2 = 350이다. 전체 평균이 30% 낮다는 말은 두 경우에 모두 맞는다. 가 유형의 세포에서 X의 RNA를 평균 3분자 적게 검출했다는 말은 둘째 경우에만 맞는다.
 
-<iframe src="../assets/animations/ch41-composition.html" title="세포 100개에서 같은 평균이 나오는 2가지 경우" loading="lazy" style="display:block;width:100%;height:436px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch41-composition-v2.html" title="세포 100개에서 같은 평균이 나오는 2가지 경우" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![세포 100개에서 같은 평균이 나오는 2가지 경우](../assets/animations/ch41-composition.png)
+![세포 100개에서 같은 평균이 나오는 2가지 경우](../assets/animations/ch41-composition-v2.png)
 
 </iframe>
 
@@ -72,9 +72,9 @@
 
 가 유형의 비율이 절반(50%)에서 25%(1/4)로 줄어든 이유도 하나로 정해지지 않는다. 두 유형이 50개씩 있던 조직에서 가 유형은 50개 그대로이고 나 유형만 150개로 늘었다고 해 보자. 가 유형의 세포가 하나도 사라지지 않았지만 가 유형이 차지하는 비율은 50/200으로 내려간다. 시료를 얻는 과정에서도 같은 비율이 나올 수 있다. 실제 조직에 두 유형이 75개씩 있는데 세포를 분리할 때 가 유형이 쉽게 손상되어 25개만 남고 나 유형은 75개가 모두 남았다고 가정해 보자. 이때도 가 유형은 회수한 세포의 25%다. 회수한 세포 중 교란 표지를 읽을 수 있는 세포만 고르면 그 과정에서 비율이 또 달라질 수 있다.
 
-<iframe src="../assets/animations/ch41-recovery.html" title="가 유형의 비율이 25%가 되는 2가지 이유" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch41-recovery-v2.html" title="가 유형의 비율이 25%가 되는 2가지 이유" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![가 유형의 비율이 25%가 되는 2가지 이유](../assets/animations/ch41-recovery.png)
+![가 유형의 비율이 25%가 되는 2가지 이유](../assets/animations/ch41-recovery-v2.png)
 
 </iframe>
 
@@ -107,11 +107,11 @@
 
 첫째 생쥐에서 E 표적군의 평균은 대조군보다 1만큼 낮고 둘째 생쥐에서도 1만큼 낮다. 그런데 두 생쥐의 대조군 세포를 모두 합치면 평균은 (90 × 3 + 10 × 9)/100 = 3.6이다. E 표적군을 합치면 (10 × 2 + 90 × 8)/100 = 7.4다. 어느 생쥐에서도 볼 수 없었던 증가가 나타났다. 이처럼 층별로 나눈 비교와 전체를 합친 비교의 방향이 반대로 뒤집히는 현상을 심슨의 역설(Simpson’s paradox)이라고 한다. X의 발현량은 둘째 생쥐에서 더 많다. 대조군 세포의 10%만 둘째 생쥐에서 왔지만 E 표적군 세포는 90%가 둘째 생쥐에서 왔다. 두 집단을 그대로 비교하면 어떤 생쥐에서 왔는지에 따른 차이까지 E의 효과에 섞인다.
 
-<iframe src="../assets/animations/ch41-pooling.html" title="생쥐별 비교와 세포를 합친 뒤의 비교" loading="lazy" style="display:block;width:100%;height:433px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch41-pooling-v2.html" title="생쥐별 비교와 세포를 합친 뒤의 비교" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![생쥐별 비교와 세포를 합친 뒤의 비교](../assets/animations/ch41-pooling.png)
+![생쥐별 비교와 세포를 합친 뒤의 비교](../assets/animations/ch41-pooling-v2.png)
 
 </iframe>
 
@@ -123,9 +123,9 @@
 
 한 생쥐 안에서 두 집단을 비교할 때는 두 집단이 서로 영향을 미칠 수 있다. E를 억제한 세포가 이웃에 보내는 신호가 약해지고 그 신호를 받는 세포에서 X의 발현이 낮아진다고 해 보자. 대조 가이드가 있는 세포도 가까이 있다면 다른 세포를 통해 나타나는 비세포자율 효과(non-cell-autonomous effect)로 X의 발현이 낮아질 수 있다. 이때 두 집단의 차이가 작다는 관측은 2가지 설명과 맞는다. E를 억제해도 어느 쪽에서도 X의 발현이 달라지지 않았을 수 있다. 두 집단 모두에서 X의 발현이 낮아졌을 수도 있다. 두 집단의 차이만으로는 조직 전체가 교란의 영향을 얼마나 받았는지 알 수 없다.
 
-<iframe src="../assets/animations/ch41-neighbors.html" title="이웃 세포에 남은 반응과 사라진 거리 정보" loading="lazy" style="display:block;width:100%;height:431px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch41-neighbors-v2.html" title="이웃 세포에 남은 반응과 사라진 거리 정보" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
-![이웃 세포에 남은 반응과 사라진 거리 정보](../assets/animations/ch41-neighbors.png)
+![이웃 세포에 남은 반응과 사라진 거리 정보](../assets/animations/ch41-neighbors-v2.png)
 
 </iframe>
 

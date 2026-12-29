@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세포 100개에서 같은 평균이 나오는 2가지 경우</title>
+</head>
+<body>
+<noscript><img src="ch41-composition-v2.png" alt="세포 100개에서 같은 평균이 나오는 2가지 경우" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script src="perturb-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '대조군의 세포 100개 가운데 가 유형(세모꼴)은 50개로 X의 UMI가 8개씩, 나 유형(둥근 꼴)도 50개로 2개씩이다. 평균은 5다.', 'Of 100 control cells, 50 are type A (triangular) with 8 UMIs of X each and 50 are type B (round) with 2 each. The mean is 5.'],
+    [9, 'I에서는 가 유형이 25개로 줄고 나 유형이 75개가 되었다. 유형마다 세포당 UMI 수는 그대로인데 평균이 3.5로 낮아진다.', 'In I, type A drops to 25 cells and type B rises to 75. UMIs per cell stay the same in each type, yet the mean falls to 3.5.'],
+    [17, 'II에서는 세포 수가 그대로이고 가 유형의 UMI가 8개에서 5개로 줄었다. 평균은 똑같이 3.5다.', 'In II the cell numbers hold while type A goes from 8 UMIs to 5. The mean is again 3.5.'],
+  ]
+  function paint(c, t, view) {
+    const k = perturbParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 216 : 462, PW = 230, D = [[50, 8], [25, 8], [50, 5]], NM = [L('대조군', 'Control'), 'I', 'II'], hue = (v) => (v === 8 ? [112, 166, 222] : v === 5 ? [168, 204, 238] : [218, 232, 245]), Q = seeded(4), ord = Array.from({ length: 100 }, (_, i) => [Q(), i]).sort((a, b) => a[0] - b[0]).map((a) => a[1]), rank = []; ord.forEach((i, r) => { rank[i] = r })
+    D.forEach(([na, va], m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * (PW + 8), 8, PW, HH], false, (W, H) => {
+      const T = [0.1, 8.6, 16.6][m], base = p(0.1, 1), go = m ? p(T + 0.6, T + 3) : 1, vA = m === 2 ? mix(8, 5, go) : 8, nA = m === 1 ? mix(50, 25, go) : 50
+      k.text(m === 0 ? NM[0] : NM[m], 14, 20, 17, '#1c6a50', 'left', 800)
+      const dim = m && t < T ? 0.35 : 1, g = N ? 16.6 : 20.4, r = g * 0.42, x0 = N ? 22 : (W - 9 * g) / 2, y0 = N ? 48 : 52
+      k.shown(base * (m && t < T ? 0.42 : 1), () => { for (let i = 0; i < 100; i++) { const x = x0 + (i % 10) * g, y = y0 + Math.floor(i / 10) * g, isA = rank[i] < 50, sw = m === 1 && isA && rank[i] >= 25 ? clamp((go - (rank[i] - 25) / 32) * 4) : 0, e = p(0.1 + (i % 10) * 0.07, 0.9 + (i % 10) * 0.07), b = Math.sin(t * 1.3 + i) * 0.5; if (isA && sw < 1) k.pyr(x, y + b, r * 0.98, m === 2 ? tint(hue(8), hue(5), go) : hue(8), { arms: 0, nuc: 0, line: 1.1, alpha: e * (1 - sw) }); if (!isA || sw > 0) k.soma(x, y + b, r * 0.92, hue(2), { nuc: 0, line: 1.1, alpha: isA ? sw : e }) } })
+      // 막대의 너비는 세포 수, 높이는 세포당 UMI 수다
+      const bx = N ? 210 : 38, bw = N ? 112 : 176, by = N ? 178 : H - 44, U = (N ? 118 : 124) / 8, on = p(T + (m ? 0 : 2), T + (m ? 1 : 3.4)), wA = (bw * nA) / 100
+      k.shown(on, () => { k.line([[bx - 4, by - 8.4 * U], [bx - 4, by], [bx + bw + 2, by]], '#33484f', 2);[2, 5, 8].forEach((v) => { k.line([[bx - 8, by - v * U], [bx - 4, by - v * U]], '#33484f', 2); k.text(`${v}`, bx - 12, by - v * U, 13, '#33484f', 'right', 700) }); k.bar(bx, by, wA, vA * U, m === 2 ? tint(hue(8), hue(5), go) : hue(8)); k.bar(bx + wA, by, bw - wA, 2 * U, hue(2)); k.text(L('가', 'A'), bx + wA / 2, by + 15, 14, '#33484f', 'center', 800); k.text(L('나', 'B'), bx + (bw + wA) / 2, by + 15, 14, '#33484f', 'center', 800); k.text(`${Math.round(nA)}`, bx + wA / 2, by - 12, N ? 13 : 15, '#1c2b33', 'center', 800); k.text(`${100 - Math.round(nA)}`, bx + (bw + wA) / 2, by - 12, N ? 13 : 15, '#1c2b33', 'center', 800) })
+      const mean = (nA * vA + (100 - nA) * 2) / 100, mm = p(T + (m ? 1 : 4), T + (m ? 2 : 5.2)); k.shown(mm, () => { const y = by - mean * U; k.dash([[bx, y], [bx + bw, y]], '#d2493a', 2.4, [6, 4]); const s = Math.abs(mean - Math.round(mean * 2) / 2) < 0.01 ? `${Math.round(mean * 10) / 10}` : mean.toFixed(1); k.text(L('평균 ', 'Mean ') + s, bx + bw, by - 8 * U - (N ? 17 : -6), N ? 16 : 19, '#b83220', 'right', 800) })
+      if (!N) k.shown(on, () => k.text(L('세포당 UMI', 'UMIs per cell'), 14, by - 8.4 * U - 20, 14, '#4b6164', 'left', 700))
+      const z = p(T + 3.4, T + 4.6) * (m ? 1 : 0); if (z > 0) k.mark(bx + bw - (N ? 86 : 90), by - 8 * U - (N ? 17 : -6) - 15, N ? 92 : 98, 30, z, 8)
+    }))
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 672] : [722, 478]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

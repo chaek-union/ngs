@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전구세포의 분열 시점과 같은 날 관찰한 자손</title>
+</head>
+<body>
+<noscript><img src="ch41-lineage-v2.png" alt="전구세포의 분열 시점과 같은 날 관찰한 자손" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script src="perturb-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '전구세포 2개를 따라가 보자. 둘 가운데 II의 세포는 분열이 늦어졌다고 하자.', 'Follow two progenitor cells. Suppose the one in II divides late.'],
+    [7, 'I의 자손이 두 번째로 분열하는 동안 II의 세포는 첫 번째 분열을 한다.', 'While the daughters in I divide a second time, the cell in II goes through its first division.'],
+    [15, '같은 날 세면 자손은 4개와 2개다. 이때 읽는 RNA는 그날 자손에 들어 있던 분자다.', 'Counted on the same day, there are 4 descendants and 2. The RNA read now is what those cells held that day.'],
+    [21, '분열하기 전 전구세포에 있던 RNA(흐린 가닥)는 자손의 RNA에서 그대로 찾아볼 수 없다.', 'RNA that the progenitor held before dividing (faint strands) cannot simply be looked up in the RNA of its descendants.'],
+  ]
+  function paint(c, t, view) {
+    const k = perturbParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 296 : 400, PC = [150, 208, 190], OLD = [186, 160, 214]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  늦게 분열한 계통', 'II  Late lineage') : L('I  먼저 분열한 계통', 'I  Early lineage'), 14, 20, 17, '#1c6a50', 'left', 800)
+      const cx = W / 2 + (N ? 8 : 6), ys = N ? [74, 150, 224] : [86, 186, 286], r = N ? [25, 23, 21] : [32, 29, 27], T1 = m ? 9 : 3, T2 = m ? 99 : 8.6, dur = 3.4
+      // 시간축
+      const ax = 26; k.line([[ax, ys[0] - 12], [ax, ys[2] + 14]], '#8fa0ab', 2); k.line([[ax - 5, ys[2] + 8], [ax, ys[2] + 15], [ax + 5, ys[2] + 8]], '#8fa0ab', 2); k.text(L('시간', 'Time'), ax, ys[0] - 26, 13, '#5b7179', 'center', 700)
+      const day = p(15.2, 16.2), now = mix(ys[0], ys[2], clamp((t - 0.6) / 14)); k.disc(ax, now, 5); k.fill('#c8102e'); if (day > 0) { k.shown(day, () => { k.dash([[ax + 10, ys[2] + r[2] + 12], [W - 14, ys[2] + r[2] + 12]], '#c8102e', 2, [6, 5]); k.text(L('같은 날 회수', 'Collected the same day'), W - 14, ys[2] + r[2] + 27, 14, '#c8102e', 'right', 700) }) }
+      const rn = (x, y, q, hue, a, s) => { for (let i = 0; i < 3; i++) { const z = -1.2 + i * 2.1 + s, l = q * 0.5; k.wig(x + Math.cos(z) * q * 0.56 - l / 2, y + Math.sin(z) * q * 0.56, 0.3 * (i - 1), l, { hue, w: 3.2, tail: 0, seed: i + s, alpha: a }) } }
+      const cell = (x, y, q, a, hue, s, ra = 1, cel = PC) => { k.shown(a, () => k.soma(x, y + Math.sin(t * 1.2 + s) * 1.2, q, cel)); if (ra > 0) rn(x, y + Math.sin(t * 1.2 + s) * 1.2, q, hue, a * ra, s) }
+      // 갈라지는 세포. f가 0이면 하나, 1이면 두 딸세포가 제자리에 있다.
+      const split = (x, y, x1, x2, y1, q0, q1, f, hue, s) => { if (f <= 0) return; const u = clamp(f / 0.4), v = clamp((f - 0.4) / 0.6), d = mix(0, q0 * 0.72, u); if (v <= 0) { for (const z of [-1, 1]) k.soma(x + z * d, y, q0 * (1 - 0.18 * u), PC, { nuc: 0 }); const pth = q0 * 0.62; k.round(x - d * 0.8, y - pth * (1 - u * 0.6), d * 1.6, 2 * pth * (1 - u * 0.6), pth * 0.5); k.fill(rgb(tint(PC, WHITE, 0.32))); for (const z of [-1, 1]) { k.disc(x + z * d, y, q0 * 0.32); k.fill(rgb(tint(PC, INK, 0.2))) } return } [[x1, -1], [x2, 1]].forEach(([X, z]) => { const a = mix(x + z * d, X, v), b = mix(y, y1, v); cell(a, b, mix(q0 * 0.82, q1, v), 1, hue, s + z, v) }) }
+      const f1 = clamp((t - T1) / dur), f2 = clamp((t - T2) / dur), gx = N ? 74 : 78, dx = N ? 33 : 36
+      const ghost = (x, y, q, a) => { k.shown(a, () => { k.disc(x, y, q); c.save(); c.setLineDash([5, 4]); k.stroke('#9fb0b8', 1.5); c.restore() }) }
+      const g1 = clamp((f1 - 0.45) * 3), g2 = clamp((f2 - 0.45) * 3); ghost(cx, ys[0], r[0], g1); if (g1 > 0) rn(cx, ys[0], r[0], OLD, g1 * 0.45, 0.4)
+      const y1 = m ? mix(ys[1], ys[2], clamp((t - 12.6) / 2.2)) : ys[1]
+      if (f1 <= 0) cell(cx, ys[0], r[0], p(0, 0.9), OLD, 0.4); else if (f2 <= 0) split(cx, ys[0], cx - gx, cx + gx, y1, r[0], m ? mix(r[1], r[2], clamp((t - 12.6) / 2.2)) : r[1], f1, k.GN, 1)
+      const link = (x0, y0, q0, x1, y1, q1, a) => { const d = Math.hypot(x1 - x0, y1 - y0), u = (x1 - x0) / d, w = (y1 - y0) / d; if (a > 0 && d > q0 + q1 + 8) k.shown(a, () => k.line([[x0 + u * (q0 + 2), y0 + w * (q0 + 2)], [x1 - u * (q1 + 3), y1 - w * (q1 + 3)]], '#b7c3ca', 1.8)) }
+      const kid = (f, q0, q1, gap, ya, yb) => { const v = clamp((f - 0.4) / 0.6); return [mix(q0 * 0.72, gap, v), mix(ya, yb, v), mix(q0 * 0.82, q1, v)] }
+      { const [a, b, q] = kid(f1, r[0], m ? mix(r[1], r[2], clamp((t - 12.6) / 2.2)) : r[1], gx, ys[0], y1); for (const z of [-1, 1]) link(cx, ys[0], r[0], cx + z * a, b, q, g1) }
+      if (!m && f2 > 0) [-1, 1].forEach((z) => { split(cx + z * gx, ys[1], cx + z * gx - dx, cx + z * gx + dx, ys[2], r[1], r[2], f2, k.GN, 2 + z); if (g2 > 0) { ghost(cx + z * gx, ys[1], r[1], g2); const [a, b, q] = kid(f2, r[1], r[2], dx, ys[1], ys[2]); for (const u of [-1, 1]) link(cx + z * gx, ys[1], r[1], cx + z * gx + u * a, b, q, g2) } })
+      k.shown(p(16.4, 17.4), () => { const y = ys[2] + r[2] + (N ? 28 : 54); k.text(m ? L('자손 2개', '2 cells') : L('자손 4개', '4 cells'), N ? 52 : cx, y, N ? 18 : 21, '#1c2b33', N ? 'left' : 'center', 800) })
+      const z = p(21.4, 22.6); if (z > 0) k.mark(cx - r[0] - 8, ys[0] - r[0] - 8, 2 * r[0] + 16, 2 * r[0] + 16, z, 10)
+    }))
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 610] : [722, 416]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
