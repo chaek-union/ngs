@@ -50,5 +50,9 @@ window.peopleParts = (c, t, view) => {
     if (letters) { k.text(a, x - r * 0.45, y, letters, '#1d2b2d', 'center', 800); k.text(b, x + r * 0.45, y, letters, '#1d2b2d', 'center', 800) }
     c.restore()
   }
-  return { ...k, SKIN, person, homolog, pair, egg, sperm, zygote }
+  /** haplotype의 한 위치. 0은 옅은 칸, 1은 짙은 칸이다. */
+  const bit = (b, x, y, s) => { k.round(x - s / 2, y - s / 2, s, s, s * 0.2); k.fill(+b ? '#43617f' : '#eef3f6'); k.stroke(+b ? '#2b435c' : '#8fa3b0', 1.2); k.text(String(b), x, y + 0.5, s * 0.62, +b ? '#fff' : '#33474f', 'center', 800) }
+  /** haplotype 한 줄. 염색체 위에 위치마다 0이나 1을 놓는다. */
+  const hap = (seq, x, y, dx, s, { hue = [150, 170, 184], w = 7, over = 0.55, dim } = {}) => { k.ribbon([[x - dx * over, y], [x + dx * (seq.length - 1 + over), y]], hue, false, w); [...seq].forEach((b, i) => k.shown(dim && dim(i) ? 0.35 : 1, () => bit(b, x + dx * i, y, s))) }
+  return { ...k, bit, hap, SKIN, person, homolog, pair, egg, sperm, zygote }
 }

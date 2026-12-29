@@ -93,9 +93,9 @@ G를 읽은 횟수만 보면 자료 나와 다가 같다. 두 자료에서 모�
 
 많은 세포에서 얻은 조각 중 105번을 지나는 조각 4개를 무작위로 뽑는다고 가정해 보자. 각 조각이 어느 쪽 염색체에서 나올 가능성도 절반이고 첫 조각을 뽑은 일이 다음 조각의 출처에 영향을 주지 않는다고 가정한다. 이런 조건에서 4번의 추출은 서로 독립이다. 지금은 각 조각의 염기를 틀림없이 읽을 수 있다고 해 보자. 첫 조각에서 A가 나올 확률은 1/2이다. 그중 둘째 조각에서도 A가 나오는 경우는 다시 절반이다. 그러므로 처음부터 AA가 나올 확률은 1/2 × 1/2 = 1/4이다. 셋째와 넷째 조각에서도 연달아 A를 읽으려면 2번 더 절반으로 줄어 1/16이 된다.
 
-<iframe src="../assets/animations/ch12-sampling.html" title="같은 염기만 관측될 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch12-sampling-v2.html" title="같은 염기만 관측될 확률" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![같은 염기만 관측될 확률](../assets/animations/ch12-sampling.png)
+![같은 염기만 관측될 확률](../assets/animations/ch12-sampling-v2.png)
 
 </iframe>
 
@@ -264,9 +264,9 @@ r6    CAA-G
 
 참조의 101번을 세로로 따라가면 r4만 비어 있고 나머지 5개에는 A가 있다. 102번을 보면 r4에는 A가 있고 r5가 비어 있다. 103번에서는 r6만 빈다. 어느 열에서든 A가 5개, 빈칸이 1개다. 같은 위치에 빈칸이 적어도 2번 나와야 그 위치를 결실 후보로 남긴다고 가정해 보자. 이 조건을 만족하는 위치는 한 곳도 없다. 만일 r4와 r5만이라도 첫 A 밑을 비워 두었다면 101번은 후보가 되었을 것이다. 어떤 정렬을 골랐느냐에 따라 같은 자료에서 후보가 생기기도 하고 사라지기도 한다. 후보에서 빠져 VCF에 한 줄도 기록되지 않은 결실은 나중에 그 파일을 정규화해도 찾을 수 없다.
 
-<iframe src="../assets/animations/ch12-pileup.html" title="결실 하나의 서로 다른 정렬" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch12-pileup-v2.html" title="결실 하나의 서로 다른 정렬" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![결실 하나의 서로 다른 정렬](../assets/animations/ch12-pileup.png)
+![결실 하나의 서로 다른 정렬](../assets/animations/ch12-pileup-v2.png)
 
 </iframe>
 
@@ -385,9 +385,9 @@ POS   truth    calls
 
 검증한 변이가 100개인 구간에서 프로그램이 90개를 보고했고 두 목록 모두 변이 1개를 1줄에 적었으며 보고한 변이 중 81개가 검증 목록과 일치했다고 가정해 보자. 보고한 90개 중 81개를 빼면 잘못 보고한 변이가 9개다. 검증한 100개 중 81개를 빼면 놓친 변이가 19개다. 판정 점수가 가장 낮은 10개를 제외하도록 기준을 높여 보자. 제외한 10개 가운데 6개는 잘못 보고한 변이이고 4개는 제대로 찾은 변이였다고 가정해 보자.
 
-<iframe src="../assets/animations/ch12-threshold.html" title="필터 적용 전후의 정밀도와 재현율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch12-threshold-v2.html" title="필터 적용 전후의 정밀도와 재현율" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![필터 적용 전후의 정밀도와 재현율](../assets/animations/ch12-threshold.png)
+![필터 적용 전후의 정밀도와 재현율](../assets/animations/ch12-threshold-v2.png)
 
 </iframe>
 

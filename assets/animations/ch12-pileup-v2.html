@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈칸의 위치가 달라도 같은 결실</title>
+</head>
+<body>
+<noscript><img src="ch12-pileup-v2.png" alt="빈칸의 위치가 달라도 같은 결실" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const ROWS = ['CAAAG', 'CAAAG', 'CAAAG', 'C-AAG', 'CA-AG', 'CAA-G'], AT = [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 2, 3, 4], [0, 1, 3, 4], [0, 1, 2, 4]], SEQ = ROWS.map((r) => r.replace('-', ''))
+  const cues = [
+    [0, '서로 다른 분자 6개에서 read를 얻어 CAAAG에 정렬했다고 하자. r4, r5, r6의 빈칸은 저마다 다른 자리에 있다.', 'Suppose reads from six molecules are aligned to CAAAG. The gaps in r4, r5 and r6 sit in different places.'],
+    [8, '세로로 세면 101번, 102번, 103번에 빈칸이 하나씩뿐이다. 결실이 한 분자씩 흩어져 보인다.', 'Counted by column, 101, 102 and 103 have one gap each. The deletion looks scattered.'],
+    [15, 'A를 옆으로 옮겨 빈칸을 한자리에 모아도 읽은 서열은 바뀌지 않는다. 셋 다 CAAG다.', 'Slide the A over so the gaps line up, and the sequence read does not change. All three are CAAG.'],
+    [22, '가로로 따라가며 C와 G 사이의 A를 세면 r4, r5, r6은 2개다. 분자 6개 중 3개가 같은 결실을 지지한다.', 'Follow each row and count A between C and G. r4, r5 and r6 have two. Three of six molecules support one deletion.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 404] : [8, 8, 706, 404], false, (W, H) => {
+      const dx = narrow ? 39 : 66, X = narrow ? 46 : 118, at = (i) => X + dx * (i + 0.5), s = narrow ? 28 : 32, y0 = narrow ? 50 : 50, dy = narrow ? 46 : 46, y = (r) => y0 + dy * (r + 1) + 6, q = p(15.4, 18.4)
+      k.nums(['100', '101', '102', '103', '104'], at, 18, { size: 13 }); k.text(L('참조', 'Ref.'), 14, y0, 14, '#4b6164', 'left', 700); k.row('CAAAG', X, y0, dx, s, { hue: REF })
+      const go = clamp((t - 8.4) / 4.8) * 3, on = p(8.2, 8.8) * (1 - p(13.4, 14.2)); if (t > 8) k.shown(on, () => { const j = 1 + Math.min(2, Math.floor(go)); k.mark(at(j) - dx / 2 + 2, y(0) - s / 2 - 6, dx - 4, y(5) - y(0) + s + 14, 1, 8) })
+      SEQ.forEach((w, r) => {
+        const f = p(0.2 + 0.5 * r, 1.8 + 0.5 * r), hue = r > 2 ? ALT : READ; if (f <= 0) return
+        const end = [0, 2, 3, 4], pos = AT[r].map((v, i) => (r > 2 ? mix(v, end[i], q) : v)), off = (1 - f) * 70
+        k.shown(f, () => {
+          k.text(`r${r + 1}`, 16, y(r), 14.5, r > 2 ? '#a34a18' : '#3a5aa6', 'left', 800)
+          k.ribbon([[at(0) - dx * 0.4 + off, y(r) + s / 2], [at(4) + dx * 0.4 + off, y(r) + s / 2]], hue, false, s * 0.2)
+          const g = r > 2 ? [1, 2, 3][r - 3] : 0
+          if (g) { const gx = at(mix(g, 1, q)) + off; k.ribbon([[gx - dx * 0.36, y(r) + s / 2], [gx + dx * 0.36, y(r) + s / 2]], [226, 232, 235], false, s * 0.24); k.dash([[gx - s / 2, y(r) - s / 2], [gx + s / 2, y(r) - s / 2], [gx + s / 2, y(r) + s / 2 - 5], [gx - s / 2, y(r) + s / 2 - 5], [gx - s / 2, y(r) - s / 2]], '#c2453a', 1.6, [4, 3]) }
+          ;[...w].forEach((b, i) => k.tile(b, at(pos[i]) + off, y(r) - 2, s))
+        })
+        const T = 22.2 + 0.35 * r
+        k.shown(p(T, T + 0.6), () => { const a = r > 2 ? 2 : 3, bx = narrow ? W - 40 : 500; if (!narrow) for (let i = 0; i < a; i++) k.tile('A', bx + i * 26, y(r) - 2, 22); k.text(L(`${narrow ? 'A ' : ''}${a}개`, `${narrow ? '' : '× '}${a}${narrow ? ' A' : ''}`), narrow ? W - 14 : bx + 84, y(r) - 2, narrow ? 15 : 16.5, r > 2 ? '#a34a18' : '#3a5aa6', narrow ? 'right' : 'left', 800) })
+      })
+      for (let j = 1; j < 4; j++) k.shown(p(8.6 + 1.6 * (j - 1), 9.4 + 1.6 * (j - 1)) * (1 - p(15, 15.6)), () => k.text(L('빈칸 1', '1 gap'), at(j), y(5) + s / 2 + 22, narrow ? 12 : 13.5, '#a32d30', 'center', 700))
+      k.shown(p(18.4, 19.2), () => k.text(L('빈칸 3', '3 gaps'), at(1), y(5) + s / 2 + 22, narrow ? 13 : 14, '#a32d30', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 416] : [722, 420]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

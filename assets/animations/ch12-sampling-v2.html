@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조각 4개에서 한 염기만 보일 확률</title>
+</head>
+<body>
+<noscript><img src="ch12-sampling-v2.png" alt="조각 4개에서 한 염기만 보일 확률" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const ORDERS = []; for (let g = 0; g < 5; g++) for (let m = 0; m < 16; m++) { const w = [8, 4, 2, 1].map((b) => (m & b ? 'G' : 'A')).join(''); if ([...w].filter((b) => b === 'G').length === g) ORDERS.push(w) }
+  const TRY = ['AGAA', 'GAGA', 'AAAA'], T0 = [0.5, 3.6, 6.7]
+  const cues = [
+    [0, '여러 세포에서 나온 DNA 조각을 4개씩 뽑는다. 뽑을 때마다 A 쪽과 G 쪽이 나올 확률은 1/2이다.', 'Draw four DNA fragments from many cells. Each time, the A side and the G side have equal chances.'],
+    [10, '나올 수 있는 순서는 16가지이고 확률이 모두 같다. G의 수에 따라 모아 놓았다.', 'There are 16 possible orders, all equally likely. They are grouped by the number of G.'],
+    [18, 'A만 4번 나오는 순서와 G만 4번 나오는 순서는 하나씩이다.', 'Only one order gives A four times, and only one gives G four times.'],
+    [22.6, '이형접합인 사람에게서 4개를 읽어도 16번 중 2번꼴로 한 염기만 보인다.', 'So even in a heterozygote, 2 times in 16, four reads show only one base.'],
+  ]
+  function paint(c, t, view) {
+    const k = peopleParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 440] : [8, 8, 706, 424], false, (W, H) => {
+      const cy = narrow ? 64 : 72, cx = narrow ? 52 : 86, s = narrow ? 19 : 23
+      k.pair(cx, cy, narrow ? 88 : 96, narrow ? 14 : 16, ['A', 'G'], { s: s, gap: narrow ? 34 : 44 })
+      // 조각을 뽑아 네 칸에 놓는다
+      const bx = narrow ? 128 : 216, st = narrow ? 48 : 84, by = cy + 4, frag = (x, y, b, z, half) => { k.ribbon([[x - half, y + z * 0.62], [x + half, y + z * 0.62]], b === 'A' ? READ : ALT, false, narrow ? 4.5 : 6); k.tile(b, x, y, z) }
+      const n = T0.filter((v) => t >= v).length - 1
+      k.text(L('뽑은 조각 4개', 'Four fragments drawn'), narrow ? bx - 16 : bx - 32, narrow ? 18 : 22, 13.5, '#4b6164', 'left', 700)
+      for (let i = 0; i < 4; i++) { k.round(bx + st * i - st * 0.44, by - s, st * 0.88, s * 2.1, 7); k.stroke('#c3ced2', 1.3) }
+      if (n >= 0) [...TRY[n]].forEach((b, i) => { const f = phase(t, T0[n] + 0.4 * i, T0[n] + 1.2 + 0.4 * i); if (f <= 0) return; const out = n < 2 ? 1 - phase(t, T0[n] + 2.6, T0[n] + 3) : 1; k.shown(Math.min(1, f * 4) * out, () => frag(mix(cx + (b === 'A' ? -1 : 1) * (narrow ? 17 : 22), bx + st * i, f), mix(cy, by - 2, f) - Math.sin(Math.PI * f) * 14, b, s, st * 0.36 * f + 4)) })
+      // 열여섯 가지 순서
+      const z = narrow ? 19 : 21, step = z + 1.5, yy0 = narrow ? 146 : 176
+      const pos = (w) => {
+        const g = [...w].filter((b) => b === 'G').length, list = ORDERS.filter((o) => [...o].filter((b) => b === 'G').length === g), i = list.indexOf(w)
+        if (!narrow) return [76 + g * 138, yy0 + 14 + i * 35]
+        const row = [0, 1, 3, 5, 7][g] + Math.floor(i / 3), cols = 3; void cols; return [96 + (i % 3) * 90, yy0 + row * 32]
+      }
+      ORDERS.forEach((w, i) => {
+        const T = 10.2 + 0.36 * i, f = phase(t, T, T + 1); if (f <= 0) return
+        const [x, y] = pos(w), one = w === 'AAAA' || w === 'GGGG'
+        k.shown(Math.min(1, f * 3) * (one ? 1 : 1 - 0.6 * p(18, 19)), () => { k.ribbon([[mix(bx + st * 1.5, x, f) - step * 2.05, mix(by, y, f) + z * 0.62], [mix(bx + st * 1.5, x, f) + step * 2.05, mix(by, y, f) + z * 0.62]], [168, 178, 190], false, 3); [...w].forEach((b, j) => k.tile(b, mix(bx + st * j, x + (j - 1.5) * step, f), mix(by, y, f), mix(s, z, f))) })
+        if (one) k.shown(p(18.4 + (w === 'GGGG' ? 1 : 0), 19.2 + (w === 'GGGG' ? 1 : 0)), () => k.mark(x - step * 2.15, y - z / 2 - 5, step * 4.3, z + 12, 1, 7))
+      })
+      for (let g = 0; g < 5; g++) k.shown(p(10 + g * 0.8, 10.8 + g * 0.8), () => (narrow ? k.text(L(`G ${g}개`, `${g} G`), 12, yy0 + [0, 1, 3, 5, 7][g] * 32, 13, '#5a7072', 'left', 700) : k.text(L(`G ${g}개`, `${g} G`), 76 + g * 138, yy0 - 14, 13.5, '#5a7072', 'center', 700)))
+      k.shown(p(22.8, 23.8), () => k.text(L('한 염기만 보일 확률 2/16 = 1/8', 'Only one base seen: 2/16 = 1/8'), narrow ? W / 2 : W / 2, H - (narrow ? 20 : 20), narrow ? 16 : 18, '#1f6a63', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 440]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
