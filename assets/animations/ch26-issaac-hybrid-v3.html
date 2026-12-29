@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISSAAC-seq에서 Tn5가 유전체 DNA와 RNA–DNA 혼성 분자에 붙이는 어댑터</title>
+</head>
+<body>
+<noscript><img src="ch26-issaac-hybrid-v3.png" alt="ISSAAC-seq에서 Tn5가 유전체 DNA와 RNA–DNA 혼성 분자에 붙이는 어댑터" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '유전체 DNA와 유전자 X의 RNA가 같은 엑손 서열을 담고 있다고 하자. DNA의 T가 RNA에서는 U다.', 'Say genomic DNA and the RNA of gene X hold the same exon sequence. T in the DNA is U in the RNA.'],
+    [6, 'Tn5가 유전체 DNA의 양 끝에 서로 다른 Nextera 어댑터(붉은색, 분홍색)를 붙인다.', 'Tn5 attaches different Nextera adapters (red and pink) to the two ends of the genomic DNA.'],
+    [12, 'RNA에는 TruSeq 서열(남색)과 UMI가 달린 프라이머가 poly(A) 꼬리에 붙고 역전사효소가 cDNA를 만든다.', 'On the RNA, a primer with a TruSeq sequence (indigo) and a UMI binds the poly(A) tail, and reverse transcriptase makes cDNA.'],
+    [20, 'Tn5는 RNA와 cDNA가 짝을 이룬 분자에도 Nextera를 붙인다. 다른 끝이 TruSeq이면 RNA에서 온 조각이다.', 'Tn5 also adds Nextera to the paired RNA and cDNA. A TruSeq sequence at the other end marks a fragment from RNA.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 214 : 192, Q = k.Q, TN = [186, 168, 220]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8, 8 + m * (HH + 6), 706, HH], false, (W, H) => {
+      const gp = 40, y = N ? 118 : 106, op = { h: 11, teeth: 14, pitch: N ? 8 : 9 }, A = N ? 46 : 92, s = N ? 21 : 26
+      k.text(m ? L('II  RNA와 cDNA', 'II  RNA and cDNA') : L('I  유전체 DNA', 'I  Genomic DNA'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const tn = (x, yy, T) => { const a = p(T, T + 1.8), o = p(T + 3.2, T + 4.2); k.shown(a * (1 - o), () => { const q = yy - (1 - a) * 60; k.blob(x - 13, q, 21, 24, { hue: TN, seed: 2 }); k.blob(x + 13, q, 21, 24, { hue: tint(TN, WHITE, 0.3), seed: 5 }); k.text('Tn5', x, q, 14, '#4c3885', 'center', 800) }) }
+      const bases = (x, up, dn, hi, a = 1) => k.shown(a, () => { for (let i = 0; i < 4; i++) { const u = x + (i - 1.5) * (s + 3); if (up) k.nt(up[i], u, y - gp / 2, s); if (dn) k.nt(dn[i], u, y + gp / 2, s) } if (hi > 0) k.mark(x + 0.5 * (s + 3) - s / 2 - 1, y - gp / 2 - s / 2 - 1, s + 2, s + 2, hi, 6) })
+      const on = p(0.1 + m * 0.5, 1.4 + m * 0.5), hi = p(2.6, 3.4) * (1 - p(5.6, 6.4))
+      if (!m) { const x0 = N ? 18 + A : 60 + A, x1 = W - x0, D = x1 - x0, c1 = p(8, 9.2), c2 = p(9, 10.2); tn(x0, y - gp / 2 - 18, 6.4); tn(x1, y + gp / 2 - 18, 7.4)
+        k.strand(x0, y - gp / 2, [[D, Q.DNA]], { ...op, side: 1, alpha: on }); k.strand(x0, y + gp / 2, [[D, Q.DNA2]], { ...op, side: -1, alpha: on }); k.strand(x0 - A, y - gp / 2 - (1 - c1) * 20, [[A, Q.AD]], { ...op, side: 1, alpha: c1 }); k.strand(x1, y + gp / 2 - (1 - c2) * 20, [[A, Q.AD2]], { ...op, side: -1, alpha: c2 }); bases((x0 + x1) / 2, 'AGTC', 'TCAG', hi, on)
+        k.shown(p(9.6, 10.8), () => { k.text('Nextera 1', x0 - A, y - gp / 2 - (N ? 22 : 22), 15, '#a43a30', 'left', 800); k.text('Nextera 2', x1 + A, y + gp / 2 + 22, 15, '#a2604c', 'right', 800) }) }
+      else { const x0 = N ? 18 + A : 60 + A, PA = N ? 48 : 90, UM = N ? 24 : 50, TR = N ? 46 : 92, x1 = W - (N ? 18 : 60) - UM - TR - PA, R = x1 - x0, pr = p(12.4, 14.2), u = clamp((t - 14.6) / 4.6), c1 = p(22, 23.2); tn(x0, y - gp / 2 - 18, 20.4)
+        k.strand(x0, y - gp / 2, [[R, Q.RNA], [PA, tint(Q.RNA, WHITE, 0.45)]], { ...op, side: 1, alpha: on, wave: 3 * (1 - p(14.2, 15.2)) }); k.shown(on, () => k.text('AAAA', x1 + PA / 2, y - gp / 2 - 20, 14.5, '#1f7a5c', 'center', 800)); bases((x0 + x1) / 2, 'AGUC', null, hi, on)
+        const dx = (1 - pr) * 60; k.strand(x1 + dx, y + gp / 2 + (1 - pr) * 30, [[PA, Q.DT], [UM, Q.UMI], [TR, Q.TRU]], { ...op, side: -1, alpha: clamp(pr * 2) }); const cl = R * u; if (cl > 1) k.strand(x1 - cl, y + gp / 2, [[cl, Q.CD]], { ...op, side: -1 }); if (u > 0 && u < 1) k.blob(x1 - cl, y + 2, 26, 32, { hue: [176, 192, 208], seed: 3, alpha: 0.92, label: 'RT', size: 14, color: '#33484f' })
+        const mid = (x0 + x1) / 2; for (let i = 0; i < 4; i++) { const q = mid + (i - 1.5) * (s + 3), a = clamp((x1 - cl < q - s / 2 - 6 ? 1 : 0)); k.shown(a, () => k.nt('TCAG'[i], q, y + gp / 2, s)) }
+        k.shown(p(14, 15), () => { k.text('UMI', x1 + PA + UM / 2, y + gp / 2 + 22, 14.5, '#8a6200', 'center', 800); k.text('TruSeq', x1 + PA + UM + TR / 2 + (N ? 2 : 0), y + gp / 2 + (N ? 42 : 22), 15, '#3f4aa0', 'center', 800) }); k.strand(x0 - A, y - gp / 2 - (1 - c1) * 20, [[A, Q.AD]], { ...op, side: 1, alpha: c1 }); k.shown(p(23.4, 24.4), () => k.text('Nextera', x0 - A, y - gp / 2 - 22, 15, '#a43a30', 'left', 800)); k.shown(p(19.4, 20.4), () => k.text('cDNA', x0, y + gp / 2 + 22, 15, '#1c6a50', 'left', 800)) }
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 446] : [722, 414]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

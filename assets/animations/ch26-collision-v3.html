@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바코드가 같은 핵 2개를 구별할 수 없는 경우</title>
+</head>
+<body>
+<noscript><img src="ch26-collision-v3.png" alt="바코드가 같은 핵 2개를 구별할 수 없는 경우" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '보라색 핵에서는 구간 E의 절단점만, 분홍색 핵에서는 유전자 X의 RNA만 검출된다고 하자. 두 핵이 함께 7번 홈에 들어간다.', 'Say the purple nucleus yields only a cut site in E and the pink one only RNA of gene X. Both enter well 7 together.'],
+    [6, '두 번째에도 함께 18번 홈에 들어간다. 지금까지 두 핵의 바코드는 같다.', 'In the second round both enter well 18. So far their barcodes are the same.'],
+    [12, '세 번째에 42번과 63번으로 갈라지면(패널 I) 바코드가 달라진다. 함께 42번에 들어가면(패널 II) 끝까지 같다.', 'If the third round splits them into 42 and 63 (panel I), the barcodes differ. If both enter 42 (panel II), they stay identical.'],
+    [20, '바코드가 같으면 E의 절단점(주황색 테두리)과 X의 RNA(초록색 점)가 핵 1개의 기록으로 합쳐진다.', 'With identical barcodes, the cut in E (orange ring) and the RNA of X (green dot) merge into the record of one nucleus.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 330 : 392, Q = k.Q, PU = [190, 172, 222], PK = [240, 176, 156]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(m ? L('II  세 번째도 같은 홈', 'II  Same well in round 3') : L('I  세 번째에 다른 홈', 'I  Different wells in round 3'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const X = [W * 0.17, W * 0.49, W * 0.82], y = N ? 122 : 136, r = N ? 34 : 37, r2 = m ? r : r * 0.72, dy = m ? 0 : r + 4, on = p(0.1, 1.2), Tm = [0.8, 6.4, 12.4], pos = (i, q) => [X[i] + (i === 2 && !m ? 0 : (q ? 1 : -1) * r * 0.42), y + (i === 2 && !m ? (q ? dy : -dy) : (q ? 1 : -1) * r * 0.16)]
+      const well = (x, yy, rr, hue, n, lab) => { k.disc(x, yy, rr); const g = c.createRadialGradient(x, yy - rr * 0.3, 1, x, yy, rr); g.addColorStop(0, '#fff'); g.addColorStop(1, rgb(tint(hue, WHITE, 0.55))); k.fill(g); k.stroke(rgb(tint(hue, INK, 0.3)), 2.2); k.badge(n, ...lab, hue, { w: 32, size: 16 }) }
+      k.shown(on, () => { well(X[0], y, r, Q.W[0], 7, [X[0], y - r - 17]); well(X[1], y, r, Q.W[1], 18, [X[1], y - r - 17]); if (m) well(X[2], y, r, Q.W[2], 42, [X[2], y - r - 17]); else { well(X[2], y - dy, r2, Q.W[2], 42, [X[2] - r2 - 20, y - dy - 8]); well(X[2], y + dy, r2, [206, 160, 226], 63, [X[2] - r2 - 20, y + dy + 8]) } for (const [a, b] of [[0, 1], [1, 2]]) k.arrow(X[a] + r + 5, y, X[b] - (b === 2 && !m ? r * 0.3 : r) - 7, y, '#8d9ba2', 2.4) })
+      ;[PU, PK].forEach((hue, q) => { const a = p(0.3 + q * 0.3, 1.3 + q * 0.3), e = Tm.map((T) => p(T, T + 2.2)), s0 = [X[0] + (q ? 1 : -1) * 13, y - r - 70]; let P = [mix(s0[0], pos(0, q)[0], e[0]), mix(s0[1], pos(0, q)[1], e[0])]; for (const i of [1, 2]) if (e[i] > 0) { const A = pos(i - 1, q), B = pos(i, q); P = [mix(A[0], B[0], e[i]), mix(A[1], B[1], e[i]) - Math.sin(e[i] * Math.PI) * 30] } const w = 1.4 * Math.sin(t * 1.5 + q * 2); k.nuke(P[0] + w, P[1], N ? 13.5 : 15, { hue, thread: q ? [196, 96, 74] : k.DA, seed: q + 1, n: 2, alpha: a }) })
+      // 바코드 기록
+      const yr = N ? [230, 282] : [264, 326], rows = [[0, Q.W[2], 42], [1, m ? Q.W[2] : [206, 160, 226], m ? 42 : 63]], mg = m ? p(20.4, 22.6) : 0, sx = N ? 24 : 26
+      rows.forEach(([q, h3, n3]) => { const yy = mix(yr[q], (yr[0] + yr[1]) / 2, mg); k.nuke(sx + 6, yy, 13, { hue: q ? PK : PU, thread: null, alpha: p(1.2, 2.2) * (1 - mg) }); [[7, Q.W[0], 3], [18, Q.W[1], 8.8], [n3, h3, 14.8]].forEach(([n, hue, T], i) => { const e = p(T, T + 1.2); k.badge(n, sx + 52 + i * 42, yy + (1 - e) * -26, hue, { w: 38, h: 26, size: 17, alpha: e }) })
+        const e = p(17.4, 18.6), gx = W - (N ? 92 : 98); k.shown(e, () => { k.line([[sx + 164, yy], [gx - 22, yy]], '#8d9ba2', 2); k.disc(gx, yy, 15); if (mg < 0.5) k.fill('#fff'); k.stroke(!q || mg > 0.5 ? rgb(Q.ATAC) : '#c4ced3', !q || mg > 0.5 ? 4.5 : 1.6); if (q || mg > 0.5) { k.disc(gx, yy, 6.5); k.fill(rgb(Q.CD)) } if (mg < 0.5) k.text(q ? 'X RNA' : L('E 절단점', 'Cut in E'), gx + 23, yy, N ? 14 : 14, q ? '#1c6a50' : '#96560f', 'left', 800) }) })
+      if (m) k.shown(p(22.6, 23.8), () => { const yy = (yr[0] + yr[1]) / 2; k.mark(sx + 28, yy - 20, 134, 40, 1, 9); k.text(L('핵 1개로 기록', 'Recorded as 1 nucleus'), W - 20, yy + 36, 16.5, '#a43a30', 'right', 800) }); else k.shown(p(18.8, 20), () => k.text(L('핵 2개로 기록', 'Recorded as 2 nuclei'), W - 20, yr[1] + (N ? 32 : 36), 16.5, '#33484f', 'right', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 678] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

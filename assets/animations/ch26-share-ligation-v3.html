@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정</title>
+</head>
+<body>
+<noscript><img src="ch26-share-ligation-v3.png" alt="SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '핵 1개가 차례로 7번, 18번, 42번 홈에 들어간다. 들어갈 때마다 유전체 DNA(파란색)와 cDNA(초록색)에 그 홈의 바코드가 붙는다.', 'One nucleus passes through wells 7, 18 and 42 in turn. Each time, that well adds its barcode to the genomic DNA (blue) and cDNA (green).'],
+    [12, '18번 바코드가 붙는 순간을 확대한다. 두 바코드가 맞은편 가닥(회색)에 붙어 끝이 맞닿아도 골격은 아직 끊겨 있다.', 'Zoom in on barcode 18 being added. Both barcodes sit on the opposite strand (gray) with ends touching, but the backbone is still broken.'],
+    [18, '연결효소가 18번의 3′ 수산기(OH)와 7번의 5′ 인산(P)을 잇는다.', 'Ligase joins the 3′ hydroxyl (OH) of 18 to the 5′ phosphate (P) of 7.'],
+    [24, '이제 맞은편 가닥을 떼어 내도 두 바코드는 한 가닥으로 이어져 있다.', 'Now the two barcodes stay on one strand even after the opposite strand is removed.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HA = N ? 356 : 392, HB = N ? 282 : 392, Q = k.Q, WN = [7, 18, 42]
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
+      const T = [1.2, 5, 8.8], pw = N ? 230 : 246, px = (W - pw) / 2, py = N ? 50 : 56, r = t < T[1] - 0.8 ? 0 : t < T[2] - 0.8 ? 1 : 2, wells = {}; wells[WN[r]] = Q.W[r]
+      const pl = k.plate(px, py, pw, { wells, alpha: p(0.05, 0.9) }), q = pl.at(WN[r]), dn = p(T[r] - 0.7, T[r] + 0.9), up = r < 2 ? p(T[r + 1] - 1.8, T[r + 1] - 0.9) : 0, ny = mix(py - 14, q[1], dn * (1 - up)), nx = q[0]
+      k.nuke(nx, ny, N ? 15 : 16, { seed: 2, n: 2, alpha: p(0.1, 0.8) }); k.shown(p(T[r], T[r] + 0.8), () => { const lx = q[0] + (r === 0 ? 30 : 30); k.badge(WN[r], lx, q[1], Q.W[r], { w: 32, size: 16 }) })
+      ;[[L('유전체 DNA', 'Genomic DNA'), Q.DNA, '#2f5a9e'], ['cDNA', Q.CD, '#1c6a50']].forEach(([word, hue, col], j) => { const y = py + pl.h + (N ? 50 : 62) + j * (N ? 46 : 54), D = 118, w = 46, X = W - 30 - D; k.shown(p(0.4, 1.4), () => { k.strand(X, y, [[D, hue]], { side: j ? -1 : 1, teeth: 7 }); k.text(word, X + D, y + (j ? 21 : -18), 15, col, 'right', 800) }); WN.forEach((n, i) => { const e = p(T[i] + 1 + j * 0.3, T[i] + 2.4 + j * 0.3); k.shown(clamp(e * 2), () => { k.strand(mix(X - w * (i + 1) - 40, X - w * (i + 1), e), y, [[w, Q.W[i]]], { side: j ? -1 : 1, teeth: 7 }); k.text(n, mix(X - w * (i + 1) - 40, X - w * (i + 1), e) + w / 2, y + (j ? 21 : -18), 15, rgb(tint(Q.W[i], INK, 0.55)), 'center', 800) }) }) })
+      k.text(L('I  핵이 거치는 홈', 'I  Wells visited by one nucleus'), 16, 22, 16, '#1f5f59', 'left', 800)
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
+      const y = N ? 142 : 186, gp = 38, m = W / 2, on = p(12.2, 13.6), h1 = p(12.8, 15), jn = p(20, 21.4), off = p(24.4, 26.6), g = mix(12, 0, jn), lg = p(17.6, 19.4) * (1 - p(22.4, 23.6)), op = { h: 14, teeth: 11, pitch: 11 }
+      k.shown(Math.max(on, p(0.3, 1.4) * 0.35), () => {
+        k.strand(m - 88, y + gp / 2 + off * 74, [[176, Q.SP]], { ...op, side: -1, alpha: 1 }); k.text(L('맞은편 가닥', 'Opposite strand'), m, y + gp / 2 + off * 74 + 24, 15, '#5b7179', 'center', 800)
+        if (lg > 0) k.blob(m, y - 4 - (1 - p(17.6, 19.4)) * 70, 62, 52, { hue: [190, 206, 178], seed: 4, alpha: lg })
+        const lx = m - 136 - g - (1 - h1) * 22, ly = y - gp / 2 - (1 - h1) * 34; k.strand(lx, ly, [[136, Q.W[1]]], { ...op, side: 1 }); k.strand(m + g, y - gp / 2, [[136, Q.W[0]]], { ...op, side: 1 }); k.badge(18, lx + 58, ly - 26, Q.W[1], { w: 36, h: 24, size: 17 }); k.badge(7, m + g + 78, y - gp / 2 - 26, Q.W[0], { w: 32, h: 24, size: 17 })
+        k.text('5′', lx - 2, ly - 20, 15, '#33484f', 'left', 800); k.text('3′', m + g + 134, y - gp / 2 - 20, 15, '#33484f', 'right', 800)
+        const oq = [mix(lx + 134, m - 10, jn), mix(ly - 24, y - gp / 2 - 6, jn)], pq = [mix(m + g + 4, m + 9, jn), mix(y - gp / 2 - 24, y - gp / 2 - 6, jn)]; k.line([[lx + 134, ly - 3], oq], '#5d6f78', 3); k.line([[m + g + 3, y - gp / 2 - 3], pq], '#5d6f78', 3); if (jn > 0.3) k.bond(oq, pq, { w: 5 }); k.atom('O', ...oq, 12.5, { word: jn > 0.5 ? 'O' : 'OH' }); k.atom('P', ...pq, 13.5) })
+      const hi = p(15.4, 16.4) * (1 - p(21.6, 22.4)); if (hi > 0) k.mark(m - 32, y - gp / 2 - 44, 64, 58, hi, 9)
+      k.shown(p(19, 20) * (1 - p(22.4, 23.4)), () => k.text(L('연결효소', 'Ligase'), m, y - 74, 16, '#4d6a35', 'center', 800))
+      k.shown(p(26.4, 27.4), () => k.text(L('이어진 한 가닥', 'One joined strand'), m, y - 74, 16.5, '#33484f', 'center', 800))
+      k.text(L('II  18번과 7번의 연결', 'II  Joining 18 to 7'), 16, 22, 16, '#1f5f59', 'left', 800)
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 656] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

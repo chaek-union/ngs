@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피크 E에 포함된 절단점 수와 DNA 조각 수</title>
+</head>
+<body>
+<noscript><img src="ch26-cuts-v3.png" alt="피크 E에 포함된 절단점 수와 DNA 조각 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '두 핵에서 같은 구간 E(노란 띠)를 살펴본다. Tn5가 어댑터를 넣은 자리가 절단점이다.', 'Look at the same region E (yellow band) in two nuclei. Each place where Tn5 inserts an adapter is a cut site.'],
+    [8, '핵 1에서는 104번부터 195번까지인 조각 1개를 얻었다. 양 끝이 모두 E 안에 있어 절단점은 2개다.', 'Nucleus 1 gave one fragment, from 104 to 195. Both ends lie inside E, so there are 2 cut sites.'],
+    [16, '핵 2에서는 조각 2개를 얻었지만 E 안에 있는 끝(빨간 원)은 140번과 160번뿐이다. 절단점은 역시 2개다.', 'Nucleus 2 gave two fragments, but only the ends at 140 and 160 (red circles) lie inside E. That is also 2 cut sites.'],
+    [24, '절단점 수가 같아도 조각 수는 1개와 2개로 다르다. 무엇을 세었는지 밝혀야 한다.', 'The cut counts match, but the fragment counts are 1 and 2. State which one was counted.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 306 : 392, Q = k.Q, F = [[[104, 195]], [[60, 140], [160, 240]]]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      k.text(L(`${m ? 'II' : 'I'}  핵 ${m + 1}`, `${m ? 'II' : 'I'}  Nucleus ${m + 1}`), 16, 22, 16, '#1f5f59', 'left', 800)
+      const X = (v) => mix(30, W - 30, (v - 55) / 190), y0 = N ? 106 : 128, y1 = N ? 178 : 226, T = m ? 2.4 : 0.8, cut = p(T + 2.6, T + 3.6), fall = p(m ? 16.2 : 8.2, m ? 18.4 : 10.4), on = p(0.1, 1.2)
+      k.shown(on, () => { k.round(X(100), 44, X(200) - X(100), y1 + (N ? 6 : 14), 9); k.fill('rgba(255,205,72,.24)'); k.stroke('rgba(222,170,40,.6)', 1.4); k.text('E', X(150), 58, 19, '#8a6200', 'center', 800) })
+      const ends = F[m].flat(), gap = cut * 4, seg = [40, ...ends, 260]; for (let i = 0; i < seg.length - 1; i++) { const fr = F[m].findIndex(([a]) => a === seg[i]); if (fr >= 0) continue; k.straight(i ? X(seg[i]) + gap : 8, i === seg.length - 2 ? W - 8 : X(seg[i + 1]) - gap, y0, { w: 13, alpha: on }) }
+      F[m].forEach(([a, b], i) => { const y = mix(y0, y1 + (F[m].length > 1 ? (i ? 20 : -14) : 4), fall); k.straight(X(a) + gap, X(b) - gap, y, { w: 13, alpha: on }); k.shown(cut, () => { k.adapter(X(a) + gap + 1, y, 15, -1, { hue: Q.AD, w: 12 }); k.adapter(X(b) - gap - 1, y, 15, 1, { hue: Q.AD, w: 12 }) })
+        k.shown(fall, () => [[a, -1], [b, 1]].forEach(([v, d]) => { const inn = v >= 100 && v <= 200, q = X(v) - d * gap; k.disc(q, y, 8); k.fill(inn ? '#d8433a' : '#fff'); k.stroke(inn ? '#fff' : '#5b7179', 2); k.text(v, q, y + (m && i === 0 ? -21 : 22), 15, inn ? '#a43a30' : '#5b7179', 'center', 800) })) })
+      ends.forEach((v, i) => { const a = p(T + i * 0.3, T + 1.6 + i * 0.3), o = p(m ? 15 : 7, m ? 16 : 8); k.shown(a * (1 - o), () => k.tn5(X(v), y0 - 18 - (1 - a) * 44, 0.72, { load: 1 - cut, hues: [Q.AD, Q.AD] })) })
+      const hi = p(m ? 19 : 11, m ? 20 : 12) * (1 - p(23, 24)); if (hi > 0) ends.filter((v) => v >= 100 && v <= 200).forEach((v) => { const i = F[m].findIndex((q) => q.includes(v)), y = y1 + (F[m].length > 1 ? (i ? 20 : -14) : 4), d = F[m][i][0] === v ? 1 : -1; k.disc(X(v) + d * 4, y, 13); k.stroke(`rgba(255,180,0,${hi})`, 4) })
+      const yc = H - (N ? 34 : 56), a1 = p(m ? 20.4 : 12.4, m ? 21.4 : 13.4), a2 = p(24.4, 25.6); k.shown(a1, () => k.text(L('절단점 2개', '2 cut sites'), W * 0.28, yc, 19, '#a43a30', 'center', 800)); k.shown(a2, () => k.text(m ? L('조각 2개', '2 fragments') : L('조각 1개', '1 fragment'), W * 0.72, yc, 19, '#2f5a9e', 'center', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 630] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

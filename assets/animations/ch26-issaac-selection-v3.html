@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭</title>
+</head>
+<body>
+<noscript><img src="ch26-issaac-selection-v3.png" alt="ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '유전체 DNA와 RNA에서 온 조각은 왼쪽 끝이 같은 Nextera(붉은색)이고 오른쪽 끝이 다르다.', 'Fragments from genomic DNA and from RNA share Nextera (red) at the left end but differ at the right end.'],
+    [6, '두 가닥을 떼어 놓고 Nextera 프라이머와 TruSeq 프라이머(남색)를 넣는다. 유전체 DNA에는 TruSeq 프라이머가 붙을 곳이 없다.', 'Separate the strands and add Nextera and TruSeq (indigo) primers. The genomic DNA has no place for the TruSeq primer.'],
+    [13, '유전체 DNA에서는 한 방향으로만, RNA에서 온 조각에서는 양방향으로 합성이 일어난다.', 'Synthesis runs in one direction on the genomic DNA but in both directions on the fragment from RNA.'],
+    [19, 'PCR 주기가 되풀이되면 유전체 DNA의 가닥은 하나씩만 늘고 RNA에서 온 가닥은 2배씩 늘어난다.', 'With each PCR cycle the genomic strands grow by just one, while the strands from RNA double.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 290 : 192, Q = k.Q
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8, 8 + m * (HH + 6), 706, HH], false, (W, H) => {
+      k.text(m ? L('II  RNA에서 온 조각', 'II  Fragment from RNA') : L('I  유전체 DNA 조각', 'I  Genomic DNA fragment'), 16, 22, 16, '#1f5f59', 'left', 800)
+      const A = N ? 48 : 60, D = N ? 196 : 270, x0 = N ? 23 : 36, y = N ? 110 : 112, op = p(6.4, 9), gs = 24, sp = mix(gs / 2, 46, op), on = p(0.1 + m * 0.4, 1.3 + m * 0.4), E1 = Q.AD, E2 = m ? Q.TRU : Q.AD2, IN = m ? Q.CD : Q.DNA, w = (h) => tint(h, WHITE, 0.4), o = { h: 9, teeth: 7.5, alpha: on }, x1 = x0 + 2 * A + D
+      k.strand(x0, y - sp, [[A, E1], [D, IN], [A, E2]], { ...o, side: 1 }); k.strand(x0, y + sp, [[A, w(E1)], [D, w(IN)], [A, w(E2)]], { ...o, side: -1 })
+      k.shown(on, () => { k.text('Nextera', x0 + A / 2 + 4, y + sp + 18, 14.5, '#a43a30', 'center', 800); k.text(m ? 'TruSeq' : 'Nextera 2', x1 - A / 2 - 2, y + sp + 18, 14.5, m ? '#3f4aa0' : '#a2604c', 'center', 800) })
+      const an = p(9.4, 11.4), u = clamp((t - 13.4) / 4.4), g = gs, yL = y + sp - g, yR = y - sp + g, dr = 4 * Math.sin(t * 1.2)
+      k.strand(x0 - (1 - an) * 30, yL - (1 - an) * 14, [[A, E1], [(D + A) * u, IN]].slice(0, u > 0 ? 2 : 1), { ...o, side: 1, alpha: clamp(an * 2) }); if (u > 0 && u < 1) k.blob(x0 + A + (D + A) * u, yL + 6, 17, 19, { hue: [176, 192, 208], seed: 3 })
+      if (m) { const z = (D + A) * u; k.strand(x1 - A - z + (1 - an) * 30, yR + (1 - an) * 14, u > 0 ? [[z, w(IN)], [A, E2]] : [[A, E2]], { ...o, side: -1, alpha: clamp(an * 2) }); if (u > 0 && u < 1) k.blob(x1 - A - z, yR - 6, 17, 19, { hue: [176, 192, 208], seed: 4 }) }
+      else k.strand(x1 - A + 6 + dr, yR + 6 + 3 * Math.cos(t), [[A - 8, Q.TRU]], { ...o, side: -1, alpha: clamp(an * 2) * 0.9 })
+      // 주기마다 늘어나는 가닥
+      const cyc = t < 19.6 ? 0 : t < 22 ? 1 : t < 24.4 ? 2 : 3, cnt = m ? [2, 4, 8, 16] : [2, 3, 4, 5], bx = N ? 24 : 474, bw = N ? 62 : 46, gx = N ? 77 : 58, yb = N ? H - 41 : H - 38
+      ;[0, 1, 2, 3].forEach((q) => { const T = [2, 19.6, 22, 24.4][q], a = q ? p(T, T + 1) : p(17.8, 18.8), xx = bx + q * gx; k.shown(a, () => { for (let i = 0; i < cnt[q]; i++) { const yy = yb - i * (N ? 3.2 : 6.4), e = clamp((t - (q ? T : 17.8)) * 2.5 - i * 0.12); if (e > 0) { k.round(xx, yy - 4, bw * e, N ? 2.8 : 5, 1.3); k.fill(rgb(i % 2 ? w(IN) : IN)); k.stroke(rgb(tint(IN, INK, 0.4)), 0.7) } } k.text(cnt[q], xx + bw / 2, yb - cnt[q] * (N ? 3.2 : 6.4) - 11, 17, m ? '#1c6a50' : '#2f5a9e', 'center', 800); k.text(q, xx + bw / 2, yb + 13, 14, '#5b7179', 'center', 700) }) })
+      k.shown(p(17.8, 18.8), () => k.text(L('PCR 주기', 'PCR cycle'), N ? W / 2 : bx + 2 * gx - 6, yb + (N ? 30 : 28), 14, '#5b7179', 'center', 700)); void cyc
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 598] : [722, 414]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

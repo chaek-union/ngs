@@ -28,9 +28,9 @@ DNA 조각을 양 끝에서 읽고 참조 유전체에 정렬하면 어댑터가
 
 DNA 한 가닥의 골격은 당과 인산이 번갈아 연결된 구조다. 이웃한 두 당 사이의 인산에는 두 당에서 온 산소가 1개씩 결합해 있다. 한 당의 3′ 탄소에 붙은 산소와 다음 당의 5′ 탄소에 붙은 산소가 같은 인 원자에 결합한다. 이처럼 인산을 사이에 두고 두 당을 연결하는 결합을 인산다이에스터 결합(phosphodiester bond)이라고 한다. Tn5 transposase에 결합한 어댑터 가닥의 끝에는 다른 뉴클레오타이드와 연결되지 않은 3′ 수산기(3′-OH)가 있다. Tn5가 표적 DNA에 결합하면 이 수산기의 산소가 표적 DNA 골격에 있는 인산의 인 원자와 새로 결합한다(**그림26-2a**). 이때 표적 DNA의 3′ 산소와 그 인 원자 사이의 결합이 끊어진다. 인 원자와 5′ 산소 사이의 결합은 그대로 유지된다.
 
-<iframe src="../assets/animations/ch26-strand-transfer-v2.html" title="Tn5가 DNA 두 가닥을 자르고 어댑터를 연결하는 과정" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-strand-transfer-v3.html" title="Tn5가 DNA 두 가닥을 자르고 어댑터를 연결하는 과정" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![Tn5가 DNA 두 가닥을 자르고 어댑터를 연결하는 과정](../assets/animations/ch26-strand-transfer-v2.png)
+![Tn5가 DNA 두 가닥을 자르고 어댑터를 연결하는 과정](../assets/animations/ch26-strand-transfer-v3.png)
 
 </iframe>
 
@@ -46,9 +46,9 @@ DNA 한 가닥의 골격은 당과 인산이 번갈아 연결된 구조다. 이�
 
 역전사효소가 DNA를 합성할 때도 3′ 수산기의 산소와 인산의 인 원자 사이에 결합이 생긴다. Tn5의 가닥 전달 반응에서는 표적 DNA에 있던 인산이 이 결합에 쓰였다. 역전사에서는 새로 들어오는 뉴클레오타이드에 인산이 붙어 있으며 주형 RNA의 골격은 그대로 유지된다. 주형 RNA의 3′ 끝을 왼쪽에, 5′ 끝을 오른쪽에 놓고 염기 A가 3번 이어진 뒤 G가 나오는 서열을 떠올려 보자. A마다 DNA 프라이머의 T가 1개씩 짝을 이루고 있다. 프라이머의 오른쪽 끝은 3′이다. 여기에 G와 짝을 이룰 염기 C가 달린 디옥시사이티딘 삼인산(dCTP)이 들어온다.
 
-<iframe src="../assets/animations/ch26-reverse-bond-v2.html" title="역전사효소가 프라이머에 뉴클레오타이드를 하나씩 잇는 과정" loading="lazy" style="display:block;width:100%;height:392px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-reverse-bond-v3.html" title="역전사효소가 프라이머에 뉴클레오타이드를 하나씩 잇는 과정" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![역전사효소가 프라이머에 뉴클레오타이드를 하나씩 잇는 과정](../assets/animations/ch26-reverse-bond-v2.png)
+![역전사효소가 프라이머에 뉴클레오타이드를 하나씩 잇는 과정](../assets/animations/ch26-reverse-bond-v3.png)
 
 </iframe>
 
@@ -66,9 +66,9 @@ DNA 한 가닥의 골격은 당과 인산이 번갈아 연결된 구조다. 이�
 
 여러 핵이 든 시험관에 세포 바코드가 서로 다른 프라이머를 한꺼번에 넣었다고 해 보자. 같은 핵의 RNA 2분자에 서로 다른 바코드가 붙을 수도 있고 서로 다른 핵의 RNA에 같은 바코드가 붙을 수도 있다. 10x Genomics의 Chromium Multiome에서는 기름 속 물방울(액적, droplet)에 핵과 젤 비드(gel bead)를 함께 넣는다. 비드가 든 물방울을 GEM(gel bead in emulsion)이라고 한다. 핵을 물방울에 넣기 전에 Tn5로 유전체 DNA에 어댑터를 붙인다. 방울 1개에 핵 1개와 비드 1개가 들어갔다고 가정해 보자(**그림26-4a**). 비드에서 짧은 DNA 가닥인 올리고뉴클레오타이드(oligonucleotide)가 풀려 나온다. 한 비드에 붙어 있던 올리고뉴클레오타이드에는 RNA에 결합하는 프라이머와 유전체 DNA 조각에 연결되는 가닥이 있다.
 
-<iframe src="../assets/animations/ch26-multiome-bead-v2.html" title="10x Multiome 젤 비드의 RNA용 프라이머와 DNA용 바코드 가닥" loading="lazy" style="display:block;width:100%;height:417px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-multiome-bead-v3.html" title="10x Multiome 젤 비드의 RNA용 프라이머와 DNA용 바코드 가닥" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![10x Multiome 젤 비드의 RNA용 프라이머와 DNA용 바코드 가닥](../assets/animations/ch26-multiome-bead-v2.png)
+![10x Multiome 젤 비드의 RNA용 프라이머와 DNA용 바코드 가닥](../assets/animations/ch26-multiome-bead-v3.png)
 
 </iframe>
 
@@ -86,9 +86,9 @@ RNA용 프라이머에서 바코드는 poly(dT)보다 5′ 끝에 가깝다([비
 
 같은 방울 안에서 유전자 X의 RNA 2분자가 각각 프라이머에 결합했다고 해 보자. 두 프라이머의 세포 바코드는 같다. 두 RNA 분자를 구별하는 데는 세포 바코드와 poly(dT) 사이에 있는 염기 12개를 쓴다. 프라이머를 합성할 때 이 부분의 염기서열을 무작위로 정하며 이 서열을 분자 식별자(unique molecular identifier, UMI)라고 한다. 같은 비드에서 풀려 나온 프라이머끼리도 UMI 서열은 다를 수 있다. 세포 바코드와 UMI는 모두 프라이머의 5′ 끝 가까이에 있다. 역전사효소가 프라이머의 3′ 끝에 뉴클레오타이드를 하나씩 더해도 이 두 서열은 변하지 않는다. 역전사에 쓴 프라이머가 cDNA의 일부가 되므로 주형 RNA에는 없던 바코드와 UMI를 cDNA에서 읽을 수 있다(**그림26-5b**).
 
-<iframe src="../assets/animations/ch26-multiome-extension-v2.html" title="10x Multiome의 유전체 DNA와 cDNA에 붙는 바코드" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-multiome-extension-v3.html" title="10x Multiome의 유전체 DNA와 cDNA에 붙는 바코드" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![10x Multiome의 유전체 DNA와 cDNA에 붙는 바코드](../assets/animations/ch26-multiome-extension-v2.png)
+![10x Multiome의 유전체 DNA와 cDNA에 붙는 바코드](../assets/animations/ch26-multiome-extension-v3.png)
 
 </iframe>
 
@@ -104,9 +104,9 @@ RNA용 프라이머에서 바코드는 poly(dT)보다 5′ 끝에 가깝다([비
 
 SHARE-seq에서는 고정한 세포나 핵 안에 Tn5가 어댑터를 붙인 유전체 DNA와 역전사로 합성한 cDNA가 함께 있다. 2종류의 분자가 같은 핵 안에 있는 동안 여러 차례에 걸쳐 짧은 DNA 서열을 바코드로 붙인다. 판 1개에 있는 홈(well) 96개에 핵들을 나누어 담고 홈마다 서로 다른 바코드를 붙인다. 같은 홈에 들어간 핵에는 그 차례에 같은 바코드가 붙는다. 핵을 다시 섞어 나누어 담으면 처음에 같은 홈에 있던 핵 2개도 서로 다른 홈에 들어가 두 번째 바코드가 달라질 수 있다([Ma et al. 2020](https://doi.org/10.1016/j.cell.2020.09.056), 그림 1A와 보충 그림 S1A, B). 한 핵이 7번, 18번, 42번 홈을 차례로 거쳤다고 해 보자. 여기서 7, 18, 42는 바코드를 붙일 때 핵이 들어 있던 홈의 번호다. 이 핵의 유전체 DNA 조각과 cDNA에는 3개 홈의 바코드가 같은 순서로 붙는다(**그림26-6a**).
 
-<iframe src="../assets/animations/ch26-share-ligation-v2.html" title="SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정" loading="lazy" style="display:block;width:100%;height:397px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-share-ligation-v3.html" title="SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정](../assets/animations/ch26-share-ligation-v2.png)
+![SHARE-seq에서 DNA 연결효소가 바코드를 잇는 과정](../assets/animations/ch26-share-ligation-v3.png)
 
 </iframe>
 
@@ -122,9 +122,9 @@ SHARE-seq에서는 고정한 세포나 핵 안에 Tn5가 어댑터를 붙인 유
 
 어느 조각에서 바코드 7, 18, 42와 유전자 X의 마지막 엑손(exon) 서열을 읽었다고 해 보자. 바코드 조합으로 어느 핵에서 나온 분자인지 짐작할 수 있다. 그러나 같은 핵의 유전체 DNA에도, 그 엑손을 복사한 cDNA에도 이 서열이 있으므로 둘 중 어느 분자를 읽었는지는 알기 어렵다. SHARE-seq에서는 역전사에 쓰는 프라이머에 UMI와 함께 비오틴(biotin)이라는 작은 분자를 붙여 둔다. 이 프라이머를 연장해 만든 cDNA에는 비오틴이 달려 있다. 유전체 DNA 조각에는 역전사 프라이머를 쓰지 않으므로 비오틴이 없다. 엑손 서열과 바코드가 모두 같아도 비오틴이 달린 분자만 분리하면 cDNA를 얻을 수 있다(**그림26-7a**, [Ma et al. 2020](https://doi.org/10.1016/j.cell.2020.09.056), 그림 1A와 보충 그림 S1A).
 
-<iframe src="../assets/animations/ch26-share-biotin-v2.html" title="SHARE-seq에서 비오틴을 이용한 cDNA 분리" loading="lazy" style="display:block;width:100%;height:397px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-share-biotin-v3.html" title="SHARE-seq에서 비오틴을 이용한 cDNA 분리" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![SHARE-seq에서 비오틴을 이용한 cDNA 분리](../assets/animations/ch26-share-biotin-v2.png)
+![SHARE-seq에서 비오틴을 이용한 cDNA 분리](../assets/animations/ch26-share-biotin-v3.png)
 
 </iframe>
 
@@ -140,9 +140,9 @@ SHARE-seq에서는 고정한 세포나 핵 안에 Tn5가 어댑터를 붙인 유
 
 ISSAAC-seq에서는 유전체 DNA 조각과 유전자 X의 RNA를 역전사한 cDNA를 양 끝의 어댑터 조합으로 구별한다. 두 조각에서 똑같은 엑손 서열을 읽었을 때도 이 방법을 쓸 수 있다([Xu et al. 2022](https://doi.org/10.1038/s41592-022-01601-4), 그림 1a와 확장 데이터 그림 1, 2). 핵 속의 유전체 DNA는 두 가닥이 모두 DNA이며 Tn5는 이 이중가닥에 Nextera 계열의 어댑터를 붙인다. 유전체 DNA 조각 중에서 양 끝의 서열을 읽을 수 있는 조각에는 서로 다른 Nextera 계열의 어댑터가 양 끝에 1개씩 붙어 있다(**그림26-8a**). 같은 핵 안에서 RNA의 poly(A) 꼬리에 결합하는 프라이머에는 TruSeq 어댑터 서열의 일부와 10개 염기로 이루어진 UMI가 들어 있다. 역전사효소가 프라이머를 연장하면 주형 RNA와 새로 합성한 cDNA가 염기쌍을 이룬다. 두 가닥의 당은 2′ 탄소에서 구조가 다르다. RNA를 이루는 리보스의 2′ 탄소에는 수산기가 붙어 있고 DNA를 이루는 디옥시리보스의 2′ 탄소에는 수소가 붙어 있다(**그림26-8c**). 이처럼 RNA 1가닥과 DNA 1가닥이 염기쌍을 이룬 구조를 RNA–DNA 혼성 분자라고 한다.
 
-<iframe src="../assets/animations/ch26-issaac-hybrid-v2.html" title="ISSAAC-seq에서 Tn5가 유전체 DNA와 RNA–DNA 혼성 분자에 붙이는 어댑터" loading="lazy" style="display:block;width:100%;height:416px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-issaac-hybrid-v3.html" title="ISSAAC-seq에서 Tn5가 유전체 DNA와 RNA–DNA 혼성 분자에 붙이는 어댑터" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![ISSAAC-seq에서 Tn5가 유전체 DNA와 RNA–DNA 혼성 분자에 붙이는 어댑터](../assets/animations/ch26-issaac-hybrid-v2.png)
+![ISSAAC-seq에서 Tn5가 유전체 DNA와 RNA–DNA 혼성 분자에 붙이는 어댑터](../assets/animations/ch26-issaac-hybrid-v3.png)
 
 </iframe>
 
@@ -158,9 +158,9 @@ ISSAAC-seq에서 Tn5는 이 혼성 분자에도 Nextera 계열의 어댑터를 �
 
 RNA–DNA 혼성 분자에서 RNA 가닥의 끝에는 Nextera 어댑터가 붙어 있다. 이 RNA와 염기쌍을 이룬 cDNA 가닥이 길어지면서 어댑터 서열까지 상보적으로 복사된다. 이 cDNA를 주형으로 DNA 1가닥을 더 합성하면 처음 RNA에 U가 있던 위치에 T가 들어가 이중가닥 DNA가 완성된다. 이렇게 준비된 두 조각의 왼쪽 끝에는 같은 Nextera 어댑터가 놓여 있다고 해 보자. 오른쪽 끝의 어댑터는 유전체 DNA 조각에서는 또 다른 Nextera 서열이고 RNA 유래 조각에서는 TruSeq 서열이다. 오른쪽 끝의 서열을 읽기 전에도 이 차이를 이용해 2종류의 조각을 따로 증폭할 수 있다. 중합효소 연쇄반응(polymerase chain reaction, PCR)에서는 프라이머 2개가 각각 서로 다른 가닥에 결합한다. 각 프라이머의 3′ 끝에서 DNA 합성이 시작되면 두 가닥이 모두 조각의 안쪽으로 길어진다. 두 가닥이 분리되면 새로 합성한 가닥에도 맞은편 프라이머가 결합할 수 있어 한 주기마다 DNA 분자 수가 최대 2배로 늘어난다(**그림26-9c**).
 
-<iframe src="../assets/animations/ch26-issaac-selection-v2.html" title="ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭" loading="lazy" style="display:block;width:100%;height:377px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-issaac-selection-v3.html" title="ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭" loading="lazy" style="display:block;width:100%;height:512px;margin:1.5em 0 1em;border:0">
 
-![ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭](../assets/animations/ch26-issaac-selection-v2.png)
+![ISSAAC-seq에서 프라이머 조합에 따른 선택적 증폭](../assets/animations/ch26-issaac-selection-v3.png)
 
 </iframe>
 
@@ -284,9 +284,9 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 | 다 | 160 | 240 | 1 |
 | 라 | 60 | 240 | 0 |
 
-<iframe src="../assets/animations/ch26-cuts-v2.html" title="피크 E에 포함된 절단점 수와 DNA 조각 수" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-cuts-v3.html" title="피크 E에 포함된 절단점 수와 DNA 조각 수" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![피크 E에 포함된 절단점 수와 DNA 조각 수](../assets/animations/ch26-cuts-v2.png)
+![피크 E에 포함된 절단점 수와 DNA 조각 수](../assets/animations/ch26-cuts-v3.png)
 
 </iframe>
 
@@ -350,9 +350,9 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 
 방울 1개에 핵이 2개 들어갔다고 해 보자. 첫째 핵에서 피크 E의 절단점만 검출하고 둘째 핵에서 유전자 X의 RNA만 검출했다. 두 핵의 분자에는 같은 비드에서 나온 바코드가 붙는다. 두 핵에서 분자를 많이 얻었다면 이 방울은 핵이 없는 방울과 쉽게 구별되지만 행렬에는 핵 1개에서 E의 절단점과 X의 RNA를 모두 검출한 것처럼 나온다(**그림26-18a**). SHARE-seq에서도 핵 2개가 우연히 같은 바코드를 받을 수 있다. 가령 핵 2개가 함께 7번 홈에 들어가 7번 표지를 받고 두 번째에도 함께 18번 홈에 들어갔다고 가정해 보자. 세 번째에 서로 다른 홈에 들어가면 두 핵의 바코드를 구별할 수 있다. 두 핵이 모두 42번 홈에 들어가면 3번 모두 같은 표지가 붙어 어느 핵에서 나온 분자인지 구별할 수 없다(**그림26-18b**). 이처럼 서로 다른 핵이 같은 바코드를 받는 현상을 바코드 충돌(barcode collision)이라고 한다.
 
-<iframe src="../assets/animations/ch26-collision-v2.html" title="바코드가 같은 핵 2개를 구별할 수 없는 경우" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-collision-v3.html" title="바코드가 같은 핵 2개를 구별할 수 없는 경우" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![바코드가 같은 핵 2개를 구별할 수 없는 경우](../assets/animations/ch26-collision-v2.png)
+![바코드가 같은 핵 2개를 구별할 수 없는 경우](../assets/animations/ch26-collision-v3.png)
 
 </iframe>
 
@@ -368,9 +368,9 @@ chr1  104  195  AAACAGCCAAATATCC-1  4  +
 
 처음에 조사한 핵 100개를 다시 보자. 이 예에서는 핵마다 서로 다른 바코드가 1개씩 붙었다고 가정한다. 각 바코드에서 얻은 피크 E의 절단점 수와 유전자 X의 UMI 수를 짝지었다. 종이 2장에 그린 동그라미는 검출 여부만 나타내므로 한 핵에서 X의 RNA를 2분자 읽든 20분자 읽든 동그라미는 1개만 쳤다. E 안의 절단점도 1개 이상이면 동그라미 1개를 쳤다. 종이 2장을 핵 번호에 맞춰 포개 보니 동그라미가 겹친 줄이 40개였다. **그림26-19a**에서 주황색 테두리는 E에서 절단점을 얻은 핵 50개를, 초록색 점은 X의 RNA를 검출한 핵 50개를 나타낸다.
 
-<iframe src="../assets/animations/ch26-issaac-v2.html" title="ISSAAC-seq에서 구간 E의 절단점과 유전자 X의 RNA를 함께 검출한 핵의 수" loading="lazy" style="display:block;width:100%;height:409px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-issaac-v3.html" title="ISSAAC-seq에서 구간 E의 절단점과 유전자 X의 RNA를 함께 검출한 핵의 수" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![ISSAAC-seq에서 구간 E의 절단점과 유전자 X의 RNA를 함께 검출한 핵의 수](../assets/animations/ch26-issaac-v2.png)
+![ISSAAC-seq에서 구간 E의 절단점과 유전자 X의 RNA를 함께 검출한 핵의 수](../assets/animations/ch26-issaac-v3.png)
 
 </iframe>
 
@@ -470,9 +470,9 @@ SHARE-seq에서는 10x와 달리 각 피크와 겹치는 read 수로 피크 행�
 
 세포 1개에서 핵을 꺼내 DNA와 RNA를 읽고 나면 그 세포가 분화를 마칠 때까지 기다렸다가 같은 측정을 반복할 수 없다. 한 조직에 분화 단계가 서로 다른 세포가 섞여 있으면 각 세포의 특성을 비교해 분화 경로를 추정할 수 있다. 가령 증식 중인 세포와 분화를 마친 세포 사이에 두 특성을 함께 보이는 세포들을 배열해 증식 중인 세포와 비슷할수록 앞에 놓고 분화를 마친 세포와 비슷할수록 뒤에 놓는다. 추정한 분화 경로에서 각 세포의 상대적인 위치를 나타내는 좌표를 pseudotime이라고 한다. 세포 3개의 좌표가 0.1, 0.2, 0.3으로 같은 간격을 두고 있어도 첫 구간과 둘째 구간을 지나는 데 걸리는 시간은 서로 다를 수 있다. 어느 세포를 출발점으로 정했는지에 따라 순서가 달라지며 분화 경로가 여럿으로 갈라진다면 비교하는 세포들이 어느 경로에 속하는지도 확인해야 한다.
 
-<iframe src="../assets/animations/ch26-share-v2.html" title="SHARE-seq에서 염색질이 열리는 시기와 RNA 양이 늘어나는 시기" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-share-v3.html" title="SHARE-seq에서 염색질이 열리는 시기와 RNA 양이 늘어나는 시기" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![SHARE-seq에서 염색질이 열리는 시기와 RNA 양이 늘어나는 시기](../assets/animations/ch26-share-v2.png)
+![SHARE-seq에서 염색질이 열리는 시기와 RNA 양이 늘어나는 시기](../assets/animations/ch26-share-v3.png)
 
 </iframe>
 
@@ -492,9 +492,9 @@ SHARE-seq에서는 10x와 달리 각 피크와 겹치는 read 수로 피크 행�
 
 뇌에서 신경세포의 축삭을 감싸는 수초는 oligodendrocyte가 만든다. 이 계열에 속하는 세포들은 H3K4me3의 분포가 서로 비슷했지만 RNA 발현량에 따라 여러 하위 집단으로 나뉘었다. 각 하위 집단에서 특히 많이 발현된 표지 유전자(marker gene)를 200개씩 골라 집단별로 목록을 만들었다([Bartosovic et al. 2021](https://doi.org/10.1038/s41587-021-00869-9), 그림 3b, c). 뇌의 여러 세포 유형을 처음 구분할 때 쓴 표지 유전자는 유형당 100개였다([Bartosovic et al. 2021](https://doi.org/10.1038/s41587-021-00869-9), 확장 데이터 그림 7). 가 집단의 표지 유전자 목록에서 첫 유전자가 X라고 가정해 보자. X의 프로모터와 전사되는 구간(gene body)을 유전체에서 찾은 뒤 히스톤 변형을 조사한 세포 1개를 골라 이 구간에서 검출한 DNA 표지를 센다. 같은 세포에서 나머지 199개 유전자에 대해서도 표지 수를 세어 모두 더하면 이 세포의 가 집단 점수가 된다.
 
-<iframe src="../assets/animations/ch26-markers-v2.html" title="표지 유전자별 H3K4me3 측정값으로 다른 세포의 유형을 추정하는 방법" loading="lazy" style="display:block;width:100%;height:386px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch26-markers-v3.html" title="표지 유전자별 H3K4me3 측정값으로 다른 세포의 유형을 추정하는 방법" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![표지 유전자별 H3K4me3 측정값으로 다른 세포의 유형을 추정하는 방법](../assets/animations/ch26-markers-v2.png)
+![표지 유전자별 H3K4me3 측정값으로 다른 세포의 유형을 추정하는 방법](../assets/animations/ch26-markers-v3.png)
 
 </iframe>
 
