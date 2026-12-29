@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 물방울이 합쳐질 때 줄어드는 계면의 넓이</title>
+</head>
+<body>
+<noscript><img src="ch30-interface-v2.png" alt="두 물방울이 합쳐질 때 줄어드는 계면의 넓이" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '기름 속에 크기가 같은 물방울 2개가 있다고 하자. 물과 기름이 맞닿는 면이 계면이다. 두 방울이 가까워지면 사이에 기름이 얇은 막으로 남는다.', 'Suppose two equal water droplets sit in oil. The surface where water meets oil is the interface. As they approach, a thin film of oil stays between them.'],
+    [9, 'I에서는 기름막이 터져 두 방울이 하나가 된다. 물의 부피는 그대로이고 반지름은 약 1.26배가 된다.', 'In I the film breaks and the droplets merge. The water volume is unchanged and the radius grows about 1.26-fold.'],
+    [16, '합쳐진 방울의 겉넓이는 처음 두 방울을 더한 값의 약 79%다. 두 방울에 있던 DNA 표지도 섞인다.', 'The merged surface is about 79% of the two original surfaces. DNA tags from the two droplets also mix.'],
+    [23, 'II의 방울은 계면활성제가 둘러싸고 있다. 기름막이 쉽게 터지지 않아 표지가 섞이지 않는다.', 'In II surfactant surrounds each droplet. The film does not break easily, so the tags do not mix.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HH = N ? 292 : 392, CT = k.CT, C1 = CT.ID, C2 = [226, 96, 76]
+    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
+      const G0 = c.createLinearGradient(0, 0, 0, H); G0.addColorStop(0, '#fbf1d8'); G0.addColorStop(1, '#f5e2b4'); c.fillStyle = G0; c.fillRect(0, 0, W, H)
+      k.text(m ? L('II  계면활성제가 있을 때', 'II  With surfactant') : L('I  계면활성제가 없을 때', 'I  Without surfactant'), 16, 22, 17, '#1c6a50', 'left', 800); k.text(L('기름', 'Oil'), W - 20, H - 18, 15, '#8a6a20', 'right', 800)
+      const r = N ? 58 : 66, X = W / 2, Y = N ? 142 : 174, near = p(0.3, 7.4), gap = mix(N ? 26 : 34, m ? 12 : 2.5, near), e = m ? 0 : p(9.6, 13.4), R = r * 1.26, wob = 2.4 * Math.sin(t * 1.3 + m) * (1 - near * 0.6)
+      const ink = '#4b86a8', fillW = (path) => { const g = c.createRadialGradient(X - 40, Y - 50, 10, X, Y, r * 2.1); g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#dff0fa'); g.addColorStop(1, '#b9ddf2'); c.fillStyle = g; c.fill(path); c.strokeStyle = ink; c.lineWidth = 2.4; c.stroke(path) }
+      const P = [[X - r - gap / 2, Y + wob], [X + r + gap / 2, Y - wob]]
+      if (e <= 0) P.forEach(([a, b]) => { const q = new Path2D(); q.arc(a, b, r, 0, 7); const g = c.createRadialGradient(a - r * 0.35, b - r * 0.4, 4, a, b, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#dff0fa'); g.addColorStop(1, '#b9ddf2'); c.fillStyle = g; c.fill(q); c.strokeStyle = ink; c.lineWidth = 2.4; c.stroke(q); c.beginPath(); c.arc(a, b, r * 0.84, 3.6, 4.4); c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineCap = 'round'; c.stroke() })
+      else { const q = new Path2D(), d = mix(r, 0, e), rr = mix(r, R, e) * (1 + 0.05 * Math.sin((t - 13.4) * 5) * Math.exp(-Math.max(0, t - 13.4)) * (t > 13.4 ? 1 : 0)), neck = mix(4, R, Math.pow(e, 0.7)); for (let i = 0; i <= 90; i++) { const a = (i / 90) * 6.2832, s = rr * rr - d * d * Math.sin(a) ** 2, o = d * Math.abs(Math.cos(a)) + Math.sqrt(Math.max(0, s)), z = Math.pow(Math.pow(o, 6) + Math.pow(neck, 6), 1 / 6) * mix(1, Math.pow(2, -1 / 6), e); q[i ? 'lineTo' : 'moveTo'](X + z * Math.cos(a), Y + z * Math.sin(a)) } q.closePath(); fillW(q) }
+      // 방울 안의 DNA 표지
+      const spots = [[-0.42, -0.3], [0.2, -0.46], [0.38, 0.2], [-0.2, 0.38], [-0.5, 0.12]]; [0, 1].forEach((d) => spots.forEach(([u, v], i) => { const hx = P[d][0] + u * r + 3 * Math.sin(t * 1.2 + i * 2 + d), hy = P[d][1] + v * r + 3 * Math.cos(t * 1.1 + i + d), mz = p(13, 18.5), a1 = (d ? -1.1 : 2.04) + i * 0.55, a2 = mix(a1, i * 1.257 + d * 0.63 + 0.5, mz) + Math.max(0, t - 13) * 0.06, q2 = R * (i % 2 ? 0.72 : 0.42), mx = p(9.4, 13) * (m ? 0 : 1), x = mix(hx, X + Math.cos(a2) * q2, mx), y = mix(hy, Y + Math.sin(a2) * q2, mx), T = i * 1.3 + t * 0.35 + d; k.adt(x - Math.cos(T) * 10, y - Math.sin(T) * 10, T, 20, { id: d ? C2 : C1, w: 4.4 }) }))
+      // 계면활성제: 머리는 물에, 꼬리는 기름에 둔다
+      if (m) P.forEach(([a, b], d) => { const n = 40; for (let i = 0; i < n; i++) { const T = (i / n) * 6.2832 + 0.02 * Math.sin(t + i), al = p(0.2 + (i / n) * 2.4, 0.8 + (i / n) * 2.4), u = Math.cos(T), v = Math.sin(T); k.shown(al, () => { for (const s of [-1, 1]) k.line([[a + u * r - v * s * 1.6, b + v * r + u * s * 1.6], [a + u * (r + 5) - v * s * 2.8, b + v * (r + 5) + u * s * 2.8], [a + u * (r + 10) - v * s * 1.4, b + v * (r + 10) + u * s * 1.4]], '#a67c1c', 1.3); k.disc(a + u * r, b + v * r, 3.6); k.fill('#8fc46a'); k.stroke('#4c7a30', 1) }) } })
+      const film = p(7, 8) * (m ? 1 : 1 - p(9.2, 9.8)); k.shown(film, () => { k.arrow(X, Y - r - 26, X, Y - (m ? 30 : 16), '#8a5a00', 2.4); k.text(L('기름막', 'Oil film'), X, Y - r - 38, 15, '#8a5a00', 'center', 800) })
+      if (!m) { k.shown(p(1, 2) * (1 - p(8.6, 9.4)), () => { k.line([[P[0][0], P[0][1]], [P[0][0] - r, P[0][1]]], '#1c2b33', 1.8); k.text('r', P[0][0] - r * 0.5, P[0][1] - 12, 16, '#1c2b33', 'center', 800) })
+        k.shown(p(13.6, 14.8), () => { k.line([[X, Y], [X + R, Y]], '#1c2b33', 2); k.disc(X, Y, 3); k.fill('#1c2b33'); k.round(X + R * 0.5 - 28, Y - 27, 56, 21, 6); k.fill('rgba(255,255,255,.85)'); k.text('1.26 r', X + R * 0.5, Y - 16, 16, '#1c2b33', 'center', 800) })
+        k.shown(p(16.6, 18), () => { const y = H - (N ? 42 : 66), x0 = N ? 30 : 40, w = W - 2 * x0 - (N ? 0 : 0); k.text(L('겉넓이는 처음의 약 79%', 'Surface is about 79% of before'), W / 2, y - 22, 16, '#1f5f86', 'center', 800); k.round(x0, y - 7, w, 13, 6); k.fill('rgba(255,255,255,.7)'); k.stroke('#8a9aa5', 1.3); k.round(x0, y - 7, w * mix(1, 0.79, p(17.4, 20)), 13, 6); k.fill('#7fbbe0'); k.stroke('#3d7ba0', 1.3) }) }
+      else k.shown(p(23.4, 24.6), () => k.text(L('표지가 섞이지 않음', 'Tags stay apart'), W / 2, H - (N ? 48 : 74), 17, '#1f5f86', 'center', 800))
+    }))
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 602] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

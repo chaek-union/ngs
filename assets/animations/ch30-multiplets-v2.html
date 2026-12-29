@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈 액적을 빼고 다시 계산한 multiplet 비율</title>
+</head>
+<body>
+<noscript><img src="ch30-multiplets-v2.png" alt="빈 액적을 빼고 다시 계산한 multiplet 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '액적당 세포 수가 평균 0.2인 포아송 분포를 따른다고 하자. 작은 원 1개는 액적 25개다. 액적 10,000개 중 약 8,187개는 비어 있다.', 'Suppose the number of cells per droplet is Poisson with mean 0.2. Each circle stands for 25 droplets. About 8,187 of 10,000 are empty.'],
+    [9, '세포가 1개인 액적은 약 1,638개, 2개 이상인 multiplet(분홍색)은 약 175개다. 전체의 1.75%다.', 'About 1,638 droplets hold one cell and about 175 hold two or more, the multiplets (pink). That is 1.75% of all.'],
+    [16, '빈 액적을 빼면 세포가 든 액적 1,813개만 남는다. multiplet은 그대로 175개다.', 'Removing the empty droplets leaves 1,813 with cells. The multiplets are still 175.'],
+    [23, '175를 1,813으로 나누면 약 9.7%다. multiplet의 수는 같아도 분모가 줄어 비율이 커진다.', 'Dividing 175 by 1,813 gives about 9.7%. The count is unchanged, but the smaller denominator raises the share.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, rnd = seeded(11), key = Array.from({ length: 400 }, (_, i) => [rnd(), i]).sort((a, b) => a[0] - b[0]).map((q) => q[1]), kind = new Array(400).fill(0); key.slice(0, 66).forEach((i) => (kind[i] = 1)); key.slice(66, 73).forEach((i) => (kind[i] = 2)); const occ = kind.map((v, i) => (v ? i : -1)).filter((i) => i >= 0)
+    k.panel(N ? [6, 6, 338, 606] : [8, 8, 706, 428], false, (W, H) => {
+      const g = N ? 15.4 : 16.4, r = g * 0.45, x0 = N ? 22 : 30, y0 = N ? 48 : 50, gg = N ? 21 : 25, R = gg * 0.45, cols = N ? 13 : 10, bx = N ? W / 2 : 540, X1 = bx - ((cols - 1) / 2) * gg, Y1 = N ? 432 : 92
+      const one = (x, y, r, v, al, hot) => { if (al <= 0) return; k.disc(x, y, r); k.fill(v === 2 ? `rgba(246,176,170,${al})` : `rgba(218,238,248,${al})`); k.stroke(v === 2 ? `rgba(196,60,50,${al})` : `rgba(96,140,164,${al})`, v === 2 ? 1.6 : 1); if (v) for (const d of v === 2 ? [-0.36, 0.36] : [0]) { k.disc(x + d * r, y, r * (v === 2 ? 0.33 : 0.42)); k.fill(`rgba(104,120,168,${al})`) } }
+      k.text(L('액적 10,000개', '10,000 droplets'), x0 + g * 9.5, 22, 17, '#33484f', 'center', 800); const out = p(16.2, 18.4)
+      for (let i = 0; i < 400; i++) { const e = clamp((p(0.1, 5.6) * 30 - (i % 20) * 0.4 - Math.floor(i / 20)) / 3), x = x0 + (i % 20) * g, y = y0 + Math.floor(i / 20) * g; one(x, y - (1 - e) * 14, r, kind[i], e * (kind[i] ? 1 : mix(1, 0.45, out)), 0); if (kind[i] === 2) { const h = p(10, 11) ; k.disc(x, y, r + 2.6); k.stroke(`rgba(214,66,52,${h * (0.55 + 0.45 * Math.abs(Math.sin(t * 2)) * (t < 16 ? 1 : 0))})`, 1.8) } }
+      occ.forEach((i, n) => { const m = p(16.8 + n * 0.04, 19 + n * 0.04); if (m <= 0) return; one(mix(x0 + (i % 20) * g, X1 + (n % cols) * gg, m), mix(y0 + Math.floor(i / 20) * g, Y1 + Math.floor(n / cols) * gg, m), mix(r, R, m), kind[i], 1) })
+      const yb = y0 + 19 * g + (N ? 26 : 30), c0 = x0 + g * 9.5; k.shown(p(6, 7) * (1 - p(9, 9.6)), () => k.text(L('빈 액적 8,187개', '8,187 empty'), c0, yb, 17, '#4b7088', 'center', 800)); k.shown(p(9.8, 10.8), () => k.text(L('multiplet  175/10,000 = 1.75%', 'Multiplets  175/10,000 = 1.75%'), c0, yb, 17, '#b83220', 'center', 800))
+      k.shown(p(18, 19.4), () => k.text(L('세포가 든 액적 1,813개', '1,813 droplets with cells'), bx, Y1 - (N ? 24 : 34), 17, '#33484f', 'center', 800)); k.shown(p(23.4, 24.8), () => k.text(L('multiplet  175/1,813, 약 9.7%', 'Multiplets  175/1,813, about 9.7%'), bx, Y1 + (N ? 5 : 7) * gg + (N ? 30 : 34), N ? 17 : 18, '#b83220', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 618] : [722, 444]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

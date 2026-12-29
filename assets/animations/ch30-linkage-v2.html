@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항체에서 DNA 표지가 떨어져 나오는 위치</title>
+</head>
+<body>
+<noscript><img src="ch30-linkage-v2.png" alt="항체에서 DNA 표지가 떨어져 나오는 위치" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'CD3 항체의 팔 끝이 세포 표면에 있는 CD3의 항원결정기에 붙는다. 항체 줄기에는 DNA 표지가 매달려 있다.', 'The arm tip of a CD3 antibody binds the epitope of CD3 on the cell surface. A DNA tag hangs from the stem.'],
+    [8, '줄기에는 스트렙타비딘(회색)이 달려 있고 비오틴이 그 홈에 들어맞는다. 비오틴과 DNA 사이에는 황 원자(S) 2개의 이황화 결합이 있다.', 'Streptavidin (gray) sits on the stem and biotin fits its pocket. Between biotin and DNA is a disulfide bond of two sulfur atoms (S).'],
+    [17, '환원제를 넣으면 두 황 원자 사이의 결합이 끊어진다.', 'A reducing agent breaks the bond between the two sulfur atoms.'],
+    [21, '비오틴은 스트렙타비딘에 그대로 남고 DNA 표지만 떨어져 나온다.', 'Biotin stays in streptavidin, and only the DNA tag comes off.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, CT = k.CT
+    k.panel(N ? [6, 6, 338, 456] : [8, 8, 706, 420], false, (W, H) => {
+      const cx = N ? 112 : 250, my = H - 74, e = p(0.2, 4.2), dy = -46 * (1 - e) + 3 * Math.sin(t * 1.2) * (1 - e * 0.7), dx = 26 * (1 - e)
+      c.fillStyle = 'rgba(214,232,242,.75)'; c.fillRect(0, my + 22, W, H); k.membrane(-6, W + 6, my, my + 26, 5.4)
+      k.text(L('세포 안', 'Inside the cell'), W - 14, H - 20, 14, '#5b7179', 'right', 700)
+      // 막에 박힌 CD3
+      const top = my - 44; k.blob(cx, my + 14, 10, 30, { hue: [226, 200, 120], seed: 2 }); k.blob(cx, top + 16, 25, 27, { hue: [240, 214, 130], seed: 4 }); k.disc(cx, top - 8, 9); k.fill('#e8563f'); k.stroke('#8a2a1c', 1.4); k.text('CD3', cx, top + 18, 15, '#5a4310', 'center', 800)
+      k.shown(p(3.6, 4.8) * (1), () => k.text(L('항원결정기', 'Epitope'), cx + 34, top + 4, 15, '#a8432e', 'left', 800))
+      // 항체: 왼팔 끝이 항원결정기에 닿는다
+      const S = N ? 1.12 : 1.5, turn = Math.PI - 0.72 + 0.03 * Math.sin(t * 0.9), ax = cx + dx + Math.sin(0) * 0, tipOff = 61 * S, a0 = turn + 0.72, bx = ax - Math.sin(a0) * tipOff, by = top - 12 + dy + Math.cos(a0) * tipOff, g = k.igg(bx, by, S, turn), [fx, fy] = g.fc
+      // 줄기 끝의 스트렙타비딘과 비오틴
+      const sx = fx - 12, sy = fy - 14, D = N ? 0.62 : 0.0, dir = N ? -0.0 : 0, ox = N ? 1 : 1
+      k.strep(sx, sy, 20, { turn: 0.1, hue: [170, 180, 192], pocket: true }); k.bio5(sx + 22, sy - 2, 6.5)
+      const cut = p(18, 19), off = p(21.2, 26), s1 = [sx + 48, sy - 2], s2 = [sx + 74 + off * (N ? 22 : 90), sy - 2 - off * (N ? 88 : 20) + 3 * Math.sin(t * 1.3) * off]
+      k.line([[sx + 31, sy - 2], s1], '#5b4a3a', 2.6); if (cut < 1) k.line([[s1[0], s1[1]], [s2[0], s2[1]]], `rgba(120,90,10,${1 - cut})`, 4.5)
+      const len = N ? [14, 72, 70] : [26, 150, 140], tx = s2[0] + 6, ty = s2[1], sw = 0.05 * Math.sin(t * 1.1) + 0.03 * off
+      c.save(); c.translate(s2[0], s2[1]); c.rotate(sw); k.strand(4, 0, [[len[0], CT.G], [len[1], CT.ID], [len[2], CT.A]], { h: 10, side: -1, teeth: 8 }); for (let i = 0; i < 5; i++) k.text('A', 4 + len[0] + len[1] + ((i + 0.5) * len[2]) / 5, -22, 14, '#8a5a00', 'center', 800); k.text(L('식별 서열', N ? 'Tag ID' : 'Antibody ID'), 4 + len[0] + len[1] / 2, 19, 15, '#5b3a96', 'center', 800); c.restore()
+      for (const q of [s1, s2]) { k.disc(q[0], q[1], 11); const G = c.createRadialGradient(q[0] - 3, q[1] - 4, 1, q[0], q[1], 11); G.addColorStop(0, '#fff6cf'); G.addColorStop(1, '#ecc540'); k.fill(G); k.stroke('#8a6a10', 1.6); k.text('S', q[0], q[1] + 0.5, 15, '#4a3600', 'center', 800) }
+      const act = p(16.8, 17.6) * (1 - p(20, 21)); k.shown(act, () => { k.disc((s1[0] + s2[0]) / 2, s1[1], 26); k.stroke('#ffcd48', 3.4) })
+      const a2 = p(8.4, 9.4); k.shown(a2, () => { k.text(L('스트렙타비딘', 'Streptavidin'), sx - 4, sy - 70, 15, '#4b5a66', 'center', 800); k.line([[sx - 6, sy - 59], [sx - 6, sy - 24]], '#7d8c96', 1.4); k.text(L('비오틴', 'Biotin'), sx + 24, sy - 24, 15, '#b03a26', 'center', 800) }); k.shown(p(10.4, 11.4) * (1 - p(17.6, 18.4)), () => k.text(L('이황화 결합', 'Disulfide bond'), (s1[0] + s2[0]) / 2 + 4, sy - 45, 15, '#7a5a08', 'center', 800))
+      k.shown(p(23.6, 25), () => k.text(L('떨어진 DNA 표지', 'Released DNA tag'), s2[0] + 6 + (len[0] + len[1] + len[2]) / 2, s2[1] + (N ? 52 : 58), 17, '#5b3a96', 'center', 800))
+      k.shown(p(4.4, 5.6), () => k.text(L('CD3 항체', 'CD3 antibody'), bx + (N ? 44 : 62), by + (N ? 34 : 40), 16, '#2f5a9e', 'left', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 436]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

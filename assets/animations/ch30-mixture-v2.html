@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CD3 항체 표지의 UMI가 1개인 세포</title>
+</head>
+<body>
+<noscript><img src="ch30-mixture-v2.png" alt="CD3 항체 표지의 UMI가 1개인 세포" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, 'CD3가 없는 세포(파란색) 80개와 표면에 CD3가 있는 세포(붉은색) 20개를 섞었다고 하자.', 'Suppose 80 cells without CD3 (blue) are mixed with 20 cells that carry CD3 on the surface (red).'],
+    [6, 'CD3 항체 표지의 UMI를 1개만 읽은 세포를 찾는다. CD3가 없는 세포에서는 20개, 있는 세포에서는 2개다.', 'Look for cells with exactly one UMI from the CD3 antibody tag: 20 cells without CD3 and 2 with it.'],
+    [14, '두 집단을 합치면 100개 중 22개가 UMI 1개다.', 'Together, 22 of the 100 cells have one UMI.'],
+    [20, '이 22개만 놓고 보면 CD3가 있는 세포는 2개, 약 9%다. UMI가 1개인 세포 대부분에는 CD3가 없다.', 'Among these 22, only 2 have CD3, about 9%. Most cells with one UMI lack CD3.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, CT = k.CT, A = [132, 168, 206], Bc = [232, 128, 104], r = N ? 11 : 13.2, g = N ? 30.5 : 35, ox = N ? 32 : 34, oy = N ? 58 : 56
+    k.panel(N ? [6, 6, 338, 580] : [8, 8, 706, 408], false, (W, H) => {
+      const hot = [3, 7, 10, 16, 18, 22, 25, 31, 34, 39, 42, 46, 50, 53, 57, 61, 64, 68, 73, 78], hot2 = [85, 94], all = [...hot, ...hot2]
+      const cell = (x, y, i, R) => { const cd = i >= 80, h = cd ? Bc : A; if (cd) for (let j = 0; j < 9; j++) { const a = (j / 9) * 6.283 + i, u = Math.cos(a), v = Math.sin(a); k.line([[x + u * R * 0.9, y + v * R * 0.9], [x + u * R * 1.16, y + v * R * 1.16]], '#7a5c10', 2); k.disc(x + u * R * 1.24, y + v * R * 1.24, R * 0.17); k.fill('#f0cf6a'); k.stroke('#8a6a10', 0.9) } k.blood(x, y, R, { hue: h, seed: i }) }
+      const tg = (x, y, R, al) => k.adt(x + R * 0.35, y - R * 0.5, -0.7, R * 1.15, { w: R * 0.27, alpha: al })
+      k.text(L('세포 100개', '100 cells'), ox + g * 4.5, 22, 17, '#33484f', 'center', 800)
+      const gx = N ? 38 : 424, gy = N ? 432 : 118, gg = N ? 26.5 : 26, moveT = (n) => p(14.4 + n * 0.12, 16.6 + n * 0.12)
+      for (let i = 0; i < 100; i++) { const e = p((i % 23) * 0.05, 1.2 + (i % 23) * 0.05 + (i > 79 ? 1.4 : 0)), n = all.indexOf(i), y0 = oy + Math.floor(i / 10) * g + (i >= 80 ? 8 : 0), x = ox + (i % 10) * g, s = n >= 0 ? p(6.6 + (i % 20) * 0.12 + (n > 19 ? 3 : 0), 7.6 + (i % 20) * 0.12 + (n > 19 ? 3 : 0)) : 0, dim = n < 0 ? 1 - 0.62 * p(7, 10) : 1 - 0.62 * (moveT(n) > 0 ? 1 : 0), y = y0 - (1 - e) * 40 + 1.1 * Math.sin(t * 1.3 + i); k.shown(e * dim, () => cell(x, y, i, r)); if (n >= 0 && moveT(n) <= 0) tg(x, y, r, s) }
+      all.forEach((i, n) => { const m = moveT(n); if (m <= 0) return; const R = r * 1, c0 = n < 20 ? n % 10 : 4 + (n - 20) + 0, r0 = n < 20 ? Math.floor(n / 10) : 2, x = mix(ox + (i % 10) * g, gx + c0 * gg + (n > 19 ? (n - 20.5) * 10 : 0), m), y = mix(oy + Math.floor(i / 10) * g + (i >= 80 ? 8 : 0), gy + r0 * (N ? 30 : 34) + (n > 19 ? 6 : 0), m) + 1.1 * Math.sin(t * 1.3 + i); cell(x, y, i, r * (N ? 0.98 : 0.86)); tg(x, y, r * (N ? 0.98 : 0.86), 1) })
+      const bx = N ? W / 2 : gx + 4.5 * gg; k.shown(p(17.6, 18.8), () => k.text(L('UMI가 1개인 세포 22개', '22 cells with one UMI'), bx, gy - (N ? 28 : 40), 17, '#5b3a96', 'center', 800))
+      k.shown(p(20.4, 21.6), () => { k.mark(gx + 4 * gg - 24, gy + (N ? 66 : 74) - 18, gg + 48, 36, 1, 10) }); k.shown(p(21.4, 22.6), () => { k.text(L('CD3가 있는 세포  2/22, 약 9%', 'With CD3:  2/22, about 9%'), bx, gy + (N ? 114 : 134), 18, '#a8432e', 'center', 800) })
+      if (!N) k.shown(p(2, 3), () => { k.text(t < 9.6 ? L('CD3 없는 세포 80개', '80 without CD3') : L('CD3 없는 세포 80개 중 20개', '20 of 80 without CD3'), bx, 330, 15, '#33597f', 'center', 800); k.text(t < 9.6 ? L('CD3 있는 세포 20개', '20 with CD3') : L('CD3 있는 세포 20개 중 2개', '2 of 20 with CD3'), bx, 356, 15, '#a8432e', 'center', 800) }); else k.shown(p(9.6, 10.6) * (1 - p(13.6, 14.4)), () => { k.text(L('CD3 없는 세포 80개 중 20개', '20 of 80 without CD3'), bx, 410, 15, '#33597f', 'center', 800); k.text(L('CD3 있는 세포 20개 중 2개', '2 of 20 with CD3'), bx, 434, 15, '#a8432e', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 592] : [722, 424]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

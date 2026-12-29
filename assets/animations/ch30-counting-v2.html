@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>항체에 따라 따로 세는 UMI</title>
+</head>
+<body>
+<noscript><img src="ch30-counting-v2.png" alt="항체에 따라 따로 세는 UMI" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '항체 표지를 읽은 기록이 5개 있다고 하자. 모두 세포 바코드 M(초록색)이고, 항체를 구별하는 서열은 CD3(보라색) 4개와 CD4(분홍색) 1개다.', 'Suppose five reads come from antibody tags. All carry cell barcode M (green). The antibody sequence is CD3 (purple) in four and CD4 (pink) in one.'],
+    [9, 'CD3이면서 UMI가 P인 기록 3개는 1분자를 증폭한 복제물로 보고 하나로 묶는다.', 'The three CD3 reads with UMI P are taken as copies of one molecule and merged.'],
+    [16, 'UMI가 Q인 CD3 기록은 다른 분자다. 그래서 CD3 표지는 2분자다.', 'The CD3 read with UMI Q is a different molecule, so there are two CD3 tags.'],
+    [22, '마지막 기록도 UMI는 P지만 항체가 CD4다. CD4 표지 1분자로 따로 센다.', 'The last read also has UMI P, but its antibody is CD4. It counts separately as one CD4 tag.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, CT = k.CT, D = [['P', 'CD3'], ['P', 'CD3'], ['Q', 'CD3'], ['P', 'CD3'], ['P', 'CD4']], HU = { P: [232, 208, 150], Q: [150, 206, 226] }
+    k.panel(N ? [6, 6, 338, 500] : [8, 8, 706, 380], false, (W, H) => {
+      const wd = N ? [14, 40, 34, 26, 64] : [20, 50, 42, 34, 88], T = wd.reduce((a, b) => a + b), x0 = N ? 58 : 48, Y = (i) => (N ? 46 : 62) + i * (N ? 38 : 56), gx = N ? 58 : 404, GY = N ? [298, 346, 428] : [92, 156, 286]
+      const piece = (x, y, u, ab, al = 1) => k.shown(al, () => { const id = ab === 'CD3' ? CT.ID : CT.ID2; k.strand(x, y, [[wd[0], CT.G], [wd[1], CT.M], [wd[2], HU[u]], [wd[3], CT.T], [wd[4], id]], { h: 19, teeth: 6 }); const Z = (i) => wd.slice(0, i).reduce((a, b) => a + b, 0) + wd[i] / 2; k.text('M', x + Z(1), y + 0.5, 15, '#0f3d2b', 'center', 800); k.text(u, x + Z(2), y + 0.5, 15, '#3a3010', 'center', 800); k.text(ab, x + Z(4), y + 0.5, 15, '#ffffff', 'center', 800) })
+      k.text(L('읽은 기록', 'Reads'), x0, N ? 18 : 26, 16, '#33484f', 'left', 800); if (!N) k.line([[380, 20], [380, H - 20]], '#ccd6db', 1.4); else k.line([[16, 246], [W - 16, 246]], '#ccd6db', 1.4); k.text(L('서로 다른 분자', 'Distinct molecules'), gx, N ? 264 : 26, 16, '#33484f', 'left', 800)
+      const start = [9.8, 10.6, 16.4, 11.4, 22.4], to = [0, 0, 1, 0, 2]
+      D.forEach(([u, ab], i) => { const e = p(0.2 + i * 0.75, 1.4 + i * 0.75), y = Y(i); k.shown(e, () => k.text(i + 1, x0 - 22, y + 0.5, 15, '#5b7179', 'center', 800)); piece(x0 + (1 - e) * 40, y, u, ab, e); const g = p(start[i], start[i] + 2.4); if (g > 0) piece(mix(x0, gx, g), mix(y, GY[to[i]], g), u, ab, i === 0 || i === 2 || i === 4 || g < 1 ? 1 : 0)
+        if (e >= 1) { k.mark(x0 + wd[0] - 2, y - 13, wd[1] + wd[2] + 2, 26, Math.max(0, (i === 0 || i === 1 || i === 3 ? p(8.6, 9.4) * (1 - p(15, 16)) : 0)), 6); const q = wd.slice(0, 4).reduce((a, b) => a + b); k.mark(x0 + q - 2, y - 13, wd[4] + 4, 26, p(5.2, 6) * (1 - p(8.4, 9.2)) + (i === 4 ? p(21.6, 22.4) : 0), 6) } })
+      k.shown(p(13.8, 15), () => k.text(L('3개', '3 reads'), gx + T + 8, GY[0], 14, '#5b7179', 'left', 800)); k.shown(p(18.8, 19.8), () => k.text(L('1개', '1 read'), gx + T + 8, GY[1], 14, '#5b7179', 'left', 800)); k.shown(p(24.8, 25.8), () => k.text(L('1개', '1 read'), gx + T + 8, GY[2], 14, '#5b7179', 'left', 800))
+      k.shown(p(19.4, 20.6), () => k.text(L('CD3 항체 표지  2분자', 'CD3 antibody tags  2'), gx, GY[1] + (N ? 34 : 40), 18, '#5b3a96', 'left', 800)); k.shown(p(25, 26), () => k.text(L('CD4 항체 표지  1분자', 'CD4 antibody tags  1'), gx, GY[2] + (N ? 34 : 40), 18, '#9a2f66', 'left', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 512] : [722, 396]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

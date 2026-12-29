@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3분자 중 비드에 붙는 mRNA의 수</title>
+</head>
+<body>
+<noscript><img src="ch30-capture-probability-v2.png" alt="3분자 중 비드에 붙는 mRNA의 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '세포에 CD3E mRNA가 3분자 있다. 다른 분자와 관계없이 각 분자가 비드에 붙을 확률은 20%, 놓칠 확률은 80%라고 하자.', 'A cell has three CD3E mRNAs. Suppose each binds the bead with a 20% chance, independently, and is missed with an 80% chance.'],
+    [6, '3분자를 모두 놓칠 확률은 0.8을 3번 곱한 51.2%다.', 'The chance of missing all three is 0.8 multiplied three times, or 51.2%.'],
+    [12, '1분자만 붙는 경우는 3가지다. 한 경우의 확률 12.8%를 3번 더하면 38.4%다.', 'Exactly one can bind in three ways. Three times 12.8% gives 38.4%.'],
+    [21, '2분자가 붙을 확률은 9.6%, 3분자가 모두 붙을 확률은 0.8%다.', 'Two bind with a 9.6% chance, and all three with only 0.8%.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, CT = k.CT, W3 = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 1, 1]], T0 = [0, 12.4, 15.2, 18, 21.2, 24.4], st = [0, 1, 2].map((i) => { let v = 0; T0.forEach((a, j) => { v = mix(v, W3[j][i], p(a, a + 1.3)) }); return v }), now = T0.filter((a) => t >= a + 0.7).length - 1
+    k.panel(N ? [6, 6, 338, 284] : [8, 8, 316, 384], false, (W, H) => {
+      const X = N ? 126 : 114, Y = H / 2 + (N ? 10 : 6), r = N ? 44 : 50; k.drop(W / 2, Y, N ? 122 : 144); const at = k.comb(X, Y, r, { n: 12, label: L('비드', 'Bead'), size: 17, turn: 0 })
+      ;[10, 0, 2].forEach((j, i) => { const [a, b, q] = at(j), e = st[i], near = p(0.4 + i * 0.4, 2.8 + i * 0.4), bump = Math.max(0, Math.sin(t * 0.9 + i * 2.1)) * 10 * (t < 12 ? 1 : 0.3), d = (1 - e) * (15 - bump + (1 - near) * 9), off = -5, x = a - Math.cos(q) * r * 0.28 - Math.sin(q) * off + Math.cos(q) * d, y = b - Math.sin(q) * r * 0.28 + Math.cos(q) * off + Math.sin(q) * d; k.wig(x, y, q + (1 - e) * (0.5 * Math.sin(t * 0.7 + i * 2)), N ? 52 : 58, { w: 5.4, seed: i }); if (e > 0.8) { k.disc(a - Math.cos(q) * 6, b - Math.sin(q) * 6, 15); k.stroke(`rgba(255,205,72,${(e - 0.8) * 5})`, 3) } })
+      k.text(L(`비드에 붙은 mRNA ${W3[Math.max(0, now)].reduce((a, b) => a + b)}분자`, `mRNAs on the bead: ${W3[Math.max(0, now)].reduce((a, b) => a + b)}`), W / 2, N ? 14 : 20, 16, '#2f5a9e', 'center', 800)
+    })
+    k.panel(N ? [6, 296, 338, 330] : [330, 8, 384, 384], false, (W, H) => {
+      const x0 = N ? 100 : 116, full = N ? 162 : 186, P = [0.512, 0.384, 0.096, 0.008], nc = [1, 3, 3, 1], on = [[6.6], [13.2, 16, 18.8], [21.8, 22.6, 23.4], [25.2]], HB = [[160, 176, 190], [112, 162, 214], [84, 126, 190], [52, 84, 150]]
+      k.text(L('붙은 분자 수와 확률', 'Bound molecules and chance'), W / 2, 20, 16, '#33484f', 'center', 800)
+      P.forEach((v, i) => { const y = (N ? 70 : 82) + i * (N ? 70 : 82); const tip = k.comb(N ? 46 : 54, y, 11, { n: 12, len: 9 }); [10, 0, 2].slice(0, i).forEach((j, s) => { const [a, b, q] = tip(j); k.wig(a - Math.cos(q) * 3, b - Math.sin(q) * 3, q, 22, { w: 3, seed: s + i }) })
+        const w = v / 0.512 * full, one = w / nc[i]; let d = 0; on[i].forEach((a, j) => { const e = p(a, a + 1); d += e; if (e > 0) k.hbar(x0 + j * one, y, Math.max(1.6, one * e - (nc[i] > 1 ? 1.5 : 0)), 26, HB[i]) }); const val = (v * 100 * d) / nc[i]; k.shown(clamp(d * 2), () => { k.text(`${val.toFixed(1)}%`, x0 + (w * d) / nc[i] + 8, y + 0.5, 17, '#1c2b33', 'left', 800) })
+        const word = [L('0.8 × 0.8 × 0.8', '0.8 × 0.8 × 0.8'), L('0.2 × 0.8 × 0.8, 3가지', '0.2 × 0.8 × 0.8, 3 ways'), L('0.2 × 0.2 × 0.8, 3가지', '0.2 × 0.2 × 0.8, 3 ways'), '0.2 × 0.2 × 0.2'][i]; k.shown(p(on[i][0], on[i][0] + 1), () => k.text(word, x0, y + 26, 14, '#5b7179', 'left', 700)) })
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 632] : [722, 400]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

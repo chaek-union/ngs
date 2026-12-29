@@ -116,9 +116,9 @@ P(t) = P(0) × exp(−δt) + P(0) × [1 − exp(−δt)] × exp(−δt)
 
 첫 항은 처음에 있던 단백질 중 남은 양이고 둘째 항은 나중에 만들어진 단백질 중 남은 양이다. 4시간 뒤에는 exp(−δt)가 1/4이므로 첫 항은 64 × 1/4 = 16이고 둘째 항은 64 × 3/4 × 1/4 = 12다. 합하면 평균 28분자가 남는다.
 
-<iframe src="../assets/animations/ch30-half-life.html" title="전사를 멈춘 뒤 4시간 동안의 분자 수 변화" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-half-life-v2.html" title="전사를 멈춘 뒤 4시간 동안의 분자 수 변화" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![전사를 멈춘 뒤 4시간 동안의 분자 수 변화](../assets/animations/ch30-half-life.png)
+![전사를 멈춘 뒤 4시간 동안의 분자 수 변화](../assets/animations/ch30-half-life-v2.png)
 
 </iframe>
 
@@ -142,9 +142,9 @@ CD3 항체의 끝이 표적에 다가가면 항원결정기와 맞닿는다. 두
 
 항체에 DNA를 연결하는 데에도 서로 잘 맞는 2분자를 이용할 수 있다. 초기 CITE-seq에서는 항체 쪽에 스트렙타비딘이라는 단백질을 달고 DNA 쪽에 비오틴이라는 작은 분자를 달았다([Stoeckius et al. 2017](https://doi.org/10.1038/nmeth.4380), 보충 그림 1). 비오틴은 스트렙타비딘 표면의 오목한 위치에 꼭 맞게 들어간다. 그 안에서 여러 비공유 상호작용이 생겨 2분자가 단단히 결합한다. 비오틴에 연결된 DNA도 항체와 함께 움직인다. 이렇게 단단히 붙은 비오틴을 그대로 둔 채 DNA만 떼어 내는 방법이 있다. 비오틴과 DNA를 잇는 부분에 황 원자 2개가 전자를 공유하는 이황화 결합을 두는 것이다(**그림30-3a**).
 
-<iframe src="../assets/animations/ch30-linkage.html" title="항체에서 DNA 표지가 떨어져 나오는 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-linkage-v2.html" title="항체에서 DNA 표지가 떨어져 나오는 위치" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
 
-![항체에서 DNA 표지가 떨어져 나오는 위치](../assets/animations/ch30-linkage.png)
+![항체에서 DNA 표지가 떨어져 나오는 위치](../assets/animations/ch30-linkage-v2.png)
 
 </iframe>
 
@@ -164,9 +164,9 @@ CD3 항체의 끝이 표적에 다가가면 항원결정기와 맞닿는다. 두
 
 둥근 물방울 2개가 만나 1개가 되면 전체 겉넓이는 어떻게 달라질까? 반지름이 r인 구 1개의 부피는 4πr³ / 3이고 겉넓이는 4πr²이다. 크기가 같은 물방울 2개가 합쳐져 반지름 R인 구가 된다고 해 보자. 물의 부피는 그대로이므로 4πR³ / 3 = 2 × 4πr³ / 3이다. 양변에서 4π / 3을 약분하면 R³ = 2r³이다. 다시 r³으로 나누면 (R / r)³ = 2다. 같은 수를 3번 곱해서 2가 되는 수는 약 1.26이므로 합쳐진 물방울의 반지름은 처음의 약 1.26배다. 처음 두 물방울의 겉넓이를 합하면 2 × 4πr²이다. 합쳐진 물방울의 겉넓이를 이 값으로 나누면 4πR² / (2 × 4πr²) = (R / r)² / 2다. 반지름의 비에 1.26을 넣으면 약 0.79다. 두 방울이 합쳐지면 물과 기름이 맞닿는 면이 처음의 약 79%로 줄어 자유에너지도 낮아진다. 계면장력은 방울을 둥글게 만들지만 방울끼리 합쳐지는 일을 막지는 못한다.
 
-<iframe src="../assets/animations/ch30-interface.html" title="두 물방울이 합쳐질 때 줄어드는 계면의 넓이" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-interface-v2.html" title="두 물방울이 합쳐질 때 줄어드는 계면의 넓이" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![두 물방울이 합쳐질 때 줄어드는 계면의 넓이](../assets/animations/ch30-interface.png)
+![두 물방울이 합쳐질 때 줄어드는 계면의 넓이](../assets/animations/ch30-interface-v2.png)
 
 </iframe>
 
@@ -200,9 +200,9 @@ CD3 항체의 끝이 표적에 다가가면 항원결정기와 맞닿는다. 두
 
 각각 세포 1개와 비드 1개가 들어 있던 두 액적에서 비드를 꺼냈다고 해 보자. 두 비드의 프라이머는 모두 3′ 끝에 T가 이어져 있어 이 부분만으로는 비드를 구별할 수 없다. 비드에 고정된 5′ 쪽으로 더 가면 같은 비드의 프라이머끼리 공유하는 세포 바코드가 있다. 첫 비드의 바코드를 M, 둘째 비드의 바코드를 N이라고 줄여 쓰자. 여기서 M은 앞서 mRNA의 양을 나타낼 때와 달리 특정한 염기서열에 붙인 이름이다. 첫 비드에서 *CD3E*의 mRNA를 역전사하면 바코드 M과 *CD3E*에서 복사한 서열이 한 가닥에 이어진다. 이 비드의 다른 프라이머가 CD3 항체의 DNA 표지를 붙잡았다면 그 가닥에는 M과 CD3 항체의 식별 서열을 복사한 부분이 이어진다. 항체에서 유래한 DNA 표지를 ADT(antibody-derived tag)라고 한다. 초기 CITE-seq에서 항체 표지를 복사한 DNA는 mRNA에서 만든 cDNA보다 짧았다. 길이에 따라 2종류의 DNA를 나눈 뒤 긴 쪽은 RNA를 조사할 시퀀싱 라이브러리로, 짧은 쪽은 항체 표지를 조사할 라이브러리로 만들었다. 두 라이브러리를 따로 읽으면 한쪽에서 유전자를, 다른 쪽에서 항체를 구별할 수 있다.
 
-<iframe src="../assets/animations/ch30-capture.html" title="같은 비드에 붙은 2종류의 분자" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-capture-v2.html" title="같은 비드에 붙은 2종류의 분자" loading="lazy" style="display:block;width:100%;height:513px;margin:1.5em 0 1em;border:0">
 
-![같은 비드에 붙은 2종류의 분자](../assets/animations/ch30-capture.png)
+![같은 비드에 붙은 2종류의 분자](../assets/animations/ch30-capture-v2.png)
 
 </iframe>
 
@@ -222,9 +222,9 @@ CD3 항체의 끝이 표적에 다가가면 항원결정기와 맞닿는다. 두
 
 M과 CD3가 적힌 read 4개에서 UMI를 차례로 읽었더니 P, P, Q, P였다고 해 보자. 첫째와 둘째, 넷째 read는 세 서열이 모두 같아 1분자에서 온 것으로 묶는다. 셋째 read는 M과 CD3는 같아도 UMI가 Q이므로 따로 센다. 이때 읽은 CD3 항체 표지는 2분자로 추정한다. 다섯째 read에서 M, P, CD4가 나왔다고 해 보자. 앞에서 묶은 read 3개와 M, P까지는 같다. 하지만 CD3 표지에서 얻은 DNA를 복제했다면 식별 서열도 CD3여야 한다. 다섯째 read에는 CD4 식별 서열이 있으므로 CD4에 따로 센다.
 
-<iframe src="../assets/animations/ch30-counting.html" title="항체에 따라 따로 세는 UMI" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-counting-v2.html" title="항체에 따라 따로 세는 UMI" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
 
-![항체에 따라 따로 세는 UMI](../assets/animations/ch30-counting.png)
+![항체에 따라 따로 세는 UMI](../assets/animations/ch30-counting-v2.png)
 
 </iframe>
 
@@ -248,9 +248,9 @@ M, P, CD3가 모두 같은 read 2개를 얻었다고 해 보자. 한 가닥의 �
 
 2염기 UMI로 3분자를 구별한다고 해 보자. 처음 2분자에서 각각 AC와 GT를 읽었다면 셋째에서는 16가지 중 2서열을 뺀 14가지가 앞과 겹치지 않는다.
 
-<iframe src="../assets/animations/ch30-collisions.html" title="2염기 UMI가 3분자에서 겹칠 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-collisions-v2.html" title="2염기 UMI가 3분자에서 겹칠 확률" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![2염기 UMI가 3분자에서 겹칠 확률](../assets/animations/ch30-collisions.png)
+![2염기 UMI가 3분자에서 겹칠 확률](../assets/animations/ch30-collisions-v2.png)
 
 </iframe>
 
@@ -272,9 +272,9 @@ UMI가 같은 쌍의 평균 수 = n × (n − 1) / (2K)
 
 같은 조건의 세포를 많이 조사하면 세포마다 *CD3E*의 mRNA가 3분자씩 있어도 절반이 넘는 세포에서 0을 기록할 것으로 예상한다. 적어도 1분자를 포획할 확률은 나머지인 1 − 0.512 = 0.488이다. 정확히 1분자를 포획하는 경우는 어느 분자를 붙잡았는지에 따라 3가지로 나뉜다. 첫째만 포획하고 둘째와 셋째를 놓칠 확률은 0.2 × 0.8 × 0.8 = 0.128이다. 둘째만 포획하거나 셋째만 포획할 때도 0.2를 1번, 0.8을 2번 곱하므로 확률은 같다. 3경우는 동시에 일어날 수 없으므로 확률을 더한다. 정확히 1분자를 포획할 확률은 3 × 0.128 = 0.384다. 2분자를 포획했을 때는 놓친 분자가 어느 것인지에 따라 3가지로 나뉜다. 이번에는 0.2를 2번, 0.8을 1번 곱하므로 확률은 3 × 0.2 × 0.2 × 0.8 = 0.096이다. 3분자를 모두 포획하는 경우는 1가지뿐이어서 확률은 0.2 × 0.2 × 0.2 = 0.008이다.
 
-<iframe src="../assets/animations/ch30-capture-probability.html" title="3분자 중 비드에 붙는 mRNA의 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-capture-probability-v2.html" title="3분자 중 비드에 붙는 mRNA의 수" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![3분자 중 비드에 붙는 mRNA의 수](../assets/animations/ch30-capture-probability.png)
+![3분자 중 비드에 붙는 mRNA의 수](../assets/animations/ch30-capture-probability-v2.png)
 
 </iframe>
 
@@ -310,9 +310,9 @@ C(n, k) = [n × (n − 1) × … × (n − k + 1)] / k!
 
 세포를 씻은 뒤에도 용액에 CD3 항체가 조금 남았다고 해 보자. 라를 액적에 넣으면 세포 주위의 용액도 함께 들어간다. 용액을 따라 들어온 항체에서 DNA 표지가 떨어져 나오면 같은 액적에 든 비드가 그 표지를 붙잡을 수 있다. 이때도 라의 바코드와 CD3 식별 서열을 함께 읽는다. 같은 실험에서 세포가 들어가지 않은 액적을 찾아보자. 빈 액적에도 용액과 비드는 있다. 여기서 비드가 CD3 항체 표지를 붙잡았다면 그 표지는 세포 표면의 CD3와 결합하지 않은 항체에서 왔을 것이다. 이처럼 항체가 표적에 결합하지 않아도 생기는 신호를 배경 신호(background signal)라고 한다. 빈 액적 5개에서 CD3 항체 표지의 UMI를 각각 0, 1, 0, 2, 1개씩 읽었다고 해 보자(**그림30-6a**). 두 번째와 다섯 번째 빈 액적에서 읽은 수가 라에서 읽은 수와 같다.
 
-<iframe src="../assets/animations/ch30-background.html" title="세포가 없는 액적에서 읽은 CD3 항체 표지" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-background-v2.html" title="세포가 없는 액적에서 읽은 CD3 항체 표지" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![세포가 없는 액적에서 읽은 CD3 항체 표지](../assets/animations/ch30-background.png)
+![세포가 없는 액적에서 읽은 CD3 항체 표지](../assets/animations/ch30-background-v2.png)
 
 </iframe>
 
@@ -348,9 +348,9 @@ UMI 수가 1일 확률 = 0.80 × 0.25 + 0.20 × 0.10 = 0.22
 
 UMI 수가 0일 때나 2일 때도 각 집단에서 그 값이 나올 확률에 그 집단의 비율을 곱해 더한다. 이렇게 얻은 전체의 확률분포를 혼합분포(mixture distribution)라고 한다. 앞서 Y를 구할 때는 한 액적에 들어온 표지 수를 더했다. 여기서 더한 것은 서로 다른 집단에서 같은 수를 관측할 확률에 각 집단의 비율을 곱한 값이다. 이번에는 라처럼 UMI를 1개 읽은 세포만 골라 보자. 이 중 CD3가 있는 세포의 비율은 얼마일까? 처음에는 100개 전체를 분모에 놓았지만 지금은 UMI를 1개 읽은 세포 22개만 분모에 놓는다. 이 중 2개에 CD3가 있으므로 비율은 2/22, 약 9%다. 이처럼 UMI를 1개 읽었다는 조건 아래에서 구한 확률을 조건부 확률(conditional probability)이라고 한다.
 
-<iframe src="../assets/animations/ch30-mixture.html" title="CD3 항체 표지의 UMI가 1개인 세포" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-mixture-v2.html" title="CD3 항체 표지의 UMI가 1개인 세포" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
 
-![CD3 항체 표지의 UMI가 1개인 세포](../assets/animations/ch30-mixture.png)
+![CD3 항체 표지의 UMI가 1개인 세포](../assets/animations/ch30-mixture-v2.png)
 
 </iframe>
 
@@ -364,9 +364,9 @@ UMI를 1개 읽은 세포만 골라 보자. 이 세포들이 전체에서 차지
 
 한 바코드에서 CD3 항체와 CD19 항체의 표지를 모두 배경 신호보다 많이 읽었다고 해 보자. CD3는 T 세포 표면에서, CD19는 B 세포 표면에서 흔히 검출된다. 2항체가 각각 제 표적에 정확히 붙었다면 두 단백질이 같은 세포 표면에 있었다고 말할 수 있을까? 먼저 T 세포와 B 세포를 서로 다른 액적에 넣었다고 해 보자. T 세포가 든 액적의 비드에는 바코드 1이 있고 B 세포가 든 액적의 비드에는 바코드 2가 있다. CD3 항체 표지에서는 1을, CD19 항체 표지에서는 2를 읽는다. 바코드별로 UMI를 세면 두 세포의 기록이 서로 다른 줄에 놓인다. 이번에는 두 세포가 우연히 바코드 3을 가진 비드 1개와 함께 같은 액적에 들어갔다고 해 보자. 이처럼 한 액적에 세포 2개가 들어간 경우를 doublet이라고 한다. 표면에서 2항체의 표지가 떨어져 나온 뒤에는 2종류 모두 같은 비드의 가닥에 붙을 수 있다(**그림30-7a**).
 
-<iframe src="../assets/animations/ch30-doublets.html" title="2항체 표지에 같은 바코드가 붙는 경우" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-doublets-v2.html" title="2항체 표지에 같은 바코드가 붙는 경우" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![2항체 표지에 같은 바코드가 붙는 경우](../assets/animations/ch30-doublets.png)
+![2항체 표지에 같은 바코드가 붙는 경우](../assets/animations/ch30-doublets-v2.png)
 
 </iframe>
 
@@ -380,9 +380,9 @@ CD3 항체 표지만 따라가 보면 T 세포를 따로 넣었을 때는 바코
 
 세포 3개를 가, 나, 다라고 부르자. 표시한 액적에 가와 나가 들어가고 다는 다른 액적에 들어갈 확률을 먼저 구한다. 각 세포가 들어갈 곳은 서로 독립적으로 정해진다. 따라서 세 조건을 모두 만족할 확률은 (1/10) × (1/10) × (9/10) = 0.009다. 표시한 액적에 들어가는 두 세포의 조합은 3가지다. 앞에서 계산한 가와 나 외에 가와 다, 나와 다가 있다. 3경우는 확률이 같고 서로 겹치지 않으므로 합하면 3 × 0.009 = 0.027이다. 세포가 모두 들어갈 확률은 (1/10) × (1/10) × (1/10) = 0.001이다.
 
-<iframe src="../assets/animations/ch30-occupancy.html" title="세포 3개 중 2개만 같은 액적에 들어가는 경우" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-occupancy-v2.html" title="세포 3개 중 2개만 같은 액적에 들어가는 경우" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
-![세포 3개 중 2개만 같은 액적에 들어가는 경우](../assets/animations/ch30-occupancy.png)
+![세포 3개 중 2개만 같은 액적에 들어가는 경우](../assets/animations/ch30-occupancy-v2.png)
 
 </iframe>
 
@@ -440,9 +440,9 @@ P(X가 2 이상) = 1 − P(X = 0) − P(X = 1)
 
 액적을 10,000개 만들었다면 세포가 든 액적은 약 1,813개이고 그중 multiplet은 약 175개로 예상한다. 175를 10,000으로 나누면 약 1.75%지만 1,813으로 나누면 약 9.7%다(**그림30-7b**).
 
-<iframe src="../assets/animations/ch30-multiplets.html" title="빈 액적을 빼고 다시 계산한 multiplet 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-multiplets-v2.html" title="빈 액적을 빼고 다시 계산한 multiplet 비율" loading="lazy" style="display:block;width:100%;height:542px;margin:1.5em 0 1em;border:0">
 
-![빈 액적을 빼고 다시 계산한 multiplet 비율](../assets/animations/ch30-multiplets.png)
+![빈 액적을 빼고 다시 계산한 multiplet 비율](../assets/animations/ch30-multiplets-v2.png)
 
 </iframe>
 
@@ -511,9 +511,9 @@ t = ax + by
 
 마지막에 빼는 양은 음수가 될 수 없다. 두 성분 a와 b가 같을 때만 빼는 양이 0이므로 가장 큰 제곱합은 18이다. 두 유전자를 같은 비중으로 더한 방향에서 세포들의 좌표가 가장 넓게 흩어진다. 축의 방향을 거꾸로 돌려도 모든 좌표의 부호만 바뀌므로 제곱합은 같다. 이렇게 고른 축에 세포마다 사영한 좌표가 첫째 주성분(principal component)의 값이다. 원래 두 축의 제곱합을 합하면 11 + 11 = 22였다. 첫 주성분의 제곱합은 18이므로 전체의 18/22, 약 82%가 이 축에 남는다. 나머지 차이를 보려면 첫 축에 수직인 축을 고른다. 가로로 이동한 만큼 세로로 내려가는 방향 (1/r, −1/r)은 첫 방향과 내적하면 1/2 − 1/2 = 0이다. 첫 축에 사영했을 때 길이가 0이므로 두 방향은 수직이다. 이 둘째 축에서는 각 세포의 좌표가 (x − y)/r이 된다. 가는 2/r, 나는 −2/r, 다와 라는 모두 0이다. 제곱합이 4이므로 첫 축과 합해 처음의 22를 모두 설명한다.
 
-<iframe src="../assets/animations/ch30-principal-axis.html" title="축의 방향에 따라 달라지는 세포 4개의 제곱합" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-principal-axis-v2.html" title="축의 방향에 따라 달라지는 세포 4개의 제곱합" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![축의 방향에 따라 달라지는 세포 4개의 제곱합](../assets/animations/ch30-principal-axis.png)
+![축의 방향에 따라 달라지는 세포 4개의 제곱합](../assets/animations/ch30-principal-axis-v2.png)
 
 </iframe>
 
@@ -547,9 +547,9 @@ t = ax + by
 
 마의 RNA 좌표는 5다. 바와 사까지는 각각 1만큼, 아와 자까지는 2만큼 떨어져 있으므로 RNA 이웃은 바와 사다. 이번에는 ADT 좌표에서 거리를 구해 보자. 마에서 바와 사까지는 3만큼, 아와 자까지는 1만큼 떨어져 있다. ADT 이웃은 아와 자다(**그림30-8a**). 두 이웃의 값을 똑같은 비중으로 반영하려면 두 값을 더하고 2로 나눈 평균을 쓰면 된다. 좌표가 여러 개라면 같은 축에 있는 값끼리 따로 평균을 낸다. 마의 RNA 좌표를 가렸다고 해 보자. RNA 이웃인 바와 사의 RNA 좌표로 예측하면 (4 + 6)/2 = 5다. ADT 이웃인 아와 자의 RNA 좌표로 예측하면 (3 + 7)/2 = 5다. 이웃은 1개도 겹치지 않는데 예측은 둘 다 정확하다. 이번에는 마의 ADT 좌표를 가린다. 바와 사의 ADT 좌표를 평균하면 (8 + 8)/2 = 8이다. 아와 자의 ADT 좌표를 평균하면 (4 + 6)/2 = 5다. 마의 실제 ADT 좌표는 5이므로 예측값과 실제 값 사이의 거리는 RNA 이웃을 쓰면 3이고 ADT 이웃을 쓰면 0이다.
 
-<iframe src="../assets/animations/ch30-prediction.html" title="두 이웃의 평균으로 예측한 세포 마의 좌표" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-prediction-v2.html" title="두 이웃의 평균으로 예측한 세포 마의 좌표" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
 
-![두 이웃의 평균으로 예측한 세포 마의 좌표](../assets/animations/ch30-prediction.png)
+![두 이웃의 평균으로 예측한 세포 마의 좌표](../assets/animations/ch30-prediction-v2.png)
 
 </iframe>
 
@@ -585,9 +585,9 @@ t = ax + by
 
 합은 약 0.94로 바의 값보다 크다. 자도 같은 점수를 얻는다. 후보 4개 중 2개를 고르면 아와 자가 마의 이웃이 된다(**그림30-8c**). 만약 두 가중치가 반대였다면 바의 점수는 0.85 × 1 + 0.15 × 0.368로 약 0.91이다. 반면 아의 점수는 0.85 × 0.607 + 0.15 × 1로 약 0.67이어서 그때는 바와 사가 선택된다.
 
-<iframe src="../assets/animations/ch30-weighted-neighbors.html" title="RNA와 ADT의 가중치에 따라 달라지는 이웃" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-weighted-neighbors-v2.html" title="RNA와 ADT의 가중치에 따라 달라지는 이웃" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![RNA와 ADT의 가중치에 따라 달라지는 이웃](../assets/animations/ch30-weighted-neighbors.png)
+![RNA와 ADT의 가중치에 따라 달라지는 이웃](../assets/animations/ch30-weighted-neighbors-v2.png)
 
 </iframe>
 

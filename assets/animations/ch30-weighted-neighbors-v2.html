@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNA와 ADT의 가중치에 따라 달라지는 이웃</title>
+</head>
+<body>
+<noscript><img src="ch30-weighted-neighbors-v2.png" alt="RNA와 ADT의 가중치에 따라 달라지는 이웃" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '마와 후보 세포 4개의 유사도를 RNA와 ADT로 따로 구했다. RNA에는 0.15, ADT에는 0.85의 가중치를 준다.', 'The similarity of E to four candidates was computed separately from RNA and ADT. RNA gets a weight of 0.15 and ADT 0.85.'],
+    [7, '가중치를 곱한 두 값을 더한다. 점수가 높을수록 마와 이은 선이 굵다. 0.94로 가장 높은 아와 자가 이웃이 된다.', 'The two weighted values are added. A higher score gives a thicker link to E. H and I score highest, 0.94, and become the neighbors.'],
+    [16, '두 가중치를 서로 맞바꾸면 RNA가 가까운 바와 사의 점수가 올라간다.', 'Swapping the two weights raises the scores of F and G, which are close in RNA.'],
+    [23, '이번에는 바와 사가 약 0.91로 가장 높다. 가중치가 바뀌자 마의 이웃도 바뀌었다.', 'Now F and G score highest, about 0.91. Changing the weights changed the neighbors of E.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, w = mix(0.15, 0.85, p(16.6, 21)), BL = [122, 178, 228], VI = [178, 150, 222], RD = [234, 110, 84], D = [['F', '바', 4, 8, 1, Math.exp(-1)], ['G', '사', 6, 8, 1, Math.exp(-1)], ['H', '아', 3, 4, Math.exp(-0.5), 1], ['I', '자', 7, 6, Math.exp(-0.5), 1]], sc = D.map((q) => w * q[4] + (1 - w) * q[5]), top = sc[0] > sc[2] ? 0 : 2, ap = Math.abs(sc[0] - sc[2])
+    const orb = (x, y, r, h, word) => { k.disc(x, y, r); const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r); g.addColorStop(0, rgb(tint(h, WHITE, 0.7))); g.addColorStop(1, rgb(h)); k.fill(g); k.stroke(rgb(tint(h, INK, 0.45)), 1.6); k.text(word, x, y + 0.5, r, '#1c2b33', 'center', 800) }
+    k.panel(N ? [6, 6, 338, 286] : [8, 8, 320, 376], false, (W, H) => {
+      const x0 = 46, x1 = W - 18, y0 = H - 48, y1 = 42, X = (v) => mix(x0, x1, (v - 2) / 6), Y = (v) => mix(y0, y1, (v - 3) / 6); k.text(L('마와 후보 세포 4개', 'E and four candidates'), W / 2, 20, 16, '#33484f', 'center', 800)
+      k.axis(x0, x1, y0, [3, 4, 5, 6, 7].map((v) => [X(v), v]), { size: 14 }); k.vaxis(x0, y1, y0, [4, 5, 6, 7, 8].map((v) => [Y(v), v]), { size: 14 }); k.text(L('RNA 좌표', 'RNA value'), (x0 + x1) / 2, H - 13, 14, '#2f5a9e', 'center', 800); c.save(); c.translate(12, (y0 + y1) / 2); c.rotate(-Math.PI / 2); k.text(L('ADT 좌표', 'ADT value'), 0, 0, 14, '#5b3a96', 'center', 800); c.restore()
+      D.forEach((q, i) => { const e = p(7.4 + i * 0.6, 9 + i * 0.6), s = sc[i], hit = i >> 1 === top >> 1 ? clamp(ap * 8) * p(12, 13.4) : 0; if (e <= 0) return; const A = [X(5), Y(5)], B = [mix(A[0], X(q[2]), e), mix(A[1], Y(q[3]), e)], lw = 1.5 + Math.pow(s, 2.2) * 13; k.line([A, B], rgb(tint([150, 164, 176], [255, 205, 72], hit)), lw) })
+      D.forEach((q, i) => { const e = p(0.2 + i * 0.3, 1.2 + i * 0.3); k.shown(e, () => orb(X(q[2]), Y(q[3]) - (1 - e) * 22 + 0.8 * Math.sin(t * 1.4 + i), 16, i < 2 ? BL : VI, L(q[1], q[0]))) }); orb(X(5), Y(5), 18, RD, L('마', 'E'))
+    })
+    k.panel(N ? [6, 298, 338, 322] : [334, 8, 380, 376], false, (W, H) => {
+      const x0 = 48, full = N ? 214 : 250, bx = N ? 48 : 48, by = 58, g = N ? 46 : 52, y0 = N ? 122 : 136
+      k.text(L('가중치', 'Weights'), x0, 22, 16, '#33484f', 'left', 800); k.hbar(bx, by, full * w, 26, BL); k.hbar(bx + full * w, by, full * (1 - w), 26, VI); const nm = (x, s, ww, h) => { const sm = ww < 80; k.text(sm ? s.split(' ')[1] : s, x, by + 0.5, sm ? 13 : 15, h, 'center', 800) }; nm(bx + (full * w) / 2, 'RNA ' + w.toFixed(2), full * w, '#14365e'); nm(bx + full * w + (full * (1 - w)) / 2, 'ADT ' + (1 - w).toFixed(2), full * (1 - w), '#3b2168'); k.line([[bx + full * w, by - 18], [bx + full * w, by + 18]], '#1c2b33', 2.6)
+      k.text(L('마와의 유사도(가중치를 곱해 더함)', 'Weighted similarity to E'), x0, by + (N ? 34 : 40), 15, '#4b6164', 'left', 800)
+      D.forEach((q, i) => { const y = y0 + i * g, a = p(2.4 + i * 0.4, 4.4 + i * 0.4), b = p(7.4 + i * 0.6, 9.4 + i * 0.6), A = w * q[4] * full, B = (1 - w) * q[5] * full; orb(24, y, 14, i < 2 ? BL : VI, L(q[1], q[0])); k.hbar(x0, y, A * a, 28, BL); if (b > 0) k.hbar(x0 + A, y, B * b, 28, VI); const hit = i >> 1 === top >> 1 ? clamp(ap * 8) * p(12, 13.4) : 0; k.shown(b, () => { k.mark(x0 + A + B * b + 5, y - 13, 44, 26, hit, 6); k.text(sc[i].toFixed(2), x0 + A + B * b + 27, y + 0.5, 17, '#1c2b33', 'center', 800) }) })
+      const ok = p(13, 14.2) * (1 - p(16.2, 17)), ok2 = p(23, 24.2); k.shown(ok, () => k.text(L('마의 이웃  아, 자', 'Neighbors of E:  H, I'), W / 2, H - (N ? 20 : 30), 18, '#5b3a96', 'center', 800)); k.shown(ok2, () => k.text(L('마의 이웃  바, 사', 'Neighbors of E:  F, G'), W / 2, H - (N ? 20 : 30), 18, '#2f5a9e', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 626] : [722, 392]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

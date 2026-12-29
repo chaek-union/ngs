@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2염기 UMI가 3분자에서 겹칠 확률</title>
+</head>
+<body>
+<noscript><img src="ch30-collisions-v2.png" alt="2염기 UMI가 3분자에서 겹칠 확률" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '한 비드가 CD3 표지 3분자를 붙잡았다. 분자마다 2염기 UMI 16가지 중 하나가 같은 확률로 정해진다. 첫째는 AC였다.', 'One bead caught three CD3 tags. Each gets one of 16 two-base UMIs with equal chance. The first is AC.'],
+    [7, '둘째는 AC를 뺀 15가지 중 하나여야 구별된다. GT가 나왔다.', 'The second is distinct if it is any of the 15 others. It is GT.'],
+    [13, '셋째는 AC와 GT를 뺀 14가지 중 하나여야 한다. 그런데 AC가 나와 첫째와 구별할 수 없다.', 'The third must be one of the 14 left. It turns out to be AC, so it cannot be told from the first.'],
+    [20, '첫째가 AC일 때 둘째와 셋째의 조합 256가지를 모두 펼치면 46가지(붉은색)에서 UMI가 겹친다. 확률은 약 18%다.', 'With AC first, 46 of the 256 pairs of second and third UMIs (red) contain a repeat, a chance of about 18%.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, CT = k.CT, B = 'ACGT', HB = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }, U = Array.from({ length: 16 }, (_, i) => B[i >> 2] + B[i % 4]), pick = ['AC', 'GT', 'AC'], when = [3.6, 9.4, 15.6]
+    const HA = N ? 268 : 0, HB2 = 372
+    k.panel(N ? [6, 6, 338, HA] : [8, 8, 316, 404], false, (W, H) => {
+      const R = N ? 60 : 78, bx = N ? 6 : 10, by = H / 2 + (N ? 0 : 6), Y = N ? [64, 142, 220] : [76, 208, 340]; k.text(L('비드가 붙잡은 CD3 표지', 'CD3 tags on the bead'), W / 2 + 10, 20, 16, '#5b3a96', 'center', 800)
+      Y.forEach((y, i) => { const S = N ? [14, 30, 52, 40, 66] : [14, 30, 52, 40, 60], xs = N ? 84 : 98, a = Math.asin(clamp(Math.abs(y - by) / (R * 1.2)) * (y < by ? -1 : 1) * 0.9), T0 = when[i], got = t >= T0, idx = got ? 0 : Math.floor(t * 9 + i * 5) % 16, u = got ? pick[i] : U[idx]
+        k.line([[bx + Math.cos(a) * R * 0.96, by + Math.sin(a) * R * 0.96], [xs - 12, y], [xs + 2, y]], '#6d7b8c', 5); const e = p(0.2 + i * 0.5, 1.6 + i * 0.5), X = k.strand(xs, y, [[S[0], CT.G], [S[1], CT.M], [S[2], CT.UM], [S[3], CT.T]], { h: 18, side: -1, teeth: 7 }); k.text('M', xs + S[0] + S[1] / 2, y + 0.5, 14, '#0f3d2b', 'center', 800)
+        k.strand(X[3] + (1 - e) * 30, y - 27 - (1 - e) * 10, [[S[3], CT.A], [N ? 66 : 60, CT.ID]], { h: 10, side: 1, teeth: 5 })
+        const act = t > T0 - 2.6 || i === 0; k.shown(act ? 1 : 0.3, () => [0, 1].forEach((j) => { k.round(X[2] + 2 + j * 25, y - 11, 23, 22, 4); k.fill(rgb(tint(HB[u[j]], WHITE, got ? 0.1 : 0.5))); k.text(act ? u[j] : '?', X[2] + 13.5 + j * 25, y + 0.5, 16, '#fff', 'center', 800) }))
+        k.mark(X[2] - 1, y - 14, 54, 28, i === 1 ? 0 : p(16, 16.8), 6)
+        const w = [[1, L('처음', 'First')], [T0 - 1.4, L('15/16이면 구별됨', '15/16 distinct')], [T0 - 1.4, t < 16.4 ? L('14/16이면 구별됨', '14/16 distinct') : L('첫째와 같음', 'Same as the first')]][i]; k.shown(p(w[0], w[0] + 0.8), () => k.text(w[1], xs + (N ? 0 : 0), y + 26, 15, i === 2 && t >= 16.4 ? '#c8102e' : '#4b6164', 'left', 800)) })
+      k.bead(bx, by, R, {})
+    })
+    k.panel(N ? [6, 12 + HA, 338, HB2] : [330, 8, 384, 404], false, (W, H) => {
+      const g = N ? 18 : 20.5, x0 = N ? 45 : 48, y0 = N ? 50 : 50, show2 = p(7.4, 9), show3 = p(13.4, 15), full = p(20.2, 24.6); k.text(L('셋째 분자의 UMI', 'UMI of the third molecule'), x0 + g * 8, 14, 15, '#4b6164', 'center', 800); c.save(); c.translate(N ? 9 : 11, y0 + g * 8); c.rotate(-Math.PI / 2); k.text(L('둘째 분자의 UMI', 'UMI of the second molecule'), 0, 0, N ? 13 : 15, '#4b6164', 'center', 800); c.restore()
+      U.forEach((u, i) => { const a = i === 7 || i === 1 || i === 11; k.text(u, x0 - 13, y0 + g * (i + 0.5), 11.5, i === 11 && t > 9.4 ? '#c8102e' : '#5b7179', 'center', 800); c.save(); c.translate(x0 + g * (i + 0.5), y0 - 11); c.rotate(N ? -Math.PI / 2 : 0); k.text(u, 0, 0, N ? 11.5 : 11.5, i === 1 && t > 15.6 ? '#c8102e' : '#5b7179', 'center', 800); c.restore() })
+      for (let r = 0; r < 16; r++) for (let q = 0; q < 16; q++) { const e = clamp((p(0.4, 3.4) * 34 - r - q) / 3), bad = r === 1 || q === 1 || q === r, on = Math.max(bad ? clamp(full * 34 - r - q) : 0, r === 1 ? show2 : 0, r === 11 && (q === 1 || q === 11) ? show3 : 0), hue = tint([206, 226, 222], [226, 92, 76], on); if (e <= 0) continue; k.shown(e, () => { k.round(x0 + q * g + 1, y0 + r * g + 1, g - 2, g - 2, 3); k.fill(rgb(hue)) }) }
+      k.mark(x0 - 1, y0 + 11 * g - 1, 16 * g + 2, g + 2, p(9.6, 10.6) * (1 - p(16, 16.8)), 4); k.mark(x0 + g - 1, y0 + 11 * g - 1, g + 2, g + 2, p(16, 16.8), 4)
+      k.shown(p(24, 25.4), () => k.text(L('겹치는 조합  46/256, 약 18%', 'Repeats  46/256, about 18%'), x0 + g * 8 - (N ? 8 : 10), H - (N ? 16 : 14), 17, '#b83220', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 664] : [722, 420]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

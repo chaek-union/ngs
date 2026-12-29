@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>축의 방향에 따라 달라지는 세포 4개의 제곱합</title>
+</head>
+<body>
+<noscript><img src="ch30-principal-axis-v2.png" alt="축의 방향에 따라 달라지는 세포 4개의 제곱합" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '세포 4개를 CD3E와 G의 양에 따라 평면에 놓았다. 가로축에 수선을 내려 얻은 좌표를 제곱해 더하면 11이다.', 'Four cells are placed by their CD3E and G values. Drop each onto the horizontal axis, square the coordinates and add: 11.'],
+    [7, '축을 돌리면 세포는 그대로 있고 수선의 발만 움직인다. 45도에서 제곱합이 18로 가장 크다. 이 방향이 첫째 주성분이다.', 'Turning the axis moves only the feet of the perpendiculars. The sum peaks at 18 when the angle is 45°, the first principal component.'],
+    [17, '첫째 축에 수직인 135도 방향에서는 제곱합이 4로 가장 작다. 이 방향이 둘째 주성분이다.', 'At 135°, perpendicular to the first, the sum is smallest, 4. This is the second principal component.'],
+    [24, '두 축의 제곱합은 18과 4를 더해 22다. 그중 약 82%가 첫째 주성분에 남는다.', 'The two axes add up to 18 + 4 = 22. About 82% of it lies along the first principal component.'],
+  ]
+  function paint(c, t, view) {
+    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, HU = [[122, 178, 228], [244, 168, 58], [96, 196, 160], [184, 160, 226]], NM = [0, 1, 2, 3].map((i) => L('가나다라'[i], 'ABCD'[i])), D = [[2.5, 0.5], [0.5, 2.5], [-1.5, -1.5], [-1.5, -1.5]], RAD = Math.PI / 180
+    const th = 45 * p(7.4, 13.6) + 90 * p(17.4, 22.4), F = (a) => 11 + 7 * Math.sin(2 * a * RAD), C1 = [44, 122, 104], C2 = [150, 96, 176]
+    k.panel(N ? [6, 6, 338, 330] : [8, 8, 372, 396], false, (W, H) => {
+      const s = N ? 45 : 52, X0 = W / 2, Y0 = H / 2 + 8, P = (x, y) => [X0 + x * s, Y0 - y * s]
+      k.line([P(-3.25, 0), P(3.3, 0)], '#a9b7be', 1.5); k.line([P(0, -3.15), P(0, 3.3)], '#a9b7be', 1.5); for (let i = -3; i <= 3; i++) if (i) { k.line([[P(i, 0)[0], Y0 - 3], [P(i, 0)[0], Y0 + 3]], '#a9b7be', 1.3); k.line([[X0 - 3, P(0, i)[1]], [X0 + 3, P(0, i)[1]]], '#a9b7be', 1.3) }
+      k.text(L('CD3E(평균과의 차이)', 'CD3E (minus mean)'), 12, Y0 - 15, 14, '#5b7179', 'left', 700); k.text(L('G(평균과의 차이)', 'G (minus mean)'), X0 + 10, 14, 14, '#5b7179', 'left', 700)
+      const ax = (a, hue, al, main) => k.shown(al, () => { const u = Math.cos(a * RAD), v = Math.sin(a * RAD), l = 3.15; k.line([P(-l * u, -l * v), P(l * u, l * v)], rgb(hue), main ? 4 : 3); D.forEach(([x, y], i) => { const q = x * u + y * v, e = main ? p(1.6 + i * 0.5, 3 + i * 0.5) : 1, A = P(x, y), Z = P(q * u, q * v), B = [mix(A[0], Z[0], e), mix(A[1], Z[1], e)]; if (e > 0) { k.dash([A, B], rgb(tint(HU[i], INK, 0.3)), 1.8, [5, 4]); if (e > 0.9) { k.line([P(0, 0), Z], rgb(HU[i], 0.75), 7); k.disc(Z[0], Z[1], 5.5); k.fill('#fff'); k.stroke(rgb(tint(HU[i], INK, 0.35)), 2.4) } } }) })
+      if (t > 17.2) ax(45, C1, 0.55, false); ax(th, th > 60 ? C2 : C1, p(0.2, 1.2), true)
+      D.forEach(([x, y], i) => { const A = P(x, y), dx = i === 2 ? -13 : i === 3 ? 13 : 0, e = p(0.1 + i * 0.25, 1 + i * 0.25), r = 13; k.shown(e, () => { const X = A[0] + dx, Y = A[1] - (1 - e) * 20; k.disc(X, Y, r); const g = c.createRadialGradient(X - 4, Y - 5, 1, X, Y, r); g.addColorStop(0, rgb(tint(HU[i], WHITE, 0.7))); g.addColorStop(1, rgb(HU[i])); k.fill(g); k.stroke(rgb(tint(HU[i], INK, 0.45)), 1.6); k.text(NM[i], X, Y + 0.5, 15, '#1c2b33', 'center', 800) }) })
+      k.shown(p(14, 15) , () => { const q = P(2.45, 2.45); k.text(L('첫째', '1st'), q[0] + (N ? 8 : 14), q[1] - 14 + 0, 15, rgb(tint(C1, INK, 0.2)), 'center', 800) }); k.shown(p(22.6, 23.6), () => { const q = P(-2.3, 2.3); k.text(L('둘째', '2nd'), q[0] - 14, q[1] - 14, 15, rgb(tint(C2, INK, 0.2)), 'center', 800) })
+    })
+    k.panel(N ? [6, 342, 338, 276] : [386, 8, 328, 396], false, (W, H) => {
+      const x0 = 44, x1 = W - 22, y0 = H - (N ? 78 : 104), y1 = N ? 50 : 60, XX = (a) => mix(x0, x1, a / 180), YY = (v) => mix(y0, y1, v / 20); k.text(L('좌표의 제곱합', 'Sum of squared coordinates'), W / 2, 22, 16, '#33484f', 'center', 800)
+      k.vaxis(x0, y1, y0, [0, 5, 10, 15, 20].map((v) => [YY(v), v]), { size: 14, grid: x1 }); k.axis(x0, x1, y0, [0, 45, 90, 135, 180].map((v) => [XX(v), v + '°']), { size: 14 }); k.text(L('축의 각도', 'Angle of the axis'), (x0 + x1) / 2, y0 + 38, 14, '#4b6164', 'center', 700)
+      const all = Array.from({ length: 61 }, (_, i) => [XX(i * 3), YY(F(i * 3))]); k.shown(0.3 + 0.7 * p(23, 24.4), () => k.line(all, '#b8c6cc', 2.2)); const run = Array.from({ length: 41 }, (_, i) => [XX((th * i) / 40), YY(F((th * i) / 40))]); if (th > 0.2) k.line(run, '#33484f', 3.6)
+      const on = p(3.6, 4.8); k.shown(on, () => { k.line([[XX(th), y0], [XX(th), YY(F(th))]], '#ffcd48', 3); k.disc(XX(th), YY(F(th)), 8); k.fill('#ffcd48'); k.stroke('#7a5a00', 1.8); if (!(th > 0.5 && th < 1)) k.text(F(th).toFixed(Math.abs(F(th) - Math.round(F(th))) < 0.05 ? 0 : 1), XX(th) + (th < 5 ? 16 : 0), YY(F(th)) - 20, 18, '#1c2b33', 'center', 800) })
+      if (t > 18) { k.disc(XX(45), YY(18), 7); k.fill(rgb(C1)); k.stroke('#fff', 1.6); k.text('18', XX(45), YY(18) - 18, 18, rgb(tint(C1, INK, 0.2)), 'center', 800) }
+      k.shown(p(24.4, 25.6), () => k.text(L('첫째 주성분  18/22, 약 82%', '1st component  18/22, about 82%'), W / 2, H - (N ? 16 : 28), 17, rgb(tint(C1, INK, 0.25)), 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 624] : [722, 412]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
