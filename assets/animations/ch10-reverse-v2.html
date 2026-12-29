@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반대쪽 끝에서 읽은 첫 염기</title>
+</head>
+<body>
+<noscript><img src="ch10-reverse-v2.png" alt="반대쪽 끝에서 읽은 첫 염기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const R1 = 'ACTGACCA', R2 = 'AGTCCTGC'
+  const cues = [
+    [0, '40 bp 조각의 왼쪽 끝에서 R1을 읽는다. 새 가닥은 5′에서 3′으로, 101번에서 108번까지 자란다.', 'R1 is read from the left end of a 40 bp fragment. The new strand grows 5′ to 3′ from 101 to 108.'],
+    [9, 'R2를 만드는 중합효소는 반대쪽 끝에서 출발한다. 첫 염기 A는 140번 T와 짝을 이룬다.', 'The polymerase making R2 starts at the other end. Its first base, A, pairs with T at 140.'],
+    [13.4, '다음 G는 139번 C와, 마지막 C는 133번 G와 짝을 이룬다. 좌표가 작아지는 쪽으로 읽는다.', 'The next G pairs with C at 139 and the last C with G at 133. Reading runs toward smaller coordinates.'],
+    [20.4, 'R2가 짝을 이룬 참조 가닥을 왼쪽부터 읽으면 GCAGGACT다. R2의 역상보 서열과 같다.', 'Read from the left, the reference strand paired with R2 is GCAGGACT, the reverse complement of R2.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { PART, REF, PAIR } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const size = narrow ? 0.34 : 0.62, dx = 46 * size, tail = narrow ? 12 : 26, h = narrow ? 158 : 170
+    const one = (r) => k.panel([narrow ? 6 : 8, (narrow ? 6 : 8) + r * (h + 8), narrow ? 338 : 706, h], false, (W) => {
+      const x0 = narrow ? 18 : 40, x1 = W - x0, y = narrow ? 88 : 94, s = r ? -1 : 1, half = 46 * size, base = r ? y - half : y + half
+      const g = r ? clamp((t - 10.2) / 8.4) * 8 : clamp((t - 0.6) / 7) * 8, full = Math.floor(g + 1e-6), seq = r ? R2 : R1, start = r ? x1 : x0
+      k.text(r ? 'R2' : 'R1', 14, 18, 15, r ? '#2c7358' : '#3a5aa6', 'left', 700)
+      // 읽히지 않는 쪽까지 이어진 주형
+      k.ribbon([[x0 - tail * 0.5, base], [x1 + tail * 0.5, base]], REF, false, narrow ? 3.4 : 4.6)
+      k.pairs(start, y, size, seq, { grown: g, left: 0, upper: REF, lower: r ? k.MATE : k.READ, dx: s, dy: r ? 1 : -1, over: 0, letters: narrow ? 11.5 : 16, faint: 0.15 })
+      const far = r ? R1 : [...R2].reverse().join('')
+      ;[...far].forEach((b, i) => { const X = r ? x0 + dx * (i + 0.5) : x1 - dx * (8 - i - 0.5); c.save(); c.globalAlpha *= 0.42; c.translate(X, y); c.scale(size, size * (r ? 1 : 1)); k.base(b, 0, 0, !!r, { letter: false, faint: 0.3 }); c.restore(); k.text(b, X, y + (r ? -1 : 1) * 23 * size, narrow ? 11 : 13, '#5a7072', 'center', 700) })
+      const mid0 = x0 + 8 * dx, mid1 = x1 - 8 * dx
+      k.text('24 bp', (mid0 + mid1) / 2, base + (r ? -1 : 1) * 15, 13, '#5a7072', 'center', 700)
+      if (g < 8 || (r ? t < 19.2 : t < 8.4)) k.polymerase(start + s * dx * Math.min(8, g + 0.35), y, r ? p(9.2, 10) * (1 - p(18.8, 19.4)) : 1 - p(7.8, 8.6), 1, 'back', { size: size * 0.62 })
+      const hot = r ? clamp(8 - g + 0.001, 0, 1) : 0, yn = r ? y - half - 14 : y - half - 14
+      if (r) { k.nums(narrow ? [133, '', '', '', '', '', '', 140] : [133, 134, 135, 136, 137, 138, 139, 140], (i) => mid1 + dx * (i + 0.5), yn, { size: 12, hot: [Math.max(0, 8 - Math.max(1, full))] }); k.nums([101, 108], (i) => x0 + dx * (i ? 7.5 : 0.5), yn, { size: 12 }) }
+      else { k.nums(narrow ? [101, '', '', '', '', '', '', 108] : [101, 102, 103, 104, 105, 106, 107, 108], (i) => x0 + dx * (i + 0.5), yn, { size: 12 }); k.nums([133, 140], (i) => mid1 + dx * (i ? 7.5 : 0.5), base + (narrow ? 14 : 15), { size: 12 }) }
+      // 새 가닥의 방향
+      const ya = r ? y + half + 17 : y + half + (narrow ? 34 : 36), tone = r ? '#2c7358' : '#3a5aa6', ex = start + s * dx * Math.max(0.6, g)
+      k.shown(clamp(g * 2), () => {
+        const Y = r ? ya : yn - (narrow ? 17 : 18)
+        k.arrow(start + s * 14, Y, ex + s * (narrow ? 0 : 0), Y, tone, 2.2); k.text('5′', start + s * 4, Y, 12, tone, 'center', 700)
+        k.shown(clamp((g - 7.6) * 3), () => k.text('3′', ex + s * 10, Y, 12, tone, 'center', 700))
+      })
+      if (r) {
+        k.shown(clamp((g - 1) * 2) * (1 - p(13.4, 14)), () => k.mark(x1 - dx + 1, y - half - 4, dx - 1, 2 * half + 8, 1, 5))
+        k.shown(p(20.4, 21.4), () => k.mark(mid1 - 1, y - half - 4, 8 * dx + 2, half + 4, 1, 5))
+        k.shown(p(21.4, 22.4), () => { if (narrow) { k.text(L('R2의 역상보 서열', 'Reverse complement of R2'), 14, y + half + 38, 13, '#4b6164', 'left', 700); k.text('GCAGGACT', W - 18, y + half + 38, 14, '#2c7358', 'right', 700); return } const X = 20; k.text(L('R2의 역상보 서열', 'Reverse complement of R2'), X, y + half + 18, 13, '#4b6164', 'left', 700); k.text('GCAGGACT', X, y + half + 38, 15, '#2c7358', 'left', 700) })
+      }
+    })
+    one(0); one(1)
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 336] : [722, 364]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

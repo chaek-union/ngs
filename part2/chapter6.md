@@ -8,13 +8,13 @@
 
 사람의 유전체에는 `ACTGACCA`가 두 곳보다 훨씬 많이 나타날 수 있다. 두 후보를 한눈에 비교할 수 있도록 짧은 염색체를 하나 만들고 이름을 chr1이라고 해 보자. 염색체의 한쪽 끝에서부터 1, 2, 3으로 번호를 매긴다. 처음 만나는 `ACTGACCA`는 101번에서 시작하고 2번째는 701번에서 시작한다. 반대 가닥까지 살펴봐도 이 두 곳에만 맞는다고 가정해 보자. 여기서 쓰는 좌표와 서열은 모두 설명을 위해 만든 것이다.
 
-<iframe src="../assets/animations/ch10-ninth.html" title="9번째 염기로 갈리는 두 후보" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-ninth-v2.html" title="9번째 염기로 갈리는 두 후보" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
 
-![9번째 염기로 갈리는 두 후보](../assets/animations/ch10-ninth.png)
+![9번째 염기로 갈리는 두 후보](../assets/animations/ch10-ninth-v2.png)
 
 </iframe>
 
-가운데 줄의 8번째 A에서 위로 따라가면 108번, 아래로 따라가면 708번이 나온다. 101에 길이 8을 더하면 109가 되는데 그 위치는 벌써 다음 염기 G다. 시작과 끝의 염기를 모두 포함해 길이를 셀 때는 두 좌표의 차이에 1을 더한다. 108에서 101을 빼고 1을 더하면 8염기가 된다. 2번째 후보에서도 708에서 701을 빼고 1을 더하면 8이다. 두 구간에서 처음으로 다른 염기는 이 A 바로 다음에 있다. 한 주기만 더 읽었더니 9번째 염기가 G였다면 어떨까? 첫 번째 후보에서는 9염기가 모두 일치하고 2번째 후보에서는 마지막 1염기가 다르다. 염색체의 서열을 정확히 알고 장비도 틀리지 않는다는 가정 아래서는 첫 번째 위치로 정할 수 있다. 100개 조각의 앞 8염기를 거듭 확인해도 알 수 없었던 사실을 한 조각의 9번째 염기에서 알아낸 셈이다.
+가운데 줄의 8번째 A에서 위로 따라가면 108번, 아래로 따라가면 708번이 나온다. 101에 길이 8을 더하면 109가 되는데 그 위치는 벌써 다음 염기 G다. 시작과 끝의 염기를 모두 포함해 길이를 셀 때는 두 좌표의 차이에 1을 더한다. 108에서 101을 빼고 1을 더하면 8염기가 된다. 2번째 후보에서도 708에서 701을 빼고 1을 더하면 8이다. 두 구간에서 처음으로 다른 염기는 이 A 바로 다음에 있다. 한 사이클만 더 읽었더니 9번째 염기가 G였다면 어떨까? 첫 번째 후보에서는 9염기가 모두 일치하고 2번째 후보에서는 마지막 1염기가 다르다. 염색체의 서열을 정확히 알고 장비도 틀리지 않는다는 가정 아래서는 첫 번째 위치로 정할 수 있다. 100개 조각의 앞 8염기를 거듭 확인해도 알 수 없었던 사실을 한 조각의 9번째 염기에서 알아낸 셈이다.
 
 실험을 시작할 때는 대개 그 사람의 염색체 서열을 모른다. 그래서 여러 연구에서 공통으로 쓰는 참조 유전체(reference genome)를 펼쳐 놓고 읽어 낸 서열이 어디에 놓이는지 찾는다. 이때 참조 유전체의 709번이 T여도 표본의 같은 위치는 G일 수 있다. 장비가 T를 G로 잘못 읽었을 수도 있다. 참조와 1염기가 다르다는 이유로 2번째 위치를 처음부터 후보에서 빼면 정작 찾고 싶었던 표본 고유의 차이까지 잃을 수 있다. 정렬(alignment)에는 어느 위치가 더 그럴듯한지 판단하는 일과 그 위치에서 어느 염기끼리 대응하는지 정하는 일이 함께 들어 있다.
 
@@ -24,13 +24,13 @@
 
 9번째 염기를 읽기 전에 첫 번째 판독을 마쳤다고 해 보자. 이 조각의 이름은 r6이다. 조각 r6의 첫 번째 read(Read 1, R1)는 `ACTGACCA`이고 두 번째 read(Read 2, R2)는 `AGTCCTGC`다. 참조에 적힌 가닥에서 `AGTCCTGC`를 찾았더니 한 곳도 나오지 않는다. 두 번째 read의 염기 순서를 거꾸로 놓고 각 염기를 상보적인 염기로 바꾼 `GCAGGACT`는 133번부터 140번까지 한 곳에서만 나온다.
 
-<iframe src="../assets/animations/ch10-reverse.html" title="반대쪽 끝에서 읽은 첫 염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-reverse-v2.html" title="반대쪽 끝에서 읽은 첫 염기" loading="lazy" style="display:block;width:100%;height:438px;margin:1.5em 0 1em;border:0">
 
-![반대쪽 끝에서 읽은 첫 염기](../assets/animations/ch10-reverse.png)
+![반대쪽 끝에서 읽은 첫 염기](../assets/animations/ch10-reverse-v2.png)
 
 </iframe>
 
-아래에 적은 R2의 맨 앞 A가 위쪽 정렬에서는 맨 오른쪽에 있다. 화살표는 각 가닥을 5′ 끝에서 3′ 끝으로 읽은 방향이다. 두 번째 read를 합성할 때 중합효소는 첫 번째 read를 합성할 때와 반대쪽 끝에서 출발했다. 두 read 모두 새 가닥의 5′ 끝부터 기록하므로 이 조각에서 Read 2의 첫 염기 A는 정렬 구간의 오른쪽 끝 T와 짝을 이룬다. 이 T의 좌표가 140이다. 다음에 읽은 G는 한 칸 왼쪽인 139번의 C와 짝을 이룬다. 마지막으로 읽은 C가 133번의 G와 짝을 이룬다. 그래서 참조 좌표가 작은 쪽부터 두 read를 나란히 적으려면 두 번째 read를 역상보 서열(reverse complement)로 바꾸어야 한다.
+R2에서 처음 읽은 A는 아래쪽 정렬의 맨 오른쪽에 있다. 화살표는 각 가닥을 5′ 끝에서 3′ 끝으로 읽은 방향이다. 두 번째 read를 합성할 때 중합효소는 첫 번째 read를 합성할 때와 반대쪽 끝에서 출발했다. 두 read 모두 새 가닥의 5′ 끝부터 기록하므로 이 조각에서 Read 2의 첫 염기 A는 정렬 구간의 오른쪽 끝 T와 짝을 이룬다. 이 T의 좌표가 140이다. 다음에 읽은 G는 한 칸 왼쪽인 139번의 C와 짝을 이룬다. 마지막으로 읽은 C가 133번의 G와 짝을 이룬다. 그래서 참조 좌표가 작은 쪽부터 두 read를 나란히 적으려면 두 번째 read를 역상보 서열(reverse complement)로 바꾸어야 한다.
 
 첫 번째 read를 101번에 놓으면 두 read가 서로를 향한다. 양쪽 바깥 끝인 101번과 140번 사이에 양 끝을 포함해 40 bp가 있다. 양쪽에서 8 bp씩 읽었으니 가운데 24 bp는 읽지 않았다. 그 24 bp에 어떤 염기가 있는지 몰라도 두 끝이 같은 조각에 붙어 있었다는 사실은 안다. 첫 번째 read를 701번에 놓으면 두 read가 서로에게서 멀어지는 방향으로 놓이고 두 끝 사이의 거리도 훨씬 길어진다. 이 라이브러리에서 대개 40 bp 안팎의 짧은 조각을 양 끝에서 안쪽으로 읽었다면 101번 쪽이 두 관찰을 함께 설명한다. 실제 조각들의 길이는 조금씩 다르므로 [BWA-MEM](https://bio-bwa.sourceforge.net/bwa.shtml)은 여러 쌍의 정렬에서 두 read의 방향과 조각 길이의 분포를 추정한다. 한쪽 read에 후보가 여럿이면 짝이 놓인 곳과 그 분포를 이용해 후보를 비교할 수 있다. 만일 733번부터 740번까지도 `GCAGGACT`였다면 어떨까? 701번에서 시작해도 길이가 40 bp이고 방향까지 같다. 양 끝을 8염기씩 읽은 결과로는 두 후보를 구별할 수 없다. 그래도 Read 1을 1염기만 더 읽으면 109번의 G와 709번의 T 중 어느 쪽에 맞는지 비교할 수 있다.
 
@@ -46,9 +46,9 @@
 
 다른 조각 r7에서 `ACTGTTACCA`를 읽었다고 해 보자. 조각 r6보다 2염기 더 읽었으니 참조 서열에서 위치를 찾기가 더 쉬울 것 같다. 그런데 이번에는 10염기가 다 일치하는 곳이 한 군데도 없다. 그렇다고 8염기로 줄여서 처음부터 찾아보면 `ACTGTTAC`가 된다. 조각 r6에서 보았던 `ACTGACCA`와도 다르다.
 
-<iframe src="../assets/animations/ch10-seed-match.html" title="두 일치 구간 사이의 삽입" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-seed-match-v2.html" title="두 일치 구간 사이의 삽입" loading="lazy" style="display:block;width:100%;height:366px;margin:1.5em 0 1em;border:0">
 
-![두 일치 구간 사이의 삽입](../assets/animations/ch10-seed-match.png)
+![두 일치 구간 사이의 삽입](../assets/animations/ch10-seed-match-v2.png)
 
 </iframe>
 
@@ -64,13 +64,13 @@
 
 G와 A 사이에 2칸을 비워도 된다면 1칸씩 2번 비워도 될까? 빈칸을 어디에나 넣을 수 있으면 서로 관련이 없는 서열에서도 같은 염기끼리 많이 맞출 수 있다. 빈칸을 전혀 허용하지 않으면 r7처럼 짧은 삽입 하나 때문에 뒤쪽에서 길게 일치하는 서열을 놓친다. 정렬 점수(alignment score)를 계산할 때는 일치하는 염기가 늘어날수록 점수를 더하고 서로 다른 염기를 대응시키거나 틈을 낼 때 점수를 뺀다. BWA-MEM의 기본 점수로 더 긴 read를 계산해 보자([BWA-MEM 설명서](https://bio-bwa.sourceforge.net/bwa.shtml)). 1염기가 일치하면 1점을 더하고 불일치하면 4점을 뺀다. 틈을 한 번 열 때 6점을 빼고 틈에 들어 있는 염기 하나당 다시 1점씩 뺀다. 2염기 길이의 틈을 하나 열면 6점에 2점을 더해 8점을 잃는다. 1염기 길이의 틈을 두 군데 열면 각각 7점씩 모두 14점을 잃는다.
 
-<iframe src="../assets/animations/ch10-gap-cost.html" title="100개 염기가 맞는 두 정렬의 점수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-gap-cost-v2.html" title="100개 염기가 맞는 두 정렬의 점수" loading="lazy" style="display:block;width:100%;height:401px;margin:1.5em 0 1em;border:0">
 
-![100개 염기가 맞는 두 정렬의 점수](../assets/animations/ch10-gap-cost.png)
+![100개 염기가 맞는 두 정렬의 점수](../assets/animations/ch10-gap-cost-v2.png)
 
 </iframe>
 
-왼쪽과 오른쪽은 서로 다른 두 read의 일부다. 두 경우 모두 생략한 양 끝까지 합쳐 참조의 100개 염기가 모두 맞고 read에만 T가 2개 더 있다고 해 보자. 왼쪽의 점수는 100에서 8을 뺀 92점이다. 오른쪽은 두 T 사이의 A도 참조의 A와 맞췄다. 일치하는 염기 수는 똑같아도 틈을 2번 열었으므로 86점이다. 여기까지는 주어진 두 정렬의 점수를 계산했을 뿐이며 어느 정렬을 실제로 선택할지 알려면 같은 read에서 가능한 다른 배열과 비교해야 한다.
+두 그림은 서로 다른 두 read의 일부다. 두 경우 모두 생략한 양 끝까지 합쳐 참조의 100개 염기가 모두 맞고 read에만 T가 2개 더 있다고 해 보자. 두 T가 붙어 있는 read의 점수는 100에서 8을 뺀 92점이다. 다른 read에서는 두 T 사이의 A도 참조의 A와 맞췄다. 일치하는 염기 수는 똑같아도 틈을 2번 열었으므로 86점이다. 여기까지는 주어진 두 정렬의 점수를 계산했을 뿐이며 어느 정렬을 실제로 선택할지 알려면 같은 read에서 가능한 다른 배열과 비교해야 한다.
 
 길이가 100 bp인 또 다른 read가 한 후보에서 전부 일치하면 100점이다. 다른 위치에서는 99개가 맞고 1염기만 다르다면 95점이다. 불일치 한 곳에 4점을 깎았는데 왜 차이는 5점일까? 그 염기가 일치했을 때 얻은 1점도 잃었기 때문이다. 이렇게 후보 사이의 점수 차이를 계산하려면 양쪽에서 실제로 몇 염기를 정렬했는지부터 알아야 한다. BWA-MEM은 일치 구간 양쪽으로 정렬을 늘려 가다가 read 끝의 일부를 정렬에서 뺄 수도 있다. 정렬한 부분이 모두 일치해도 그 바깥에 어떤 서열이 남았는지는 따로 살펴야 한다.
 
@@ -88,11 +88,11 @@ G와 A 사이에 2칸을 비워도 된다면 1칸씩 2번 비워도 될까? 빈�
 | 둘째 | 300 | 1,300 | 5,500 |
 | 셋째 | 500 | 1,498 | 5,300 |
 
-<iframe src="../assets/animations/ch10-chain.html" title="롱리드에서 찾은 3개 일치 구간의 순서" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-chain-v2.html" title="롱리드에서 찾은 3개 일치 구간의 순서" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![롱리드에서 찾은 3개 일치 구간의 순서](../assets/animations/ch10-chain.png)
+![롱리드에서 찾은 3개 일치 구간의 순서](../assets/animations/ch10-chain-v2.png)
 
 </iframe>
 
@@ -106,13 +106,13 @@ G와 A 사이에 2칸을 비워도 된다면 1칸씩 2번 비워도 될까? 빈�
 
 이번에는 두 일치 구간 사이의 염기를 모두 읽고도 삽입 위치가 한 곳으로 정해지지 않는 경우다. 참조에는 G와 C 사이에 A가 2개 있고 read에는 3개 들어 있다고 해 보자. G와 C의 양쪽으로도 서열이 길게 일치해 이 read가 유래한 구간은 확실하다.
 
-<iframe src="../assets/animations/ch10-run.html" title="A가 3번 이어질 때의 삽입 위치" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-run-v2.html" title="A가 3번 이어질 때의 삽입 위치" loading="lazy" style="display:block;width:100%;height:350px;margin:1.5em 0 1em;border:0">
 
-![A가 3번 이어질 때의 삽입 위치](../assets/animations/ch10-run.png)
+![A가 3번 이어질 때의 삽입 위치](../assets/animations/ch10-run-v2.png)
 
 </iframe>
 
-맨 위 정렬에서는 G 다음에 A를 하나 넣었다. 가운데 정렬에서는 두 A 사이에 넣었고 맨 아래 정렬에서는 C 바로 앞에 넣었다. 3개 정렬 모두 4염기가 일치하고 1염기 길이의 틈이 하나 있다. 어느 정렬에서나 참조의 빈칸에 A를 채워 넣으면 `GAAAC`가 된다. 염기를 더 정확히 읽거나 양옆을 더 길게 읽어도 이 3가지 배열의 점수는 같다.
+첫 번째 정렬에서는 G 다음에 A를 하나 넣었다. 두 번째 정렬에서는 두 A 사이에 넣었고 세 번째 정렬에서는 C 바로 앞에 넣었다. 3개 정렬 모두 4염기가 일치하고 1염기 길이의 틈이 하나 있다. 어느 정렬에서나 참조의 빈칸에 A를 채워 넣으면 `GAAAC`가 된다. 염기를 더 정확히 읽거나 양옆을 더 길게 읽어도 이 3가지 배열의 점수는 같다.
 
 한 연구자가 G 바로 다음의 삽입을 보고하고 다른 연구자가 C 바로 앞의 삽입을 보고했다고 해 보자. 좌표만 대조하면 서로 다른 곳에서 삽입을 하나씩 찾은 셈이다. 두 보고에 적힌 대로 같은 참조 구간을 고쳐 본 뒤 양 끝을 맞추면 두 사람이 보고한 서열이 같다는 사실을 확인할 수 있다. 반복된 염기 안에서 같은 변이를 여러 방식으로 적을 수 있으므로 여러 검출 결과를 비교할 때는 같은 규칙에 따라 표기를 통일한다. 처음에 `ACTGACCA`가 두 곳에 있었을 때는 어떤 DNA 조각을 읽었는지가 불확실했다. 여기서는 조각이 유래한 구간을 알아도 A 3개 중 어느 것을 삽입으로 표시할지가 남는다. 그래서 정렬 파일에서는 read를 놓은 위치와 그 안에서 틈을 낸 위치를 따로 읽는다.
 
@@ -122,9 +122,9 @@ G와 A 사이에 2칸을 비워도 된다면 1칸씩 2번 비워도 될까? 빈�
 
 Read r7을 chr1의 101번부터 맞춘 정렬로 돌아가자. 참조 유전체의 105번에서 이 조각이 어떤 염기를 갖는지 알고 싶다. 101번에서 4칸을 옮기면 105번이므로 read에서도 첫 염기에서 4칸을 옮겨 5번째 염기를 집어 보면 될까? 그렇게 집은 염기는 첫 번째 T다. 그런데 그 T는 정렬할 때 참조 쪽에 한 칸을 비워 놓았던 위치다.
 
-<iframe src="../assets/animations/ch10-cigar.html" title="2염기가 삽입된 read와 참조 서열의 좌표" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-cigar-v2.html" title="2염기가 삽입된 read와 참조 서열의 좌표" loading="lazy" style="display:block;width:100%;height:374px;margin:1.5em 0 1em;border:0">
 
-![2염기가 삽입된 read와 참조 서열의 좌표](../assets/animations/ch10-cigar.png)
+![2염기가 삽입된 read와 참조 서열의 좌표](../assets/animations/ch10-cigar-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@ Read r7의 5번째 염기에 대응하는 참조 좌표를 물으면 답할 좌�
 
 Read r7과 시작 위치가 같고 CIGAR도 `4M2I4M`인 read를 하나 더 얻었다고 해 보자. 이름이 r10인 이 read도 105번에서 A를 읽었다고 할 수 있을까? CIGAR로 계산하면 105번에 해당하는 염기는 역시 7번째다. 이번에는 두 read의 7번째 염기를 직접 찾아보자.
 
-<iframe src="../assets/animations/ch10-mismatch.html" title="같은 CIGAR에서 달라지는 105번 염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-mismatch-v2.html" title="같은 CIGAR에서 달라지는 105번 염기" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
 
-![같은 CIGAR에서 달라지는 105번 염기](../assets/animations/ch10-mismatch.png)
+![같은 CIGAR에서 달라지는 105번 염기](../assets/animations/ch10-mismatch-v2.png)
 
 </iframe>
 
@@ -160,9 +160,9 @@ SAM의 선택 필드에는 두 서열의 차이를 다른 방식으로 기록할
 
 Read r7에서 가운데 있던 TT가 맨 앞으로 옮겨 갔다고 해 보자. 이렇게 얻은 Read r9의 서열은 `TTACTGACCA`다. 뒤 8염기는 참조의 101번에서 108번까지 일치한다. 정렬 프로그램이 앞의 T 2개를 어디에 놓아야 할지 결정하지 못해 뒤 8염기만 정렬했다. 정렬 시작 위치는 101이다. 이때 첫 T를 99번, 둘째 T를 100번에 놓아도 될까?
 
-<iframe src="../assets/animations/ch10-clips.html" title="클리핑과 서열에 기록한 염기 번호" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-clips-v2.html" title="클리핑과 서열에 기록한 염기 번호" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
-![클리핑과 서열에 기록한 염기 번호](../assets/animations/ch10-clips.png)
+![클리핑과 서열에 기록한 염기 번호](../assets/animations/ch10-clips-v2.png)
 
 </iframe>
 
@@ -176,9 +176,9 @@ Read r7의 `2I`와 r9의 `2S`는 모두 read 번호만 2칸 늘린다. 그런데
 
 참조 좌표 105번에서 r7이 A를 읽었다. 이제 그 A가 틀렸을 가능성을 따져 보자. 장비가 A를 제대로 읽었을까? A를 읽은 조각이 정말로 chr1의 101번에서 시작했을까? 두 질문에 답할 때 SAM(Sequence Alignment/Map) 형식에서 찾아볼 칸이 다르다([SAM 규격](https://samtools.github.io/hts-specs/SAMv1.pdf)). SAM 파일의 정렬 한 줄에는 탭으로 구분한 필수 필드가 11개 있다. 여기서는 기록을 읽는 연습을 위해 정렬 위치와 품질 점수를 정해 두었다. 조각의 이름(QNAME)은 r7이고 참조 서열 이름(RNAME)은 chr1이다. 어느 참조 유전체로 만든 chr1인지는 정렬에 쓴 참조 파일과 SAM 머리말의 서열 목록에서 확인한다. 같은 이름의 염색체라도 참조 판본에 따라 중간에 구간이 추가되면 그 뒤에 붙는 좌표가 달라질 수 있다.
 
-<iframe src="../assets/animations/ch10-sam-fields.html" title="한 염기의 품질과 정렬 전체의 품질" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-sam-fields-v2.html" title="한 염기의 품질과 정렬 전체의 품질" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
 
-![한 염기의 품질과 정렬 전체의 품질](../assets/animations/ch10-sam-fields.png)
+![한 염기의 품질과 정렬 전체의 품질](../assets/animations/ch10-sam-fields-v2.png)
 
 </iframe>
 
@@ -227,13 +227,13 @@ Read r7에서는 **표6-2**의 어느 항목도 해당하지 않아 FLAG가 0이
 
 조각 r6의 첫 줄에 적힌 FLAG 99는 1 + 2 + 32 + 64다. 64가 있으므로 Read 1의 기록이다. 32는 짝인 Read 2의 서열을 역상보로 적었다는 뜻이다. 둘째 줄의 147은 1 + 2 + 16 + 128이다. 128이 있으므로 Read 2의 기록이고 16이 있으므로 이 줄 자체에 역상보 서열이 들어 있다. 한 쌍의 방향에 관한 같은 사실을 첫 줄에는 짝의 정보로, 둘째 줄에는 자신의 정보로 남겼다.
 
-<iframe src="../assets/animations/ch10-pair-fields.html" title="Read 2의 첫 염기와 품질 문자의 이동" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-pair-fields-v2.html" title="Read 2의 첫 염기와 품질 문자의 이동" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
 
-![Read 2의 첫 염기와 품질 문자의 이동](../assets/animations/ch10-pair-fields.png)
+![Read 2의 첫 염기와 품질 문자의 이동](../assets/animations/ch10-pair-fields-v2.png)
 
 </iframe>
 
-Read 2의 첫 주기에 A를 읽었고 품질 문자가 숫자 5였다고 해 보자. 문자 코드가 53이므로 품질 점수는 20이다. 나머지 7염기가 모두 Q40이라면 FASTQ의 품질 문자열은 `5IIIIIII`다. 역상보로 적은 `GCAGGACT`에서 첫 주기의 A에 해당하는 염기는 맨 끝 T다. 품질 점수도 그 염기를 따라가야 하므로 품질 문자열의 순서를 뒤집어 `IIIIIII5`로 적는다. 이 T의 좌표는 140이다. 반대 가닥에 맞을 때도 POS에는 참조에서 왼쪽에 있는 좌표를 적으므로 둘째 줄의 POS는 133이다.
+Read 2의 첫 사이클에 A를 읽었고 품질 문자가 숫자 5였다고 해 보자. 문자 코드가 53이므로 품질 점수는 20이다. 나머지 7염기가 모두 Q40이라면 FASTQ의 품질 문자열은 `5IIIIIII`다. 역상보로 적은 `GCAGGACT`에서 첫 사이클의 A에 해당하는 염기는 맨 끝 T다. 품질 점수도 그 염기를 따라가야 하므로 품질 문자열의 순서를 뒤집어 `IIIIIII5`로 적는다. 이 T의 좌표는 140이다. 반대 가닥에 맞을 때도 POS에는 참조에서 왼쪽에 있는 좌표를 적으므로 둘째 줄의 POS는 133이다.
 
 두 줄에서 RNEXT의 등호는 짝이 이 줄과 같은 참조 서열에 정렬됐다는 뜻이다. 첫 줄의 PNEXT는 둘째 줄의 POS인 133이고 둘째 줄의 PNEXT는 첫 줄의 POS인 101이다. 두 시작 위치의 차이는 32다. 조각의 길이를 구하려면 오른쪽 read가 차지한 8개 위치까지 마저 세어야 한다. 오른쪽 끝 140에서 왼쪽 끝 101을 빼고 1을 더한 40이 TLEN의 절댓값이다. 왼쪽에 놓인 기록에는 양수, 오른쪽에는 음수로 적었다. 만일 양 끝은 똑같이 맞는데 읽지 않은 가운데에 표본에만 있는 2염기가 들어 있다면 어떻게 될까? 실제 인서트 길이는 42 bp가 된다. 양 끝이 차지하는 참조 좌표는 그대로이므로 이 두 줄의 TLEN은 여전히 40과 −40이다. 정렬한 두 끝만 보고는 가운데에 2염기가 더 들어갔는지 알 수 없다.
 
@@ -252,11 +252,11 @@ Read 2의 첫 주기에 A를 읽었고 품질 문자가 숫자 5였다고 해 �
 | `b` | 0 | `chr1`의 101번 | `8M8S` |
 | `b` | 2,048 | `chr2`의 901번 | `8S8M` |
 
-<iframe src="../assets/animations/ch10-split.html" title="같은 8염기와 서로 다른 8염기" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-split-v2.html" title="같은 8염기와 서로 다른 8염기" loading="lazy" style="display:block;width:100%;height:419px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![같은 8염기와 서로 다른 8염기](../assets/animations/ch10-split.png)
+![같은 8염기와 서로 다른 8염기](../assets/animations/ch10-split-v2.png)
 
 </iframe>
 
@@ -281,9 +281,9 @@ SAM의 정렬 기록을 이진 형식으로 저장한 것이 BAM(Binary Alignmen
 
 Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건너 107번부터 110번까지 이어진다. 따라서 105번을 포함하는 구간에 놓인 정렬을 찾을 때 r8도 나온다. 그러나 그 좌표에서 A를 몇 번, G를 몇 번 읽었는지 셀 때는 r8에서 보탤 염기가 없다. 이 위치에 염기가 빠졌는지 묻는다면 오히려 r8의 가운데 2칸을 자세히 살펴야 한다.
 
-<iframe src="../assets/animations/ch10-depth.html" title="105번과 107번에서 센 염기 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-depth-v2.html" title="105번과 107번에서 센 염기 수" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![105번과 107번에서 센 염기 수](../assets/animations/ch10-depth.png)
+![105번과 107번에서 센 염기 수](../assets/animations/ch10-depth-v2.png)
 
 </iframe>
 
@@ -301,9 +301,9 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 한 점에서 나온 두 read가 같은 염기를 지지하면 어떨까? 어댑터까지 385 bp인 라이브러리 분자에서 양쪽 어댑터 길이의 합이 135 bp였다고 해 보자. 그 사이 인서트 250 bp를 양쪽에서 각각 150 bp씩 읽었다. 참조의 101번부터 350번까지 차이 없이 맞는 조각이라면 Read 1은 101번에서 250번까지, Read 2는 반대 방향으로 350번에서 201번까지 읽었다.
 
-<iframe src="../assets/animations/ch10-overlap.html" title="225번의 G를 지지하는 read와 조각 수" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-overlap-v2.html" title="225번의 G를 지지하는 read와 조각 수" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
 
-![225번의 G를 지지하는 read와 조각 수](../assets/animations/ch10-overlap.png)
+![225번의 G를 지지하는 read와 조각 수](../assets/animations/ch10-overlap-v2.png)
 
 </iframe>
 
@@ -317,9 +317,9 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 100개 염기가 모두 일치한 read 2개가 있다고 해 보자. 하나는 참조 유전체의 한 곳에만 그렇게 맞고 다른 하나는 두 곳에 똑같이 맞는다. 일치한 염기마다 1점을 얻으면 두 read의 최고 정렬 점수는 100점으로 같다. 다만 2번째 read에서는 위치를 바꿔도 1점도 잃지 않는다. 프로그램이 그중 한 곳을 주 정렬로 기록하고 매핑 품질을 0으로 줄 수 있다. 어느 위치에서 읽었든 염기 100개가 모두 Q40인 것과 모순되지 않는다.
 
-<iframe src="../assets/animations/ch10-mapq.html" title="100점짜리 정렬이 두 곳에 맞을 때" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-mapq-v2.html" title="100점짜리 정렬이 두 곳에 맞을 때" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
-![100점짜리 정렬이 두 곳에 맞을 때](../assets/animations/ch10-mapq.png)
+![100점짜리 정렬이 두 곳에 맞을 때](../assets/animations/ch10-mapq-v2.png)
 
 </iframe>
 
@@ -335,9 +335,9 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 표본 안에 서로 닮은 구간이 두 곳 있다고 해 보자. 한 곳은 양쪽 상동 염색체에 모두 A가 있고 다른 곳은 양쪽 모두 G가 있다. 두 구간 사이에는 다른 차이도 있지만 지금 읽은 짧은 조각에는 그 차이가 들어 있지 않다. 참조를 만들 때 두 구간이 하나로 합쳐졌고 그 위치에 A만 적혀 있다고 가정해 보자. A를 읽은 조각은 정확히 일치하고 G를 읽은 조각도 1염기만 빼면 전부 맞는다. G를 읽은 곳과 더 잘 맞는 후보는 참조에 없다. 두 곳에서 각각 20개씩 독립된 조각을 얻었다. 40개가 모두 참조의 같은 좌표에 놓이면 A가 20개이고 G도 20개다. 한 위치에서 상동 염색체에 따라 다르게 나타날 수 있는 서열 각각을 allele이라고 한다. A와 G라는 두 allele을 하나씩 가진 이형접합이라면 기대할 만한 비율이다. 그러나 두 위치를 따로 확인한 표본에서 첫째 위치는 A만, 둘째 위치는 G만 가진다. 서로 다른 위치의 차이가 한 위치의 두 상동 염색체 사이의 차이처럼 보인 셈이다.
 
-<iframe src="../assets/animations/ch10-collapse.html" title="한 좌표에 모인 40개 조각" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-collapse-v2.html" title="한 좌표에 모인 40개 조각" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
 
-![한 좌표에 모인 40개 조각](../assets/animations/ch10-collapse.png)
+![한 좌표에 모인 40개 조각](../assets/animations/ch10-collapse-v2.png)
 
 </iframe>
 
@@ -351,9 +351,9 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 사람 표본 HG002의 21번 염색체에 있는 *CBS* 유전자에서 이런 현상이 관찰됐다. 사람 참조 유전체 GRCh38에는 *CBS*와 비슷한 서열이 멀리 떨어진 *CBSL* 위치에도 있었지만 HG002에는 그 위치에 중복된 서열이 없었다. 정렬 결과에서는 *CBS*에서 유래한 read 일부가 *CBSL* 쪽으로 갔고 일루미나 숏리드와 팩바이오 HiFi 롱리드 모두에서 원래 위치를 덮는 read가 줄었다([Wagner et al. 2022](https://doi.org/10.1038/s41587-021-01158-1), 그림 4). 잘못 들어간 구간을 참조에서 잘라 내면 그 뒤의 염기는 잘라 낸 길이만큼 좌표가 앞당겨진다. 그래서 그 길이를 그대로 둔 채 잘못 중복된 구간의 염기를 N으로 바꿔 가렸다. 기존 좌표를 유지하면서 그곳에서 A, C, G, T가 연속으로 일치해 별도의 정렬 후보가 되는 일을 줄인 조치다. 이 조치에는 그 구간이 참조에 2번 들어갔다는 독립된 근거가 있었다. 실제로 두 곳에 있는 서열 중 하나를 같은 방식으로 가리면 두 곳에서 읽은 조각이 다시 한 좌표에 섞일 수 있다.
 
-<iframe src="../assets/animations/ch10-duplicate.html" title="중복 구간을 N으로 가리기 전과 후" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-duplicate-v2.html" title="중복 구간을 N으로 가리기 전과 후" loading="lazy" style="display:block;width:100%;height:497px;margin:1.5em 0 1em;border:0">
 
-![중복 구간을 N으로 가리기 전과 후](../assets/animations/ch10-duplicate.png)
+![중복 구간을 N으로 가리기 전과 후](../assets/animations/ch10-duplicate-v2.png)
 
 </iframe>
 
@@ -365,9 +365,9 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 한 좌표에서 보이던 G가 참조 유전체를 바꾼 뒤 사라졌다. 처음에는 A와 G를 모두 관찰했고 같은 read를 다시 정렬한 뒤에는 A만 관찰했다. 어느 결과가 표본에 더 가까울까? 참조에 빠져 있던 구간에서 G를 읽었다고 해 보자. 그 구간을 추가하면 G를 읽은 조각이 제 위치를 찾으면서 원래 좌표에서 잘못 보고한 변이가 사라진다. 그런데 G가 실제로 A와 같은 위치의 다른 상동 염색체에 있었어도 똑같은 변화가 일어날 수 있다. 추가한 서열에 G가 포함돼 있고 그 앞뒤까지 비슷하면 G를 읽은 조각이 새로 생긴 후보에 정렬되거나 두 곳에 모두 맞아 분석에서 제외된다.
 
-<iframe src="../assets/animations/ch10-extra-reference.html" title="보조 서열을 추가한 뒤의 G 검출" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-extra-reference-v2.html" title="보조 서열을 추가한 뒤의 G 검출" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
 
-![보조 서열을 추가한 뒤의 G 검출](../assets/animations/ch10-extra-reference.png)
+![보조 서열을 추가한 뒤의 G 검출](../assets/animations/ch10-extra-reference-v2.png)
 
 </iframe>
 
@@ -390,11 +390,11 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 참조를 고친 뒤 MAPQ가 높아진 read를 세어 보면 어느 구간에서 정렬이 개선됐는지 알 수 있을까? 참조에만 있던 잘못된 중복을 가리면 두 곳에 똑같이 맞던 read가 한 곳에만 맞게 된다. 이때는 매핑 품질이 높아질 만하다. 빠져 있던 구간을 되살리면 이제껏 한 곳에만 놓이던 read 앞에 두 후보가 나타난다. 둘을 가를 염기가 read 안에 없다면 매핑 품질은 오히려 낮아져야 한다. 실제로 같은 사람에게서 두 방향의 변화가 모두 관찰됐다. GRCh38에서 잘못 중복된 구간을 가리고 하나로 합쳐진 구간에 보조 서열을 더한 뒤 HG002의 숏리드 중 이 수정과 관계있는 read를 골라 FixItFelix로 다시 정렬하자 잘못된 중복을 가린 구간에서는 평균 매핑 품질이 올라갔고 보조 서열을 더한 구간에서는 내려갔다([Behera et al. 2023](https://doi.org/10.1186/s13059-023-02863-7), 그림 2A와 2B).
 
-같은 재정렬 뒤 *KMT2C*의 SNV에서는 정밀도(precision)와 재현율(recall)이 모두 높아졌다([Behera et al. 2023](https://doi.org/10.1186/s13059-023-02863-7), 본문과 보충 표 S6). 정밀도를 계산하려면 프로그램이 검출했다고 보고한 변이 중에서 검증 자료와 맞는 변이의 비율을 구한다. 재현율은 검증 자료에 있는 실제 변이 중에서 찾아낸 비율이다. 다른 곳에서 온 read가 끼어들어 생긴 잘못된 변이가 빠지면 정밀도가 높아진다. 그동안 다른 read에 가려 놓쳤던 실제 변이까지 찾으면 재현율도 높아진다. 다만 *KMT2C*의 SNV는 다시 정렬한 뒤에도 정밀도가 낮았다. 실제 변이를 잘 찾아내면서도 잘못된 변이를 많이 보고할 수 있다. 두 비율의 차이를 계산할 수 있도록 6개 위치를 따로 놓았다고 해 보자. 검증 자료에 변이가 있는 곳은 1, 2, 4, 6번이다. 글자는 그 위치의 대체 염기를, 짧은 가로선은 해당 목록에 변이가 없음을 나타낸다.
+같은 재정렬 뒤 *KMT2C*의 SNV에서는 정밀도(precision)와 재현율(recall)이 모두 높아졌다([Behera et al. 2023](https://doi.org/10.1186/s13059-023-02863-7), 본문과 보충 표 S6). 정밀도를 계산하려면 프로그램이 검출했다고 보고한 변이 중에서 검증 자료와 맞는 변이의 비율을 구한다. 재현율은 검증 자료에 있는 실제 변이 중에서 찾아낸 비율이다. 다른 곳에서 온 read가 끼어들어 생긴 잘못된 변이가 빠지면 정밀도가 높아진다. 그동안 다른 read에 가려 놓쳤던 실제 변이까지 찾으면 재현율도 높아진다. 다만 *KMT2C*의 SNV는 다시 정렬한 뒤에도 정밀도가 낮았다. 실제 변이를 잘 찾아내면서도 잘못된 변이를 많이 보고할 수 있다. 두 비율의 차이를 계산할 수 있도록 6개 위치를 따로 놓았다고 해 보자. 검증 자료에 변이가 있는 곳은 1, 2, 4, 6번이다. 글자는 그 위치의 대체 염기다. 글자가 없는 위치에는 해당 목록에 변이가 없다. 정렬된 read 중 주황색은 다른 구간에서 온 것이다.
 
-<iframe src="../assets/animations/ch10-validation.html" title="정밀도와 재현율의 분모" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-validation-v2.html" title="정밀도와 재현율의 분모" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
 
-![정밀도와 재현율의 분모](../assets/animations/ch10-validation.png)
+![정밀도와 재현율의 분모](../assets/animations/ch10-validation-v2.png)
 
 </iframe>
 
@@ -406,9 +406,9 @@ Read r8의 정렬은 104번에서 끝나지 않는다. 105번과 106번을 건�
 
 Read r7의 `ACTGTTACCA`에서 가운데 TT를 삽입이라고 불렀다. 비교한 참조 서열이 `ACTGACCA`였기 때문이다. 이번에는 `ACTGTTACCA`를 가진 사람의 염색체를 참조로 골랐다고 해 보자. Read r7은 10염기 모두 일치한다. 반면 조각 r6에서 읽은 `ACTGACCA`를 맞추려면 TT 위치를 비워야 한다. 삽입과 결실 중 어떤 말로 두 서열의 차이를 적게 되는지가 참조를 고를 때 달라졌다. 두 서열에 공통인 ACTG와 ACCA를 한 번씩만 적고 그 사이를 두 가지 방법으로 이어 보자. 하나는 ACTG의 끝에서 ACCA의 처음으로 곧바로 이어지는 경로다. 다른 하나는 TT를 거쳐서 ACCA로 들어가는 경로다. 갈라진 두 경로가 다시 만나므로 ACCA 다음부터 일치하는 서열도 한 번만 적을 수 있다.
 
-<iframe src="../assets/animations/ch10-graph.html" title="TT를 지나는 경로와 건너뛰는 경로" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-graph-v2.html" title="TT를 지나는 경로와 건너뛰는 경로" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
 
-![TT를 지나는 경로와 건너뛰는 경로](../assets/animations/ch10-graph.png)
+![TT를 지나는 경로와 건너뛰는 경로](../assets/animations/ch10-graph-v2.png)
 
 </iframe>
 
@@ -430,11 +430,11 @@ Read r7의 `ACTGTTACCA`에서 가운데 TT를 삽입이라고 불렀다. 비교�
 | 정렬 뒤 삽입 유무를 판별한 조각 | 10 | 5 | 5/15 |
 | 양쪽에서 각각 절반만 남긴 경우 | 5 | 5 | 5/10 |
 
-<iframe src="../assets/animations/ch10-bias.html" title="TT를 지지하는 조각의 비율" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch10-bias-v2.html" title="TT를 지지하는 조각의 비율" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
 \clearpage
 
-![TT를 지지하는 조각의 비율](../assets/animations/ch10-bias.png)
+![TT를 지지하는 조각의 비율](../assets/animations/ch10-bias-v2.png)
 
 </iframe>
 

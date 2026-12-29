@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 CIGAR에서 달라지는 105번 염기</title>
+</head>
+<body>
+<noscript><img src="ch10-mismatch-v2.png" alt="같은 CIGAR에서 달라지는 105번 염기" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const REFSEQ = 'ACTG--ACCA', R7 = 'ACTGTTACCA', R10 = 'ACTGTTGCCA', NUM = [101, 102, 103, 104, '', '', 105, 106, 107, 108]
+  const cues = [
+    [0, 'r7과 r10은 모두 101번에서 시작하고 CIGAR도 4M2I4M으로 같다.', 'r7 and r10 both start at 101 and have the same CIGAR, 4M2I4M.'],
+    [6, '두 read에서 7번째 염기를 찾으면 참조의 105번이다. r7은 A, r10은 G다.', 'The seventh base of each read falls on position 105. It is A in r7 and G in r10.'],
+    [14, 'M은 두 염기가 마주 보는 칸이다. 맞는지 다른지는 알려 주지 않는다.', 'M means two bases face each other. It does not say whether they agree.'],
+    [19, '일치를 =, 불일치를 X로 나누어 적으면 r7은 4=2I4=, r10은 4=2I1X3=가 된다.', 'Write matches as = and mismatches as X. r7 becomes 4=2I4= and r10 becomes 4=2I1X3=.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 362] : [8, 8, 706, 340], false, (W, H) => {
+      const dx = narrow ? 31 : 54, X = narrow ? 14 : 112, at = (i) => X + dx * (i + 0.5), size = narrow ? 0.66 : 1.06, tall = narrow ? 0.72 : 0.84, y1 = narrow ? 76 : 66
+      const rows = [[R7, 'r7', y1 + (narrow ? 86 : 90), 0.4], [R10, 'r10', y1 + (narrow ? 212 : 206), 1.6]]
+      const yb = y1 + 17 * tall + 5
+      k.text(L('참조', 'Reference'), narrow ? 14 : 20, narrow ? 18 : y1, 14, '#4b6164', 'left', 700)
+      k.dash([[at(3) + dx / 2 + 7, yb], [at(6) - dx / 2 - 7, yb]], '#8c97a6', 2.4, [4, 5])
+      k.oligo('ACTG', X, y1, dx, { hue: REF, size, tall, faint: 0.2 }); k.oligo('ACCA', at(6) - dx / 2, y1, dx, { hue: REF, size, tall, faint: 0.2 })
+      const seven = p(6.6, 7.4)
+      k.nums(NUM, at, y1 - (narrow ? 29 : 35), { size: 12.5, hot: seven > 0.5 ? [6] : [] })
+      const count = clamp((t - 6.4) / 2.6) * 7
+      rows.forEach(([seq, name, y, t0], r) => {
+        const come = (1 - phase(t, t0, t0 + 1.8)) * 60
+        k.shown(phase(t, t0, t0 + 1), () => {
+          k.text(name, narrow ? 14 : 20, narrow ? y + 50 : y, 14, '#3a5aa6', 'left', 700)
+          const at2 = (i) => at(i) + come
+          ;[...seq].forEach((b, i) => { if (REFSEQ[i] !== '-' && !r) k.link(at(i), y1 + (narrow ? 21 : 25), y - (narrow ? 24 : 27), true, p(2.6, 3.4), narrow ? 2.6 : 3.4) })
+          k.oligo(seq, X, y, dx, { hue: READ, size, tall, faint: 0, at: at2 })
+          // M과 I, 이어서 =와 X
+          const split = p(19 + r * 1.4, 20.2 + r * 1.4), ys = y + (narrow ? 36 : 41)
+          ;[...seq].forEach((b, i) => {
+            const m = REFSEQ[i] === '-' ? 'I' : 'M', e = m === 'I' ? 'I' : b === REFSEQ[i] ? '=' : 'X', on = clamp((t - 3.4 - 0.12 * i) * 3), tone = { I: '#a34a18', M: '#4b6164', '=': '#1f6a63', X: '#c2453a' }
+            k.shown(on * (1 - split), () => k.text(m, at(i), narrow ? ys - 4 : ys, 15, tone[m], 'center', 800))
+            k.shown(split, () => k.text(e, at(i), narrow ? ys - 4 : ys, e === '=' ? 18 : 15.5, tone[e], 'center', 800))
+          })
+          k.shown(p(20.4 + r * 1.4, 21.4 + r * 1.4), () => k.text(r ? '4=2I1X3=' : '4=2I4=', narrow ? W - 14 : 20, narrow ? ys + 14 : ys, narrow ? 14.5 : 14.5, r ? '#a32d30' : '#1f6a63', narrow ? 'right' : 'left', 800))
+          k.shown(p(4.8, 5.6) * (1 - p(20.4 + r * 1.4, 21 + r * 1.4)), () => k.text('4M2I4M', narrow ? W - 14 : 20, narrow ? ys + 14 : ys, 14.5, '#4b6164', narrow ? 'right' : 'left', 800))
+          if (t > 6.4 && t < 9.4) { const j = Math.min(6, Math.floor(count)); k.ring(at(j), y, dx, tall); k.text(String(j + 1), at(j), y - (narrow ? 30 : 35), 13, '#7a5a00', 'center', 800) }
+        })
+      })
+      k.shown(p(9.2, 10), () => { k.mark(at(6) - dx / 2 - 1, y1 - 17 * tall - 10, dx + 2, rows[1][2] - y1 + 34 * tall + 20, 1, 7) })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 374] : [722, 356]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TT를 지지하는 조각의 비율</title>
+</head>
+<body>
+<noscript><img src="ch10-bias-v2.png" alt="TT를 지지하는 조각의 비율" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const random = seeded(5), OFF = Array.from({ length: 20 }, () => random())
+  const cues = [
+    [0, '두 상동 염색체에서 조각을 10개씩 얻었다. 한쪽에는 TT가 있고 다른 쪽에는 없다.', 'Ten fragments come from each homolog. One homolog carries TT and the other does not.'],
+    [6.4, 'TT가 없는 참조에 정렬하면 TT가 끝에 걸린 조각은 끝이 잘리거나 빠진다. TT 쪽은 5개만 남는다.', 'Aligned to a reference without TT, fragments with TT near an end are clipped or lost. Only five remain.'],
+    [14, 'TT를 지지하는 비율은 15개 중 5개, 3분의 1로 떨어진다. 이렇게 참조 쪽으로 쏠리는 것이 참조 편향이다.', 'Support for TT drops to 5 of 15, one third. This tilt toward the reference is reference bias.'],
+    [21, '양쪽에서 절반씩 잃으면 비율은 그대로 절반이다. 잃은 양보다 어느 쪽을 더 잃었는지가 비율을 바꾼다.', 'Lose half from both sides and the ratio stays one half. What shifts it is which side loses more.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, ALT, rgb, tint, INK } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const w = narrow ? 338 : 230, h = narrow ? 168 : 392, START = [0, 6.4, 20.4]
+    ;[0, 1, 2].forEach((r) => k.panel(narrow ? [6, 6 + r * (h + 8), w, h] : [8 + r * 238, 8, w, h], false, (W, H) => {
+      const on = r ? p(START[r], START[r] + 1) : 1, name = [L('얻은 조각', 'Fragments obtained'), L('정렬한 뒤', 'After alignment'), L('양쪽에서 절반씩', 'Half lost on both')][r]
+      const X = narrow ? [84, 254] : [W / 2, W / 2], half = narrow ? 66 : 88, dy = narrow ? 9.4 : 11.4, y0 = narrow ? [50, 50] : [66, 220]
+      k.shown(on, () => {
+        k.text(name, narrow ? 12 : W / 2, narrow ? 15 : 20, 14.5, '#26383a', narrow ? 'left' : 'center', 700)
+        ;[0, 1].forEach((g) => {
+          const x = X[g], y = y0[g], hue = g ? ALT : READ
+          // 염색체. TT가 있는 쪽은 두 염기만큼 볼록하다
+          k.ribbon([[x - half - 6, y - 12], [x + half + 6, y - 12]], r ? REF : hue, false, 6)
+          if (!r && g) { k.tile('T', x - 7.5, y - 12, 15); k.tile('T', x + 7.5, y - 12, 15) }
+          if (!narrow && !r) k.text(g ? L('TT 있음', 'With TT') : L('TT 없음', 'Without TT'), 12, y - 28, 13, g ? '#a34a18' : '#3a5aa6', 'left', 700)
+          if (!narrow && r) k.text(L('참조', 'Reference'), 12, y - 28, 13, '#4b6164', 'left', 700)
+          for (let i = 0; i < 10; i++) {
+            const u = OFF[i + g * 10], edge = g ? i % 2 : 0, len = half * 1.12, shift = g && edge ? (i % 4 === 1 ? 1 : -1) * half * 0.46 : (u - 0.5) * half * 0.7, cx = x + shift, yy = y + 6 + dy * i
+            const born = r ? 1 : p(0.3 + 0.22 * i + g * 0.6, 1.4 + 0.22 * i + g * 0.6)
+            const lostAt = r === 1 ? (g && edge ? 8.6 + 0.35 * i : 0) : r === 2 ? (i % 2 ? 22 + 0.2 * i : 0) : 0, f = lostAt ? phase(t, lostAt, lostAt + 1.2) : 0
+            const slide = (1 - born) * 50 * (i % 2 ? 1 : -1)
+            k.shown(born * (1 - f), () => {
+              c.save(); c.translate(slide + f * 26, f * 8)
+              k.line([[cx - len / 2, yy], [cx + len / 2, yy]], rgb(tint(hue, INK, 0.12)), narrow ? 4 : 4.8)
+              if (g) { c.fillStyle = '#a3281f'; c.fillRect(x - 6, yy - 3.4, 5.4, 6.8); c.fillRect(x + 0.6, yy - 3.4, 5.4, 6.8) }
+              c.restore()
+            })
+            k.shown(f, () => k.dash([[cx - len / 2, yy], [cx + len / 2, yy]], '#c3ccd1', 1.3, [3, 4]))
+          }
+        })
+        // 비율 막대
+        const a = [10, 10, 5][r], b = [10, 5, 5][r], T = [3.6, 14, 24][r], yb = H - (narrow ? 14 : 24), x0 = narrow ? 96 : 20, x1 = narrow ? W - 80 : W - 20, bh = 12
+        k.shown(p(T, T + 1), () => {
+          const xm = mix(x0, x1, a / (a + b)); k.round(x0, yb - bh / 2, xm - x0, bh, 3); k.fill(rgb(READ)); k.round(xm, yb - bh / 2, x1 - xm, bh, 3); k.fill(rgb(ALT))
+          const m = (x0 + x1) / 2; k.line([[m, yb - 10], [m, yb + 10]], '#26383a', 2)
+          k.text(L('TT 비율', 'With TT'), narrow ? 12 : 20, narrow ? yb : yb - 24, 13, '#4b6164', 'left', 700); k.text(`${b}/${a + b}`, narrow ? W - 12 : W - 20, narrow ? yb : yb - 25, narrow ? 17 : 19, r === 1 ? '#a32d30' : '#1f6a63', 'right', 800)
+        })
+      })
+    }))
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 532] : [722, 408]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아홉 번째 염기로 갈리는 두 후보</title>
+</head>
+<body>
+<noscript><img src="ch10-ninth-v2.png" alt="아홉 번째 염기로 갈리는 두 후보" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const ONE = 'ACTGACCAGT', TWO = 'ACTGACCATC', READ8 = 'ACTGACCAG'
+  const cues = [
+    [0, '한 조각에서 ACTGACCA를 읽었다. chr1을 따라가며 같은 8염기가 있는 곳을 찾는다.', 'One fragment reads ACTGACCA. Search along chr1 for the same eight bases.'],
+    [5.4, '101번과 701번에서 시작하는 두 곳이 모두 맞는다. 8염기로는 어느 쪽인지 알 수 없다.', 'Two sites fit, one starting at 101 and one at 701. Eight bases cannot tell them apart.'],
+    [13, '한 사이클을 더 읽어 9번째 염기 G를 얻었다고 하자.', 'Suppose one more cycle gives a ninth base, G.'],
+    [18, '101번에서 시작한 쪽은 109번도 G다. 701번에서 시작한 쪽은 709번이 T라서 어긋난다.', 'The site starting at 101 also has G at 109. The other has T at 709 and no longer fits.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 392] : [8, 8, 706, 366], false, (W, H) => {
+      const dx = narrow ? 31 : 53, X = narrow ? 14 : 112, at = (i) => X + dx * (i + 0.5), size = narrow ? 0.66 : 1.04, tall = narrow ? 0.72 : 0.86
+      // 염색체 위를 훑는 read
+      const cx0 = narrow ? 14 : 112, cx1 = narrow ? W - 14 : X + 10 * dx, cy = narrow ? 40 : 34, s1 = mix(cx0, cx1, 0.17), s2 = mix(cx0, cx1, 0.73)
+      k.text('chr1', narrow ? 14 : 20, narrow ? 15 : cy, 14, '#4b6164', 'left', 700)
+      k.chrom(cx0, cx1, cy, 18)
+      const q = p(0.2, 5), sx = mix(cx0 + 10, cx1 - 12, q)
+      for (const [x, n] of [[s1, 101], [s2, 701]]) k.shown(clamp((sx - x) / 6), () => { k.round(x - 11, cy - 12, 22, 24, 4); k.stroke('#2d8f78', 2.4); k.text(String(n), x, cy + 22, 12, '#1f6a63', 'center', 700) })
+      k.shown(1 - p(5, 5.8), () => { k.round(sx - 13, cy - 15, 26, 30, 5); k.fill('#ffcd4838'); k.stroke('#e0a200', 2) })
+      // 세 가닥
+      const y1 = narrow ? 132 : 112, y2 = y1 + (narrow ? 94 : 92), y3 = y2 + (narrow ? 94 : 92), on = p(3.4, 4.6), a = p(5.4, 6.6), nine = p(13, 15), lit = p(18, 19)
+      const row = (seq, y, up, from, words) => { k.nums(ONE.split('').map((_, i) => (narrow && ![0, 3, 7, 8].includes(i) ? '' : from + i)), at, y + (up ? -1 : 1) * (narrow ? 30 : 36), { size: 12, hot: lit > 0.5 ? [8] : [] }); k.oligo(seq, X, y, dx, { hue: REF, size, tall, up, faint: 0.2 }) }
+      k.shown(on, () => { row(ONE, y1, true, 101); if (!narrow) k.text(L('첫째 후보', 'Site 1'), 20, y1, 14, '#4b6164', 'left', 700) })
+      k.shown(on, () => { row(TWO, y3, false, 701); if (!narrow) k.text(L('둘째 후보', 'Site 2'), 20, y3, 14, '#4b6164', 'left', 700) })
+      for (let i = 0; i < 9; i++) {
+        const s = i < 8 ? clamp((t - 6.6 - 0.35 * i) * 3) : lit, h = narrow ? 24 : 27
+        k.link(at(i), y1 + h, y2 - h + 2, ONE[i] === READ8[i], s, narrow ? 2.6 : 3.4); k.link(at(i), y2 + h - (narrow ? 3 : 2), y3 - h + 1, TWO[i] === READ8[i], s, narrow ? 2.6 : 3.4)
+      }
+      const n = clamp(p(0, 2.4)) * 8, come = (1 - p(13, 14.6)) * 40
+      if (!narrow) k.text('read', 20, y2, 14, '#3a5aa6', 'left', 700)
+      k.oligo(nine >= 1 ? READ8 : READ8.slice(0, Math.max(1, Math.floor(n))), X, y2, dx, { hue: READ, size, tall, faint: 0 })
+      if (nine < 1) k.shown(nine, () => { c.save(); c.translate(come, -come * 0.4); k.oligo('G', at(8) - dx / 2, y2, dx, { hue: READ, size, tall, faint: 0, cap: 5 }); c.restore() })
+      k.shown(nine, () => k.ring(at(8), y2, dx, tall))
+      k.shown(p(20.5, 21.5), () => {
+        const say = [[L('9염기 모두 일치', 'All 9 match'), '#1f6a63', y1], [L('9염기 중 8염기 일치', '8 of 9 match'), '#a32d30', y3]]
+        if (narrow) { k.text(say[0][0], W - 14, 80, 14, say[0][1], 'right', 700); k.text(say[1][0], W - 14, H - 16, 14, say[1][1], 'right', 700); k.text(L('첫째 후보', 'Site 1'), 14, 80, 14, '#4b6164', 'left', 700); k.text(L('둘째 후보', 'Site 2'), 14, H - 16, 14, '#4b6164', 'left', 700) }
+        else for (const [n, color, y] of [[9, '#1f6a63', y1], [8, '#a32d30', y3]]) k.text(L(`${n}염기 일치`, `${n} match`), 20, y + 21, 14, color, 'left', 700)
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 27,
+    size: ({ narrow }) => (narrow ? [350, 404] : [722, 382]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

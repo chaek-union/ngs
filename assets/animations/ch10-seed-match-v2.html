@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 일치 구간 사이의 삽입</title>
+</head>
+<body>
+<noscript><img src="ch10-seed-match-v2.png" alt="두 일치 구간 사이의 삽입" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const REFSEQ = 'ACTGACCA', CALL = 'ACTGTTACCA'
+  const cues = [
+    [0, 'r7의 첫 염기를 참조의 101번에 놓고 차례로 비교한다. 4염기 다음부터 어긋난다.', 'Place the first base of r7 at 101 and compare in order. It disagrees after four bases.'],
+    [8.4, '이번에는 오른쪽 끝을 맞춘다. 이쪽에서도 ACCA 4염기가 정확히 맞는다.', 'Now line up the right ends. Here too, four bases, ACCA, match exactly.'],
+    [15, '참조의 G와 A 사이를 2칸 벌리면 양쪽 4염기가 한꺼번에 맞는다.', 'Open two spaces between G and A in the reference, and both sets of four match at once.'],
+    [21, '빈칸 아래의 TT는 read에만 있다. 참조와 비교해 더 들어간 이 2염기가 삽입이다.', 'The TT under the gap is only in the read. These two extra bases are an insertion.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 262] : [8, 8, 706, 278], false, (W, H) => {
+      const dx = narrow ? 31 : 57, X = narrow ? 14 : 112, at = (i) => X + dx * (i + 0.5), size = narrow ? 0.66 : 1.12, tall = narrow ? 0.74 : 0.95, y1 = narrow ? 86 : 78, y2 = y1 + (narrow ? 92 : 106)
+      const whole = p(8.4, 10), back = p(15, 16.6)
+      const pos = (i) => at(i) + dx * 2 * (i < 4 ? whole * (1 - back) : whole)
+      k.text(L('참조', 'Reference'), narrow ? 14 : 20, narrow ? 20 : y1, 14, '#4b6164', 'left', 700); k.text('r7', narrow ? 14 : 20, narrow ? H - 20 : y2, 14, '#3a5aa6', 'left', 700)
+      const h = narrow ? 25 : 31
+      // 첫 비교
+      const first = 1 - p(8, 8.5)
+      for (let i = 0; i < 8; i++) k.link(at(i), y1 + (narrow ? 22 : 27), y2 - h, REFSEQ[i] === CALL[i], clamp((t - 1 - 0.7 * i) * 3) * first, narrow ? 2.6 : 3.4)
+      // 오른쪽 끝을 맞춘 뒤
+      for (let j = 0; j < 4; j++) k.link(at(9 - j), y1 + (narrow ? 22 : 27), y2 - h, true, clamp((t - 10.2 - 0.5 * j) * 3), narrow ? 2.6 : 3.4)
+      for (let j = 0; j < 4; j++) k.link(at(j), y1 + (narrow ? 22 : 27), y2 - h, true, clamp((t - 16.8 - 0.35 * j) * 3), narrow ? 2.6 : 3.4)
+      const cap = 6
+      if (back > 0) { k.oligo('ACTG', X + 0, y1, dx, { hue: REF, size, tall, faint: 0.2, at: (i) => pos(i), cap }); k.oligo('ACCA', X, y1, dx, { hue: REF, size, tall, faint: 0.2, at: (i) => pos(i + 4), cap }) }
+      else k.oligo(REFSEQ, X, y1, dx, { hue: REF, size, tall, faint: 0.2, at: pos })
+      k.shown(back, () => { const yb = y1 + 17 * tall + 5; k.dash([[pos(3) + dx / 2 + 7, yb], [pos(4) - dx / 2 - 7, yb]], '#8c97a6', 2.4, [4, 5]) })
+      k.nums([101, '', '', 104, 105, '', '', 108], pos, y1 - (narrow ? 29 : 40), { size: 12.5 })
+      k.oligo(CALL, X, y2, dx, { hue: READ, size, tall, faint: 0 })
+      k.shown(p(20.6, 21.4), () => k.ring(at(4), y2, dx, tall, 2))
+      const yb = y2 + (narrow ? 29 : 38)
+      k.shown(p(21.4, 22.4), () => {
+        const o = { size: 14, gap: 14 }
+        k.brace(at(0) - dx / 2 + 3, at(3) + dx / 2 - 3, yb, L('4염기 일치', '4 match'), { ...o, color: '#1f6a63' })
+        k.brace(at(4) - dx / 2 + 3, at(5) + dx / 2 - 3, yb, L('삽입', 'Insertion'), { ...o, color: '#a34a18' })
+        k.brace(at(6) - dx / 2 + 3, at(9) + dx / 2 - 3, yb, L('4염기 일치', '4 match'), { ...o, color: '#1f6a63' })
+      })
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 274] : [722, 294]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

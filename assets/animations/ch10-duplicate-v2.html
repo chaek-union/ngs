@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중복 구간을 N으로 가리기 전과 후</title>
+</head>
+<body>
+<noscript><img src="ch10-duplicate-v2.png" alt="중복 구간을 N으로 가리기 전과 후" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const random = seeded(17), N = 5, R = Array.from({ length: 2 * N }, () => [0.45 + 0.5 * random(), 0.45 + 0.5 * random()])
+  const cues = [
+    [0, '표본에는 이 구간이 한 곳뿐이다. 상동 염색체 하나는 A, 다른 하나는 G를 가진다.', 'The sample has this region only once. One homolog carries A and the other G.'],
+    [5, '참조에는 G가 적힌 구간이 잘못 하나 더 있다. G를 읽은 조각은 그쪽에 더 잘 맞아 옮겨 간다.', 'The reference wrongly holds a second copy with G. Fragments with G fit it better and end up there.'],
+    [13, '잘못 들어간 구간의 염기를 길이는 그대로 두고 모두 N으로 바꾼다.', 'The bases of the false copy are all replaced with N, keeping its length.'],
+    [18, 'G를 읽은 조각이 원래 구간에 1염기 차이로 놓인다. 이제 한 위치에서 A와 G가 모두 보인다.', 'Fragments with G now align to the true region with one mismatch. A and G are seen together at one site.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, ALT } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 430] : [8, 8, 706, 406], false, (W, H) => {
+      const x0 = narrow ? 14 : 112, x1 = W - (narrow ? 14 : 24), X = narrow ? 92 : 252, D = narrow ? 238 : 500, half = narrow ? 58 : 92, s = narrow ? 17 : 18, dy = narrow ? 13 : 12.5
+      const ys = narrow ? 46 : 40, yb = narrow ? 134 : 124, ya = narrow ? 272 : 258, tickX = narrow ? 314 : 642
+      const lab = (w, y, color = '#4b6164') => k.text(w, narrow ? 12 : 20, narrow ? y - 24 : y, 14, color, 'left', 700)
+      lab(L('표본', 'Sample'), narrow ? ys - 4 : ys + 9)
+      ;[0, 1].forEach((r) => { const y = ys + r * 21; k.ribbon([[x0, y], [x1, y]], [168, 178, 190], false, 5.4); k.ribbon([[X - half, y], [X + half, y]], r ? ALT : READ, false, 5.4); k.tile(r ? 'G' : 'A', X, y, s) })
+      const ref = (y, dup, masked) => {
+        k.ribbon([[x0, y], [x1, y]], REF, false, 7); k.tile('A', X, y, s + 1)
+        k.shown(dup, () => { k.shown(1 - masked, () => { k.ribbon([[D - half, y], [D + half, y]], [190, 120, 150], false, 7); k.tile('G', D, y, s + 1) }) })
+        k.shown(masked, () => { k.round(D - half, y - 10, 2 * half, 20, 5); k.fill('#dfe4e6'); k.stroke('#8c97a0', 1.4); const m = narrow ? 7 : 11; for (let i = 0; i < m; i++) k.text('N', D - half + (2 * half * (i + 0.5)) / m, y, 12.5, '#5a686e', 'center', 700) })
+        k.line([[tickX, y - 9], [tickX, y + 9]], '#26383a', 2.2)
+      }
+      const b1 = p(3.6, 4.8), a1 = p(12.6, 13.6), mask = p(14, 16.4)
+      k.shown(b1, () => { lab(L('가리기 전', 'Before'), yb); ref(yb, 1, 0); k.text(L('잘못된 중복', 'False copy'), D, yb - 21, 13, '#96476c', 'center', 700) })
+      k.shown(a1, () => { lab(L('가린 뒤', 'Masked'), ya); ref(ya, 1, mask); k.dash([[tickX, yb + 14], [tickX, ya - 14]], '#8c97a0', 1.6, [4, 4]) })
+      k.shown(p(16, 17), () => k.text(L('같은 좌표', 'Same coordinate'), tickX - 8, narrow ? ya - 24 : (yb + ya) / 2 + 20, 12.5, '#4b6164', 'right', 700))
+      const one = (x, y, i, g, wrong) => { const [a, b] = R[i]; k.ribbon([[x - half * a, y], [x + half * b, y]], g ? ALT : READ, false, 4.6); k.tile(g ? 'G' : 'A', x, y, 12); if (wrong) k.shown(wrong, () => { k.disc(x, y, 8.4); k.stroke('#c2453a', 1.8) }) }
+      for (let i = 0; i < 2 * N; i++) {
+        const g = i >= N, j = i % N, pop = p(1 + 0.2 * i, 1.8 + 0.2 * i), f = phase(t, 6 + 0.3 * i, 7.8 + 0.3 * i), y0 = ys + (g ? 21 : 0), x = mix(X, g ? D : X, f), y = mix(y0 + (g ? 1 : -1) * 0, yb + 22 + dy * j, f)
+        if (f > 0) k.shown(clamp(f * 5) * pop, () => one(x, y, i, g))
+        // 같은 조각을 다시 정렬한다
+        const h = phase(t, (g ? 18.2 : 16.2) + 0.24 * j, (g ? 20 : 17.6) + 0.24 * j)
+        if (h > 0) k.shown(clamp(h * 4), () => one(mix(g ? D : X, X, h), mix(yb + 22 + dy * j, ya + 22 + dy * i, h), i, g, g ? clamp((h - 0.92) * 12) : 0))
+      }
+      k.shown(p(22.4, 23.4), () => k.text(L('A 5개, G 5개', '5 A and 5 G'), D, ya + (narrow ? 60 : 62), 16, '#1f6a63', 'center', 700))
+      k.shown(p(9.8, 10.8), () => k.text(L('원래 구간에는 A만', 'Only A at the true site'), narrow ? 14 : X, yb + 22 + dy * 5 + 6, 13.5, '#a32d30', narrow ? 'left' : 'center', 700))
+    })
+  }
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 442] : [722, 422]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

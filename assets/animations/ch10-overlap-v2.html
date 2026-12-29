@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>225번의 G를 지지하는 read와 조각 수</title>
+</head>
+<body>
+<noscript><img src="ch10-overlap-v2.png" alt="225번의 G를 지지하는 read와 조각 수" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix } = motion
+  const cues = [
+    [0, '101번부터 350번까지 이어지는 250 bp 조각을 양쪽에서 150 bp씩 읽는다.', 'A 250 bp fragment from 101 to 350 is read 150 bp from each end.'],
+    [6.6, '201번부터 250번까지는 두 read가 겹친다. 같은 조각의 50개 위치를 두 번 읽었다.', 'The two reads overlap from 201 to 250. Fifty positions of one fragment were read twice.'],
+    [13, 'R2는 반대쪽 가닥에서 읽으므로 225번에서 C를 얻는다. 역상보로 바꾸면 R1처럼 G를 지지한다.', 'R2 reads the opposite strand and gets C at 225. Its reverse complement supports G, just like R1.'],
+    [19.4, '다른 조각은 225번에서 A다. read로 세면 G는 3개 중 2개, 조각으로 세면 2개 중 1개다.', 'Another fragment has A at 225. G is 2 of 3 counted by reads, but 1 of 2 counted by fragments.'],
+  ]
+  function paint(c, t, view) {
+    const k = alignParts(c, t, view), { REF, READ, MATE, BELL } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    k.panel(narrow ? [6, 6, 338, 402] : [8, 8, 706, 388], false, (W, H) => {
+      const x0 = narrow ? 20 : 118, x1 = W - (narrow ? 20 : 30), bp = (v) => mix(x0, x1, (v - 101) / 249), y1 = narrow ? 62 : 58, dg = narrow ? 34 : 38, ya = y1 + (narrow ? 44 : 50), yb = ya + dg, s = narrow ? 22 : 26, X = bp(225), A1 = [104, 130, 170], A2 = [150, 172, 204]
+      k.text(L('조각 1', 'Fragment 1'), narrow ? 14 : 20, narrow ? 17 : y1, 14, '#4b6164', 'left', 700)
+      const zone = p(6.6, 7.8)
+      k.shown(zone, () => { k.round(bp(201), y1 - 16, bp(250) - bp(201), yb - y1 + 34, 6); k.fill('#dcebe8'); k.text(L('50 bp 겹침', '50 bp overlap'), narrow ? W - 14 : (bp(201) + bp(250)) / 2, narrow ? 17 : yb + 32, 13.5, '#1f6a63', narrow ? 'right' : 'center', 700) })
+      k.helix([[x0, x1, A1, A2]], y1, { amp: 9, turn: 26, w: 3.2 })
+      k.nums([101, 201, 250, 350], (i) => bp([101, 201, 250, 350][i]) + (i === 1 ? (narrow ? -12 : -4) : i === 2 ? (narrow ? 12 : 4) : 0), y1 - 23, { size: 12 })
+      const g1 = p(0.2, 5), g2 = p(0.8, 5.8), turnR = p(15, 16.4)
+      k.read(bp(101), mix(bp(101) + 6, bp(250), g1), ya, { hue: READ, dir: 1, w: 6.5 }); k.read(mix(bp(350) - 6, bp(201), g2), bp(350), yb, { hue: MATE, dir: -1, w: 6.5 })
+      k.text('R1', narrow ? 24 : 20, narrow ? ya - 15 : ya, 14, '#3a5aa6', 'left', 700); k.text('R2', narrow ? W - 24 : 20, narrow ? yb + 17 : yb, 14, '#2c7358', narrow ? 'right' : 'left', 700)
+      const base = p(12, 12.8)
+      k.shown(base, () => {
+        k.text('225', X, narrow ? y1 - 23 : y1 - 23, 12.5, '#1d3b3a', 'center', 800)
+        k.tile('G', X, ya, s)
+        const wide = Math.abs(Math.cos(Math.PI * turnR)); c.save(); c.translate(X, yb); c.scale(Math.max(0.06, wide), 1); k.tile(turnR < 0.5 ? 'C' : 'G', 0, 0, s); c.restore()
+      })
+      // 조각 2. 한쪽 read만 225번에 걸친다.
+      const on = p(18.4, 19.8), y2 = yb + (narrow ? 60 : 66), off = (1 - on) * 60, f0 = bp(140), f1 = bp(330)
+      k.shown(on, () => {
+        c.save(); c.translate(off, 0)
+        k.text(L('조각 2', 'Fragment 2'), narrow ? 14 : 20, narrow ? y2 - 21 : y2, 14, '#4b6164', 'left', 700)
+        k.helix([[f0, f1, [176, 128, 84], [214, 180, 140]]], y2, { amp: 9, turn: 26, w: 3.2 })
+        k.read(bp(140), bp(262), y2 + 28, { hue: READ, dir: 1, w: 6.5 }); k.tile('A', X, y2 + 28, s)
+        c.restore()
+      })
+      // 세는 방법 두 가지
+      const yt = H - (narrow ? 66 : 54), cx = narrow ? [84, 254] : [bp(150), bp(300)], z = narrow ? 22 : 26
+      const put = (T, x, y, from, b) => { const f = p(T, T + 1.2); if (f > 0) k.tile(b, mix(X, x, f), mix(from, y, f), z) }
+      const heads = [L('read로 셀 때', 'By reads'), L('조각으로 셀 때', 'By fragments')]
+      k.shown(p(20.6, 21.4), () => k.text(heads[0], cx[0], yt - 25, 13.5, '#4b6164', 'center', 700)); k.shown(p(23, 23.8), () => k.text(heads[1], cx[1], yt - 25, 13.5, '#4b6164', 'center', 700))
+      put(20.6, cx[0] - z - 4, yt, ya, 'G'); put(20.9, cx[0], yt, yb, 'G'); put(21.2, cx[0] + z + 4, yt, y2 + 28, 'A')
+      const m = p(23, 24.2); if (m > 0) { k.tile('G', mix(X, cx[1] - z / 2 - 3, m), mix(ya, yt, m), z); if (m < 1) k.tile('G', mix(X, cx[1] - z / 2 - 3, m), mix(yb, yt, m), z); k.tile('A', mix(X, cx[1] + z / 2 + 3, m), mix(y2 + 28, yt, m), z) }
+      k.shown(p(22.2, 23), () => k.text('G 2/3', cx[0], yt + 30, 18, '#8a5a00', 'center', 800)); k.shown(p(24.4, 25.2), () => k.text('G 1/2', cx[1], yt + 30, 18, '#8a5a00', 'center', 800))
+    })
+  }
+  conceptAnimation({
+    seconds: 29,
+    size: ({ narrow }) => (narrow ? [350, 414] : [722, 404]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
