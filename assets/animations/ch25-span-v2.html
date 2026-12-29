@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 read 사이를 덮는 DNA 조각</title>
+</head>
+<body>
+<noscript><img src="ch25-span-v2.png" alt="두 read 사이를 덮는 DNA 조각" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '101번부터 300번까지 이어진 200 bp 조각이 있다고 하자. R1은 101번부터 150번까지, R2는 300번부터 251번까지 읽는다.', 'Take a 200 bp fragment running from 101 to 300. R1 reads 101 to 150 and R2 reads back from 300 to 251.'],
+    [10, '181번부터 220번까지(노란 띠)를 보자. 이곳에 정렬된 read도, 이곳에서 끝나는 조각도 없다.', 'Look at 181 to 220 (yellow band). No read aligns here and no fragment ends here.'],
+    [18, '두 read가 한 분자의 양 끝이므로 그 사이도 이어져 있었다. 노란 띠를 덮는 조각은 1개다.', 'Because the reads are two ends of one molecule, the DNA between them was continuous. One fragment covers the band.'],
+    [24, '이어져 있었다는 것은 알지만 가운데의 염기는 읽지 않았다. 200번이 A인지 G인지는 알 수 없다.', 'We know it was continuous, but the middle was never read. Whether base 200 is A or G is unknown.'],
+  ]
+  function paint(c, t, view) {
+    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, H = N ? 430 : 398, GR = '#256b48'
+    k.panel(N ? [6, 6, 338, H] : [8, 8, 706, H], false, (W) => {
+      const x0 = N ? 22 : 34, x1 = N ? W - 22 : 592, X = (v) => mix(x0, x1, (v - 100.5) / 200), Y = N ? [96, 214, 332] : [104, 216, 312], b = p(10.2, 11.6), xn = N ? W - 24 : 652
+      k.shown(b, () => { k.round(X(180.5), N ? 34 : 34, X(220.5) - X(180.5), H - (N ? 58 : 60), 8); k.fill('rgba(255,205,72,.26)'); k.stroke('rgba(222,170,40,.7)', 1.4); k.text('181', X(180.5) - 6, N ? 46 : 48, 14.5, '#8a6200', 'right', 800); k.text('220', X(220.5) + 6, N ? 46 : 48, 14.5, '#8a6200', 'left', 800) })
+      const lab = (s, y, col, a = 1) => k.shown(a, () => k.text(s, x0, y - (N ? 32 : 36), 15.5, col, 'left', 800))
+      lab(L('DNA 조각', 'Fragment'), Y[0], '#33484f'); lab('R1, R2', Y[1], '#2f5a9e', p(1.8, 2.6)); lab(L('조각의 끝', 'Fragment ends'), Y[2], '#a43a30', p(11, 12))
+      k.straight(X(100.5), X(300.5), Y[0], { w: 20, alpha: p(0.1, 1.2), pitch: (X(300.5) - X(100.5)) / 19, phase: t * 0.15 }); k.shown(p(0.8, 2), () => { k.text('101', X(100.5), Y[0] + 26, 14.5, '#5b7179', 'left', 700); k.text('300', X(300.5), Y[0] + 26, 14.5, '#5b7179', 'right', 700) })
+      const r1 = clamp((t - 2.2) / 3), r2 = clamp((t - 5.6) / 3), w = (X(300.5) - X(100.5)) / 200
+      ;[[r1, 1, READ, 101], [r2, -1, MATE, 300]].forEach(([r, d, hue, s], j) => { const n = Math.floor(r * 50 + 1e-6); if (n > 0) { const a = d > 0 ? X(100.5) : X(300.5 - n), len = n * w; k.hbar(a, Y[1], len, 22, hue); for (let i = 5; i < n; i += 5) { const u = d > 0 ? X(100.5 + i) : X(300.5 - i); k.line([[u, Y[1] - 10], [u, Y[1] + 10]], 'rgba(255,255,255,.55)', 1) } if (r < 1) { const u = d > 0 ? X(100.5 + n) : X(300.5 - n); k.round(u - 5, Y[1] - 15, 10, 30, 4); k.stroke('#ffcd48', 3.6) } } k.shown(j ? p(8.6, 9.4) : p(5.2, 6), () => k.text(j ? '251' : '150', d > 0 ? X(150.5) : X(250.5), Y[1] + 24, 14.5, '#5b7179', d > 0 ? 'right' : 'left', 700)); void s })
+      k.shown(p(11, 12.4), () => { k.line([[X(100.5), Y[2]], [X(300.5), Y[2]]], '#b9c6cb', 1.6) }); for (const v of [101, 300]) { const g = p(11.4, 13.4); k.shown(clamp(g * 4), () => { k.disc(X(v), mix(Y[0], Y[2], g), 8); k.fill('#d8574c'); k.stroke('#fff', 2) }) }
+      const cx = (X(180.5) + X(220.5)) / 2, cnt = (v, y, T, col) => k.shown(p(T, T + 1), () => { if (N) k.text(v, cx, y + (v ? 30 : 0), 24, col, 'center', 800); else k.text(v, xn, y, 28, col, 'center', 800) })
+      if (!N) k.shown(b, () => k.text(L('노란 띠', 'In band'), xn, 48, 15, '#8a6200', 'center', 800))
+      cnt(0, Y[1], 13.2, '#2f5a9e'); cnt(0, Y[2], 14.8, '#a43a30'); cnt(1, Y[0], 19.4, GR)
+      const g = p(18.2, 21.4); if (g > 0 && g < 1) { const u = mix(X(150.5), X(250.5), g); k.round(X(150.5), Y[0] - 15, u - X(150.5), 30, 6); k.stroke('#ffb400', 3) }
+      k.shown(p(24.4, 25.6), () => { const s = 28, bx = X(200); k.nt(t < 26 || Math.sin((t - 26) * 3.4) > 0 && t < 28.2 ? 'A' : t < 28.2 ? 'G' : 'A', bx, Y[0], s, { alpha: 0 }); k.round(bx - 15, Y[0] - 15, 30, 30, 7); k.fill('#fff'); k.stroke('#33484f', 2); k.text('?', bx, Y[0] + 1, 20, '#33484f', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 30,
+    size: ({ narrow }) => (narrow ? [350, 442] : [722, 414]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

@@ -92,9 +92,9 @@ RING1A와 RING1B의 기능을 모두 없애자 비활성 X에 집중되어 있�
 
 DNA 복제가 진행되는 곳에서는 두 가닥이 벌어지기 전에 뉴클레오솜이 풀리고 복제가 끝난 쪽에서 다시 조립된다. 원래 있던 H3 2분자와 H4 2분자는 한 묶음으로 결합한 채 새로 만들어진 두 DNA 이중나선 가운데 하나로 옮겨 갈 수 있다. 복제에 참여하는 단백질 가운데 일부는 이 과정에서 히스톤을 잠시 붙잡았다가 새 DNA에 넘겨준다([Yu et al. 2024](https://doi.org/10.1016/j.cell.2024.07.006)). 기존의 H3와 H4가 모두 원래 위치 근처로 돌아오더라도 두 DNA의 길이를 합하면 처음의 2배다. 두 DNA에 원래와 같은 간격으로 뉴클레오솜을 조립하려면 H3와 H4가 처음에 있던 만큼 더 필요하다. 기존 히스톤에 붙은 메틸기가 하나도 떨어지지 않아도 전체 H3 중에서 H3K27me3를 가진 비율은 달라질 수 있다.
 
-<iframe src="../assets/animations/ch25-inheritance.html" title="DNA 복제 뒤 히스톤 표지의 희석과 회복" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-inheritance-v2.html" title="DNA 복제 뒤 히스톤 표지의 희석과 회복" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![DNA 복제 뒤 히스톤 표지의 희석과 회복](../assets/animations/ch25-inheritance.png)
+![DNA 복제 뒤 히스톤 표지의 희석과 회복](../assets/animations/ch25-inheritance-v2.png)
 
 </iframe>
 
@@ -160,9 +160,9 @@ DNA 조각의 양 끝을 읽는 페어드엔드 시퀀싱에서는 양쪽에서 
 
 두 read가 각각 같은 염색체의 한 위치에만 정렬되고 방향과 거리도 그 라이브러리에서 흔한 범위에 든다고 해 보자. 시료와 참조 유전체 사이에 이 구간의 길이가 달라지는 변이도 없다고 가정한다. 두 read가 한 분자의 양 끝에서 왔으므로 그사이를 이어 주는 DNA가 있었다고 추정할 수 있다. 이제 프로모터에서 관심을 둔 구간을 181번부터 220번까지로 좁혀 보자. 이 40 bp에 정렬되는 read는 0개다. 그 안에서 시작하거나 끝나는 조각도 0개다. 반면 이 구간을 처음부터 끝까지 덮는 DNA 조각은 1개다.
 
-<iframe src="../assets/animations/ch25-span.html" title="두 read 사이를 덮는 DNA 조각" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-span-v2.html" title="두 read 사이를 덮는 DNA 조각" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![두 read 사이를 덮는 DNA 조각](../assets/animations/ch25-span.png)
+![두 read 사이를 덮는 DNA 조각](../assets/animations/ch25-span-v2.png)
 
 </iframe>
 
@@ -255,9 +255,9 @@ DNA 조각의 양 끝을 읽는 페어드엔드 시퀀싱에서는 양쪽에서 
 
 **그림 25-14. 노출된 DNA에 어댑터가 삽입되는 두 경우.** 노란색 띠가 노출된 DNA이고 아래는 삽입 신호의 모식도다. (a) 가까운 뉴클레오솜의 H3K27me3(보라색 원)에 붙은 항체가 Tn5를 붙잡은 경우. (b) 항체에 붙지 않은 Tn5가 노출된 DNA에 닿은 경우. 두 경우의 삽입 위치와 신호가 같을 수 있다.
 
-<iframe src="../assets/animations/ch25-cuttag.html" title="열린 DNA에 CUT&Tag 신호가 생기는 두 경로" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-cuttag-v2.html" title="열린 DNA에 CUT&Tag 신호가 생기는 두 경로" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![열린 DNA에 CUT&Tag 신호가 생기는 두 경로](../assets/animations/ch25-cuttag.png)
+![열린 DNA에 CUT&Tag 신호가 생기는 두 경로](../assets/animations/ch25-cuttag-v2.png)
 
 </iframe>
 
@@ -311,9 +311,9 @@ K562 세포의 H3K27me3를 조사한 CUT&Tag와 염색질 면역침강 후 시�
 
 변형을 미리 정해 만든 뉴클레오솜 2종류를 같은 시험관에 넣는다고 해 보자. 한 종류의 H3에는 H3K27me3가 있고 다른 종류에는 H3K27me2가 있다. 히스톤을 감싼 DNA에는 뉴클레오솜 종류마다 서로 다른 짧은 서열을 넣어 둔다. 이 서열이 바코드다. 시퀀싱에서 바코드를 읽으면 어느 종류의 대조 뉴클레오솜에서 DNA가 나왔는지 알 수 있다. 표본 인덱스가 같아도 대조 뉴클레오솜의 바코드는 다를 수 있다. 두 대조 물질을 시료에 섞어 함께 처리하면 같은 항체와 효소를 썼을 때 각 종류를 얼마나 회수했는지 비교할 수 있다. 처음에 2종류를 같은 양으로 넣었고 두 바코드를 읽을 확률도 같다고 가정해 보자.
 
-<iframe src="../assets/animations/ch25-controls.html" title="대조 뉴클레오솜과 히스톤 표지의 구별" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-controls-v2.html" title="대조 뉴클레오솜과 히스톤 표지의 구별" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
-![대조 뉴클레오솜과 히스톤 표지의 구별](../assets/animations/ch25-controls.png)
+![대조 뉴클레오솜과 히스톤 표지의 구별](../assets/animations/ch25-controls-v2.png)
 
 </iframe>
 
@@ -369,9 +369,9 @@ H3K27me3처럼 넓은 영역을 정하는 데 쓰이는 SEACR은 깊이가 0보�
 
 피크 목록을 얻으면 읽은 서열 가운데 몇 퍼센트가 피크와 겹치는지 계산할 수 있다. 이 비율을 FRiP(fraction of reads in peaks)라고 한다. 이름에는 read가 들어가지만 페어드엔드 자료에서는 두 read를 묶어 조각을 세기도 한다. 분자와 분모에 모두 조각 수를 써서 계산해 보자. 매핑 품질(MAPQ)과 중복에 같은 기준을 적용하고 남은 조각 100개 중 피크와 1염기 이상 겹치는 것이 60개면 FRiP는 60%다. 한 조각이 서로 떨어진 두 피크에 걸쳐도 분자에 1번만 넣는다. 예를 들어 BEDTools의 intersect에서 조각을 첫 파일에 두고 `-u`를 지정하면 겹치는 피크가 몇 개든 해당 조각의 줄을 1번만 돌려준다([BEDTools의 intersect](https://bedtools.readthedocs.io/en/latest/content/tools/intersect.html)). 앞서 본 101~300번 조각은 피크가 가운데 181~220번 1개뿐이어도 분자에 들어간다. 양 끝에서 읽은 두 read는 모두 피크 밖에 있으므로 피크와 겹치는 read는 0개다.
 
-<iframe src="../assets/animations/ch25-frip.html" title="피크 범위에 따른 FRiP의 변화" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-frip-v2.html" title="피크 범위에 따른 FRiP의 변화" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![피크 범위에 따른 FRiP의 변화](../assets/animations/ch25-frip.png)
+![피크 범위에 따른 FRiP의 변화](../assets/animations/ch25-frip-v2.png)
 
 </iframe>
 
@@ -407,13 +407,13 @@ K562 단일세포 실험에서는 세포를 한꺼번에 처리하며 용액을 
 
 같은 유형의 세포 100개를 따로 살펴보았더니 세포 10개에서만 한 프로모터를 덮는 DNA 조각이 1개씩 나왔다고 해 보자. 나머지 90개에서는 다른 구간의 조각만 나왔다. 이들 세포에서는 그 프로모터에 H3K27me3가 없었을까? 우선 표지가 없는 세포에서는 이곳의 조각이 전혀 나오지 않는다고 가정해 보자. 실제로 10개 세포에만 표지가 있고 이 10개에서 모두 조각을 얻었다면 관측 결과와 일치한다. 표지가 있는 세포가 100개여도 각 세포에서 그 조각을 얻을 확률이 10%라면 평균적으로 세포 10개에서 조각을 얻는다. 이 경우에는 같은 실험을 반복할 때마다 검출한 세포 수가 달라질 수 있다.
 
-<iframe src="../assets/animations/ch25-missing.html" title="히스톤 변형의 빈도와 검출 확률" loading="lazy" style="display:block;width:100%;height:470px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-missing-v2.html" title="히스톤 변형의 빈도와 검출 확률" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
 
-![히스톤 변형의 빈도와 검출 확률](../assets/animations/ch25-missing.png)
+![히스톤 변형의 빈도와 검출 확률](../assets/animations/ch25-missing-v2.png)
 
 </iframe>
 
-청록색 테두리는 표지가 있는 세포를, 보라색 점은 조각을 얻은 세포를 가리킨다. 두 그림 모두 보라색 점은 10개다. 첫 그림에서 점이 없는 세포는 모두 테두리가 없지만 둘째 그림에서는 이들 세포에도 테두리가 있다.
+연두색은 표지가 있는 세포를, 보라색 점은 조각을 얻은 세포를 가리킨다. 두 그림 모두 보라색 점은 10개다. 첫 그림에서 점이 없는 세포에는 모두 표지가 없지만 둘째 그림에서는 이들 세포에도 표지가 있다.
 
 표지가 있는 세포를 일부만 검출하는 상황으로 확장해 보자. 세포 100개 중 40개에 표지가 있고 그중 4분의 1에서만 조각을 얻었다고 해 보자. 세포 10개에서 조각이 보이고 표지가 있는 30개에서는 보이지 않는다(**그림25-22a**). 표지가 없는 60개에서도 조각이 나오지 않았다. 이제 조각이 안 나온 세포 90개에서 1개를 무작위로 고르면 표지가 있을 확률은 30 ÷ 90으로 3분의 1이다(**그림25-22b**). 반대로 표지가 있는 세포 중 1개를 무작위로 고르면 조각이 검출되지 않았을 확률은 30 ÷ 40으로 4분의 3이다(**그림25-22c**). 두 계산의 분자에는 같은 30개가 들어간다. 어느 집단에서 세포를 고르는지에 따라 분모가 90과 40으로 달라진다.
 
@@ -487,9 +487,9 @@ K562 단일세포 실험에서는 세포를 한꺼번에 처리하며 용액을 
 
 한 세포에서 얻은 조각이 적을 때는 같은 유형의 세포에서 얻은 조각을 유전체 구간별로 합산하기도 한다. 길이가 같은 4개 구간 A, B, C, D에 대해 세포 6개를 조사했다고 해 보자. 한 조각이 두 구간에 걸칠 때는 조각의 중심이 들어간 1곳에만 배정한다. 둘째 세포에서 처음 읽은 조각은 A와 B에 걸쳐 있지만 중심이 A에 있다. 이 세포에서 읽은 다음 조각은 B에 들어간다. 따라서 둘째 세포의 행은 왼쪽부터 1, 1, 0, 0이다. 여섯째 세포에서 얻은 조각은 모두 4개 구간 밖에 있다. 이 세포의 행에는 0이 4번 적힌다.
 
-<iframe src="../assets/animations/ch25-pool.html" title="세포별로 읽은 조각을 합친 분포" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch25-pool-v2.html" title="세포별로 읽은 조각을 합친 분포" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
 
-![세포별로 읽은 조각을 합친 분포](../assets/animations/ch25-pool.png)
+![세포별로 읽은 조각을 합친 분포](../assets/animations/ch25-pool-v2.png)
 
 </iframe>
 
