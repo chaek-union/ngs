@@ -66,9 +66,9 @@
 
 **그림 37-5. 트립신이 자른 결과와 분모에서 빠지는 분자.** 원래 분자 1,000개 가운데 10개가 아세틸화되었다고 가정했다. (a) **표37-2**의 세 경우와 분자 수. 빨간 점선이 트립신이 자른 곳이고 Ac가 아세틸기다. (b) 빨간색이 아세틸화된 분자다. 긴 사슬만 세면 점유율이 50%로 나온다.
 
-<iframe src="../assets/animations/ch37-lost-cuts.html" title="두 긴 펩타이드만 셌을 때 빠지는 분자" loading="lazy" style="display:block;width:100%;height:400px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch37-lost-cuts-v2.html" title="두 긴 펩타이드만 셌을 때 빠지는 분자" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
 
-![K 뒤에서 잘린 980개를 분모에 다시 넣으면 아세틸화 점유율이 50%에서 1%로 낮아진다.](../assets/animations/ch37-lost-cuts.png)
+![K 뒤에서 잘린 980개를 분모에 다시 넣으면 아세틸화 점유율이 50%에서 1%로 낮아진다.](../assets/animations/ch37-lost-cuts-v2.png)
 
 </iframe>
 
@@ -107,9 +107,9 @@
 
 **그림 37-7. 늘어난 분자 수와 소기관 안의 점유율.** (a) **표37-3**의 두 자리에서 새로 아세틸화된 분자. 원 하나가 분자 10개다. (b) 초록색 타원이 단백질 20개가 있는 소기관이고 빨간 원이 아세틸화된 분자 하나다. 소기관 밖의 회색 원은 나머지 분자 가운데 일부만 그렸다.
 
-<iframe src="../assets/animations/ch37-local-pool.html" title="세포 전체와 한 소기관에서 달라지는 점유율" loading="lazy" style="display:block;width:100%;height:400px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch37-local-pool-v2.html" title="세포 전체와 한 소기관에서 달라지는 점유율" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
 
-![아세틸화된 분자 10개의 위치에 따라 소기관 안의 점유율은 50%나 0%가 되지만 세포 전체는 0.1%로 같다.](../assets/animations/ch37-local-pool.png)
+![아세틸화된 분자 10개의 위치에 따라 소기관 안의 점유율은 50%나 0%가 되지만 세포 전체는 0.1%로 같다.](../assets/animations/ch37-local-pool-v2.png)
 
 </iframe>
 
@@ -144,9 +144,9 @@
 
 분자 수에 신호가 비례할 때 처리한 쪽을 처리하지 않은 쪽으로 나눈 값은 10.99다. 이 비만 알고 원래의 분자 수를 모른다면 처리 전 아세틸화된 양을 1로 놓자. 처리 후 10.99 중에서 새로 생긴 몫은 9.99다. 이 값이 원래 비어 있던 양의 1%이므로 비어 있던 양은 9.99 ÷ 0.01 = 999다(**그림37-9a**). 전체는 1 + 999 = 1,000이다. 원래의 점유율은 1 ÷ 1,000 = 0.001, 곧 0.1%다. 시료 전체에 분자가 몇 개 있었는지 세지 않고도 얻은 답이다.
 
-<iframe src="../assets/animations/ch37-empty-sites.html" title="빈자리 일부를 채운 뒤 원래 점유율을 거꾸로 구하는 과정" loading="lazy" style="display:block;width:100%;height:400px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch37-empty-sites-v2.html" title="빈자리 일부를 채운 뒤 원래 점유율을 거꾸로 구하는 과정" loading="lazy" style="display:block;width:100%;height:521px;margin:1.5em 0 1em;border:0">
 
-![처리 전 신호를 1로 놓으면 늘어난 신호는 9.99다. 이는 비어 있던 양 999의 1%에 해당하며 원래 점유율은 0.1%다.](../assets/animations/ch37-empty-sites.png)
+![처리 전 신호를 1로 놓으면 늘어난 신호는 9.99다. 이는 비어 있던 양 999의 1%에 해당하며 원래 점유율은 0.1%다.](../assets/animations/ch37-empty-sites-v2.png)
 
 </iframe>
 
@@ -170,9 +170,9 @@
 
 화학 반응을 거친 쪽을 같은 원액에서 10배와 100배로 희석했다. 앞의 예에서는 R이 각각 1.099와 0.1099가 되어야 한다. 측정한 비에 각자의 희석 배수를 곱하면 10.99로 같다. 만일 두 번째에도 1.099가 나왔다면 어떨까(**그림37-10a**)? 한쪽의 신호가 너무 약해 다른 이온이 차지하던 바닥 신호를 읽었거나 섞은 양에 오차가 생겼을 수 있다. 두 수를 평균해도 어느 쪽이 원래 상태를 가리키는지 알 수 없다. 실제 HeLa 세포 연구에서는 화학 처리한 쪽의 양을 바꿔 비교하고 적어도 두 농도에서 얻은 비가 희석에 따라 달라지는지 검사했다([Hansen et al. 2019](https://doi.org/10.1038/s41467-019-09024-0), 원논문 그림 1a와 1b).
 
-<iframe src="../assets/animations/ch37-dilution.html" title="희석 배수를 되돌려 대조하는 두 측정값" loading="lazy" style="display:block;width:100%;height:408px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch37-dilution-v2.html" title="희석 배수를 되돌려 대조하는 두 측정값" loading="lazy" style="display:block;width:100%;height:582px;margin:1.5em 0 1em;border:0">
 
-![희석 배수를 곱해 원액 값으로 되돌리면 두 측정값은 10.99로 일치하지만 비가 줄지 않으면 환산값이 어긋난다.](../assets/animations/ch37-dilution.png)
+![희석 배수를 곱해 원액 값으로 되돌리면 두 측정값은 10.99로 일치하지만 비가 줄지 않으면 환산값이 어긋난다.](../assets/animations/ch37-dilution-v2.png)
 
 </iframe>
 

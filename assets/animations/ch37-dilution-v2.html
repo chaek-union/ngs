@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>희석 배수를 되돌려 대조하는 두 측정값</title>
+</head>
+<body>
+<noscript><img src="ch37-dilution-v2.png" alt="희석 배수를 되돌려 대조하는 두 측정값" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '처리한 시료의 원액을 10배와 100배로 희석해 처리하지 않은 시료와 비교한다고 하자.', 'Suppose the treated sample is diluted 10-fold and 100-fold and each is compared with the untreated sample.'],
+    [7, '신호 비 R은 10배에서 1.099, 100배에서 0.1099다. 각자의 희석 배수를 곱하면 둘 다 10.99가 된다.', 'The signal ratio R is 1.099 at 10-fold and 0.1099 at 100-fold. Multiplying each by its dilution gives 10.99 both times.'],
+    [16, '100배에서도 1.099가 나왔다면 환산값은 109.9가 되어 어긋난다. 바탕 신호를 읽었거나 섞은 양이 틀렸을 수 있다.', 'If 100-fold also read 1.099, it would convert to 109.9 and disagree. Background signal or a mixing error may be to blame.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, AC = [226, 88, 74], BL = [96, 158, 214], bad = p(16.4, 18), mixc = (f) => tint([252, 244, 243], AC, f), lv = [0.78, 0.14, 0.05]
+    k.panel(N ? [6, 6, 338, 236] : [8, 8, 706, 214], false, (W, H) => {
+      const X = N ? [56, 166, 276] : [118, 353, 588], y = 48, w = N ? 50 : 60, h = N ? 128 : 124, lab = [L('원액', 'Stock'), L('10배 희석', '10-fold'), L('100배 희석', '100-fold')]
+      X.forEach((x, i) => { const T = 0.8 + (i - 1) * 2.6, f = i ? p(T + 1.3, T + 2.2) : 1; k.text(lab[i], x, 24, 16, '#33484f', 'center', 800); k.vial(x - w / 2, y, w, h, { level: i ? 0.72 + 0.03 * f : 0.75, hue: mixc(i ? lv[i] * f * 2.2 : lv[0]), cap: false })
+        const q = seeded(5 + i), n = [44, 9, 2][i]; for (let j = 0; j < n; j++) { const u = q(), v = q(), a = i ? clamp(f * 1.6 - v * 0.6) : 1, yy = y + h * (0.34 + 0.46 * v), half = (w / 2 - 8) * (v > 0.7 ? 1 - (v - 0.7) * 1.3 : 1); k.orb(x + (u - 0.5) * 2 * half + Math.sin(t * 1.3 + j) * 1.5, yy + Math.cos(t * 1.1 + j * 2) * 1.5, N ? 4 : 4.8, AC, { alpha: a, line: 1 }) }
+        if (i) { const s = p(T, T + 0.7), g = p(T + 0.7, T + 1.7), xx = mix(x - (N ? 34 : 60), x, s), yy = mix(10, 42, s) - (g >= 1 ? 30 * p(T + 1.8, T + 2.3) : 0); if (g > 0 && g < 1) k.drop(x, mix(58, y + h * 0.3, g), 5.5, { hue: mixc(0.8) }); k.arrow && k.shown(p(T, T + 0.8), () => k.arrow(X[i - 1] + (N ? 33 : 60), y + h * 0.45, x - (N ? 33 : 60), y + h * 0.45, '#5b6b73', 2.2)); k.shown(p(T + 0.4, T + 1.2), () => k.text(L('10배', '÷10'), (X[i - 1] + x) / 2, y + h * 0.45 - 16, 14, '#4b6164', 'center', 700)) } })
+      k.shown(p(7.4 , 8.4), () => { [1, 2].forEach((i) => { const b = i === 2 ? bad : 0, x = X[i], yy = y + h + (N ? 28 : 24); k.shown(1 - b, () => k.text(i === 1 ? 'R 1.099' : 'R 0.1099', x, yy, 17, '#2a6296', 'center', 800)); k.shown(b, () => k.text('R 1.099', x, yy, 17, '#c8102e', 'center', 800)) }) })
+    })
+    // 로그 축에 두 비를 놓고 원액으로 되돌린다
+    k.panel(N ? [6, 248, 338, 318] : [8, 228, 706, 262], false, (W, H) => {
+      const x0 = N ? 58 : 82, x1 = N ? 300 : 440, y0 = H - 48, yt = N ? 40 : 34, X = (d) => mix(x0 + 26, x1 - 20, d / 2), Y = (v) => mix(y0 - 12, yt + 8, (Math.log10(v) + 1) / 3.1)
+      k.line([[x0, yt - 6], [x0, y0], [x1, y0]], '#33484f', 2);[[0.1, '0.1'], [1, '1'], [10, '10'], [100, '100']].forEach(([v, s]) => { k.line([[x0 - 5, Y(v)], [x0, Y(v)]], '#33484f', 2); k.text(s, x0 - 9, Y(v), 13, '#33484f', 'right', 600); k.line([[x0, Y(v)], [x1, Y(v)]], '#e3e9ed', 1) });[[0, L('원액', 'Stock')], [1, L('10배', '10-fold')], [2, L('100배', '100-fold')]].forEach(([d, s]) => k.text(s, X(d), y0 + 18, 14, '#33484f', 'center', 700)); k.text(L('신호 비 R (처리 ÷ 미처리)', 'Ratio R (treated ÷ untreated)'), 12, 16, 14, '#4b6164', 'left', 700); k.text(L('희석 배수', 'Dilution'), (x0 + x1) / 2, y0 + 37, 14, '#4b6164', 'center', 700)
+      const s1 = p(7.8, 8.8), s2 = p(8.6, 9.6), b1 = p(10, 12), b2 = p(12, 14.4), V = Math.pow(10, mix(Math.log10(0.1099), Math.log10(1.099), bad))
+      const back = (d, v, f, col) => { if (f <= 0) return; const e = [mix(X(d), X(0), f), Y(v * Math.pow(10, d * f))]; k.dash([[X(d), Y(v)], e], col, 2.4, [6, 5]); k.shown(f, () => k.orb(X(0), Y(v * Math.pow(10, d)), 7, col === '#c8102e' ? [226, 80, 80] : BL, { alpha: f > 0.95 ? 1 : 0 })) }
+      if (bad < 0.02) back(2, 0.1099, b2, '#4a86bd'); back(1, 1.099, b1, '#2a6296'); if (t > 18) back(2, 1.099, p(18, 20), '#c8102e')
+      k.orb(X(1), Y(1.099), 8, BL, { alpha: s1 }); k.shown(bad * 0.5, () => { k.disc(X(2), Y(0.1099), 8); k.stroke('#7aa3c6', 1.8) }); k.orb(X(2), Y(V), 8, tint(BL, [226, 80, 80], bad), { alpha: s2 })
+      k.shown(p(12, 13), () => k.text('10.99', X(0) + (N ? 12 : 14), Y(10.99) - 13 - 0, 15, '#2a6296', 'left', 800)); k.shown(p(20, 21), () => k.text('109.9', X(0) + 13, Y(109.9) - 11, 15, '#c8102e', 'left', 800))
+      // 환산값 표
+      const tx = N ? 0 : 580; if (!N) { [[1.099, 10, '10.99', 9.8, 0], [0.1099, 100, '10.99', 12, 1]].forEach(([r, d, v, T, i]) => { const yy = 74 + i * 88; k.shown(p(T, T + 1), () => { const b = i ? bad : 0; k.text(L(`${d}배 희석`, `${d}-fold`), tx, yy - 24, 14, '#4b6164', 'center', 700); k.shown(1 - b, () => k.text(`${r} × ${d}`, tx, yy, 17, '#1c2b33', 'center', 700)); k.shown(b, () => k.text('1.099 × 100', tx, yy, 17, '#c8102e', 'center', 700)) }); k.shown(p(T + 1.4, T + 2.4), () => { const b = i ? p(20, 21) : 0, hh = i ? bad : 0; k.shown(1 - hh, () => k.text(v, tx, yy + 28, 23, '#2a6296', 'center', 800)); k.shown(b, () => k.text('109.9', tx, yy + 28, 23, '#c8102e', 'center', 800)) }) }) }
+    })
+  }
+  conceptAnimation({
+    seconds: 25,
+    size: ({ narrow }) => (narrow ? [350, 578] : [722, 506]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

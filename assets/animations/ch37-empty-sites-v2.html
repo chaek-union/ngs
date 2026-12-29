@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈자리 일부를 채운 뒤 원래 점유율을 거꾸로 구하는 과정</title>
+</head>
+<body>
+<noscript><img src="ch37-empty-sites-v2.png" alt="빈자리 일부를 채운 뒤 원래 점유율을 거꾸로 구하는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="ngs-parts.js?v=1"></script>
+<script src="align-parts.js?v=1"></script>
+<script src="people-parts.js?v=1"></script>
+<script src="sv-parts.js?v=1"></script>
+<script src="rna-parts.js?v=1"></script>
+<script src="ch03-parts.js?v=1"></script>
+<script src="pore-parts.js?v=1"></script>
+<script src="glori-parts.js?v=1"></script>
+<script src="merip-parts.js?v=1"></script>
+<script src="cell-parts.js?v=1"></script>
+<script src="space-parts.js?v=1"></script>
+<script src="chrom-parts.js?v=1"></script>
+<script src="protein-parts.js?v=1"></script>
+<script src="chem-parts.js?v=1"></script>
+<script src="omics-parts.js?v=1"></script>
+<script src="mass-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const cues = [
+    [0, '라이신(K) 가운데 처음부터 아세틸기가 붙은 몫을 1로 놓는다. 비어 있는 자리가 몇 개인지는 모른다고 하자.', 'Set the share of lysines (K) that started out acetylated to 1. Suppose the number of empty sites is unknown.'],
+    [6, '시약으로 빈자리의 1%에만 아세틸기를 붙인다. 신호는 1에서 10.99가 되어 9.99만큼 늘어난다.', 'A reagent acetylates just 1% of the empty sites. The signal rises from 1 to 10.99, a gain of 9.99.'],
+    [13, '늘어난 9.99가 빈자리의 1%이므로 비어 있던 양은 9.99 ÷ 0.01 = 999다.', 'The gain of 9.99 is 1% of the empty sites, so 9.99 ÷ 0.01 = 999 were empty.'],
+    [20, '전체는 1 + 999 = 1,000이다. 원래 점유율은 1 ÷ 1,000 = 0.1%다.', 'The total is 1 + 999 = 1,000, so the original occupancy was 1 ÷ 1,000 = 0.1%.'],
+  ]
+  function paint(c, t, view) {
+    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
+    const p = (a, b) => phase(t, a, b)
+    k.ground()
+    const N = narrow, KB = [130, 178, 226], AC = [226, 88, 74], LT = [248, 184, 174], GY = [206, 213, 224], add = p(8.4, 11.4)
+    // 라이신 곁가지에 아세틸기를 붙인다
+    k.panel(N ? [6, 6, 338, 116] : [8, 8, 706, 124], false, (W, H) => {
+      const y = N ? 80 : 86, n = N ? 9 : 17, x0 = N ? 30 : 50, g = (W - 2 * x0) / (n - 1), at = (i) => [x0 + i * g, y + Math.sin(i * 0.9 + t * 0.8) * 4]
+      c.beginPath(); for (let x = 4; x <= W - 4; x += 6) c.lineTo(x, y + Math.sin(((x - x0) / g) * 0.9 + t * 0.8) * 4); k.stroke('#b9c2cd', 8)
+      const orig = N ? 1 : 2, hit = N ? 6 : 12, ac = (a, b, h) => { k.line([[a, b - 11], [a, b - 18]], '#5b6b73', 3); k.orb(a, b - 27, 11.5, h, { word: 'Ac', size: 12 }) }
+      for (let i = 0; i < n; i++) { const [a, b] = at(i); k.orb(a, b, 12.5, KB, { word: 'K', size: 14 }); if (i === orig) ac(a, b, AC) }
+      const [a, b] = at(hit), f = p(6.4, 8.6); if (f >= 1) ac(a, b, LT); else k.shown(Math.min(1, f * 4), () => k.orb(mix(a + 70, a, f), mix(-14, b - 27, f), 11.5, LT, { word: 'Ac', size: 12 }))
+      k.shown(p(0.2, 1), () => k.text(L('처음부터 붙은 Ac', 'Ac from the start'), N ? 88 : at(orig)[0] + 20, 24, 15, '#a03324', 'left', 700)); k.shown(p(7.6, 8.8), () => k.text(L('새로 붙인 Ac', 'Added Ac'), N ? 326 : at(hit)[0] + 20, N ? 42 : 24, 15, '#a03324', N ? 'right' : 'left', 700))
+    })
+    k.panel(N ? [6, 128, 338, 250] : [8, 138, 240, 292], false, (W, H) => {
+      const y0 = H - 38, u = (N ? 150 : 192) / 10.99, x1 = N ? 90 : 70, x2 = N ? 200 : 160, w = N ? 60 : 56; k.text(L('Ac 신호', 'Ac signal'), 14, 20, 15, '#4b6164', 'left', 700); k.line([[24, y0], [W - 20, y0]], '#33484f', 2)
+      const e = p(1.2, 3.2), z = add; k.bar(x1 - w / 2, y0, w, u * e, AC); k.shown(p(2.8, 3.6), () => k.text('1', x1, y0 - u - 13, 17, '#1c2b33', 'center', 800)); k.text(L('처리 전', 'Before'), x1, y0 + 19, 15, '#33484f', 'center', 700); k.text(L('처리 후', 'After'), x2, y0 + 19, 15, '#33484f', 'center', 700)
+      const E2 = p(5.8, 6.6); if (z > 0) k.bar(x2 - w / 2, y0, w, u * (1 + 9.99 * z), LT); k.bar(x2 - w / 2, y0, w, u * E2, AC)
+      k.shown(p(11, 12), () => { k.text('10.99', x2, y0 - u * 10.99 - 13, 17, '#1c2b33', 'center', 800) }); const h = p(11.8, 13); k.shown(h, () => { if (t < 20) k.mark(x2 - 27, y0 - u * 6 - 15, 54, 30, 1, 7); k.text('9.99', x2, y0 - u * 6, 17, '#7a1e14', 'center', 800) })
+    })
+    k.panel(N ? [6, 384, 338, 306] : [254, 138, 460, 292], false, (W, H) => {
+      const col = N ? 40 : 50, row = 1000 / col, g = N ? 7.8 : 8.6, x0 = (W - (col - 1) * g) / 2, y0 = N ? 40 : 46, r = g * 0.42, lit = clamp((t - 13.6) / 4.6)
+      for (let i = 0; i < 1000; i++) { const cc = i % col, rr = Math.floor(i / col), first = i === 0, ad = i > 0 && rr < 10 && cc === (rr === 0 ? 1 : 0), a = first ? p(0.6, 1.4) : ad ? p(9, 10.4) : clamp(lit * 1.25 * col - cc); if (a <= 0) continue; k.shown(a, () => { k.disc(x0 + cc * g, y0 + rr * g, first ? r * 1.35 : r * (ad ? 1.15 : 1)); k.fill(rgb(first ? AC : ad ? LT : GY)); k.stroke(first ? '#7a1e14' : ad ? '#c06a5c' : '#8d9dab', first ? 1.3 : 0.8) }) }
+      if (t < 13.6) k.shown(p(1, 2), () => { const cx = W / 2 + 20, cy = y0 + (row * g) / 2; k.text('?', cx, cy - 6 + Math.sin(t * 2) * 2, 46, '#aebbc4', 'center', 800); k.text(L('비어 있는 자리', 'Empty sites'), cx, cy + 34, 15, '#6a7f86', 'center', 700) })
+      k.shown(p(17.6, 18.8), () => k.text(L('비어 있던 자리 999', '999 were empty'), W / 2, 22, 16, '#33484f', 'center', 800)); const z = p(20.6, 21.8); k.shown(z, () => { const y = H - 26; k.mark(W / 2 - 118, y - 17, 236, 34, 1, 9); k.text(L('원래 점유율 0.1%', 'Original occupancy 0.1%'), W / 2, y, 18, '#1c6a50', 'center', 800) })
+    })
+  }
+  conceptAnimation({
+    seconds: 26,
+    size: ({ narrow }) => (narrow ? [350, 702] : [722, 446]),
+    setup() {}, paint, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>
