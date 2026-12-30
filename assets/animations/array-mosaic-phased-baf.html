@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5% 모자이크 소실에서 phasing 전 BAF 잡음 매몰과 MoChA 위상 결합 √N 이득</title>
+</head>
+<body>
+<noscript><img src="array-mosaic-phased-baf.png" alt="5% 모자이크 소실에서 phasing 전 BAF 잡음 매몰과 MoChA 위상 결합 √N 이득" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="array-parts.js?v=1"></script>
+<script>
+(() => {
+  const { phase, clamp, mix, seeded } = motion
+  const clampR = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+  const TAU = 2 * Math.PI
+  const BDEV = 0.05 / (2 * (2 - 0.05)) // 0.0128205...
+  const SIGMA = 0.03
+  const cues = [
+    [0, '세포 분율 5% 모자이크 소실은 평균 BAF 편차가 ±0.0128에 불과해 개별 SNP 잡음(σ = 0.03, z = 0.43) 속에 완전히 묻힌다.', 'A 5% mosaic loss produces a mean BAF shift of only ±0.0128 which disappears inside per-SNP noise (σ = 0.03, z = 0.43).'],
+    [6, 'phasing 전 상태에서는 점들이 0.5 위아래로 무작위로 흩어져 단일 자리만으로는 소실 여부를 가려낼 수 없다.', 'Without phasing heterozygous SNPs scatter randomly around 0.5 so single-site inspection cannot detect the mosaic loss.'],
+    [9, '장거리 phasing으로 모계 H1과 부계 H2 haplotype을 복원하면 같은 염색체에 속한 변이들의 편향 방향이 하나로 정렬된다.', 'Long-range phasing restores maternal H1 and paternal H2 haplotypes so allele imbalances on the same chromosome align in sign.'],
+    [18, '부호를 맞춘 321개 이형접합 SNP를 합산하면 신호 대 잡음비가 √N배로 커져 z = 0.43에서 z = 7.66으로 뚜렷이 분리된다.', 'Summing 321 sign-aligned heterozygous SNPs amplifies the signal-to-noise ratio by √N raising z from 0.43 to 7.66.'],
+    [24, '이 √N 위상 결합 이득 덕분에 MoChA는 세포 분율 수 퍼센트 수준의 저분율 모자이크 변이까지 어레이에서 포착한다.', 'This √N phased pooling gain lets MoChA capture mosaic chromosomal alterations down to a few percent cell fraction on arrays.'],
+  ]
+
+  // 결정론적 이형접합 SNP 128개 표시 (통계량 z 계산은 N = 1..321 정확한 sqrt(N) 공식)
+  const rng = seeded(4606)
+  const gauss = () => {
+    const u1 = Math.max(1e-6, rng()), u2 = rng()
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(TAU * u2)
+  }
+  const SNPS = []
+  for (let i = 0; i < 128; i++) {
+    const u = (i + 0.5) / 128
+    const hap = i % 2 === 0 ? 1 : -1 // H1 (+bdev), H2 (-bdev)
+    const y = clampR(0.5 + hap * BDEV + SIGMA * gauss(), 0.39, 0.61)
+    SNPS.push({ u, hap, y })
+  }
+
+  function paint(c, t, view) {
+    const k = arrayParts(c, t, view)
+    const { COL, INK, WHITE, tint, rgb } = k
+    const { narrow: N, L } = view
+    const p = (a, b) => phase(t, a, b)
+
+    k.ground()
+
+    // design.md §3.2 비충돌 타임라인: 0-6 잡음 매몰, 6-9 (3s 정지), 9-18 H1/H2 정렬, 18-24 sqrt(N) N=1->321 z=7.66, 24-28 완결
+    const pScatter = p(0.4, 5.2)
+    const pPhase = p(9.2, 17.2)
+    const pPool = p(18.2, 23.6)
+    const stage = t < 6 ? 0 : t < 9 ? 1 : t < 18 ? 2 : t < 24 ? 3 : 4
+
+    const nEff = Math.round(mix(1, 321, pPool))
+    const zVal = (BDEV / SIGMA) * Math.sqrt(nEff)
+
+    // ==================== 상단 카드: phasing 전 BAF (잡음 매몰) ====================
+    k.card(N ? [6, 6, 338, 226] : [8, 8, 706, 174], {}, (W, H) => {
+      k.note(14, 18, L('phasing 전 BAF (f = 5%, 모의 수치)', 'Unphased BAF (f = 5%, Simulated)'), 1, {
+        size: N ? 11.5 : 12.5, weight: 600, align: 'left',
+      })
+      k.badge(W - 12, N ? 40 : 18,
+        L('ΔBAF = ±0.0128, z = 0.43 (탐지 불가)', 'ΔBAF = ±0.0128, z = 0.43 (buried)'),
+        COL.grey, { align: 'right', size: 11 }
+      )
+
+      const x0 = 46, x1 = W - 16
+      const y0 = N ? 62 : 42, y1 = H - 30
+      const pw = x1 - x0
+      const px = (u) => x0 + 8 + u * (pw - 16)
+      const py = (v) => y1 - ((clampR(v, 0.38, 0.62) - 0.38) / 0.24) * (y1 - y0)
+
+      // 0.5 기준선
+      c.save()
+      c.strokeStyle = '#7e949c'
+      c.lineWidth = 1.2
+      c.setLineDash([4, 3])
+      c.beginPath(); c.moveTo(x0, py(0.5)); c.lineTo(x1, py(0.5)); c.stroke()
+      c.setLineDash([])
+      c.restore()
+
+      // 무색 회색 점군 (잡음에 묻힘)
+      SNPS.forEach((pt, idx) => {
+        const vis = clamp(pScatter * 28 - idx * 0.14)
+        if (vis <= 0.02) return
+        k.bead3D(px(pt.u), py(pt.y), N ? 2.4 : 2.9, COL.grey, { alpha: vis })
+      })
+
+      c.save()
+      c.strokeStyle = rgb(INK)
+      c.lineWidth = 1.35
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y1); c.lineTo(x1, y1); c.stroke()
+      c.restore()
+
+      for (const [v, lbl] of [[0.4, '0.4'], [0.5, '0.5'], [0.6, '0.6']]) {
+        k.note(x0 - 6, py(v), lbl, 1, { size: 11, weight: 400, align: 'right', outline: false })
+      }
+      k.note((x0 + x1) / 2, H - 13, L('개별 SNP 잡음 σ = 0.03에 미세 편향 매몰', 'Tiny shift buried in σ = 0.03 noise'), 1, {
+        size: 11, weight: 400, outline: false,
+      })
+    })
+
+    // ==================== 하단 카드: 장거리 phasing 결합 (H1/H2 3중 리본 + √N 합산) ====================
+    k.card(N ? [6, 240, 338, 272] : [8, 190, 706, 192], {}, (W, H) => {
+      k.note(14, 18, L('장거리 phasing 결합 BAF (MoChA 원리)', 'Long-Range Phased BAF (MoChA)'), 1, {
+        size: N ? 11.5 : 12.5, weight: 600, align: 'left',
+      })
+      k.badge(W - 12, N ? 40 : 18,
+        stage <= 1 ? L('대기: H1/H2 미분리', 'Waiting: unphased')
+        : stage === 2 ? L('H1과 H2 부호 정렬', 'Align H1 / H2 signs')
+        : L(`N = ${nEff}, z = ${zVal.toFixed(2)} (√N 이득)`, `N = ${nEff}, z = ${zVal.toFixed(2)} (√N gain)`),
+        stage <= 1 ? COL.grey : stage === 2 ? COL.blue : COL.teal,
+        { align: 'right', size: 11 }
+      )
+
+      // 상단 3중 리본 염색체 H1(파랑) / H2(청록) 막대 (텍스트를 리본 위 순백색 공간에 분리 배치)
+      const x0 = 46, x1 = W - 16
+      const pw = x1 - x0
+      const px = (u) => x0 + 8 + u * (pw - 16)
+      const yRib = N ? 76 : 52
+      if (pPhase > 0.02) {
+        k.dnaRibbon([[x0 + 4, yRib], [x0 + pw * 0.44, yRib]], COL.blue, 4.4, { alpha: pPhase })
+        k.note(x0 + pw * 0.22, yRib - 12, L('H1 (+0.0128)', 'H1 (+0.0128)'), pPhase, { size: 11, weight: 600, color: COL.blueDeep, outline: false })
+        k.dnaRibbon([[x0 + pw * 0.54, yRib], [x1 - 4, yRib]], COL.teal, 4.4, { alpha: pPhase })
+        k.note(x0 + pw * 0.77, yRib - 12, L('H2 (\u22120.0128)', 'H2 (\u22120.0128)'), pPhase, { size: 11, weight: 600, color: COL.tealDeep, outline: false })
+      }
+
+      const y0 = N ? 92 : 68, y1 = H - 30
+      const py = (v) => y1 - ((clampR(v, 0.38, 0.62) - 0.38) / 0.24) * (y1 - y0)
+
+      // 0.5 기준선
+      c.save()
+      c.strokeStyle = '#7e949c'
+      c.lineWidth = 1.2
+      c.setLineDash([4, 3])
+      c.beginPath(); c.moveTo(x0, py(0.5)); c.lineTo(x1, py(0.5)); c.stroke()
+      c.setLineDash([])
+      c.restore()
+
+      // H1/H2 색 입혀진 점군 (초기 t=0.1 선노출 차단: 상단 점군 등장 pScatter와 연동)
+      SNPS.forEach((pt, idx) => {
+        const visBase = clamp(pScatter * 28 - idx * 0.14)
+        const alpha = visBase * Math.max(0.35, pPhase)
+        if (alpha <= 0.02) return
+        const col = pPhase > 0.05
+          ? (pt.hap > 0 ? tint(COL.grey, COL.blue, pPhase) : tint(COL.grey, COL.teal, pPhase))
+          : COL.grey
+        k.bead3D(px(pt.u), py(pt.y), N ? 2.4 : 2.9, col, { alpha })
+      })
+
+      // √N 합산 이동평균 띠와 신뢰 오차 수축 (sigma / sqrt(N))
+      if (pPool > 0.02) {
+        const se = SIGMA / Math.sqrt(Math.max(1, nEff))
+        const span = pPool
+        const xReach = mix(x0 + 10, x1 - 4, span)
+        const yH1 = py(0.5 + BDEV), yH2 = py(0.5 - BDEV)
+        const bandPx = Math.max(2.5, (se * 1.96 / 0.24) * (y1 - y0))
+
+        // 95% CI 수축 띠
+        c.save()
+        c.fillStyle = rgb(COL.blue, 0.24)
+        c.fillRect(x0 + 4, yH1 - bandPx, xReach - (x0 + 4), bandPx * 2)
+        c.fillStyle = rgb(COL.teal, 0.24)
+        c.fillRect(x0 + 4, yH2 - bandPx, xReach - (x0 + 4), bandPx * 2)
+
+        // 굵은 중심 분리선
+        c.strokeStyle = rgb(COL.blueDeep)
+        c.lineWidth = 2.6
+        c.beginPath(); c.moveTo(x0 + 4, yH1); c.lineTo(xReach, yH1); c.stroke()
+
+        c.strokeStyle = rgb(COL.tealDeep)
+        c.lineWidth = 2.6
+        c.beginPath(); c.moveTo(x0 + 4, yH2); c.lineTo(xReach, yH2); c.stroke()
+        c.restore()
+
+        if (pPool > 0.85) {
+          const ha = p(22.5, 24.5)
+          k.halo(x1 - 24, (yH1 + yH2) / 2, 26, COL.teal, ha * 0.55)
+          k.note(x1 - 10, py(0.602), L('z = 7.66 분리', 'z = 7.66 resolved'), ha, {
+            size: 11.5, weight: 600, align: 'right', color: COL.tealDeep,
+          })
+        }
+      }
+
+      c.save()
+      c.strokeStyle = rgb(INK)
+      c.lineWidth = 1.35
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y1); c.lineTo(x1, y1); c.stroke()
+      c.restore()
+
+      for (const [v, lbl] of [[0.4, '0.4'], [0.5, '0.5'], [0.6, '0.6']]) {
+        k.note(x0 - 6, py(v), lbl, 1, { size: 11, weight: 400, align: 'right', outline: false })
+      }
+      k.note((x0 + x1) / 2, H - 13,
+        stage <= 2
+          ? L('염색체 위 이형접합 SNP 위치 순서', 'Heterozygous SNP order along chromosome')
+          : L('이형접합 SNP 누적 수 (N = 1 → 321)', 'Pooled heterozygous SNPs (N = 1 → 321)'),
+        1, { size: 11, weight: 600, outline: false }
+      )
+    })
+  }
+
+  conceptAnimation({
+    seconds: 28,
+    size: ({ narrow }) => (narrow ? [350, 520] : [722, 390]),
+    setup() {},
+    paint,
+    caption: arrayCaption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
+</script>
+</body>
+</html>

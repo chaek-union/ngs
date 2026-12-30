@@ -70,3 +70,4 @@
 * [43장. 타겟 캡처와 듀플렉스 시퀀싱의 오류 억제](part8/chapter43.md)
 * [44장. 표적 질량분석 단백체와 혈장, EV 시료 전처리 및 NULISA](part8/chapter44.md)
 * [45장. 유세포분석과 질량세포측정의 단일세포 단백질 측정](part8/chapter45.md)
+* [46장. SNP 마이크로어레이: Infinium과 Axiom 원리, 유전형 호출과 모자이크 검출](part8/chapter46.md)
