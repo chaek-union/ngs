@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시점을 회전하며 평면 투영 거리와 3차원 실제 거리가 역전되는 과정</title>
+</head>
+<body>
+<noscript><img src="starmap-3d-projection-distance.png" alt="시점을 회전하며 평면 투영 거리와 3차원 실제 거리가 역전되는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="starmap-parts.js?v=1"></script>
+<script>
+conceptAnimation({
+  seconds: 30,
+  size: ({ narrow }) => (narrow ? [350, 526] : [722, 424]),
+  setup() {},
+  alt: ({ L }) => L(
+    '고정된 3차원 좌표 A(0, 0, 0), B(12, 0, 16), C(0, 15, 0) µm를 담은 조직 상자를 위쪽 평면 투영에서 옆면 단면과 등각 3차원 시점으로 회전한다. 평면 투영에서는 B가 12 µm로 가장 가까워 보이지만 실제 3차원에서는 B가 깊이 16 µm 아래에 놓여 거리가 20 µm가 되므로 실제 최근접 이웃은 15 µm 거리의 C다.',
+    'A 3D tissue block holding fixed cells A(0, 0, 0), B(12, 0, 16), and C(0, 15, 0) µm rotates from a top XY projection to a side XZ view and an isometric 3D view. B appears closest at 12 µm in the 2D projection, but because B lies 16 µm deeper its true 3D distance is 20 µm, making C at 15 µm the true nearest neighbor.'
+  ),
+  caption: (t, { L }) => {
+    if (t < 6.5) return L(
+      '세포 중심 A(0, 0, 0), B(12, 0, 16), C(0, 15, 0) µm가 두꺼운 조직 안에 놓여 있다고 해 보자. 위에서 내려다본 XY 평면 투영에서는 깊이 z가 사라져 B가 12 µm로 가장 가까워 보인다.',
+      'Suppose cell centers A(0, 0, 0), B(12, 0, 16), and C(0, 15, 0) µm sit inside thick tissue. In the top-down XY projection, depth z collapses so B appears closest at 12 µm.'
+    )
+    if (t < 15.5) return L(
+      '같은 조직 상자를 옆면 방향으로 천천히 회전한다. 세포들의 3차원 좌표는 전혀 움직이지 않지만 숨어 있던 깊이 축 z가 드러나며 B가 A와 C보다 16 µm 아래층으로 분리된다.',
+      'Rotating the exact same tissue block toward the side view reveals the hidden depth axis z. None of the cells move, yet B separates 16 µm below A and C.'
+    )
+    if (t < 20.5) return L(
+      '옆면 깊이 단면에서 A와 B 사이의 실제 직선 거리는 √(12² + 16²) = 20 µm로 계산된다. 같은 z = 0 층에 놓인 C까지의 15 µm보다 5 µm 더 멀다.',
+      'In the side depth view, the true Euclidean distance from A to B is √(12² + 16²) = 20 µm, which is 5 µm farther than cell C sitting at z = 0 with distance 15 µm.'
+    )
+    return L(
+      '시점이 아무리 바뀌어도 3차원 유클리드 거리는 변하지 않는다. 평면에서 가장 가까워 보였던 B(12 µm)가 실제 3차원에서는 20 µm로 밀려나고 C(15 µm)가 진짜 최근접 이웃으로 판정된다.',
+      'Changing the viewing angle alters projected 2D distance while leaving 3D Euclidean distance invariant. C at 15 µm replaces projected B at 12 µm as the true nearest neighbor.'
+    )
+  },
+  paint(c, t, view) {
+    const P = starmapParts(c, t, view)
+    const { clamp, mix, phase, ease, TAU, WHITE, COL, INK, rgb, tint, shown, ground, card, sphere, halo, note, pillBadge } = P
+    const narrow = view.narrow
+    const L = view.L
+    ground()
+
+    // Timeline (30s total):
+    // 0..2: intro top-down XY; 2..6: hold XY (4.0s); 6..15.6: rotate to side XZ; 15.6..20: hold side (4.4s);
+    // 20..25.6: rotate to isometric 3D & highlight C; 25.6..30: final hold (4.4s).
+    const pRot1 = phase(t, 6.0, 15.6)
+    const pRot2 = phase(t, 20.0, 25.6)
+    const pReveal = phase(t, 7.6, 12.2)
+    const pWinC = phase(t, 22.0, 25.4)
+
+    // Camera angles:
+    // Start (top XY):  pitch = 0 rad, yaw = 0 rad (looking straight down +z -> x right, y up, z hidden)
+    // Mid (side view): pitch = 1.24 rad, yaw = -0.26 rad (z depth exposed while keeping A and C cleanly separated)
+    // End (3D iso):    pitch = 1.02 rad, yaw = -0.44 rad
+    const pitch = mix(mix(0.0, 1.24, pRot1), 1.02, pRot2)
+    const yaw = mix(mix(0.0, -0.26, pRot1), -0.44, pRot2)
+
+    const cStage = narrow ? [12, 12, 326, 304] : [12, 12, 416, 400]
+    const cPanel = narrow ? [12, 326, 326, 188] : [438, 12, 272, 400]
+
+    // ==================== CARD 1: Rotating 3D Tissue Block ====================
+    card(cStage, {}, (w, h) => {
+      const stageLbl = pRot2 > 0.45
+        ? L('3차원 등각 시점 (실제 거리 확인)', '3D isometric view (true distances)')
+        : (pRot1 > 0.15 ? L('옆면 깊이 단면 (깊이 축 z 노출)', 'Side depth view (z axis exposed)')
+                        : L('위쪽 평면 투영 (XY, 깊이 압축)', 'Top XY projection (depth collapsed)'))
+      const stageHue = pRot2 > 0.45 ? COL.teal : (pRot1 > 0.15 ? COL.blue : COL.coral)
+      pillBadge(w / 2 - (narrow ? 128 : 138), 12, narrow ? 256 : 276, 26, stageLbl, stageHue, 1)
+
+      // 3D -> 2D orthographic projection centered on tissue box midpoint (8, 8, 8) um
+      // World coordinates: x in [0, 18], y in [0, 18], z in [0, 18] (z increases downward)
+      const cx0 = w * 0.50
+      const cy0 = narrow ? 152 : 206
+      const sc = narrow ? 8.2 : 12.0
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw)
+      const cp = Math.cos(pitch), sp = Math.sin(pitch)
+
+      const proj = (x, y, z) => {
+        const dx = x - 7.5
+        const dy = y - 7.5
+        const dz = z - 7.5
+        // Yaw around vertical z axis
+        const x1 = dx * cyaw - dy * syaw
+        const y1 = dx * syaw + dy * cyaw
+        const z1 = dz
+        // Pitch around horizontal x1 axis:
+        // At pitch=0: sx = x1, sy = -y1 (y points UP, z hidden)
+        // At pitch=pi/2: sx = x1, sy = +z1 (z points DOWN, y hidden into screen)
+        const sy = -y1 * cp + z1 * sp
+        const depth = y1 * sp + z1 * cp
+        return [cx0 + x1 * sc, cy0 + sy * sc, depth]
+      }
+
+      // Draw translucent tissue cube wireframe (0..16 um)
+      const corners = [
+        [0, 0, 0], [16, 0, 0], [16, 16, 0], [0, 16, 0],
+        [0, 0, 16], [16, 0, 16], [16, 16, 16], [0, 16, 16],
+      ].map(([x, y, z]) => proj(x, y, z))
+
+      // Top z=0 plane soft tint
+      c.save()
+      c.beginPath()
+      c.moveTo(corners[0][0], corners[0][1])
+      c.lineTo(corners[1][0], corners[1][1])
+      c.lineTo(corners[2][0], corners[2][1])
+      c.lineTo(corners[3][0], corners[3][1])
+      c.closePath()
+      c.fillStyle = rgb(COL.teal, 0.08 + 0.06 * pRot2)
+      c.fill()
+      c.strokeStyle = rgb(COL.greyDeep, 0.42)
+      c.lineWidth = 1.15
+      c.stroke()
+      c.restore()
+
+      // Bottom z=16 plane + vertical depth pillars (fade in as pitch rotates away from top-down)
+      shown(clamp(pRot1 * 1.15), () => {
+        c.save()
+        c.setLineDash([4, 3])
+        c.strokeStyle = rgb(COL.greyDeep, 0.36)
+        c.lineWidth = 1.05
+        const edges = [[4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]
+        edges.forEach(([i, j]) => {
+          c.beginPath()
+          c.moveTo(corners[i][0], corners[i][1])
+          c.lineTo(corners[j][0], corners[j][1])
+          c.stroke()
+        })
+        c.restore()
+      })
+
+      // World cell coordinates
+      const A = proj(0, 0, 0)
+      const B = proj(12, 0, 16)
+      const Btop = proj(12, 0, 0)
+      const C = proj(0, 15, 0)
+
+      // 1. Projected XY leg A -> Btop (12 um, coral dashed once rotated)
+      c.save()
+      if (pRot1 > 0.25) c.setLineDash([5, 3.5])
+      c.strokeStyle = rgb(COL.coralDeep, mix(0.95, 0.65, pRot1))
+      c.lineWidth = mix(3.2, 2.0, pRot1)
+      c.beginPath()
+      c.moveTo(A[0], A[1])
+      c.lineTo(Btop[0], Btop[1])
+      c.stroke()
+      c.restore()
+
+      // 2. Depth drop leg Btop -> B (dz = 16 um, appears with rotation)
+      shown(pReveal, () => {
+        c.save()
+        c.setLineDash([4, 3])
+        c.strokeStyle = rgb(COL.plumDeep, 0.85)
+        c.lineWidth = 2.0
+        c.beginPath()
+        c.moveTo(Btop[0], Btop[1])
+        c.lineTo(B[0], B[1])
+        c.stroke()
+        c.restore()
+        const mx = (Btop[0] + B[0]) / 2 + 12
+        const my = (Btop[1] + B[1]) / 2
+        note(mx, my, 'Δz 16 µm', 1, { size: 11.6, weight: 600, align: 'left', color: COL.plumDeep })
+      })
+
+      // 3. True 3D segment A -> B (20 um, solid blue once depth opens)
+      shown(pReveal, () => {
+        c.strokeStyle = rgb(COL.blueDeep, 0.92)
+        c.lineWidth = 3.0
+        c.beginPath()
+        c.moveTo(A[0], A[1])
+        c.lineTo(B[0], B[1])
+        c.stroke()
+        const mx = (A[0] + B[0]) / 2 - 12
+        const my = (A[1] + B[1]) / 2 + 10
+        note(mx, my, '3D 20 µm', 1, { size: 12.0, weight: 600, align: 'right', color: COL.blueDeep })
+      })
+
+      // 4. Segment A -> C (15 um, highlighted glowing teal when C wins in 3D!)
+      c.save()
+      if (pWinC < 0.3 && pRot1 < 0.3) c.setLineDash([5, 3.5])
+      c.strokeStyle = rgb(COL.tealDeep, mix(0.75, 0.98, pWinC))
+      c.lineWidth = mix(2.2, 3.6, pWinC)
+      c.beginPath()
+      c.moveTo(A[0], A[1])
+      c.lineTo(C[0], C[1])
+      c.stroke()
+      c.restore()
+
+      // Distance labels cleanly offset outside segments (zero line-crossing)
+      const abMidX = (A[0] + Btop[0]) / 2 + (pRot1 > 0.2 ? 4 : 0)
+      const abMidY = (A[1] + Btop[1]) / 2 - 13
+      note(abMidX, abMidY, '12 µm', 1, { size: 11.8, weight: 600, color: COL.coralDeep })
+
+      const acMidX = (A[0] + C[0]) / 2 - 14
+      const acMidY = (A[1] + C[1]) / 2 - (pRot1 > 0.2 ? 6 : 0)
+      if (pWinC > 0.5) {
+        if (narrow) {
+          note(acMidX, acMidY - 8, '15 µm', 1, { size: 11.6, weight: 600, align: 'right', color: COL.tealDeep })
+          note(acMidX, acMidY + 7, L('(최단)', '(nearest)'), 1, { size: 11.5, weight: 600, align: 'right', color: COL.tealDeep })
+        } else {
+          note(acMidX, acMidY, L('15 µm (최단)', '15 µm (nearest)'), 1, { size: 11.8, weight: 600, align: 'right', color: COL.tealDeep })
+        }
+      } else {
+        note(acMidX, acMidY, '15 µm', 1, { size: 11.8, weight: 600, align: 'right', color: COL.tealDeep })
+      }
+
+      // Halos: B highlighted during top XY illusion; C highlighted when true 3D nearest wins
+      const bIllusion = 1 - phase(t, 6.0, 9.5)
+      if (bIllusion > 0.05) halo(B[0], B[1], 32, COL.coral, bIllusion * 0.72)
+      if (pWinC > 0.05) halo(C[0], C[1], 34, COL.teal, pWinC * 0.85)
+
+      // Depth-sort cells A, B, C back-to-front (larger depth = farther from viewer, painted first!)
+      const nodes = [
+        { p: A, col: COL.blue, lbl: 'A', sub: '(0, 0, 0)' },
+        { p: B, col: COL.coral, lbl: 'B', sub: '(12, 0, 16)' },
+        { p: C, col: COL.teal, lbl: 'C', sub: '(0, 15, 0)' },
+      ].sort((u, v) => v.p[2] - u.p[2])
+
+      const rad = narrow ? 12.5 : 14.5
+      nodes.forEach((nd) => {
+        sphere(nd.p[0], nd.p[1], rad, nd.col)
+        note(nd.p[0], nd.p[1], nd.lbl, 1, { size: 12.5, weight: 600, color: INK, outline: true })
+      })
+
+      // Coordinate notes cleanly placed away from spheres, pill badge, and cube edges
+      if (!narrow) {
+        note(A[0] - 20, A[1] + 20, '(0, 0, 0)', 0.92, { size: 11.5, weight: 400, align: 'right', color: COL.blueDeep })
+        note(B[0] + 20, B[1] + 8, '(12, 0, 16)', 0.92, { size: 11.5, weight: 400, align: 'left', color: COL.coralDeep })
+        const cLblY = pRot1 < 0.7 ? C[1] + 4 : C[1] - 10
+        note(C[0] + 22, cLblY, '(0, 15, 0)', 0.92, { size: 11.5, weight: 400, align: 'left', color: COL.tealDeep })
+      } else {
+        note(w / 2, h - 14, L('단위 µm | 좌표 고정, 시점만 회전', 'Unit µm | Fixed coordinates, view rotates'), 0.9, { size: 11.5, weight: 400, color: COL.greyDeep })
+      }
+      if (!narrow) {
+        note(w / 2, h - 16, L('세포 좌표 고정 (단위 µm), 바라보는 시점만 회전', 'Cell coordinates fixed (µm), only viewing angle rotates'), 0.9, { size: 11.6, weight: 400, color: COL.greyDeep })
+      }
+    })
+
+    // ==================== CARD 2: Live 2D vs 3D Distance Comparison ====================
+    card(cPanel, {}, (w, h) => {
+      if (!narrow) {
+        note(w / 2, 22, L('평면 투영 대 3차원 거리', '2D projected vs 3D distance'), 1, { size: 13.0, weight: 600, color: INK })
+
+        // Section 1: 2D XY projection distances
+        note(16, 56, L('위쪽 평면 투영 (z 무시)', 'Top XY projection (z ignored)'), 1, { size: 11.8, weight: 600, align: 'left', color: COL.coralDeep })
+        const barX = 76, maxW = 136
+        const drawBar = (y, lbl, val, col, highlight) => {
+          note(16, y + 10, lbl, 1, { size: 11.8, weight: 600, align: 'left', color: INK })
+          const bw = (val / 22) * maxW
+          const g = c.createLinearGradient(barX, y, barX + bw, y)
+          g.addColorStop(0, rgb(tint(col, WHITE, 0.38)))
+          g.addColorStop(1, rgb(col))
+          c.beginPath()
+          c.roundRect(barX, y, bw, 20, 4)
+          c.fillStyle = g
+          c.fill()
+          c.strokeStyle = highlight ? rgb(INK, 0.9) : rgb(tint(col, INK, 0.55))
+          c.lineWidth = highlight ? 1.8 : 1.15
+          c.stroke()
+          note(barX + bw + 8, y + 10, `${val} µm`, 1, { size: 11.8, weight: 600, align: 'left', color: INK })
+        }
+        drawBar(72, L('A와 B', 'A to B'), 12, COL.coral, pRot1 < 0.5)
+        drawBar(100, L('A와 C', 'A to C'), 15, COL.teal, false)
+        note(w / 2, 138, L('투영 최단: B (12 < 15 µm)', 'Projected nearest: B (12 < 15 µm)'), 1, { size: 11.6, weight: 600, color: COL.coralDeep })
+
+        // Divider
+        c.strokeStyle = '#d4dfe1'
+        c.lineWidth = 1
+        c.beginPath()
+        c.moveTo(16, 162)
+        c.lineTo(w - 16, 162)
+        c.stroke()
+
+        // Section 2: True 3D Euclidean distances (revealed smoothly with depth rotation)
+        const a3 = clamp(0.25 + pReveal * 0.75)
+        shown(a3, () => {
+          note(16, 186, L('실제 3차원 유클리드 거리', 'True 3D Euclidean distance'), 1, { size: 11.8, weight: 600, align: 'left', color: COL.blueDeep })
+          drawBar(204, L('A와 B', 'A to B'), 20, COL.blue, false)
+          drawBar(232, L('A와 C', 'A to C'), 15, COL.teal, pWinC > 0.4)
+          note(w / 2, 272, L('A와 B = √(12² + 16²) = 20 µm', 'A to B = √(12² + 16²) = 20 µm'), 1, { size: 11.6, weight: 400, color: COL.blueDeep })
+        })
+
+        // Final conclusion badge
+        shown(clamp(0.15 + pWinC * 0.85), () => {
+          pillBadge(18, 304, w - 36, 36, L('실제 최근접 이웃: C (15 µm)', 'True nearest neighbor: C (15 µm)'), COL.teal, 1)
+          note(w / 2, 366, L('중심 근접 ≠ 세포막 접촉, 시냅스', 'Center proximity ≠ membrane contact'), 1, { size: 11.5, weight: 400, color: COL.greyDeep })
+        })
+      } else {
+        // Narrow card: compact side-by-side 2D vs 3D bars + conclusion badge
+        note(w / 2, 18, L('평면 투영 대 3차원 실제 거리', '2D projected vs true 3D distance'), 1, { size: 12.2, weight: 600, color: INK })
+        const drawNarrowBar = (x0, y, lbl, val, col) => {
+          note(x0, y + 9, lbl, 1, { size: 11.5, weight: 600, align: 'left', color: INK })
+          const bx = x0 + 44
+          const bw = (val / 22) * 66
+          c.beginPath()
+          c.roundRect(bx, y, bw, 18, 3)
+          c.fillStyle = rgb(tint(col, WHITE, 0.25))
+          c.fill()
+          c.strokeStyle = rgb(tint(col, INK, 0.55))
+          c.lineWidth = 1.1
+          c.stroke()
+          note(bx + bw + 5, y + 9, `${val}`, 1, { size: 11.5, weight: 600, align: 'left', color: INK })
+        }
+        note(84, 42, L('XY 투영 (µm)', 'XY proj (µm)'), 1, { size: 11.5, weight: 600, color: COL.coralDeep })
+        drawNarrowBar(12, 56, L('A와 B', 'A to B'), 12, COL.coral)
+        drawNarrowBar(12, 82, L('A와 C', 'A to C'), 15, COL.teal)
+
+        shown(clamp(0.25 + pReveal * 0.75), () => {
+          note(244, 42, L('3차원 실제 (µm)', 'True 3D (µm)'), 1, { size: 11.5, weight: 600, color: COL.blueDeep })
+          drawNarrowBar(172, 56, L('A와 B', 'A to B'), 20, COL.blue)
+          drawNarrowBar(172, 82, L('A와 C', 'A to C'), 15, COL.teal)
+        })
+
+        shown(clamp(0.18 + pWinC * 0.82), () => {
+          pillBadge(22, 118, w - 44, 30, L('실제 최근접: C (15 µm < 20 µm)', 'True nearest: C (15 µm < 20 µm)'), COL.teal, 1)
+          note(w / 2, 166, L('중심 근접 ≠ 세포막 접촉, 시냅스', 'Center proximity ≠ membrane contact'), 1, { size: 11.5, weight: 400, color: COL.greyDeep })
+        })
+      }
+    })
+  },
+})
+</script>
+</body>
+</html>

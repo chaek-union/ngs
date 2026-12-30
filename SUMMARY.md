@@ -75,3 +75,4 @@
 * [48장. Pooled CRISPR, ORF 스크린과 혈통 바코드 scRNA-seq](part8/chapter48.md)
 * [49장. EASI-FISH와 두꺼운 조직 3차원 영상 기반 spatial transcriptomics](part8/chapter49.md)
 * [50장. SPLiT-seq와 Parse Evercode의 조합 바코딩](part8/chapter50.md)
+* [51장. STARmap과 Pyxa의 3차원 조직 내 RNA 시퀀싱](part8/chapter51.md)

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>얇은 절편에서 SNAIL 고리화, RCA, 하이드로젤 고정과 투명화 뒤 남는 DNA 증폭산물</title>
+</head>
+<body>
+<noscript><img src="starmap-snail-hydrogel-clearing.png" alt="얇은 절편에서 SNAIL 고리화, RCA, 하이드로젤 고정과 투명화 뒤 남는 DNA 증폭산물" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="starmap-parts.js?v=1"></script>
+<script>
+conceptAnimation({
+  seconds: 32,
+  size: ({ narrow }) => (narrow ? [350, 540] : [722, 434]),
+  setup() {},
+  alt: ({ L }) => L(
+    '얇은 조직 절편의 표적 RNA 1분자 위에서 SNAIL 프라이머와 패드록 탐침이 이웃 구간에 동시 결합해 고리로 닫힌다. 이어 Phi29 중합효소가 아민기를 포함한 반복 DNA 증폭산물 구슬을 만든 뒤 4% 아크릴아마이드 하이드로젤에 공유 고정한다. 마지막 SDS와 proteinase K 투명화로 지질과 단백질이 씻겨 나가도 DNA 증폭산물은 원래 좌표에 남는다.',
+    'On a single target RNA in a thin section, SNAIL primer and padlock probes co-hybridize and circularize, Phi29 polymerase synthesizes a repeat DNA amplicon nanoball with amine groups, and a 4% polyacrylamide hydrogel covalently anchors it. After SDS and proteinase K clearing removes lipids and proteins, the anchored DNA amplicon stays in place.'
+  ),
+  caption: (t, { L }) => {
+    if (t < 7.5) return L(
+      '얇은 절편의 표적 RNA 1분자 위에서 SNAIL 프라이머와 패드록 탐침이 이웃한 두 구간에 동시 결합한다. 프라이머 꼬리가 부목이 되어 T4 DNA 연결효소가 패드록을 닫힌 고리로 잇는다.',
+      'On a single target RNA in a thin section, SNAIL primer and padlock probes bind adjacent segments. The primer tail acts as a splint so T4 DNA ligase closes the padlock ring.'
+    )
+    if (t < 15.5) return L(
+      'Phi29 DNA 중합효소가 닫힌 고리를 주형으로 회전환 증폭(RCA)을 돌린다. 표적이 있던 바로 그 자리에 아민기가 달린 지름 약 200 nm의 반복 DNA 증폭산물 구슬이 만들어진다.',
+      'Phi29 DNA polymerase drives rolling circle amplification around the closed padlock ring, building an amine-bearing ~200 nm repeat DNA amplicon nanoball at the target site.'
+    )
+    if (t < 22.5) return L(
+      '이제 4% 아크릴아마이드 하이드로젤 그물망을 중합한다. MA-NHS로 활성화한 아민기 갈고리가 고분자 그물망에 공유 결합하면서 DNA 증폭산물의 3차원 좌표가 영구 고정된다.',
+      'A 4% polyacrylamide hydrogel mesh polymerizes around the tissue. MA-NHS-modified amine hooks covalently tether the DNA amplicon to the gel, locking its 3D coordinate.'
+    )
+    if (t < 28.0) return L(
+      'SDS와 proteinase K를 처리해 빛을 산란시키던 주변 지질과 단백질을 녹여 씻어 낸다. 조직은 투명해지지만 하이드로젤에 공유 결합한 DNA 증폭산물은 떠내려가지 않는다.',
+      'SDS and proteinase K dissolve and wash away light-scattering lipids and proteins. The tissue becomes optically clear while the gel-tethered DNA amplicon stays anchored.'
+    )
+    return L(
+      '투명화가 끝난 뒤 지질과 단백질은 빈 자리로 사라지고 하이드로젤 그물망에 묶인 DNA 증폭산물만 원래 표적 RNA 좌표에 남아 다음 SEDAL 바코드 판독을 기다린다.',
+      'After clearing, lipids and proteins are gone and only the hydrogel-anchored DNA amplicon remains at the original RNA coordinate, ready for SEDAL barcode readout.'
+    )
+  },
+  paint(c, t, view) {
+    const P = starmapParts(c, t, view)
+    const { clamp, mix, phase, ease, TAU, WHITE, COL, INK, rgb, tint, shown, ground, card, sphere, halo, note, ribbon, enzymeBack, enzymeFront, tissueBlob, pillBadge } = P
+    const narrow = view.narrow
+    const L = view.L
+    ground()
+
+    // Timeline (32s total):
+    // 0..3.5: SNAIL bind & close; 3.5..7.0: hold (3.5s)
+    // 7.0..11.5: Phi29 RCA grows amplicon; 11.5..15.0: hold (3.5s)
+    // 15.0..20.5: hydrogel mesh polymerizes & anchors; 20.5..22.0: hold
+    // 22.0..27.5: SDS/proteinase K clears tissue blobs -> ghost outlines; 27.5..32.0: final hold (4.5s)
+    const pBind = ease(phase(t, 0.3, 2.4))
+    const pLig = ease(phase(t, 2.2, 3.5))
+    const pRca = ease(phase(t, 7.0, 11.5))
+    const pGel = ease(phase(t, 15.0, 19.5))
+    const pClear = ease(phase(t, 22.0, 27.5))
+
+    const cMain = narrow ? [12, 12, 326, 336] : [12, 12, 474, 410]
+    const cList = narrow ? [12, 358, 326, 170] : [496, 12, 214, 410]
+
+    // ==================== CARD 1: Live 3D Tissue Reaction Chamber ====================
+    card(cMain, {}, (w, h) => {
+      // Subtle tissue background opacity clears as pClear rises (opaque warm sand -> crystal clear pale blue-white)
+      c.fillStyle = rgb(COL.sand, 0.22 * (1 - pClear))
+      c.fillRect(0, 0, w, h)
+
+      // Top active-stage pill
+      const stageTxt = pClear > 0.4
+        ? L('4단계: 투명화 뒤 DNA 증폭산물 잔류', 'Step 4: DNA amplicon stays after clearing')
+        : (pGel > 0.3 ? L('3단계: 4% 하이드로젤 공유 고정', 'Step 3: 4% hydrogel covalent anchoring')
+        : (pRca > 0.2 ? L('2단계: Phi29 회전환 증폭 (RCA)', 'Step 2: Phi29 rolling circle amplification')
+                      : L('1단계: SNAIL 2탐침 동시 결합과 고리화', 'Step 1: SNAIL co-binding & circularization')))
+      const stageHue = pClear > 0.4 || pGel > 0.3 ? COL.teal : (pRca > 0.2 ? COL.blue : COL.gold)
+      pillBadge(w / 2 - (narrow ? 148 : 162), 12, narrow ? 296 : 324, 26, stageTxt, stageHue, 1)
+
+      const cx = w * 0.50
+      const cy = narrow ? 186 : 216
+
+      // 1. Hydrogel 3D polymer mesh (grows in during Stage 3, stays crisp through Stage 4!)
+      shown(pGel, () => {
+        const step = narrow ? 38 : 48
+        const gx0 = cx - step * 3, gy0 = cy - step * 2
+        c.save()
+        c.strokeStyle = rgb(COL.teal, 0.45 * pGel)
+        c.lineWidth = 1.35
+        for (let ix = 0; ix <= 6; ix++) {
+          const x = gx0 + ix * step
+          c.beginPath()
+          c.moveTo(x, gy0)
+          c.lineTo(x, gy0 + step * 4)
+          c.stroke()
+        }
+        for (let iy = 0; iy <= 4; iy++) {
+          const y = gy0 + iy * step
+          c.beginPath()
+          c.moveTo(gx0, y)
+          c.lineTo(gx0 + step * 6, y)
+          c.stroke()
+        }
+        for (let ix = 1; ix <= 5; ix++) {
+          for (let iy = 1; iy <= 3; iy++) {
+            c.fillStyle = rgb(COL.tealDeep, 0.58 * pGel)
+            c.beginPath()
+            c.arc(gx0 + ix * step, gy0 + iy * step, 2.3, 0, TAU)
+            c.fill()
+          }
+        }
+        c.restore()
+      })
+
+      // 2. Surrounding light-scattering lipids & proteins (turn into dashed ghost outlines during clearing!)
+      const blobs = narrow
+        ? [
+            [54, 96, 24, 16, 1.1], [274, 92, 26, 18, 2.4],
+            [48, 272, 26, 16, 3.7], [278, 270, 24, 17, 4.9],
+          ]
+        : [
+            [74, 102, 34, 22, 1.1], [402, 96, 36, 24, 2.4],
+            [68, 326, 36, 22, 3.7], [404, 324, 34, 24, 4.9],
+            [92, 212, 26, 18, 5.5], [386, 210, 28, 18, 6.2],
+          ]
+      blobs.forEach(([bx, by, rx, ry, sd], idx) => {
+        // Slight wash-out drift during active clearing, leaving ghost at original position!
+        const driftX = (idx % 2 === 0 ? -1 : 1) * pClear * 14
+        tissueBlob(bx, by, rx, ry, sd, COL.sand, { alpha: 0.92, ghost: pClear })
+        if (pClear > 0.08 && pClear < 0.92) {
+          tissueBlob(bx + driftX, by - pClear * 10, rx * 0.85, ry * 0.85, sd, COL.sand, { alpha: (1 - pClear) * 0.55, ghost: 0 })
+        }
+      })
+      if (pClear < 0.5) {
+        note(narrow ? 14 : 18, narrow ? 60 : 62, L('지질과 단백질', 'Lipids & proteins'), 1 - pClear * 1.6, { size: 11.5, weight: 400, align: 'left', color: COL.sandDeep })
+      } else {
+        note(narrow ? 14 : 18, narrow ? 60 : 62, L('투명화 제거 (빈 자리)', 'Cleared (removed)'), clamp((pClear - 0.5) * 2), { size: 11.5, weight: 400, align: 'left', color: COL.greyDeep })
+      }
+
+      // 3. Target RNA 3-pass wavy ribbon (fades softly once anchored DNA amplicon dominates)
+      const rnaAlpha = clamp(1 - pClear * 0.55)
+      const rnaPts = []
+      const rnaW = narrow ? 176 : 230
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24
+        const x = cx - rnaW / 2 + u * rnaW
+        const y = cy + 36 + Math.sin(u * 4 * Math.PI) * 3.8
+        rnaPts.push([x, y])
+      }
+      ribbon(rnaPts, COL.dna, 4.4, false, rnaAlpha)
+      if (pRca < 0.5) {
+        note(cx - rnaW / 2 + 38, cy + 56, L('표적 RNA', 'Target RNA'), 1 - pRca * 2, { size: 11.6, weight: 600, color: COL.blueDeep })
+      }
+
+      // 4. Stage 1: SNAIL primer (gold) + padlock (teal) binding adjacent segments on RNA
+      const snailAlpha = clamp(1 - ease(phase(t, 15.0, 17.5)))
+      shown(snailAlpha, () => {
+        const dyIn = (1 - pBind) * -42
+        // Primer on left half + 5' splint tail rising up
+        const pPts = [
+          [cx - 64, cy + 28 + dyIn],
+          [cx - 8, cy + 28 + dyIn],
+          [cx - 8, cy - 16 + dyIn],
+        ]
+        ribbon(pPts, COL.gold, 4.2, false, 1)
+
+        // Padlock probe on right half looping up to meet primer splint tail
+        const gap = (1 - pLig) * 8
+        const padPts = []
+        for (let k = 0; k <= 20; k++) {
+          const ang = mix(-2.65, 2.65, k / 20)
+          const r = 26
+          const px = cx + 22 + r * Math.cos(ang)
+          const py = cy + 4 + dyIn + r * Math.sin(ang)
+          padPts.push([px, py])
+        }
+        // Closed padlock completes circle once pLig -> 1
+        if (pLig > 0.7) padPts.push(padPts[0])
+        ribbon(padPts, COL.teal, 4.0, false, 1)
+
+        // Ligation flash halo on splint junction
+        if (pLig > 0.1 && pRca < 0.2) {
+          halo(cx - 4, cy + 4 + dyIn, 24, COL.gold, Math.sin(pLig * Math.PI) * 0.9 + pLig * 0.45)
+        }
+        if (pRca < 0.25) {
+          note(cx - 56, cy - 4 + dyIn, L('프라이머', 'Primer'), pBind, { size: 11.6, weight: 600, color: COL.goldDeep })
+          note(cx + 56, cy - 16 + dyIn, L('패드록 고리', 'Padlock ring'), pBind, { size: 11.6, weight: 600, align: 'left', color: COL.tealDeep })
+        }
+      })
+
+      // 5. Stage 2-4: 3-Layer Phi29 Polymerase (back -> DNA -> front) growing ~200 nm DNA amplicon nanoball!
+      const phiAlpha = ease(phase(t, 7.0, 8.2)) * (1 - ease(phase(t, 14.5, 16.0)))
+      const phiAng = pRca * 3.2 * TAU
+      const phiX = cx + 22 + 24 * Math.cos(phiAng)
+      const phiY = cy + 4 + 24 * Math.sin(phiAng)
+
+      // Back shell of Phi29
+      if (phiAlpha > 0.02) enzymeBack(phiX, phiY, 20, 15, COL.plum, phiAlpha)
+
+      // Growing coiled DNA amplicon nanoball (middle layer -> stays anchored at center through Stage 4!)
+      shown(clamp(pRca * 1.15), () => {
+        const maxR = narrow ? 34 : 42
+        const curR = mix(8, maxR, pRca)
+        // Soft volume fill behind coil
+        sphere(cx, cy, curR, tint(COL.blue, WHITE, 0.35), { lw: 1.5, alpha: 0.92 })
+
+        // Coiled repeat DNA barcode strands inside nanoball
+        const coilPts = []
+        const nSteps = Math.floor(14 + 42 * pRca)
+        for (let k = 0; k <= nSteps; k++) {
+          const u = k / 56
+          const th = u * 5.2 * TAU
+          const rr = curR * (0.14 + 0.72 * (k / Math.max(nSteps, 1)))
+          coilPts.push([cx + rr * Math.cos(th), cy + rr * Math.sin(th)])
+        }
+        ribbon(coilPts, COL.blue, 2.8, false, 1)
+
+        // Amine anchor hooks covalently tethering directly to hydrogel mesh intersections!
+        const step = narrow ? 38 : 48
+        const anchors = [
+          [cx - step, cy - step],
+          [cx + step, cy - step],
+          [cx - step, cy + step],
+          [cx + step, cy + step],
+        ]
+        anchors.forEach(([ax, ay]) => {
+          const ang = Math.atan2(ay - cy, ax - cx)
+          const sx = cx + curR * Math.cos(ang)
+          const sy = cy + curR * Math.sin(ang)
+          const ex = mix(sx + 10 * Math.cos(ang), ax, pGel)
+          const ey = mix(sy + 10 * Math.sin(ang), ay, pGel)
+          c.strokeStyle = rgb(INK, 0.75)
+          c.lineWidth = 1.6
+          c.beginPath()
+          c.moveTo(sx, sy)
+          c.lineTo(ex, ey)
+          c.stroke()
+          if (pGel > 0.25) halo(ex, ey, 14, COL.teal, pGel * 0.65)
+          sphere(ex, ey, 4.5, pGel > 0.3 ? COL.teal : COL.gold, { lw: 1.0 })
+        })
+
+        if (pClear > 0.45) {
+          halo(cx, cy, curR + 22, COL.blue, (pClear - 0.45) * 0.68)
+        }
+        const ampLbl = pGel > 0.35
+          ? L('젤 고정 DNA 증폭산물 (~200 nm)', 'Gel-anchored DNA amplicon (~200 nm)')
+          : L('DNA 증폭산물 (~200 nm)', 'DNA amplicon (~200 nm)')
+        const ampLblY = pGel > 0.35 ? (narrow ? 314 : 336) : (cy + curR + 22)
+        note(cx, ampLblY, ampLbl, clamp(pRca * 1.4 - 0.2), {
+          size: 11.8, weight: 600, color: COL.blueDeep,
+        })
+      })
+
+      // Front clamp lobe of Phi29
+      if (phiAlpha > 0.02) {
+        enzymeFront(phiX, phiY, 20, 15, COL.plum, phiAlpha)
+        const sideSign = phiX >= cx ? 1 : -1
+        const lx = phiX + sideSign * 26
+        const ly = phiY - 12
+        note(lx, ly, 'Phi29', phiAlpha, { size: 11.6, weight: 600, align: sideSign > 0 ? 'left' : 'right', color: COL.plumDeep })
+      }
+    })
+
+    // ==================== CARD 2: Substance Retention Tracker ====================
+    card(cList, {}, (w, h) => {
+      if (!narrow) {
+        note(w / 2, 24, L('투명화 전후 남는 물질', 'What stays after clearing'), 1, { size: 12.8, weight: 600, color: INK })
+
+        const items = [
+          {
+            y: 74,
+            name: L('DNA 증폭산물', 'DNA amplicon'),
+            sub: L('하이드로젤 공유 고정', 'Covalently gel-anchored'),
+            col: COL.blue,
+            active: pRca > 0.2,
+            kept: true,
+          },
+          {
+            y: 162,
+            name: L('4% 하이드로젤 망', '4% hydrogel mesh'),
+            sub: L('3차원 좌표 뼈대 유지', 'Holds 3D coordinates'),
+            col: COL.teal,
+            active: pGel > 0.2,
+            kept: true,
+          },
+          {
+            y: 250,
+            name: L('세포막 지질과 단백질', 'Lipids & proteins'),
+            sub: pClear > 0.5 ? L('SDS, proteinase K 제거', 'Removed by clearing') : L('빛 산란 배경 원인', 'Optical scattering source'),
+            col: pClear > 0.5 ? COL.grey : COL.sand,
+            active: true,
+            kept: pClear < 0.5,
+          },
+        ]
+
+        items.forEach((it) => {
+          const boxAlpha = it.active ? 1 : 0.35
+          shown(boxAlpha, () => {
+            c.beginPath()
+            c.roundRect(14, it.y - 24, w - 28, 68, 9)
+            c.fillStyle = rgb(tint(it.col, WHITE, 0.84))
+            c.fill()
+            c.strokeStyle = rgb(tint(it.col, INK, 0.45), it.kept ? 0.9 : 0.55)
+            if (!it.kept) c.setLineDash([4, 3])
+            c.lineWidth = 1.25
+            c.stroke()
+            c.setLineDash([])
+            sphere(32, it.y + 4, 8, it.col, { alpha: it.kept ? 1 : 0.45 })
+            note(48, it.y - 2, it.name, 1, { size: 12.0, weight: 600, align: 'left', color: INK })
+            note(48, it.y + 18, it.sub, 1, { size: 11.5, weight: 400, align: 'left', color: COL.greyDeep })
+          })
+        })
+
+        // Bottom status summary badge (visible on final still!)
+        const fin = clamp(0.18 + pClear * 0.82)
+        pillBadge(14, 344, w - 28, 34, L('투명화 완료: 증폭산물 잔류', 'Cleared: amplicon retained'), COL.teal, fin)
+      } else {
+        note(w / 2, 18, L('투명화 뒤 남는 물질 대 제거 물질', 'Retained vs cleared components'), 1, { size: 12.0, weight: 600, color: INK })
+        const drawRow = (y, lbl, status, col, kept) => {
+          c.beginPath()
+          c.roundRect(12, y - 14, w - 24, 30, 7)
+          c.fillStyle = rgb(tint(col, WHITE, 0.84))
+          c.fill()
+          c.strokeStyle = rgb(tint(col, INK, 0.45), kept ? 0.85 : 0.5)
+          if (!kept) c.setLineDash([4, 3])
+          c.lineWidth = 1.15
+          c.stroke()
+          c.setLineDash([])
+          note(24, y + 1, lbl, 1, { size: 11.6, weight: 600, align: 'left', color: INK })
+          note(w - 22, y + 1, status, 1, { size: 11.5, weight: 600, align: 'right', color: kept ? COL.tealDeep : COL.greyDeep })
+        }
+        drawRow(54, L('DNA 증폭산물 (~200 nm)', 'DNA amplicon (~200 nm)'), pGel > 0.35 ? L('좌표 고정 잔류', 'Anchored') : (pRca > 0.2 ? L('증폭 완료', 'Amplified') : L('증폭 대기', 'Pending')), COL.blue, true)
+        drawRow(94, L('4% 아크릴아마이드 젤', '4% hydrogel mesh'), pGel > 0.2 ? L('3차원 뼈대 유지', 'Intact') : L('중합 대기', 'Pending'), COL.teal, true)
+        drawRow(134, L('지질과 단백질', 'Lipids & proteins'), pClear > 0.5 ? L('세척 제거됨', 'Removed') : L('산란 원인', 'Scattering'), pClear > 0.5 ? COL.grey : COL.sand, pClear < 0.5)
+      }
+    })
+  },
+})
+</script>
+</body>
+</html>
