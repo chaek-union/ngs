@@ -74,3 +74,4 @@
 * [47장. eCLIP, RIP-seq와 Ribo-seq: RNA 결합 단백질과 번역체 측정](part8/chapter47.md)
 * [48장. Pooled CRISPR, ORF 스크린과 혈통 바코드 scRNA-seq](part8/chapter48.md)
 * [49장. EASI-FISH와 두꺼운 조직 3차원 영상 기반 spatial transcriptomics](part8/chapter49.md)
+* [50장. SPLiT-seq와 Parse Evercode의 조합 바코딩](part8/chapter50.md)

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하위 라이브러리 인덱스를 가렸다 보일 때 발현 행렬의 열 수 변화와 합계 보존</title>
+</head>
+<body>
+<noscript><img src="split-sublibrary-index-matrix.png" alt="하위 라이브러리 인덱스를 가렸다 보일 때 발현 행렬의 열 수 변화와 합계 보존" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="split-parts.js?v=1"></script>
+<script>
+conceptAnimation({
+  seconds: 34,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 446]),
+  setup() {},
+  alt: ({ L }) => L(
+    '유전자 X 분자 10개의 바코드에서 네 번째 하위 라이브러리 인덱스를 가리면 발현 행렬은 열 2개(9와 1)로 합쳐지고 가림막을 열면 세포 다의 3개 분자가 분리되어 열 3개(6, 1, 3)가 되면서 합계 10은 유지된다. 인덱스 A 열에 남은 서로 다른 UMI 6개는 세포 가와 세포 라로 다시 나눌 수 없다.',
+    'Hiding the 4th sublibrary index on 10 gene-X molecules collapses the expression matrix into 2 columns (9 and 1). Revealing the index separates cell C (3 molecules) into 3 columns (6, 1, 3) while preserving the sum of 10, yet the 6 distinct UMIs in column A cannot separate cells A and D.'
+  ),
+  caption: (t, { L }) => {
+    if (t < 9) return L(
+      '네 세포에서 나온 유전자 X 분자 10개의 4차 인덱스가 가림막에 가려 있다고 해 보자. 1~3차 웰 번호만으로 묶으면 발현 행렬은 열 2개(9와 1)로 합쳐지고 전체 합계는 10이다.',
+      'With the 4th sublibrary index masked on 10 gene-X molecules, grouping by rounds 1 to 3 collapses the matrix to 2 columns (9 and 1) with a total of 10.'
+    )
+    if (t < 17) return L(
+      '가림막을 열면 세포 다의 분자 3개에 붙은 4차 인덱스 B가 드러난다. 이 3개 분자가 새 열 [7, 18, 42, B]로 떨어져 나가면서 첫째 열은 9에서 6으로 줄어든다.',
+      'Opening the shutter reveals index B on cell C’s 3 molecules. Those 3 move into a new column [7, 18, 42, B], lowering the first column from 9 to 6.'
+    )
+    if (t < 21) return L(
+      '하위 라이브러리 인덱스를 포함하면 열은 2개에서 3개(6, 1, 3)로 늘어난다. 열 수가 바뀌어도 유전자 X의 전체 UMI 합계는 여전히 10으로 보존된다.',
+      'Including the sublibrary index expands the matrix from 2 to 3 columns (6, 1, 3) while keeping the total UMI sum fixed at 10.'
+    )
+    if (t < 30) return L(
+      '남은 [7, 18, 42, A] 열의 서로 다른 다이아몬드 UMI 6개를 확대해 살펴본다. UMI가 모두 다른 서열이라도 몇 개가 가에서 왔고 라에서 왔는지는 데이터만으로 알 수 없다.',
+      'Inspecting the 6 distinct diamond UMIs inside column [7, 18, 42, A] shows that even unique UMIs cannot reveal how many came from cell A versus cell D.'
+    )
+    return L(
+      '4차 인덱스는 행렬 열을 2개에서 3개로 복원하고 합계 10을 유지한다. 그러나 4단계가 모두 겹친 세포 가와 라의 UMI 6개는 다시 분리할 수 없다.',
+      'The 4th index restores 3 columns from 2 while preserving the sum of 10, but the 6 UMIs shared by colliding cells A and D remain inseparable.'
+    )
+  },
+  paint(c, t, view) {
+    const P = splitParts(c, t, view)
+    const { clamp, mix, phase, ease, COL, INK, rgb, tint, shown, ground, card, halo, note, barcodeTile, umiDiamond, countBar } = P
+    const narrow = view.narrow
+    const L = view.L
+    ground()
+
+    // Timeline (34s total; 4s holds at 5-9, 17-21, 30-34)
+    const pOpen = ease(phase(t, 9.0, 12.6))     // shutter opens revealing 4th index
+    const pSplit = ease(phase(t, 12.0, 16.6))   // column 1 drops 9 -> 6, column 3 rises 0 -> 3
+    const pZoom = ease(phase(t, 21.2, 24.8))    // 6-UMI inseparable zoom appears
+    const pMaskSrc = ease(phase(t, 23.6, 26.8)) // source identity of A/D masked with '?'
+
+    // Exact 10 molecules of Gene X (표 50-2: 가 2, 나 1, 다 3, 라 4)
+    const mols = [
+      { grp: 0, src: L('가', 'A'), bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, u: 1 },
+      { grp: 0, src: L('가', 'A'), bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, u: 2 },
+      { grp: 1, src: L('나', 'B'), bc2: '23', c2: COL.w23, sub: 'A', c4: COL.subA, u: 3 },
+      { grp: 2, src: L('다', 'C'), bc2: '18', c2: COL.w18, sub: 'B', c4: COL.subB, u: 4 },
+      { grp: 2, src: L('다', 'C'), bc2: '18', c2: COL.w18, sub: 'B', c4: COL.subB, u: 5 },
+      { grp: 2, src: L('다', 'C'), bc2: '18', c2: COL.w18, sub: 'B', c4: COL.subB, u: 6 },
+      { grp: 3, src: L('라', 'D'), bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, u: 7 },
+      { grp: 3, src: L('라', 'D'), bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, u: 8 },
+      { grp: 3, src: L('라', 'D'), bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, u: 9 },
+      { grp: 3, src: L('라', 'D'), bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, u: 10 },
+    ]
+
+    const cLeft = narrow ? [12, 12, 326, 258] : [12, 12, 362, 422]
+    const cRight = narrow ? [12, 280, 326, 268] : [386, 12, 324, 422]
+
+    // Helper: Metallic/glass shutter over the 4th index column
+    function drawShutter(x, y, w, h, openFrac) {
+      const curH = h * (1 - openFrac)
+      if (curH <= 1.5) return
+      c.save()
+      c.beginPath()
+      c.roundRect(x, y, w, curH, 6)
+      const g = c.createLinearGradient(x, y, x + w, y + curH)
+      g.addColorStop(0, rgb(tint(COL.shutter, P.WHITE, 0.22)))
+      g.addColorStop(0.5, rgb(COL.shutter))
+      g.addColorStop(1, rgb(tint(COL.shutter, INK, 0.16)))
+      c.fillStyle = g
+      c.fill()
+      c.strokeStyle = rgb(INK, 0.72)
+      c.lineWidth = 1.4
+      c.stroke()
+      // Horizontal shutter slats
+      c.strokeStyle = 'rgba(255,255,255,0.22)'
+      c.lineWidth = 1
+      for (let sy = y + 12; sy < y + curH - 8; sy += 12) {
+        c.beginPath()
+        c.moveTo(x + 4, sy)
+        c.lineTo(x + w - 4, sy)
+        c.stroke()
+      }
+      if (curH > 44) {
+        note(x + w / 2, y + curH / 2 - 8, L('4차', '4th'), clamp(1 - openFrac * 1.4), { size: 11.4, weight: 600, color: P.WHITE, outline: false })
+        note(x + w / 2, y + curH / 2 + 10, L('가림', 'Mask'), clamp(1 - openFrac * 1.4), { size: 11.4, weight: 600, color: P.WHITE, outline: false })
+      }
+      c.restore()
+    }
+
+    // ==================== CARD 1: 10 Molecules Barcodes + Sliding 4th Index Shutter ====================
+    card(cLeft, {}, (w, h) => {
+      note(w / 2, 20, L('유전자 X 분자 10개의 바코드 (표 50-2)', '10 gene-X molecules (Table 50-2)'), 1, { size: narrow ? 11.6 : 12.6, weight: 600 })
+
+      if (!narrow) {
+        // Column headers
+        const yH = 44
+        note(34, yH, L('출처', 'Cell'), 1, { size: 11.2, weight: 600, color: COL.greyDeep })
+        note(90, yH, 'BC1', 1, { size: 11.2, weight: 600, color: COL.w7Deep })
+        note(146, yH, 'BC2', 1, { size: 11.2, weight: 600, color: COL.w18Deep })
+        note(202, yH, 'BC3', 1, { size: 11.2, weight: 600, color: COL.w42Deep })
+        note(254, yH, 'UMI', 1, { size: 11.2, weight: 600, color: INK })
+        note(318, yH, L('4차', '4th'), 1, { size: 11.2, weight: 600, color: COL.subBDeep })
+
+        const y0 = 60
+        const rowH = 33
+        // Subtle group dividers
+        ;[2, 3, 6].forEach((gIdx) => {
+          const gy = y0 + gIdx * rowH - 4
+          c.strokeStyle = '#dde5e8'
+          c.lineWidth = 1
+          c.beginPath()
+          c.moveTo(14, gy)
+          c.lineTo(w - 14, gy)
+          c.stroke()
+        })
+
+        mols.forEach((m, i) => {
+          const ry = y0 + i * rowH
+          const isC = m.grp === 2
+          const isAD = m.grp === 0 || m.grp === 3
+
+          // Highlight C rows when 4th index B opens
+          if (isC && pOpen > 0.15) {
+            c.fillStyle = rgb(COL.subB, 0.14 * pOpen)
+            c.beginPath()
+            c.roundRect(14, ry - 2, w - 28, 25, 4)
+            c.fill()
+          }
+          // Highlight A & D rows during inseparability zoom
+          if (isAD && pZoom > 0.15) {
+            c.fillStyle = rgb(COL.conflict, 0.09 * pZoom)
+            c.beginPath()
+            c.roundRect(14, ry - 2, w - 28, 25, 4)
+            c.fill()
+          }
+
+          // Source label (masks into '?' for A & D during inseparability stage)
+          if (isAD && pMaskSrc > 0.3) {
+            barcodeTile(20, ry + 1, 28, 19, COL.conflict, '?', { round: 4, alpha: pMaskSrc, textSize: 11.4 })
+            note(34, ry + 10.5, m.src, 1 - pMaskSrc, { size: 11.6, weight: 600 })
+          } else {
+            note(34, ry + 10.5, m.src, 1, { size: 11.6, weight: 600, color: isC && pOpen > 0.3 ? COL.subBDeep : INK })
+          }
+
+          barcodeTile(68, ry + 1, 44, 19, COL.w7, '7', { textSize: 11.2 })
+          barcodeTile(124, ry + 1, 44, 19, m.c2, m.bc2, { textSize: 11.2 })
+          barcodeTile(180, ry + 1, 44, 19, COL.w42, '42', { textSize: 11.2 })
+          umiDiamond(254, ry + 10.5, 6.8)
+          if (isC && pOpen > 0.35 && pOpen < 0.98) {
+            halo(318, ry + 10.5, 16, COL.subB, Math.sin(pOpen * Math.PI) * 0.85)
+          }
+          barcodeTile(292, ry + 1, 52, 19, m.c4, m.sub, { round: 9, textSize: 11.2 })
+        })
+
+        // Sliding shutter covering 4th index column (x=286..350, y=56..388)
+        drawShutter(286, 56, 64, 332, pOpen)
+
+        note(w / 2, h - 18, pOpen < 0.5
+          ? L('4차 인덱스 가림막 닫힘 (1~3차만 사용)', '4th index masked (rounds 1 to 3)')
+          : L('4차 인덱스 공개 (다 3개 분자 B 분리)', '4th index open (cell C index B visible)'),
+          1, { size: 11.4, weight: 600, color: pOpen < 0.5 ? COL.greyDeep : COL.subBDeep })
+      } else {
+        // Narrow card 1 (326 x 258): 4 grouped cell rows with 10 individual diamond UMIs (2+1+3+4)
+        note(30, 44, L('출처', 'Cell'), 1, { size: 11.2, weight: 600, color: COL.greyDeep })
+        note(102, 44, L('1~3차 웰', 'R1 to R3'), 1, { size: 11.2, weight: 600, color: COL.w7Deep })
+        note(206, 44, L('고유 UMI', 'UMIs'), 1, { size: 11.2, weight: 600, color: INK })
+        note(288, 44, L('4차', '4th'), 1, { size: 11.2, weight: 600, color: COL.subBDeep })
+
+        const groups = [
+          { src: L('가', 'A'), bc: '7-18-42', c2: COL.w18, n: 2, sub: 'A', c4: COL.subA, ad: true },
+          { src: L('나', 'B'), bc: '7-23-42', c2: COL.w23, n: 1, sub: 'A', c4: COL.subA, ad: false },
+          { src: L('다', 'C'), bc: '7-18-42', c2: COL.w18, n: 3, sub: 'B', c4: COL.subB, ad: false },
+          { src: L('라', 'D'), bc: '7-18-42', c2: COL.w18, n: 4, sub: 'A', c4: COL.subA, ad: true },
+        ]
+        groups.forEach((g, i) => {
+          const ry = 66 + i * 40
+          if (g.sub === 'B' && pOpen > 0.15) {
+            c.fillStyle = rgb(COL.subB, 0.14 * pOpen)
+            c.beginPath()
+            c.roundRect(10, ry - 4, w - 20, 30, 5)
+            c.fill()
+          }
+          if (g.ad && pMaskSrc > 0.3) {
+            barcodeTile(16, ry, 28, 22, COL.conflict, '?', { round: 4, alpha: pMaskSrc, textSize: 11.2 })
+          } else {
+            note(30, ry + 11, g.src, 1, { size: 11.6, weight: 600 })
+          }
+          barcodeTile(54, ry, 96, 22, g.c2, g.bc, { textSize: 11.2 })
+          for (let k = 0; k < g.n; k++) {
+            umiDiamond(174 + k * 19, ry + 11, 6.2)
+          }
+          barcodeTile(266, ry, 44, 22, g.c4, g.sub, { round: 10, textSize: 11.2 })
+        })
+
+        drawShutter(262, 60, 52, 160, pOpen)
+        note(w / 2, h - 18, pOpen < 0.5
+          ? L('4차 인덱스 가림 (합계 10분자)', '4th index masked (10 molecules)')
+          : L('4차 인덱스 공개 (다 3개 = B)', '4th index open (C = 3 in B)'),
+          1, { size: 11.2, weight: 600, color: pOpen < 0.5 ? COL.greyDeep : COL.subBDeep })
+      }
+    })
+
+    // ==================== CARD 2: Expression Matrix Columns (2 -> 3), Fixed Sum = 10, & 6-UMI Zoom ====================
+    card(cRight, {}, (w, h) => {
+      const splitActive = pSplit > 0.05
+      note(w / 2, 20, L('유전자 X 발현 행렬 (열 수 변화)', 'Gene-X matrix column count'), 1, { size: narrow ? 11.6 : 12.6, weight: 600 })
+
+      // Status strip: draw halo BEHIND badge before barcodeTile so text '= 10' stays crisp!
+      const badgeY = narrow ? 34 : 38
+      if (pSplit > 0.10 && pSplit < 0.95) {
+        halo(w - 84, badgeY + 12, 24, COL.w18, Math.sin(pSplit * Math.PI) * 0.65)
+      }
+      barcodeTile(16, badgeY, narrow ? 136 : 138, 24, splitActive ? COL.subB : COL.w7,
+        splitActive ? L('열 수: 2 → 3개', 'Cols: 2 → 3') : L('열 수: 2개', 'Columns: 2'),
+        { round: 6, textSize: 11.4 })
+      barcodeTile(w - (narrow ? 152 : 154), badgeY, narrow ? 136 : 138, 24, COL.w18,
+        `${L('합계', 'Sum')} = 10 (${L('유지', 'Fixed')})`, { round: 6, textSize: 11.4 })
+
+      // Bar chart area
+      const yAxisTop = narrow ? 74 : 88
+      const yAxisBot = narrow ? 156 : 244
+      const xAxis0 = 42
+      const xAxis1 = w - 18
+      const maxVal = 10
+      const pxH = (v) => (v / maxVal) * (yAxisBot - yAxisTop)
+
+      // Subtle horizontal guide lines
+      c.save()
+      c.strokeStyle = '#e1e9ec'
+      c.lineWidth = 1
+      ;[3, 6, 9].forEach((v) => {
+        const gy = yAxisBot - pxH(v)
+        c.beginPath()
+        c.moveTo(xAxis0, gy)
+        c.lineTo(xAxis1, gy)
+        c.stroke()
+        note(xAxis0 - 8, gy, String(v), 1, { size: 11.2, weight: 400, align: 'right', color: COL.greyDeep, outline: false })
+      })
+      // Axes
+      c.strokeStyle = rgb(INK, 0.78)
+      c.lineWidth = 1.3
+      c.beginPath()
+      c.moveTo(xAxis0, yAxisTop - 4)
+      c.lineTo(xAxis0, yAxisBot)
+      c.lineTo(xAxis1, yAxisBot)
+      c.stroke()
+      note(xAxis0 - 8, yAxisBot, '0', 1, { size: 11.2, weight: 400, align: 'right', color: COL.greyDeep, outline: false })
+      c.restore()
+
+      // 3 bar slots
+      const bw = narrow ? 54 : 58
+      const cx1 = xAxis0 + (xAxis1 - xAxis0) * 0.20
+      const cx2 = xAxis0 + (xAxis1 - xAxis0) * 0.52
+      const cx3 = xAxis0 + (xAxis1 - xAxis0) * 0.84
+
+      const v1 = mix(9, 6, pSplit)
+      const v2 = 1
+      const v3 = mix(0, 3, pSplit)
+
+      // Bar 1: [7-18-42] (9) -> [7-18-42-A] (6) (synchronised with splitActive so cell C never double-lists!)
+      countBar(cx1 - bw / 2, yAxisBot, bw, pxH(v1), pZoom > 0.3 ? COL.conflict : COL.w7)
+      note(cx1, yAxisBot - pxH(v1) - 10, String(Math.round(v1)), 1, { size: 12.4, weight: 600, color: pZoom > 0.3 ? COL.conflictDeep : COL.w7Deep })
+      note(cx1, yAxisBot + 14, splitActive ? '7-18-42-A' : '7-18-42', 1, { size: 11.2, weight: 600 })
+      note(cx1, yAxisBot + 29, splitActive ? L('가+라', 'A+D') : L('가+다+라', 'A+C+D'), 1, { size: 11.2, weight: 400, color: pZoom > 0.3 ? COL.conflictDeep : COL.greyDeep })
+
+      // Bar 2: [7-23-42] (1) -> [7-23-42-A] (1)
+      countBar(cx2 - bw / 2, yAxisBot, bw, pxH(v2), COL.w23)
+      note(cx2, yAxisBot - pxH(v2) - 10, '1', 1, { size: 12.4, weight: 600, color: COL.w23Deep })
+      note(cx2, yAxisBot + 14, splitActive ? '7-23-42-A' : '7-23-42', 1, { size: 11.2, weight: 600 })
+      note(cx2, yAxisBot + 29, L('나', 'B'), 1, { size: 11.2, weight: 400, color: COL.greyDeep })
+
+      // Bar 3: [7-18-42-B] (0 -> 3)
+      if (splitActive) {
+        countBar(cx3 - bw / 2, yAxisBot, bw, pxH(v3), COL.subB, { alpha: clamp(pSplit * 1.4) })
+        note(cx3, yAxisBot - pxH(v3) - 10, String(Math.round(v3)), clamp(pSplit * 1.4), { size: 12.4, weight: 600, color: COL.subBDeep })
+        note(cx3, yAxisBot + 14, '7-18-42-B', clamp(pSplit * 1.4), { size: 11.2, weight: 600 })
+        note(cx3, yAxisBot + 29, L('다', 'C'), clamp(pSplit * 1.4), { size: 11.2, weight: 400, color: COL.subBDeep })
+        if (pSplit > 0.4 && pSplit < 0.96) {
+          halo(cx3, yAxisBot - pxH(v3) / 2, 26, COL.subB, Math.sin(pSplit * Math.PI) * 0.8)
+        }
+      }
+
+      // Bottom zoom box: 6 distinct UMIs inside [7-18-42-A] cannot be partitioned back into A and D
+      shown(pZoom, () => {
+        const zy = narrow ? 206 : 292
+        const zh = narrow ? 52 : 114
+        c.save()
+        c.setLineDash([4, 3])
+        c.fillStyle = rgb(COL.conflict, 0.08)
+        c.strokeStyle = rgb(COL.conflictDeep, 0.85)
+        c.lineWidth = 1.4
+        c.beginPath()
+        c.roundRect(14, zy, w - 28, zh, 8)
+        c.fill()
+        c.stroke()
+        c.restore()
+
+        if (!narrow) {
+          note(w / 2, zy + 17, L('[7-18-42-A] 열 안 서로 다른 UMI 6개', '6 distinct UMIs inside [7-18-42-A]'), 1, { size: 11.6, weight: 600, color: COL.conflictDeep })
+          const dx0 = 54
+          const step = (w - 108) / 5
+          for (let k = 0; k < 6; k++) {
+            umiDiamond(dx0 + k * step, zy + 42, 7.8)
+            note(dx0 + k * step, zy + 60, `u${k + 1}`, 1, { size: 11.2, weight: 400, color: COL.greyDeep, outline: false })
+          }
+          // Uncertain partition bracket '?'
+          note(w / 2, zy + 80, L('가 ?개  +  라 ?개  =  6개', 'Cell A (?)  +  Cell D (?)  =  6'), 1, { size: 11.6, weight: 600, color: INK })
+          note(w / 2, zy + 99, L('UMI가 모두 달라도 두 세포 분리 불가', 'Unique UMIs cannot separate colliding cells'), 1, { size: 11.4, weight: 600, color: COL.conflictDeep })
+        } else {
+          const dx0 = 36
+          const step = 28
+          for (let k = 0; k < 6; k++) {
+            umiDiamond(dx0 + k * step, zy + 17, 6.2)
+          }
+          note(w - 64, zy + 17, L('가?+라?=6', 'A?+D?=6'), 1, { size: 11.2, weight: 600, color: COL.conflictDeep })
+          note(w / 2, zy + 38, L('서로 다른 UMI 6개여도 가와 라 분리 불가', '6 distinct UMIs still cannot split A and D'), 1, { size: 11.2, weight: 600, color: COL.conflictDeep })
+        }
+      })
+    })
+  }
+})
+</script>
+</body>
+</html>

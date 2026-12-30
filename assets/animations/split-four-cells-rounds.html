@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예제 세포 4개가 4단계 조합 바코딩을 거치며 갈라지는 과정</title>
+</head>
+<body>
+<noscript><img src="split-four-cells-rounds.png" alt="예제 세포 4개가 4단계 조합 바코딩을 거치며 갈라지는 과정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="split-parts.js?v=1"></script>
+<script>
+conceptAnimation({
+  seconds: 34,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 446]),
+  setup() {},
+  alt: ({ L }) => L(
+    '같은 첫 웰 7번에서 출발한 고정 세포 가, 나, 다, 라가 2차 웰 18번과 23번, 3차 웰 42번, 그리고 하위 라이브러리 A와 B 분할 뒤 용해와 PCR 4차 인덱싱을 거치며 서로 다른 조합 수가 1개에서 2개, 2개, 3개로 변한다. 세포 가와 라는 끝까지 같은 조합으로 남는다.',
+    'Four fixed cells (A, B, C, D) starting in first well 7 diverge across round-2 wells 18 and 23, rejoin in round-3 well 42, and split into sublibrary tubes A and B before lysis and 4th-index PCR. Distinct combinations change from 1 to 2, 2, and 3, while cells A and D share the same final combination.'
+  ),
+  caption: (t, { L }) => {
+    if (t < 8) return L(
+      '고정 세포 가, 나, 다, 라가 모두 첫 웰 7번에 함께 들어갔다고 해 보자. 1차 역전사 뒤 네 세포의 cDNA에는 모두 1차 표지 7이 붙어 서로 다른 조합은 1개뿐이다.',
+      'Suppose fixed cells A, B, C, and D all enter well 7 together. After round-1 reverse transcription, all four share barcode 7, leaving only 1 distinct combination.'
+    )
+    if (t < 16) return L(
+      '세포를 섞어 2차 웰에 나누면 가, 다, 라는 18번 웰로, 세포 나만 23번 웰로 들어간다. 이 순간 세포 나가 갈라지며 서로 다른 조합이 2개로 늘어난다.',
+      'After pooling and splitting into round 2, cells A, C, and D enter well 18 while cell B enters well 23. Cell B diverges permanently, raising distinct combinations to 2.'
+    )
+    if (t < 24) return L(
+      '3차 웰 42번에 네 세포가 우연히 다시 모여 3차 표지와 다이아몬드 UMI가 붙는다. 세포 나는 2차 표지 23 덕분에 구별이 유지되며 여기까지가 세포 안 반응의 끝이다.',
+      'All four cells reunite in round-3 well 42 and receive barcode 42 plus a diamond UMI. Cell B remains distinct via tag 23, ending the in-cell barcoding rounds.'
+    )
+    if (t < 30) return L(
+      '고정 세포 상태로 튜브 A(가, 나, 라)와 튜브 B(다)로 먼저 나눈 뒤 각 튜브에서 용해하고 PCR로 4차 인덱스를 붙인다. 이때 세포 다가 비로소 갈라져 조합이 3개가 된다.',
+      'Intact fixed cells split into tube A (A, B, D) and tube B (C) before lysis and 4th-index PCR. Cell C now diverges into its own combination, reaching 3 total.'
+    )
+    return L(
+      '네 단계를 거쳐 조합 수는 1개, 2개, 2개, 3개로 변한다. 그러나 끝까지 같은 경로를 밟은 세포 가와 라는 동일한 조합 [7, 18, 42, A]로 남는다.',
+      'Distinct combinations progress as 1, 2, 2, and 3 across the four rounds, yet cells A and D follow the same path throughout and collide at [7, 18, 42, A].'
+    )
+  },
+  paint(c, t, view) {
+    const P = splitParts(c, t, view)
+    const { clamp, mix, phase, ease, TAU, COL, INK, rgb, tint, shown, ground, card, halo, note, fixedCell, wellCupBack, wellCupFront, subTubeBack, subTubeFront, barcodeTile, umiDiamond } = P
+    const narrow = view.narrow
+    const L = view.L
+    ground()
+
+    // Timeline (34s total; 3.5s holds at 4.5-8, 12.5-16, 20.5-24; 4.0s final hold at 30-34)
+    const p1In = ease(phase(t, 0.2, 2.6))
+    const p1Tag = ease(phase(t, 2.4, 4.3))
+    const p2Move = ease(phase(t, 8.0, 10.6))
+    const p2Tag = ease(phase(t, 10.4, 12.3))
+    const p3Move = ease(phase(t, 16.0, 18.6))
+    const p3Tag = ease(phase(t, 18.4, 20.3))
+    const p4Split = ease(phase(t, 24.0, 26.8))
+    const p4Lyse = ease(phase(t, 26.8, 28.4))
+    const p4Tag = ease(phase(t, 28.0, 29.6))
+    const pConflict = ease(phase(t, 29.0, 30.0))
+
+    const names = [L('가', 'A'), L('나', 'B'), L('다', 'C'), L('라', 'D')]
+    const rowNames = [L('세포 가', 'Cell A'), L('세포 나', 'Cell B'), L('세포 다', 'Cell C'), L('세포 라', 'Cell D')]
+
+    // Current combo count
+    const comboCount = p4Tag > 0.5 ? 3 : (p2Tag > 0.5 ? 2 : 1)
+
+    const cTop = narrow ? [12, 12, 326, 266] : [12, 12, 698, 224]
+    const cBot = narrow ? [12, 288, 326, 260] : [12, 246, 698, 188]
+
+    // Helper: per-cell accumulated tag colors for internal cDNA rendering
+    const cellTags = (i) => {
+      const arr = []
+      if (p1Tag > 0.35) arr.push(COL.w7)
+      if (p2Tag > 0.35) arr.push(i === 1 ? COL.w23 : COL.w18)
+      if (p3Tag > 0.35) arr.push(COL.w42)
+      if (p4Tag > 0.35) arr.push(i === 2 ? COL.subB : COL.subA)
+      return arr
+    }
+
+    // ==================== CARD 1: 4-Stage Physical Path Stage ====================
+    card(cTop, {}, (w, h) => {
+      if (!narrow) {
+        // Wide layout: 4 columns left-to-right (R1 well 7 | R2 well 18/23 | R3 well 42 | dashed lysis boundary | R4 tube A/B)
+        const yHdr = 18
+        note(84, yHdr, L('1차 RT', 'Round 1 RT'), 1, { size: 12.2, weight: 600, color: COL.w7Deep })
+        note(246, yHdr, L('2차 연결', 'Round 2 ligation'), 1, { size: 12.2, weight: 600, color: COL.w18Deep })
+        note(406, yHdr, L('3차 연결 + UMI', 'Round 3 + UMI'), 1, { size: 12.2, weight: 600, color: COL.w42Deep })
+        note(594, yHdr, L('분할 → 용해 → PCR 4차', 'Split → lysis → PCR 4th'), 1, { size: 12.2, weight: 600, color: COL.subBDeep })
+
+        // Vertical dashed boundary separating in-cell rounds (1-3) from post-split lysis + PCR (4)
+        const bndX = 486
+        c.save()
+        c.setLineDash([4.5, 3.5])
+        c.strokeStyle = rgb(COL.conflictDeep, p3Tag > 0.2 ? 0.65 : 0.32)
+        c.lineWidth = p3Tag > 0.2 ? 1.6 : 1.1
+        c.beginPath()
+        c.moveTo(bndX, 32)
+        c.lineTo(bndX, h - 24)
+        c.stroke()
+        c.restore()
+        note(bndX, h - 12, L('세포 안 끝 | 분할 뒤 용해', 'End in-cell | Split & lyse'), clamp(0.45 + p3Tag * 0.55), { size: 11.2, weight: 600, color: COL.conflictDeep })
+
+        // Stage containers (back)
+        // R1 Well 7
+        const w1 = [24, 54, 118, 126]
+        wellCupBack(...w1, COL.w7)
+
+        // R2 Well 18 (top) & Well 23 (bottom)
+        const w2a = [182, 46, 118, 74]
+        const w2b = [182, 138, 118, 56]
+        wellCupBack(...w2a, COL.w18)
+        wellCupBack(...w2b, COL.w23)
+
+        // R3 Well 42
+        const w3 = [340, 54, 118, 126]
+        wellCupBack(...w3, COL.w42)
+
+        // R4 Tube A (generous w=90 so 3 cells clear walls, highlight & each other cleanly) & Tube B
+        const tA = [506, 54, 90, 130]
+        const tB = [608, 54, 72, 130]
+        subTubeBack(...tA, COL.subA)
+        subTubeBack(...tB, COL.subB)
+
+        // Stage arrows between columns
+        const drawStageArrow = (x0, x1, y, alpha) => shown(alpha, () => {
+          c.strokeStyle = rgb(INK, 0.38)
+          c.lineWidth = 1.5
+          c.beginPath()
+          c.moveTo(x0, y)
+          c.lineTo(x1 - 5, y)
+          c.stroke()
+          c.fillStyle = rgb(INK, 0.45)
+          c.beginPath()
+          c.moveTo(x1, y)
+          c.lineTo(x1 - 7, y - 4)
+          c.lineTo(x1 - 7, y + 4)
+          c.closePath()
+          c.fill()
+        })
+        drawStageArrow(146, 178, 114, 0.45 + p2Move * 0.55)
+        drawStageArrow(304, 336, 114, 0.45 + p3Move * 0.55)
+        drawStageArrow(462, 502, 114, 0.45 + p4Split * 0.55)
+
+        // 4 cells exact slot coordinates at each of the 4 stages
+        const pos1 = [[55, 92], [111, 92], [55, 146], [111, 146]]
+        const pos2 = [[208, 83], [241, 166], [241, 83], [274, 83]]
+        const pos3 = [[371, 92], [427, 92], [371, 146], [427, 146]]
+        const pos4 = [[532, 102], [573, 102], [644, 120], [552, 146]]
+
+        // Halos for key divergence & collision events
+        if (p2Tag > 0.1 && t < 16.5) halo(241, 166, 28, COL.w23, p2Tag * 0.85)
+        if (p4Tag > 0.1) {
+          halo(644, 120, 30, COL.subB, p4Tag * 0.85)
+        }
+        if (pConflict > 0.05) {
+          halo(532, 102, 20, COL.conflict, pConflict * 0.68)
+          halo(552, 146, 20, COL.conflict, pConflict * 0.68)
+        }
+
+        // Draw faint ghost footprints in completed earlier stages so final still shows full history!
+        const drawGhost = (pts, alpha) => shown(alpha, () => {
+          pts.forEach(([gx, gy], idx) => {
+            c.beginPath()
+            c.arc(gx, gy, 10.5, 0, TAU)
+            c.fillStyle = 'rgba(255,255,255,0.62)'
+            c.fill()
+            c.setLineDash([2.5, 2.5])
+            c.strokeStyle = rgb(INK, 0.36)
+            c.lineWidth = 1.0
+            c.stroke()
+            c.setLineDash([])
+            note(gx, gy, names[idx], 0.78, { size: 11.2, weight: 400, color: COL.greyDeep, outline: false })
+          })
+        })
+        if (p2Move > 0.3) drawGhost(pos1, clamp((p2Move - 0.3) * 1.4))
+        if (p3Move > 0.3) drawGhost(pos2, clamp((p3Move - 0.3) * 1.4))
+        if (p4Split > 0.3) drawGhost(pos3, clamp((p4Split - 0.3) * 1.4))
+
+        // Draw moving cells (slightly more compact radius in Tube A -> >= 10px clearance everywhere!)
+        const cellRWide = mix(15.2, 13.6, p4Split)
+        for (let i = 0; i < 4; i++) {
+          let cx = mix(pos1[i][0] - 24, pos1[i][0], p1In)
+          let cy = pos1[i][1]
+          if (p2Move > 0) {
+            cx = mix(pos1[i][0], pos2[i][0], p2Move)
+            cy = mix(pos1[i][1], pos2[i][1], p2Move)
+          }
+          if (p3Move > 0) {
+            cx = mix(pos2[i][0], pos3[i][0], p3Move)
+            cy = mix(pos2[i][1], pos3[i][1], p3Move)
+          }
+          if (p4Split > 0) {
+            cx = mix(pos3[i][0], pos4[i][0], p4Split)
+            cy = mix(pos3[i][1], pos4[i][1], p4Split)
+          }
+          const cellHue = (p4Tag > 0.4 && (i === 0 || i === 3))
+            ? COL.conflict
+            : (p4Split > 0.4 && i === 2 ? COL.subB : (p2Move > 0.4 && i === 1 ? COL.w23 : COL.cell))
+          fixedCell(cx, cy, cellRWide, cellHue, {
+            label: names[i],
+            seed: i * 1.7,
+            lyse: p4Lyse,
+            tags: cellTags(i),
+          })
+        }
+
+        // Front walls & well badges
+        wellCupFront(...w1, COL.w7, L('웰 7', 'Well 7'))
+        wellCupFront(...w2a, COL.w18, L('웰 18', 'Well 18'))
+        wellCupFront(...w2b, COL.w23, L('웰 23', 'Well 23'))
+        wellCupFront(...w3, COL.w42, L('웰 42', 'Well 42'))
+        subTubeFront(...tA, COL.subA, L('튜브 A', 'Tube A'))
+        subTubeFront(...tB, COL.subB, L('튜브 B', 'Tube B'))
+
+        // Stage sub-captions below containers (cleanly separated from center dashed lysis label)
+        note(83, 195, L('조합 1개', '1 combo'), p1Tag, { size: 11.4, weight: 600, color: COL.w7Deep })
+        note(241, 206, L('나 분리 → 2개', 'B splits → 2'), p2Tag, { size: 11.4, weight: 600, color: COL.w23Deep })
+        note(395, 195, L('재합류 → 2개', 'Rejoin → 2'), p3Tag, { size: 11.4, weight: 600, color: COL.w42Deep })
+        note(614, 196, L('다 분리 → 3개 (가=라)', 'C splits → 3 (A=D)'), p4Tag, { size: 11.4, weight: 600, color: COL.conflictDeep })
+      } else {
+        // Narrow layout (326 x 266): 2x2 grid (Top: R1 well 7 | R2 well 18 & 23; Bottom: R3 well 42 | R4 tubes A & B)
+        note(78, 15, L('1차 웰 7', 'R1 Well 7'), 1, { size: 11.4, weight: 600, color: COL.w7Deep })
+        note(242, 15, L('2차 웰 18 / 23', 'R2 Well 18 / 23'), 1, { size: 11.4, weight: 600, color: COL.w18Deep })
+
+        const w1 = [18, 32, 120, 84]
+        const w2a = [176, 30, 134, 42]
+        const w2b = [176, 80, 134, 38]
+        const w3 = [18, 160, 120, 82]
+        const tA = [172, 160, 74, 84]
+        const tB = [254, 160, 58, 84]
+
+        wellCupBack(...w1, COL.w7)
+        wellCupBack(...w2a, COL.w18)
+        wellCupBack(...w2b, COL.w23)
+        wellCupBack(...w3, COL.w42)
+        subTubeBack(...tA, COL.subA)
+        subTubeBack(...tB, COL.subB)
+
+        // Vertical lysis boundary separating R3 and R4
+        c.save()
+        c.setLineDash([4, 3])
+        c.strokeStyle = rgb(COL.conflictDeep, p3Tag > 0.2 ? 0.65 : 0.30)
+        c.lineWidth = 1.3
+        c.beginPath()
+        c.moveTo(154, 134)
+        c.lineTo(154, 250)
+        c.stroke()
+        c.restore()
+
+        note(78, 144, L('3차 웰 42 + UMI', 'R3 Well 42 + UMI'), 1, { size: 11.4, weight: 600, color: COL.w42Deep })
+        note(242, 144, L('분할, 용해, PCR 4차', 'Split, lyse, PCR 4th'), 1, { size: 11.4, weight: 600, color: COL.subBDeep })
+
+        const pos1 = [[48, 58], [108, 58], [48, 92], [108, 92]]
+        const pos2 = [[200, 52], [243, 99], [243, 52], [286, 52]]
+        const pos3 = [[48, 186], [108, 186], [48, 220], [108, 220]]
+        // Tube A: x=172..246, y=160..244, meniscus ly=173.4; cellR=10.5 -> clean gaps everywhere!
+        const pos4 = [[192, 193], [226, 193], [283, 206], [209, 223]]
+
+        if (p2Tag > 0.1 && t < 16.5) halo(243, 99, 20, COL.w23, p2Tag * 0.8)
+        if (p4Tag > 0.1) halo(283, 206, 22, COL.subB, p4Tag * 0.8)
+
+        const drawGhostN = (pts, alpha) => shown(alpha, () => {
+          pts.forEach(([gx, gy], idx) => {
+            c.beginPath()
+            c.arc(gx, gy, 8.5, 0, TAU)
+            c.fillStyle = 'rgba(255,255,255,0.62)'
+            c.fill()
+            c.setLineDash([2, 2])
+            c.strokeStyle = rgb(INK, 0.36)
+            c.lineWidth = 0.9
+            c.stroke()
+            c.setLineDash([])
+            note(gx, gy, names[idx], 0.78, { size: 11.2, weight: 400, color: COL.greyDeep, outline: false })
+          })
+        })
+        if (p2Move > 0.3) drawGhostN(pos1, clamp((p2Move - 0.3) * 1.4))
+        if (p3Move > 0.3) drawGhostN(pos2, clamp((p3Move - 0.3) * 1.4))
+        if (p4Split > 0.3) drawGhostN(pos3, clamp((p4Split - 0.3) * 1.4))
+
+        const cellRNarrow = mix(11.8, 10.4, p4Split)
+        for (let i = 0; i < 4; i++) {
+          let cx = mix(pos1[i][0] - 12, pos1[i][0], p1In)
+          let cy = pos1[i][1]
+          if (p2Move > 0) {
+            cx = mix(pos1[i][0], pos2[i][0], p2Move)
+            cy = mix(pos1[i][1], pos2[i][1], p2Move)
+          }
+          if (p3Move > 0) {
+            cx = mix(pos2[i][0], pos3[i][0], p3Move)
+            cy = mix(pos2[i][1], pos3[i][1], p3Move)
+          }
+          if (p4Split > 0) {
+            cx = mix(pos3[i][0], pos4[i][0], p4Split)
+            cy = mix(pos3[i][1], pos4[i][1], p4Split)
+          }
+          const cellHue = (p4Tag > 0.4 && (i === 0 || i === 3))
+            ? COL.conflict
+            : (p4Split > 0.4 && i === 2 ? COL.subB : (p2Move > 0.4 && i === 1 ? COL.w23 : COL.cell))
+          fixedCell(cx, cy, cellRNarrow, cellHue, { label: names[i], seed: i * 1.7, lyse: p4Lyse, tags: cellTags(i), sc: 0.85 })
+        }
+
+        wellCupFront(...w1, COL.w7, '')
+        wellCupFront(...w2a, COL.w18, '')
+        wellCupFront(...w2b, COL.w23, '')
+        wellCupFront(...w3, COL.w42, '')
+        subTubeFront(...tA, COL.subA, '')
+        subTubeFront(...tB, COL.subB, '')
+        note(209, 255, L('튜브 A', 'Tube A'), 1, { size: 11.2, weight: 600, color: COL.subADeep })
+        note(283, 255, L('튜브 B', 'Tube B'), 1, { size: 11.2, weight: 600, color: COL.subBDeep })
+        note(78, 255, L('세포 안 반응 끝', 'End in-cell'), clamp(0.4 + p3Tag * 0.6), { size: 11.2, weight: 600, color: COL.w42Deep })
+      }
+    })
+
+    // ==================== CARD 2: Accumulated Barcode Strips & Distinct Combination Counter ====================
+    card(cBot, {}, (w, h) => {
+      const cellsSpec = [
+        { bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, conflict: true },
+        { bc2: '23', c2: COL.w23, sub: 'A', c4: COL.subA, conflict: false },
+        { bc2: '18', c2: COL.w18, sub: 'B', c4: COL.subB, conflict: false },
+        { bc2: '18', c2: COL.w18, sub: 'A', c4: COL.subA, conflict: true },
+      ]
+
+      if (!narrow) {
+        // Header row
+        note(38, 22, L('세포', 'Cell'), 1, { size: 11.6, weight: 600, color: COL.greyDeep })
+        note(110, 22, L('1차', 'R1'), 1, { size: 11.6, weight: 600, color: COL.w7Deep })
+        note(176, 22, L('2차', 'R2'), 1, { size: 11.6, weight: 600, color: COL.w18Deep })
+        note(242, 22, L('3차', 'R3'), 1, { size: 11.6, weight: 600, color: COL.w42Deep })
+        note(292, 22, 'UMI', 1, { size: 11.6, weight: 600, color: INK })
+        note(362, 22, L('4차(PCR)', '4th(PCR)'), 1, { size: 11.6, weight: 600, color: COL.subBDeep })
+
+        // Vertical dashed lysis separator between UMI and 4th PCR column
+        c.save()
+        c.setLineDash([3.5, 3])
+        c.strokeStyle = rgb(COL.conflictDeep, 0.45)
+        c.lineWidth = 1.2
+        c.beginPath()
+        c.moveTo(324, 34)
+        c.lineTo(324, h - 16)
+        c.stroke()
+        c.restore()
+
+        // 4 cell rows
+        cellsSpec.forEach((sp, i) => {
+          const ry = 44 + i * 35
+          // Conflict highlight dashed box around cells A (i=0) and D (i=3)
+          if (sp.conflict && pConflict > 0.05) {
+            shown(pConflict, () => {
+              c.save()
+              c.setLineDash([4, 2.5])
+              c.fillStyle = rgb(COL.conflict, 0.10)
+              c.strokeStyle = rgb(COL.conflictDeep, 0.85)
+              c.lineWidth = 1.4
+              c.beginPath()
+              c.roundRect(74, ry - 4, 326, 28, 6)
+              c.fill()
+              c.stroke()
+              c.restore()
+            })
+          }
+          note(38, ry + 10, rowNames[i], 1, { size: 12.0, weight: 600, color: sp.conflict && pConflict > 0.4 ? COL.conflictDeep : INK })
+          barcodeTile(82, ry, 56, 20, COL.w7, '7', { alpha: p1Tag })
+          barcodeTile(148, ry, 56, 20, sp.c2, sp.bc2, { alpha: p2Tag })
+          barcodeTile(214, ry, 56, 20, COL.w42, '42', { alpha: p3Tag })
+          umiDiamond(292, ry + 10, 7.2, { alpha: p3Tag })
+          barcodeTile(336, ry, 52, 20, sp.c4, sp.sub, { round: 10, alpha: p4Tag })
+        })
+
+        // Conflict bracket linking row 0 (가) and row 3 (라) on right of barcode strip
+        shown(pConflict, () => {
+          const bx = 408
+          c.strokeStyle = rgb(COL.conflictDeep, 0.90)
+          c.lineWidth = 1.6
+          c.beginPath()
+          c.moveTo(bx, 54)
+          c.lineTo(bx + 12, 54)
+          c.lineTo(bx + 12, 159)
+          c.lineTo(bx, 159)
+          c.stroke()
+          note(bx + 18, 98, L('동일 조합', 'Same combo'), 1, { size: 11.4, weight: 600, align: 'left', color: COL.conflictDeep })
+          note(bx + 18, 116, '[7, 18, 42, A]', 1, { size: 11.2, weight: 600, align: 'left', color: COL.conflictDeep })
+        })
+
+        // Right panel inside card 2: Stepwise distinct combination tracker (1 -> 2 -> 2 -> 3)
+        c.save()
+        c.strokeStyle = '#d4dfe1'
+        c.lineWidth = 1
+        c.beginPath()
+        c.moveTo(516, 16)
+        c.lineTo(516, h - 16)
+        c.stroke()
+        c.restore()
+
+        note(606, 26, L('서로 다른 조합 수', 'Distinct combinations'), 1, { size: 12.2, weight: 600, color: INK })
+        const steps = [
+          { lbl: L('1차 후', 'After R1'), val: '1', active: p1Tag > 0.3, col: COL.w7 },
+          { lbl: L('2차 후', 'After R2'), val: '2', active: p2Tag > 0.3, col: COL.w23 },
+          { lbl: L('3차 후', 'After R3'), val: '2', active: p3Tag > 0.3, col: COL.w42 },
+          { lbl: L('4차 후', 'After R4'), val: '3', active: p4Tag > 0.3, col: COL.subB },
+        ]
+        steps.forEach((st, idx) => {
+          const sy = 48 + idx * 32
+          const a = st.active ? 1 : 0.28
+          note(556, sy + 11, st.lbl, a, { size: 11.6, weight: 600, align: 'center', color: INK })
+          barcodeTile(594, sy, 86, 22, st.active ? st.col : COL.grey, `${st.val}${L('개', '')}`, { round: 6, alpha: a })
+        })
+      } else {
+        // Narrow card 2 (326 x 260)
+        const progressStr = p4Tag > 0.5
+          ? '1 → 2 → 2 → 3'
+          : (p3Tag > 0.5 ? '1 → 2 → 2' : (p2Tag > 0.5 ? '1 → 2' : '1'))
+        note(163, 18, `${L('서로 다른 조합 수', 'Distinct combos')}: ${progressStr}`, 1, { size: 11.6, weight: 600, color: INK })
+
+        note(34, 42, L('세포', 'Cell'), 1, { size: 11.2, weight: 600, color: COL.greyDeep })
+        note(84, 42, L('1차', 'R1'), 1, { size: 11.2, weight: 600, color: COL.w7Deep })
+        note(132, 42, L('2차', 'R2'), 1, { size: 11.2, weight: 600, color: COL.w18Deep })
+        note(180, 42, L('3차', 'R3'), 1, { size: 11.2, weight: 600, color: COL.w42Deep })
+        note(220, 42, 'UMI', 1, { size: 11.2, weight: 600, color: INK })
+        note(276, 42, L('4차', '4th'), 1, { size: 11.2, weight: 600, color: COL.subBDeep })
+
+        c.save()
+        c.setLineDash([3, 2.5])
+        c.strokeStyle = rgb(COL.conflictDeep, 0.45)
+        c.lineWidth = 1.1
+        c.beginPath()
+        c.moveTo(244, 52)
+        c.lineTo(244, 200)
+        c.stroke()
+        c.restore()
+
+        cellsSpec.forEach((sp, i) => {
+          const ry = 60 + i * 38
+          if (sp.conflict && pConflict > 0.05) {
+            shown(pConflict, () => {
+              c.save()
+              c.setLineDash([3.5, 2.5])
+              c.fillStyle = rgb(COL.conflict, 0.10)
+              c.strokeStyle = rgb(COL.conflictDeep, 0.85)
+              c.lineWidth = 1.3
+              c.beginPath()
+              c.roundRect(58, ry - 4, 250, 28, 6)
+              c.fill()
+              c.stroke()
+              c.restore()
+            })
+          }
+          note(32, ry + 10, names[i], 1, { size: 11.8, weight: 600, color: sp.conflict && pConflict > 0.4 ? COL.conflictDeep : INK })
+          barcodeTile(64, ry, 40, 20, COL.w7, '7', { alpha: p1Tag, textSize: 11.2 })
+          barcodeTile(112, ry, 40, 20, sp.c2, sp.bc2, { alpha: p2Tag, textSize: 11.2 })
+          barcodeTile(160, ry, 40, 20, COL.w42, '42', { alpha: p3Tag, textSize: 11.2 })
+          umiDiamond(220, ry + 10, 6.8, { alpha: p3Tag })
+          barcodeTile(254, ry, 44, 20, sp.c4, sp.sub, { round: 10, alpha: p4Tag, textSize: 11.2 })
+        })
+
+        note(163, 236, L('가와 라 충돌: [7, 18, 42, A] (최종 3개 조합)', 'A & D collide: [7, 18, 42, A] (3 combos)'), pConflict, { size: 11.2, weight: 600, color: COL.conflictDeep })
+      }
+    })
+  }
+})
+</script>
+</body>
+</html>
