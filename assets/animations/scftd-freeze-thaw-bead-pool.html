@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밀봉 웰 내 3회 냉동-해동 3′ poly(A) 포획과 비드 회수 뒤 한 튜브 역전사</title>
+</head>
+<body>
+<noscript><img src="scftd-freeze-thaw-bead-pool.png" alt="밀봉 웰 내 3회 냉동-해동 3′ poly(A) 포획과 비드 회수 뒤 한 튜브 역전사" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="scftd-parts.js?v=1"></script>
+<script>
+conceptAnimation({
+  seconds: 30,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 395]),
+  setup() {},
+  alt: ({ L }) => L(
+    '밀봉된 마이크로웰 안에서 고장성 완충액 교체 없이 3회 냉동-해동을 거쳐 3′ poly(A) 조각만 비드의 oligo-dT 프라이머에 포획되고 떨어져 나간 먼 5′ 조각은 미포획으로 남는다. 비드를 한 유리 튜브에 모아 역전사하면 비드 고정 프라이머 3′ 끝에서 상보적 3′ cDNA가 연장되어 세포 바코드, UMI, 3′ 서열만 남는다.',
+    'Inside a sealed microwell without buffer exchange, three freeze-thaw cycles capture only 3′ poly(A) fragments on bead oligo-dT primers while detached distal 5′ fragments remain uncaptured. Pooled beads undergo reverse transcription in one tube to extend complementary 3′ cDNA from the bead-anchored primer.'
+  ),
+  caption: (t, { L }) => {
+    if (t < 7) return L(
+      '밀봉된 웰 안에서 고장성 완충액을 바꾸지 않고 −80 °C 냉동과 실온 해동을 3회 반복해 세포막을 깬다.',
+      'Without buffer exchange, three cycles of freezing at −80 °C and room-temperature thawing lyse the sealed cell.'
+    )
+    if (t < 13) return L(
+      '방출된 mRNA 중 3′ poly(A) 꼬리가 있는 조각만 비드의 oligo-dT에 결합한다. 끊어져 떨어진 먼 5′ 조각은 붙지 못한 채 떠다닌다.',
+      'Only fragments retaining a 3′ poly(A) tail hybridize to bead oligo-dT; detached distal 5′ pieces remain uncaptured.'
+    )
+    if (t < 17) return L(
+      '1시간 포획이 끝나면 자기 웰의 3′ mRNA 조각만 비드에 남고 먼 5′ 조각은 씻겨 나갈 상태가 된다.',
+      'After capture, only 3′ poly(A) fragments stay anchored to the bead while distal 5′ ends are lost.'
+    )
+    if (t < 26) return L(
+      '여러 웰에서 회수한 비드를 한 유리 튜브에 모은다. 역전사효소가 비드 고정 프라이머 3′ 끝에서 3′ mRNA 주형에 상보적인 3′ cDNA를 한 가닥으로 연장한다.',
+      'Retrieved beads are pooled into one glass tube, where reverse transcriptase extends complementary 3′ cDNA from the bead-anchored primer.'
+    )
+    return L(
+      '완성된 한 가닥 cDNA에는 세포 바코드, UMI, 상보적 3′ cDNA 서열이 함께 남는다. 떨어져 나간 먼 5′ 말단과의 연결 정보는 남지 않는다.',
+      'The extended cDNA preserves cell barcode, UMI, and 3′ cDNA sequence, while linkage to the detached distal 5′ end is absent.'
+    )
+  },
+  paint(c, t, view) {
+    const P = scftdParts(c, t, view)
+    const { clamp, mix, phase, MINUS, TAU, COL, INK, rgb, tint, shown, ground, card, halo, note, ribbon, wavyPts, wellBack, wellFront, organicCell, bead3D, sealLid, iceCrystal, tubeBack, tubeFront, rtBack, rtFront } = P
+    const narrow = view.narrow
+    const L = view.L
+    ground()
+
+    // Phase timeline (30s total; 3 full freeze-thaw peaks at pFT=1/6, 3/6, 5/6; holds at 13-17s and 26-30s)
+    const pFT = phase(t, 0.6, 6.8)
+    const cycleWave = 0.5 - 0.5 * Math.cos(pFT * TAU * 3)
+    const cycleNum = Math.min(3, Math.floor(pFT * 3) + 1)
+    const pLyse = phase(t, 3.6, 7.0)
+    const pSplit = phase(t, 7.2, 12.6)
+    const pCapHalo = phase(t, 11.4, 13.0)
+    const pPool = phase(t, 17.2, 20.0)
+    const pRT = phase(t, 20.4, 25.4)
+    const pDone = phase(t, 24.8, 26.2)
+    const pTemplateLbl = 1 - phase(t, 19.2, 20.1)
+
+    const c1 = narrow ? [12, 12, 326, 262] : [12, 12, 344, 371]
+    const c2 = narrow ? [12, 286, 326, 262] : [366, 12, 344, 371]
+
+    // Card 1: Sealed well 3x freeze-thaw (no buffer exchange) -> 3' poly(A) capture & distal 5' uncaptured
+    card(c1, {}, (w, h) => {
+      note(w / 2, 22, L('웰 내 3회 냉동-해동과 3′ 포획', 'In-well 3× freeze-thaw & 3′ capture'), 1, { size: narrow ? 12.0 : 13.0, weight: 600 })
+      note(w / 2, 41, L('고장성 완충액 무교체', 'No buffer exchange'), 1, { size: 11.4, weight: 400, color: COL.blueDeep })
+
+      const wW = narrow ? 156 : 184
+      const wH = narrow ? 124 : 162
+      const xW = (w - wW) / 2
+      const yTop = narrow ? 74 : 108
+
+      wellBack(xW, yTop, wW, wH)
+
+      // Freeze tint pulsing inside cavity during 3 cycles
+      if (t < 7.2) {
+        c.save()
+        c.fillStyle = rgb(COL.ice, 0.28 * cycleWave)
+        c.fillRect(xW, yTop, wW, wH)
+        c.restore()
+        iceCrystal(xW + (narrow ? 17 : 24), yTop + (narrow ? 34 : 26), narrow ? 8.5 : 11, cycleWave)
+        iceCrystal(xW + wW - (narrow ? 17 : 24), yTop + (narrow ? 34 : 28), narrow ? 8.5 : 10, cycleWave)
+        note(w / 2, yTop + 18, `${MINUS}80 °C ↔ ${L('실온', 'RT')} (${cycleNum}/3)`, 1, { size: 11.4, weight: 600, color: COL.blueDeep })
+      }
+
+      const bx = xW + wW * 0.34, by = yTop + wH * (narrow ? 0.63 : 0.72)
+      const cx = xW + wW * 0.68, cy = yTop + wH * 0.42
+      bead3D(bx, by, narrow ? 18 : 22, COL.mint, { primers: 5 })
+      organicCell(cx, cy, narrow ? 17 : 21, COL.mint, pLyse, 1.1)
+
+      // Released mRNA splits: 3' poly(A) fragment binds bead oligo-dT, distal 5' fragment drifts uncaptured
+      let lbl3Alpha = 0, lbl5Pos = null
+      if (pSplit > 0.02) {
+        const x3a = mix(cx - 10, bx + 12, pSplit)
+        const y3a = mix(cy + 4, by - 22, pSplit)
+        const x3b = x3a + 24
+        const y3b = y3a - 6
+        ribbon(wavyPts(x3a, y3a, x3b, y3b, 2.2, 1.4, 10), COL.mintDeep, 3.0)
+        ribbon([[x3a - 10, y3a + 4], [x3a, y3a]], COL.gold, 3.0)
+        if (pCapHalo > 0.05) halo(bx + 6, by - 20, 22, COL.mintDeep, pCapHalo * 0.85)
+        lbl3Alpha = clamp(pSplit * 1.6 - 0.3)
+
+        // Detached distal 5' fragment drifting into upper-center zone (well separated from lower 3' label)
+        const x5a = mix(cx - 6, xW + wW * 0.36, pSplit)
+        const y5a = mix(cy - 12, yTop + 36, pSplit)
+        ribbon(wavyPts(x5a, y5a, x5a + 34, y5a - 4, 2.0, 1.5, 10), COL.grey, 2.8, false, 0.92)
+        lbl5Pos = [xW + wW * 0.50, yTop + 17]
+      }
+
+      wellFront(xW, yTop, wW, wH, 12, 12)
+      sealLid(xW - 12, yTop - 11, wW + 24, 11, 1)
+
+      // Place 3' captured label centered cleanly in lower-inner well cavity (zero bead/ribbon/wall overlap in ko/en 350 & 736)
+      if (lbl3Alpha > 0.01) note(xW + wW * 0.52, yTop + wH - (narrow ? 11 : 13), L('3′ poly(A) 포획', '3′ poly(A) captured'), lbl3Alpha, { size: 11.2, weight: 600, color: COL.mintDeep })
+      if (lbl5Pos) note(lbl5Pos[0], lbl5Pos[1], L('먼 5′ 조각 (미포획)', 'Distal 5′ (uncaptured)'), lbl3Alpha, { size: 11.2, weight: 600, color: COL.greyDeep })
+
+      note(w / 2, h - 22, L('3′ 꼬리만 비드의 oligo-dT에 결합', 'Only 3′ poly(A) binds bead oligo-dT'), clamp(pCapHalo + (t >= 13 ? 1 : 0)), { size: 11.6, weight: 600, color: INK })
+    })
+
+    // Card 2: Pooled beads in 1 glass tube + 3-layer RT extending complementary 3' cDNA from bead primer
+    card(c2, {}, (w, h) => {
+      note(w / 2, 22, L('비드 회수 뒤 한 튜브 역전사', 'Pooled beads & 1-tube reverse transcription'), 1, { size: narrow ? 11.8 : 12.8, weight: 600 })
+
+      // Top section: 3-layer glass tube with pooled beads from multiple wells
+      const tubeX = narrow ? 54 : 62
+      const tubeY = narrow ? 52 : 66
+      const tubeW = narrow ? 42 : 48
+      const tubeH = narrow ? 74 : 90
+      shown(clamp(pPool * 1.4 + 0.15), () => {
+        tubeBack(tubeX, tubeY, tubeW, tubeH, 0.62)
+        // Beads dropping into tube
+        const dropOff = (1 - pPool) * 26
+        bead3D(tubeX - 8, tubeY + tubeH * 0.62 - dropOff, 7, COL.mint, { primers: 3, sc: 0.7 })
+        bead3D(tubeX + 8, tubeY + tubeH * 0.66 - dropOff * 0.8, 7, COL.blue, { primers: 3, sc: 0.7 })
+        bead3D(tubeX, tubeY + tubeH * 0.76 - dropOff * 0.5, 7, COL.plum, { primers: 3, sc: 0.7 })
+        tubeFront(tubeX, tubeY, tubeW, tubeH, 0.62)
+        note(tubeX, tubeY + tubeH + 14, L('한 튜브 모음', 'Pooled tube'), 1, { size: 11.2, weight: 600 })
+      })
+
+      // Right/lower magnified molecular view: Bead-anchored primer [Barcode]-[UMI]-[oligo-dT] + 3' mRNA template + 3-layer RT extending 3' cDNA
+      const magX = narrow ? 106 : 118
+      const magY = narrow ? 92 : 118
+      const strandY = narrow ? 168 : 226
+      const bx0 = narrow ? 26 : 30
+      const xEnd = w - 34
+
+      // Zoom callout from tube to molecular primer view
+      shown(pPool, () => {
+        c.save()
+        c.setLineDash([3, 3])
+        c.strokeStyle = 'rgba(34, 50, 54, 0.32)'
+        c.lineWidth = 1.1
+        c.beginPath()
+        c.moveTo(tubeX + tubeW / 2 + 4, tubeY + tubeH * 0.65)
+        c.lineTo(magX + 18, magY)
+        c.stroke()
+        c.restore()
+        note(magX + (w - magX) / 2 - 4, narrow ? 78 : 96, L('비드 고정 프라이머 3′ 끝에서 연장', 'Extension from bead primer 3′ end'), 1, { size: 11.4, weight: 600, color: COL.blueDeep })
+        note(magX + (w - magX) / 2 - 4, narrow ? 96 : 116, L('세포 바코드 → UMI → oligo-dT', 'Cell barcode → UMI → oligo-dT'), 1, { size: 11.2, weight: 400, color: INK })
+      })
+
+      // Molecular strand layout along strandY (fades in smoothly with bead retrieval pPool so causal order holds)
+      const segW = (xEnd - bx0 - 28) / 4
+      const xBar0 = bx0 + 18
+      const xUmi0 = xBar0 + segW * 0.90
+      const xDt0 = xUmi0 + segW * 0.78
+      const xCdna0 = xDt0 + segW * 0.86
+      const xCdnaMax = xEnd - 4
+      const xCdnaCur = mix(xCdna0, xCdnaMax, pRT)
+
+      shown(clamp(pPool * 1.4 + 0.12), () => {
+        // 3-layer Reverse Transcriptase: Layer 1 (BACK) behind RNA & cDNA
+        if (pRT > 0.02) {
+          rtBack(xCdnaCur, strandY - 4, narrow ? 0.74 : 0.84)
+        }
+
+        // Layer 2 (MIDDLE): Bead anchor + Primer segments + hybridized 3' mRNA template + growing complementary 3' cDNA
+        bead3D(bx0, strandY + 2, narrow ? 13 : 15, COL.mint, { primers: 0 })
+        ribbon([[xBar0 - 4, strandY + 2], [xUmi0 - 2, strandY + 2]], COL.plum, 4.2)
+        ribbon([[xUmi0, strandY + 2], [xDt0 - 2, strandY + 2]], COL.gold, 4.2)
+        ribbon([[xDt0, strandY + 2], [xCdna0 - 1, strandY + 2]], COL.sand, 4.2)
+
+        // Hybridized 3' mRNA template directly above oligo-dT and cDNA track (3' poly(A) paired with oligo-dT)
+        ribbon([[xDt0, strandY - 12], [xCdna0 - 1, strandY - 12]], COL.gold, 3.0, true)
+        ribbon(wavyPts(xCdna0, strandY - 12, xCdnaMax, strandY - 12, 1.5, 2.2, 14), COL.mintDeep, 3.0, true)
+        c.save()
+        c.strokeStyle = 'rgba(34, 50, 54, 0.45)'
+        c.lineWidth = 1.1
+        for (let i = 0; i < 5; i++) {
+          const tx = mix(xDt0 + 4, xCdna0 - 5, i / 4)
+          c.beginPath()
+          c.moveTo(tx, strandY - 9)
+          c.lineTo(tx, strandY - 1)
+          c.stroke()
+        }
+        c.restore()
+
+        // Extending complementary 3' cDNA from oligo-dT 3' end
+        if (pRT > 0.02) {
+          ribbon([[xCdna0 - 1, strandY + 2], [xCdnaCur, strandY + 2]], COL.blueDeep, 4.2)
+          if (pDone > 0.05) halo(xCdnaCur, strandY + 2, 20, COL.blue, pDone * 0.85)
+        }
+
+        // Layer 3 (FRONT): Reverse Transcriptase front clamp lobe over growing cDNA
+        if (pRT > 0.02) {
+          rtFront(xCdnaCur, strandY - 4, narrow ? 0.74 : 0.84)
+          note(xCdnaCur, strandY - 34, L('역전사효소', 'RT'), clamp(pRT * 2), { size: 11.2, weight: 600, color: COL.coralDeep })
+        }
+
+        // Segment labels cleanly spaced below strandY
+        const lblY = strandY + 24
+        note((xBar0 + xUmi0) / 2, lblY, L('바코드', 'Barcode'), 1, { size: 11.2, weight: 600, color: COL.plumDeep })
+        note((xUmi0 + xDt0) / 2, lblY, 'UMI', 1, { size: 11.2, weight: 600, color: COL.goldDeep })
+        note((xDt0 + xCdna0) / 2, lblY, 'oligo-dT', 1, { size: 11.2, weight: 400, color: INK })
+        note((xCdna0 + xCdnaMax) / 2, lblY, L('3′ cDNA 연장', '3′ cDNA'), clamp(pRT * 1.4), { size: 11.2, weight: 600, color: COL.blueDeep })
+        // Fade out 3' mRNA label completely before RT arrives (t=19.2..20.1 < 20.4) -> zero overlap at t=21s
+        note((xCdna0 + xCdnaMax) / 2, strandY - 26, L('3′ mRNA 주형', '3′ mRNA'), pTemplateLbl, { size: 11.2, weight: 600, color: COL.mintDeep })
+      })
+
+      // Final summary tags at bottom (non-overlapping with lblY)
+      note(w / 2, h - 38, L('남는 표지: 세포 바코드, UMI, 상보적 3′ cDNA', 'Retained: barcode, UMI, 3′ cDNA'), pDone, { size: 11.4, weight: 600, color: COL.blueDeep })
+      note(w / 2, h - 18, L('먼 5′ 말단 연결 정보는 미확인', 'Distal 5′ linkage unverified'), pDone, { size: 11.4, weight: 600, color: COL.coralDeep })
+    })
+  }
+})
+</script>

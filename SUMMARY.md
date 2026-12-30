@@ -30,7 +30,7 @@
 ## Part 4. 단일세포와 spatial transcriptomics
 
 * [17장. 10x Genomics Chromium과 단일세포 RNA 시퀀싱(RNA-seq)](part4/chapter17.md)
-* [18장. BD Rhapsody와 마이크로웰](part4/chapter18.md)
+* [18장. BD Rhapsody와 scFTD-seq의 마이크로웰 기반 단일세포 RNA 시퀀싱](part4/chapter18.md)
 * [19장. Visium과 Xenium의 조직 내 RNA 측정](part4/chapter19.md)
 * [20장. MERFISH의 형광 바코드](part4/chapter20.md)
 
