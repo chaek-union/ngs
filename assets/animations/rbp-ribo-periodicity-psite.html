@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80S 리보솜 3 nt 보행, RNase I 절단과 riboWaltz 길이별 P-site 오프셋 보정</title>
+</head>
+<body>
+<noscript><img src="rbp-ribo-periodicity-psite.png" alt="80S 리보솜 3 nt 보행, RNase I 절단과 riboWaltz 길이별 P-site 오프셋 보정" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="rbp-parts.js?v=1"></script>
+<script>
+// 상단 카드: 3층 80S 리보솜이 3 nt 코돈씩 이동하며 RNase I이 28~29 nt RPF를 절단.
+// 하단 카드: 27, 28, 29 nt RPF의 흩어진 원시 5' 말단 -> riboWaltz cPO_L (+10/+11/+12 nt, o5+1+o3=L) 적용 -> Frame 0 3 nt 주기성 수렴.
+// 30초, 넓음 722x395 상하 2카드 / 좁음 350x560 상하 2카드.
+conceptAnimation({
+  seconds: 30,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 395]),
+  setup({ narrow }) {
+    return narrow
+      ? { cards: [[10, 10, 330, 224], [10, 246, 330, 304]], narrow: true }
+      : { cards: [[12, 12, 698, 174], [12, 198, 698, 185]], narrow: false }
+  },
+  paint(c, t, view) {
+    const P = rbpParts(c, t, view)
+    const { COL, INK, clamp, mix, phase } = P
+    const L = view.L
+    const n = view.narrow
+    const g = this.setup(view)
+    P.ground()
+
+    // 타임라인 (비충돌 5단계, 8~11초 3초 임계점 정지)
+    const pStep = phase(t, 0.8, 5.2)    // 0~5초: 리보솜 3 nt 코돈 도약
+    const pCut = phase(t, 5.4, 8.0)     // 5~8초: RNase I 절단으로 28 nt RPF 생성
+    const pRaw = phase(t, 11.2, 18.6)   // 11~19초: 27, 28, 29 nt 원시 5' 말단 분산 쌓임
+    const pShift = phase(t, 19.2, 25.6) // 19~26초: riboWaltz cPO_L (+10/+11/+12) Frame 0 정렬
+    const pEnd = phase(t, 25.8, 28.2)   // 26~30초: 완결 정지 (보정 전 점선 잔상 보존)
+
+    // --- 상단 카드: 3층 80S 리보솜 3 nt 보행 + RNase I 절단 ---
+    P.card(g.cards[0], {}, (w, h) => {
+      const cx = w / 2
+      const sc = n ? 0.80 : 1.04
+      P.note(cx, 19, L('80S 리보솜 3 nt 보행과 RNase I footprinting', '80S ribosome 3-nt stepping & RNase I footprinting'), 1, { size: n ? 11.8 : 13 })
+
+      const yRna = n ? 112 : 98
+      const seq = ['A', 'U', 'G', 'G', 'C', 'U', 'A', 'A', 'G']
+      const baseStep = n ? 24 : 34
+      const seqStart = cx - ((seq.length - 1) * baseStep) / 2
+      const bxAt = (idx) => seqStart + idx * baseStep
+      // 3 nt 도약: 코돈 0 중심(i=1)에서 코돈 1 중심(i=4, 정중앙)으로 정확히 1코돈 이동
+      const hop = pStep < 0.35 ? 0 : pStep < 0.7 ? phase(pStep, 0.35, 0.55) : 1
+      const riboX = mix(bxAt(1), bxAt(4), hop)
+
+      // 뒤쪽 80S 리보솜
+      P.ribo80sBack(riboX, yRna - 2, sc, { col60: COL.clip, col40: COL.ribo, showEPA: true })
+
+      // RNase I 절단선: 인접 염기 타일 사이의 정확한 중간점(±2.5 baseStep)에 스냅해 타일 관통 0건
+      const cutL = riboX - 2.5 * baseStep
+      const cutR = riboX + 2.5 * baseStep
+      // RNase I 절단 시 바깥 mRNA는 희미한 점선으로 사라짐
+      if (pCut < 0.98) {
+        P.ribbon([[22, yRna], [cutL - 4, yRna]], COL.slate, 4.6, { alpha: 1 - pCut * 0.78 })
+        P.ribbon([[cutR + 4, yRna], [w - 22, yRna]], COL.slate, 4.6, { alpha: 1 - pCut * 0.78 })
+      } else {
+        P.ribbon([[22, yRna], [cutL - 6, yRna]], COL.grey, 3.6, { alpha: 0.32, dash: [3, 3] })
+        P.ribbon([[cutR + 6, yRna], [w - 22, yRna]], COL.grey, 3.6, { alpha: 0.32, dash: [3, 3] })
+      }
+      // 보호되는 28 nt RPF 코어
+      P.ribbon([[cutL, yRna], [cutR, yRna]], COL.ribo, 5.4)
+
+      // 3개 코돈 염기 타일 (AUG, GCU, AAG; 넓음/좁음 모두 9염기 정렬)
+      for (let i = 0; i < seq.length; i++) {
+        const bx = bxAt(i)
+        const inside = bx > cutL && bx < cutR
+        const aTile = inside ? 1 : 1 - pCut * 0.75
+        P.baseTile(bx, yRna, seq[i], { w: n ? 16 : 20, h: n ? 17 : 20, alpha: aTile, glow: inside && i % 3 === 0 ? pCut * 0.55 : 0 })
+      }
+
+      // 앞쪽 40S 집게 (3층 깊이 분리!)
+      P.ribo80sFront(riboX, yRna - 2, sc, { col40: COL.ribo })
+
+      // RNase I 절단 수직 점선 (5.4초 이후, 염기 간격 정중앙 통과)
+      P.shown(pCut, () => {
+        c.save(); c.setLineDash([4, 3]); c.strokeStyle = P.rgb(COL.crossDeep); c.lineWidth = 1.8
+        c.beginPath(); c.moveTo(cutL, yRna - 36); c.lineTo(cutL, yRna + 26); c.stroke()
+        c.beginPath(); c.moveTo(cutR, yRna - 36); c.lineTo(cutR, yRna + 26); c.stroke()
+        c.restore()
+        P.note(cutL - (n ? 6 : 12), yRna - 38, 'RNase I', 1, { size: 11.2, align: 'right', color: COL.crossDeep })
+        P.note(cutR + (n ? 6 : 12), yRna - 38, 'RNase I', 1, { size: 11.2, align: 'left', color: COL.crossDeep })
+      })
+
+      // 8~11초 임계점 정지 배지 (stage === 0 완전 게이트)
+      P.badge(cx, h - (n ? 22 : 20), L('28~29 nt 보호 풋프린트 (64.1%)', '28~29 nt protected RPF (64.1%)'), COL.ribo, { alpha: phase(t, 6.8, 8.4), size: n ? 11.2 : 11.8 })
+    })
+
+    // --- 하단 카드: 길이별 5' 말단 분산 -> riboWaltz cPO_L 오프셋 -> Frame 0 주기성 ---
+    P.card(g.cards[1], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, 18, L('riboWaltz 길이별 P-site 오프셋 보정 (o5 + 1 + o3 = L)', 'riboWaltz length-specific P-site offset (o5 + 1 + o3 = L)'), 1, { size: n ? 11.2 : 12.6 })
+      P.note(w - 14, n ? 35 : 37, L('(모의 수치)', '(Simulated)'), 1, { size: 11, weight: 400, align: 'right', color: [108, 122, 128] })
+
+      // 좌측(넓음) / 상단(좁음): 27, 28, 29 nt RPF 막대 이동
+      const rpfX0 = n ? 118 : 136
+      const rpfW = n ? 190 : 254
+      const psiteX = rpfX0 + rpfW * 0.44
+      const rows = [
+        { len: 27, o5: 10, lbl: '27 nt (+10)', col: COL.bg },
+        { len: 28, o5: 11, lbl: '28 nt (+11)', col: COL.clip },
+        { len: 29, o5: 12, lbl: '29 nt (+12)', col: COL.ribo },
+      ]
+      const ntPx = n ? 4.8 : 6.4
+
+      // P-site Frame 0 수직 기준선 (보정 단계 이후 선명)
+      P.shown(phase(t, 18.8, 20.5), () => {
+        c.save(); c.setLineDash([4, 3]); c.strokeStyle = P.rgb(COL.riboDeep); c.lineWidth = 1.6
+        c.beginPath(); c.moveTo(psiteX, n ? 44 : 44); c.lineTo(psiteX, n ? 128 : 140); c.stroke()
+        c.restore()
+      })
+
+      for (let i = 0; i < 3; i++) {
+        const r = rows[i]
+        const ry = (n ? 54 : 56) + i * (n ? 24 : 26)
+        const aRow = phase(t, 11.2 + i * 1.4, 13.0 + i * 1.4)
+        // 보정 전에는 5' 말단을 같은 기준에 맞춰 P-site가 1~2 nt 어긋나 있음 -> 보정 시 psiteX로 수직 정렬
+        const rawLeft = psiteX - 11 * ntPx // 고정 +11 가정 시 어긋남
+        const calLeft = psiteX - r.o5 * ntPx
+        const xL = mix(rawLeft, calLeft, pShift)
+        const totalW = r.len * ntPx
+
+        P.shown(aRow, () => {
+          P.note(rpfX0 - 8, ry + 6, r.lbl, 1, { size: 11, align: 'right', color: INK })
+          // 보정 전 위치 점선 잔상
+          if (pShift > 0.12 && r.len !== 28) {
+            c.save(); c.setLineDash([3, 2.5]); c.strokeStyle = P.rgb(COL.grey, 0.9); c.lineWidth = 1.1
+            c.strokeRect(rawLeft, ry, totalW, 13)
+            c.restore()
+          }
+          // 본체 막대
+          c.fillStyle = P.rgb(P.tint(r.col, P.WHITE, 0.68))
+          c.strokeStyle = P.edge(r.col, 0.56)
+          c.lineWidth = 1.15
+          c.beginPath(); c.roundRect(xL, ry, totalW, 13, 3); c.fill(); c.stroke()
+          // P-site 1 nt 강조 블록
+          const pBlkX = xL + r.o5 * ntPx
+          c.fillStyle = P.rgb(COL.ribo)
+          c.fillRect(pBlkX, ry, ntPx, 13)
+          if (pShift > 0.85) P.halo(pBlkX + ntPx / 2, ry + 6.5, 11, COL.mark, (pShift - 0.85) * 4)
+        })
+      }
+
+      // 우측(넓음) / 하단(좁음): Frame 0, 1, 2 주기성 막대 (보정 전 균등 분산 -> 보정 후 Frame 0 82% 수렴)
+      const fx0 = n ? 46 : 446
+      const fw = n ? 258 : 226
+      const fBase = n ? 248 : 148
+      const fMaxH = n ? 96 : 88
+      const rawFrac = [0.38, 0.34, 0.28]
+      const calFrac = [0.82, 0.10, 0.08]
+      const fCols = [COL.ribo, COL.grey, COL.grey]
+
+      // 기준 축 바닥선만 초기 프레임부터 은은히 표시 (수치 및 막대는 14.2초 이후)
+      c.strokeStyle = 'rgba(154, 174, 180, 0.45)'; c.lineWidth = 1.1
+      c.beginPath(); c.moveTo(fx0, fBase); c.lineTo(fx0 + fw, fBase); c.stroke()
+      for (let k = 0; k < 3; k++) {
+        const bx = fx0 + (k + 0.5) * (fw / 3)
+        P.note(bx, fBase + 13, `Frame ${k}`, 0.55 + 0.45 * phase(t, 14.2, 16.5), { size: 11 })
+      }
+
+      P.shown(phase(t, 14.2, 16.5), () => {
+        c.strokeStyle = '#9aaeb4'; c.lineWidth = 1.2
+        c.beginPath(); c.moveTo(fx0, fBase); c.lineTo(fx0 + fw, fBase); c.stroke()
+        const bw = n ? 44 : 40
+        for (let k = 0; k < 3; k++) {
+          const bx = fx0 + (k + 0.5) * (fw / 3) - bw / 2
+          const hRaw = rawFrac[k] * fMaxH
+          const hNow = mix(hRaw, calFrac[k] * fMaxH, pShift)
+          // 보정 전 점선 잔상 보존
+          if (pShift > 0.10) {
+            P.bar(bx, fBase - hRaw, bw, hRaw, COL.bg, { alpha: 0.78 * pShift, ghost: true })
+          }
+          P.bar(bx, fBase - hNow, bw, hNow, k === 0 && pShift > 0.4 ? COL.ribo : COL.bg, { alpha: 1 })
+          const pct = Math.round(mix(rawFrac[k], calFrac[k], pShift) * 100)
+          P.note(bx + bw / 2, fBase - hNow - 8.5, `${pct}%`, 1, { size: 11.2, color: k === 0 && pShift > 0.5 ? COL.riboDeep : INK })
+        }
+      })
+
+      // 완결 배지 (25.8초 이후)
+      P.badge(n ? cx : 240, h - (n ? 18 : 18), L('Frame 0 3 nt 주기성 복원 완료', 'Frame 0 3-nt periodicity restored'), COL.ribo, { alpha: pEnd, size: n ? 11.2 : 11.6 })
+    })
+  },
+  caption(t, { L }) {
+    if (t < 11) return L(
+      '80S 리보솜이 코돈 3 nt씩 이동할 때 RNase I이 노출 mRNA를 잘라 28~29 nt 보호 풋프린트를 남긴다.',
+      'As the 80S ribosome steps 3 nt per codon, RNase I trims exposed mRNA to leave sharp 28~29 nt footprints.'
+    )
+    if (t < 19) return L(
+      '길이가 27, 28, 29 nt로 달라진 풋프린트에 고정 오프셋을 쓰면 P-site가 Frame 0, 1, 2로 흩어진다.',
+      'Applying a fixed offset to 27, 28, and 29 nt footprints scatters P-sites across Frames 0, 1, and 2.'
+    )
+    if (t < 26) return L(
+      'riboWaltz가 o5 + 1 + o3 = L 규칙으로 길이별 오프셋(+10, +11, +12 nt)을 적용하자 모든 리드가 Frame 0에 정렬된다.',
+      'Applying riboWaltz length-specific offsets (+10, +11, +12 nt; o5 + 1 + o3 = L) aligns all footprints onto Frame 0.'
+    )
+    return L(
+      '길이별 P-site 보정으로 보정 전 점선 분산이 뚜렷한 Frame 0 3 nt 주기성으로 수렴한다.',
+      'Length-specific P-site calibration turns the dashed pre-calibration spread into sharp Frame 0 3-nt periodicity.'
+    )
+  },
+  alt({ L }) {
+    return L(
+      '80S 리보솜의 3 nt 코돈 이동, RNase I 절단과 riboWaltz 길이별 P-site 오프셋 보정으로 Frame 0 주기성이 복원되는 애니메이션',
+      'Animation of 80S ribosome 3-nt stepping, RNase I footprinting, and riboWaltz length-specific P-site calibration restoring Frame 0 periodicity'
+    )
+  },
+})
+</script>
+</body>
+</html>

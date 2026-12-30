@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribo-ITP 미세유체 집속, 벌크 LR-Ribo-STAMP와 RIBOmap 3D 공간 번역체</title>
+</head>
+<body>
+<noscript><img src="rbp-riboitp-stamp-ribomap.png" alt="Ribo-ITP 미세유체 집속, 벌크 LR-Ribo-STAMP와 RIBOmap 3D 공간 번역체" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="rbp-parts.js?v=1"></script>
+<script>
+// 차세대 번역체학 3대 원리 비교:
+// 카드 1: Ribo-ITP 미세유체 등속전기영동 (300 µA, LE/TE 경계에 29 nt RPF 집속, >36 nt 94% 배제)
+// 카드 2: 벌크 LR-Ribo-STAMP (RPS2-APOBEC1이 번역 중 GRK6-206에만 C->U 편집, GRK6-201 무편집, PacBio 전장 판독)
+// 카드 3 (다크 카드): RIBOmap 3-프로브(18S 스플린트+패드락+프라이머) 근접 결찰과 RCA 형광 나노볼 (MALAT1 무신호)
+// 30초, 넓음 722x405 좌중우 3카드 / 좁음 350x620 상중하 3카드.
+conceptAnimation({
+  seconds: 30,
+  size: ({ narrow }) => (narrow ? [350, 620] : [722, 405]),
+  setup({ narrow }) {
+    return narrow
+      ? { cards: [[10, 10, 330, 188], [10, 208, 330, 188], [10, 406, 330, 204]], narrow: true }
+      : { cards: [[12, 12, 226, 381], [248, 12, 226, 381], [484, 12, 226, 381]], narrow: false }
+  },
+  paint(c, t, view) {
+    const P = rbpParts(c, t, view)
+    const { COL, INK, DARK_TXT, clamp, mix, phase } = P
+    const L = view.L
+    const n = view.narrow
+    const g = this.setup(view)
+    P.ground()
+
+    // 타임라인 (비충돌 5단계, 16~19초 3초 임계점 정지)
+    const pItp = phase(t, 0.8, 7.6)     // 0~8초: Ribo-ITP 경계 집속
+    const pStamp = phase(t, 8.2, 15.8)  // 8~16초: LR-Ribo-STAMP C->U 편집 및 PacBio 판독
+    const pRmap = phase(t, 19.2, 25.8)  // 19~26초: RIBOmap 3-프로브 결찰 및 다크 카드 나노볼 발광
+    const pEnd = phase(t, 26.0, 28.4)   // 26~30초: 완결 정지
+
+    // --- 카드 1: Ribo-ITP 미세유체 등속전기영동 ---
+    P.card(g.cards[0], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, 18, '1. Ribo-ITP', 1, { size: 12.6, color: COL.riboDeep })
+      P.note(cx, 34, L('미세유체 ITP (모의 수치)', 'Microfluidic ITP (Simulated)'), 1, { size: 11, weight: 400, color: [100, 114, 120] })
+
+      const chX = 20, chW = w - 40
+      const chY = n ? 66 : 88
+      const chH = n ? 54 : 168
+
+      // 칩 채널 외곽
+      c.fillStyle = '#f6f9fa'
+      c.strokeStyle = '#7e98a0'
+      c.lineWidth = 1.4
+      c.beginPath(); c.roundRect(chX, chY, chW, chH, 8); c.fill(); c.stroke()
+
+      // 선행(LE)과 후행(TE) 전해질 경계 이동
+      const frontX = mix(chX + 34, chX + chW * 0.68, pItp)
+      c.fillStyle = P.rgb(COL.clip, 0.14)
+      c.fillRect(frontX, chY + 1, chX + chW - frontX - 1, chH - 2)
+      c.fillStyle = P.rgb(COL.motif, 0.14)
+      c.fillRect(chX + 1, chY + 1, frontX - chX - 1, chH - 2)
+
+      // 집속 경계 띠 (29 nt RPF 날카롭게 모임)
+      const bandW = mix(24, 9, pItp)
+      c.fillStyle = P.rgb(COL.ribo, 0.35 + 0.45 * pItp)
+      c.fillRect(frontX - bandW / 2, chY + 2, bandW, chH - 4)
+      if (pItp > 0.7) P.halo(frontX, chY + chH / 2, n ? 20 : 34, COL.ribo, (pItp - 0.7) * 2.2)
+
+      // 29 nt RPF 입자들 (경계로 수렴) vs >36 nt 긴 RNA (뒤쪽 겔에 걸림)
+      const nDots = n ? 5 : 7
+      for (let i = 0; i < nDots; i++) {
+        const py = chY + 11 + (i / (nDots - 1)) * (chH - 22)
+        const sx = chX + 18 + (i % 3) * 18
+        const rx = mix(sx, frontX + ((i % 2) - 0.5) * 3, pItp)
+        P.orb(rx, py, 4.2, COL.ribo)
+      }
+      // 배제되는 >36 nt 조각 (뒤쪽에 남음)
+      for (let i = 0; i < 3; i++) {
+        const py = chY + (n ? 13 : 36) + i * (n ? 14 : 46)
+        const lx = mix(chX + 20, chX + 34, pItp)
+        P.ribbon([[lx - 10, py], [lx + 10, py]], COL.bg, 3.6, { alpha: 0.85 })
+      }
+
+      P.note(chX + 24, chY + chH + 14, 'TE', 1, { size: 11, color: COL.motifText })
+      P.note(chX + chW - 22, chY + chH + 14, 'LE', 1, { size: 11, color: COL.clipDeep })
+      // 좁음에서 y=55 (부제 y=34와 15 px 완전 분리!)
+      P.note(frontX, chY - 11, '29 nt', phase(t, 3.2, 6.2), { size: 11.2, color: COL.riboDeep })
+
+      if (n) {
+        P.note(cx, 151, L('300 µA, >36 nt 94% 배제, 40 pg 67.5%', '300 µA, 94% >36 nt cut, 67.5%'), phase(t, 4.5, 7.2), { size: 11, color: COL.riboDeep })
+      } else {
+        P.note(cx, 294, L('300 µA 정전류 경계 집속', '300 µA sharp boundary focus'), phase(t, 2.2, 5.0), { size: 11.5 })
+        P.note(cx, 314, L('>36 nt 94% 배제, 40 pg 67.5%', '94% >36 nt cut, 67.5% (40 pg)'), phase(t, 5.0, 7.6), { size: 11.2, color: COL.riboDeep })
+      }
+      P.badge(cx, h - (n ? 17 : 26), L('단일 난모, 배아 코돈 RPF', 'Single-oocyte codon RPF'), COL.ribo, { alpha: phase(t, 6.0, 7.8), size: 11.2 })
+    })
+
+    // --- 카드 2: 벌크 LR-Ribo-STAMP (isoform 선택적 C->U 편집 + PacBio CCS) ---
+    P.card(g.cards[1], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, 18, '2. LR-Ribo-STAMP', 1, { size: 12.6, color: COL.clipDeep })
+      P.note(cx, 34, L('벌크 전장 판독 (모의 수치)', 'Bulk isoform (Simulated)'), 1, { size: 11, weight: 400, color: [100, 114, 120] })
+
+      const xL = 22, xR = w - 22
+      const yIso1 = n ? 92 : 158 // GRK6-206 (넓음 60S 상단 130.2 vs 라벨 y=114 -> 10+ px 여유!)
+      const yIso2 = n ? 138 : 248 // GRK6-201
+
+      // Isoform 1: GRK6-206 + RPS2-APOBEC1 리보솜 주행
+      const riboX = mix(xL + 26, xR - 26, pStamp)
+      const sc = n ? 0.56 : 0.68
+      P.ribo80sBack(riboX, yIso1 - 2, sc, { col60: COL.clip, col40: COL.ribo, showEPA: false, alpha: phase(t, 8.0, 9.4) })
+      P.ribbon([[xL, yIso1], [xR, yIso1]], COL.clip, n ? 4.4 : 5.2)
+      P.ribo80sFront(riboX, yIso1 - 2, sc, { col40: COL.ribo, alpha: phase(t, 8.0, 9.4) })
+      // APOBEC1 융합 효소 구슬
+      P.orb(riboX + 18 * sc, yIso1 - 14 * sc, 7 * sc, COL.cross, { alpha: phase(t, 8.0, 9.4) })
+
+      // 지나간 자리에 남는 C->U 편집 도장 구슬
+      const editPos = [0.22, 0.38, 0.56, 0.72, 0.85]
+      for (const u of editPos) {
+        const ex = xL + u * (xR - xL)
+        if (riboX >= ex + 4 && pStamp > 0.05) {
+          P.orb(ex, yIso1, 4.6, COL.cross)
+          if (!n) P.note(ex, yIso1 + 15, 'U', 1, { size: 11, color: COL.crossDeep })
+        }
+      }
+      // stage === 0 게이트: 초기에는 전사체 이름만 표시, 편집 진행 이후 결과 주석 표시
+      const stampResA = phase(t, 10.6, 13.0)
+      const lblY1 = yIso1 - (n ? 34 : 44)
+      P.note(xL + 2, lblY1, 'GRK6-206', 1 - stampResA, { size: 11.2, align: 'left', color: COL.clipDeep })
+      P.note(xL + 2, lblY1, L('GRK6-206 (번역↑, C→U 다수)', 'GRK6-206 (high C→U)'), stampResA, { size: 11.2, align: 'left', color: COL.clipDeep })
+
+      // Isoform 2: GRK6-201 (비활성, 무편집)
+      P.ribbon([[xL, yIso2], [xR, yIso2]], COL.grey, n ? 4.2 : 5.0)
+      const lblY2 = yIso2 - (n ? 14 : 18)
+      P.note(xL + 2, lblY2, 'GRK6-201', 1 - stampResA, { size: 11.2, align: 'left', color: [96, 108, 114] })
+      P.note(xL + 2, lblY2, L('GRK6-201 (번역↓, 무편집)', 'GRK6-201 (unedited)'), stampResA, { size: 11.2, align: 'left', color: [96, 108, 114] })
+
+      if (!n) {
+        P.note(cx, 294, L('PacBio CCS 롱리드 전장 해독', 'PacBio CCS full-length readout'), phase(t, 12.6, 15.0), { size: 11.5, color: COL.clipDeep })
+        P.note(cx, 314, L('48~72시간 누적 편집 (벌크)', '48~72 h cumulative edits (bulk)'), phase(t, 13.6, 15.8), { size: 11.2, color: [96, 108, 114] })
+      }
+      P.badge(cx, h - (n ? 17 : 26), L('전장 isoform 번역 분리', 'Isoform translation split'), COL.clip, { alpha: phase(t, 14.0, 15.8), size: 11.2 })
+    })
+
+    // --- 카드 3 (다크 형광 무대): RIBOmap 3-프로브 근접 결찰과 RCA 형광 나노볼 ---
+    P.card(g.cards[2], { dark: true }, (w, h) => {
+      const cx = w / 2
+      P.note(cx, 18, '3. RIBOmap', 1, { size: 12.6, dark: true, color: COL.cross })
+      P.note(cx, 34, L('3D 공간 번역체 (모의 수치)', '3D spatial (Simulated)'), 1, { size: 11, weight: 400, dark: true, color: [164, 186, 192] })
+
+      // 세포질 구역(번역 중 mRNA -> 발광 나노볼) vs 핵 구역(MALAT1 비번역 -> 무신호)
+      const cyY = n ? 104 : 154
+      const nucY = n ? 156 : 258
+
+      // 번역 중인 80S 리보솜 + mRNA + 3-프로브
+      const sc = n ? 0.56 : 0.72
+      P.ribo80sBack(cx - 18, cyY - 2, sc, { col60: COL.clip, col40: COL.ribo, showEPA: false, darkEdge: true })
+      P.ribbon([[24, cyY], [w - 24, cyY]], COL.ribo, n ? 4.2 : 4.8, { darkEdge: true })
+      P.ribo80sFront(cx - 18, cyY - 2, sc, { col40: COL.ribo, darkEdge: true })
+
+      // 3-프로브 결찰 고리 및 발광 RCA 나노볼 (19.2초 이후 점등)
+      const glowA = phase(t, 20.5, 25.0)
+      const ringX = cx + (n ? 24 : 26)
+      P.shown(phase(t, 19.2, 21.5), () => {
+        c.strokeStyle = P.rgb(COL.motif); c.lineWidth = 2.0
+        c.beginPath(); c.moveTo(cx - 6, cyY - 8); c.lineTo(ringX - 6, cyY - 6); c.stroke()
+        P.halo(ringX, cyY, n ? 22 : 34, COL.cross, glowA * 0.95)
+        P.halo(ringX, cyY, n ? 12 : 18, COL.mark, glowA * 0.85)
+        P.orb(ringX, cyY, n ? 6.5 : 8.5, COL.cross, { darkEdge: true })
+      })
+      // 좁음에서 y=60 (60S 상단 80.7과 14+ px 여유!)
+      P.note(22, n ? 60 : cyY - 40, L('3-프로브 결찰 → RCA 발광', '3-probe ligation → RCA'), phase(t, 19.6, 22.0), { size: 11.2, align: 'left', dark: true, color: COL.mark })
+
+      // 하단 핵 내 비번역 MALAT1 (stage === 0 게이트: 초기에는 이름만, 20.5초 이후 무신호 결과 표기)
+      c.save()
+      c.strokeStyle = 'rgba(164, 190, 200, 0.45)'; c.setLineDash([4, 3]); c.lineWidth = 1.2
+      c.beginPath(); c.roundRect(22, nucY - (n ? 18 : 24), w - 44, n ? 34 : 46, 12); c.stroke()
+      c.restore()
+      P.ribbon([[38, nucY + 6], [w - 38, nucY + 6]], COL.grey, 3.8, { darkEdge: true, alpha: 0.65 })
+      const malResA = phase(t, 20.6, 23.0)
+      const malY = nucY - (n ? 7 : 11)
+      P.note(cx, malY, L('핵 내 MALAT1', 'Nuclear MALAT1'), 1 - malResA, { size: 11, dark: true, color: [176, 194, 200] })
+      P.note(cx, malY, L('핵 내 MALAT1: 리보솜 없음 (무신호)', 'Nuclear MALAT1: no signal'), malResA, { size: 11, dark: true, color: [176, 194, 200] })
+
+      if (!n) {
+        P.note(cx, 314, L('119,173세포 3D (r = 0.95)', '119,173 cells 3D (r = 0.95)'), phase(t, 23.0, 25.6), { size: 11.2, dark: true, color: DARK_TXT })
+      }
+      P.badge(cx, h - (n ? 17 : 26), L('온전 조직 아세포 번역 지도', 'Intact 3D tissue translation'), COL.cross, { alpha: pEnd, dark: true, size: 11.2 })
+    })
+  },
+  caption(t, { L }) {
+    if (t < 8) return L(
+      'Ribo-ITP는 300 µA 정전류에서 선행과 후행 전해질 경계에 29 nt 풋프린트만 집속하고 36 nt 초과 조각의 94%를 배제해 40 pg 입력에서도 67.5%를 회수한다.',
+      'At 300 µA, Ribo-ITP focuses 29 nt footprints at the LE/TE boundary while excluding 94% of >36 nt fragments, recovering 67.5% from 40 pg.'
+    )
+    if (t < 19) return L(
+      '벌크 LR-Ribo-STAMP는 RPS2-APOBEC1이 번역 중인 GRK6-206 isoform에만 C→U 편집을 찍고 PacBio 롱리드로 전장을 판독한다.',
+      'Bulk LR-Ribo-STAMP stamps C→U edits via RPS2-APOBEC1 onto actively translated GRK6-206 isoforms for full-length PacBio readout.'
+    )
+    if (t < 26) return L(
+      'RIBOmap은 18S rRNA 스플린트와 패드락, 프라이머 3-프로브가 모일 때만 RCA 형광 나노볼을 발광시켜 119,173개 세포(r = 0.95)에서 비번역 MALAT1을 배제한다.',
+      'RIBOmap triggers fluorescent RCA nanoballs only when the 18S splint, padlock, and primer co-localize across 119,173 cells (r = 0.95), silencing untranslated MALAT1.'
+    )
+    return L(
+      '미세유체 크기 선별, 롱리드 효소 편집, 제자리 3-프로브 영상화가 극미량, isoform, 3D 공간 번역체의 세 천장을 각각 돌파한다.',
+      'Microfluidic size selection, long-read editing, and 3-probe spatial imaging overcome low-input, isoform, and 3D spatial limits.'
+    )
+  },
+  alt({ L }) {
+    return L(
+      'Ribo-ITP 미세유체 경계 집속, 벌크 LR-Ribo-STAMP의 isoform 특이 C→U 편집, RIBOmap 다크 무대 3-프로브 형광 나노볼 발광을 나란히 비교한 애니메이션',
+      'Animation comparing Ribo-ITP microfluidic focusing, bulk LR-Ribo-STAMP isoform C→U editing, and RIBOmap 3-probe fluorescent nanoballs'
+    )
+  },
+})
+</script>
+</body>
+</html>
