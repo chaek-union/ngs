@@ -73,3 +73,4 @@
 * [46장. SNP 마이크로어레이: Infinium과 Axiom 원리, 유전형 호출과 모자이크 검출](part8/chapter46.md)
 * [47장. eCLIP, RIP-seq와 Ribo-seq: RNA 결합 단백질과 번역체 측정](part8/chapter47.md)
 * [48장. Pooled CRISPR, ORF 스크린과 혈통 바코드 scRNA-seq](part8/chapter48.md)
+* [49장. EASI-FISH와 두꺼운 조직 3차원 영상 기반 spatial transcriptomics](part8/chapter49.md)

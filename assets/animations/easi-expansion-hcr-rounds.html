@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하이드로젤 2배 팽창 비밀집화와 EASI-FISH 다중 라운드 HCR v3.0 순환</title>
+</head>
+<body>
+<noscript><img src="easi-expansion-hcr-rounds.png" alt="하이드로젤 2배 팽창 비밀집화와 EASI-FISH 다중 라운드 HCR v3.0 순환" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="easi-parts.js?v=1"></script>
+<script>
+// Hydrogel 2x expansion molecular decrowding & EASI-FISH HCR v3.0 multi-round cycle.
+// 30s, wide 722x395 / narrow 350x560.
+conceptAnimation({
+  seconds: 30,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 395]),
+  alt: ({ L }) => L(
+    '미팽창 세포 내부에서 인접 RNA 세 분자의 회절점이 겹치는 한계와 MelphaX 하이드로젤 2배 팽창 비밀집화, HCR v3.0 헤어핀 증폭 및 DNase I 세척 순환을 대비하는 개념 애니메이션',
+    'Conceptual animation contrasting optical PSF overlap of crowded RNA molecules in unexpanded cells against 2× hydrogel expansion decrowding, HCR v3.0 amplification, and DNase I stripping cycles'
+  ),
+  setup({ narrow }) {
+    return narrow
+      ? { cards: [[10, 10, 330, 265], [10, 285, 330, 265]], narrow: true }
+      : { cards: [[10, 12, 346, 371], [366, 12, 346, 371]], narrow: false }
+  },
+  paint(c, t, view) {
+    const P = easiParts(c, t, view)
+    const { COL, INK, clamp, mix, phase } = P
+    const L = view.L
+    const n = view.narrow
+    const g = this.setup(view)
+    P.ground()
+
+    // 0~8s: crowded unexpanded RNA PSF overlap -> 8~11s (3s hold)
+    // 11.2~19.2s: MelphaX anchoring + 2x expansion (8x volume) decrowding + Round 1 HCR v3.0 & light-sheet sweep
+    // 19.4~23.0s: DNase I rapid strip (19.4~20.6s) + 2.4s clean cytoDAPI hold (20.6~23.0s)
+    // 23.2~30s: Round 2 3-gene HCR + light-sheet sweep + settled comparison
+    const pCrowd = phase(t, 1.0, 6.5)
+    const pExp = phase(t, 11.2, 15.2)
+    const pHcr1 = phase(t, 15.2, 18.6)
+    const pStrip = phase(t, 19.4, 20.6)
+    const pHcr2 = phase(t, 23.2, 26.4)
+
+    // --- Card 1: Unexpanded optical crowding ---
+    P.card(g.cards[0], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 24, L('미팽창 세포 (광학 밀집 한계)', 'Unexpanded cell (optical crowding)'), 1, { size: n ? 12.2 : 13.4 })
+
+      const cy = n ? 116 : 152
+      const rx = n ? 78 : 96
+      const ry = n ? 56 : 74
+
+      // 3-layer cell: back -> 3 crowded RNAs with overlapping diffraction PSFs -> front
+      P.cellBack(cx, cy, rx, ry, COL.grey, { seed: 2 })
+      P.orb(cx - 28, cy + 8, n ? 18 : 22, COL.exp, { alpha: 0.45, lw: 1.0 })
+
+      // 3 closely spaced RNA molecules whose PSF halos merge into 1 blob
+      const mols = [[-9, -6], [2, 2], [11, -3]]
+      mols.forEach(([dx, dy]) => {
+        P.halo(cx + 16 + dx, cy - 2 + dy, mix(14, 28, pCrowd), COL.warn, 0.72 * pCrowd)
+      })
+      mols.forEach(([dx, dy], i) => {
+        const col = [COL.exp, COL.d3, COL.opt][i]
+        P.orb(cx + 16 + dx, cy - 2 + dy, 4.2, col, { lw: 0.9 })
+      })
+      P.cellFront(cx, cy, rx, ry, COL.grey)
+
+      P.note(cx, n ? 194 : 254, L('3분자 회절점(275 nm)이 한 덩어리로 겹침', '3 diffraction PSFs (275 nm) merge'), phase(t, 3.2, 6.2), { size: 11.4, color: COL.warnDeep })
+      P.note(cx, n ? 214 : 276, L('PSF 겹침 (모의 수치)', 'PSF overlap (Simulated)'), phase(t, 4.5, 7.0), { size: 11.2 })
+      P.badge(cx, h - (n ? 17 : 24), L('고밀도 유전자 개별 스폿 계수 불가', 'Dense transcripts unresolvable'), COL.warn, { alpha: phase(t, 5.5, 7.8), size: 11.2 })
+    })
+
+    // --- Card 2: MelphaX + 2x expansion + HCR v3.0 multi-round ---
+    P.card(g.cards[1], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 24, L('MelphaX 2× 팽창과 HCR 다중 순환', 'MelphaX 2× expansion & HCR rounds'), 1, { size: n ? 12.2 : 13.4 })
+
+      const cy = n ? 112 : 146
+      const hw = mix(n ? 52 : 64, n ? 112 : 132, pExp)
+      const hh = mix(n ? 36 : 46, n ? 60 : 76, pExp)
+
+      // Back: Expanding polyacrylamide hydrogel mesh + background light-sheet sweep band (never crosses foreground objects)
+      P.hydrogelMesh(cx, cy, hw, hh, 5, 3, COL.exp, { alpha: mix(0.35, 0.95, pExp) })
+
+      const sweep1 = phase(t, 17.4, 19.2)
+      const sweep2 = phase(t, 25.2, 27.0)
+      const beam1Vis = sweep1 > 0.01 && sweep1 < 0.99 ? Math.sin(sweep1 * Math.PI) : 0
+      const beam2Vis = sweep2 > 0.01 && sweep2 < 0.99 ? Math.sin(sweep2 * Math.PI) : 0
+      if (beam1Vis > 0.01) {
+        const by = mix(cy - hh + 4, cy + hh - 4, sweep1)
+        c.save()
+        c.fillStyle = P.rgb(COL.probe, 0.22 * beam1Vis)
+        c.fillRect(cx - hw - 6, by - 5, (hw + 6) * 2, 10)
+        c.restore()
+      }
+      if (beam2Vis > 0.01) {
+        const by = mix(cy - hh + 4, cy + hh - 4, sweep2)
+        c.save()
+        c.fillStyle = P.rgb(COL.probe, 0.22 * beam2Vis)
+        c.fillRect(cx - hw - 6, by - 5, (hw + 6) * 2, 10)
+        c.restore()
+      }
+      // Settled thin light-sheet guide bar safely below the hydrogel edge (zero overlap with DAPI/RNAs)
+      const edgeBeamA = Math.max(phase(t, 18.4, 19.2) * (1 - pStrip), phase(t, 26.2, 27.2))
+      if (edgeBeamA > 0.01) {
+        const by = cy + hh + 6
+        c.save()
+        c.strokeStyle = P.rgb(COL.probe, 0.85 * edgeBeamA)
+        c.lineWidth = 2.6
+        c.beginPath(); c.moveTo(cx - hw, by); c.lineTo(cx + hw, by); c.stroke()
+        c.restore()
+      }
+
+      // cytoDAPI nucleus anchor positioned cleanly in bottom-left hydrogel quadrant
+      const dapiX = cx - hw * 0.58
+      const dapiY = cy + hh * 0.28
+      P.orb(dapiX, dapiY, mix(11, n ? 14 : 17, pExp), COL.exp, { alpha: 0.42, lw: 1.0 })
+      P.note(dapiX, dapiY, 'DAPI', pExp, { size: 11.2, color: COL.expDeep })
+
+      // Middle: 3 anchored RNA strands physically separated by 2x linear expansion (8x volume)
+      // All HCR branches extend strictly upward (-106 to -68 deg) from py + 2 so they never cross their horizontal RNA wave
+      const sep = mix(0.28, 1.0, pExp)
+      const targets = [
+        [cx - (n ? 28 : 34) * sep, cy - (n ? 8 : 12) * sep, -104, -92],
+        [cx + (n ? 16 : 20) * sep, cy + (n ? 28 : 34) * sep, -95, -82],
+        [cx + (n ? 64 : 74) * sep, cy - (n ? 6 : 10) * sep, -82, -68],
+      ]
+      const r1Cols = [COL.d3, COL.opt, COL.warn]
+      const r2Cols = [COL.exp, COL.probe, COL.d3]
+      const hcr1Vis = pHcr1 * (1 - pStrip)
+
+      targets.forEach(([px, py, ang1, ang2], idx) => {
+        // Anchored RNA wave + MelphaX covalent linker dot
+        P.rnaWave(px - 17, px + 17, py + 8, COL.exp, { amp: 2.2, waves: 1.8, w: 3.0 })
+        P.orb(px, py + 8, 3.0, COL.probe, { lw: 0.8 })
+        // Round 1 HCR v3.0 hairpins (15.2~19.4s, stripped completely by 20.6s)
+        if (hcr1Vis > 0.02) {
+          P.hcrBranch(px, py + 3, ang1, r1Cols[idx], hcr1Vis, { scale: n ? 0.68 : 0.82 })
+        }
+        // Round 2 HCR v3.0 hairpins after clean DNase I hold (23.2~30s)
+        if (pHcr2 > 0.02) {
+          P.hcrBranch(px, py + 3, ang2, r2Cols[idx], pHcr2, { scale: n ? 0.68 : 0.82 })
+        }
+      })
+
+      // Status readout matching exact phase (complete clean strip hold 20.6~23.0s)
+      let statusKo = '2× 선형 팽창(부피 8×)으로 분자 분리'
+      let statusEn = '2× linear expansion (8× vol) separates RNAs'
+      let sCol = COL.expDeep
+      if (t >= 19.6 && t < 23.1) {
+        statusKo = 'DNase I 세척 완료, cytoDAPI 기준 유지'
+        statusEn = 'DNase I stripped, cytoDAPI anchor intact'
+        sCol = COL.warnDeep
+      } else if (t >= 23.1) {
+        statusKo = '다음 라운드 3유전자 반복 (보존 93.5%)'
+        statusEn = 'Next 3-gene round (93.5% RNA retained)'
+        sCol = COL.d3Deep
+      }
+      P.note(cx, n ? 194 : 254, L(statusKo, statusEn), pExp, { size: 11.4, color: sCol })
+      P.note(cx, n ? 214 : 276, L('3분자 궤적 (모의 수치)', '3-molecule shift (Simulated)'), pExp, { size: 11.2 })
+      P.badge(cx, h - (n ? 17 : 24), L('유효 138 nm, Gad1 검출 92% (Wang)', '138 nm eff., 92% Gad1 (Wang)'), COL.d3, { alpha: phase(t, 24.8, 27.0), size: 11.2 })
+    })
+  },
+  caption(t, { L }) {
+    if (t < 8) return L(
+      '팽창하지 않은 세포체에서는 인접한 RNA 분자의 회절 점 확산 함수(약 275 nm)가 겹쳐 개별 분자를 가려내기 어렵다.',
+      'In unexpanded somata, diffraction PSFs (~275 nm) of nearby RNA molecules overlap and obscure single-molecule counting.'
+    )
+    if (t < 11) return L(
+      '고밀도 전사체가 몰린 신경세포에서는 광학 해상도를 높이지 않으면 단일분자 정량 정확도가 급격히 떨어진다.',
+      'In dense neurons, quantitative single-molecule accuracy breaks down unless adjacent transcripts are physically separated.'
+    )
+    if (t < 19.6) return L(
+      'MelphaX로 RNA를 하이드로젤에 공유 고정하고 선형 2배(부피 8배) 팽창시키면 분자 간격이 벌어져 HCR v3.0 헤어핀 신호가 분리된다.',
+      'MelphaX covalent RNA anchoring followed by 2× linear (8× volume) expansion separates molecules for crisp HCR v3.0 readout.'
+    )
+    if (t < 23.1) return L(
+      '촬영 뒤 DNase I으로 프로브와 헤어핀을 절단해 씻어 내도 젤에 고정된 RNA와 cytoDAPI 기준은 유지된다.',
+      'After imaging, DNase I strips probes and hairpins while covalently anchored RNA and the cytoDAPI reference remain intact.'
+    )
+    return L(
+      '이 순환을 9라운드 반복해 300 µm 조직에서 93.5% RNA 보존율과 92% 검출 효율로 24개 표적을 3차원 정량한다.',
+      'Repeating this cycle for 9 rounds quantifies 24 markers in 300 µm tissue with 93.5% RNA retention and 92% efficiency.'
+    )
+  },
+})
+</script>
+</body>
+</html>

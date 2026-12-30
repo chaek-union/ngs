@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RS-FISH 3차원 스폿 검출, Bigstream 변위장 정합과 3차원 cell segmentation</title>
+</head>
+<body>
+<noscript><img src="easi-rsfish-3d-seg-pipeline.png" alt="RS-FISH 3차원 스폿 검출, Bigstream 변위장 정합과 3차원 cell segmentation" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="easi-parts.js?v=1"></script>
+<script>
+// RS-FISH anisotropic 3D PSF gradient RANSAC + Bigstream non-rigid registration + Starfinity 3D cell segmentation & en passant neurite limit.
+// 28s, wide 722x395 / narrow 350x560.
+conceptAnimation({
+  seconds: 28,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 395]),
+  alt: ({ L }) => L(
+    '이방성 3차원 PSF의 기울기 벡터를 RANSAC으로 교차시켜 서브픽셀 스폿 중심을 찾는 RS-FISH와 Bigstream 비강체 정합, Starfinity 3차원 cell segmentation 및 en passant 통과 돌기 한계를 보여 주는 개념 애니메이션',
+    'Conceptual animation of RS-FISH radial symmetry RANSAC spot detection on an anisotropic 3D PSF followed by Bigstream non-rigid registration, Starfinity 3D cell segmentation, and en passant neurite attribution limits'
+  ),
+  setup({ narrow }) {
+    return narrow
+      ? { cards: [[10, 10, 330, 265], [10, 285, 330, 265]], narrow: true }
+      : { cards: [[10, 12, 346, 371], [366, 12, 346, 371]], narrow: false }
+  },
+  paint(c, t, view) {
+    const P = easiParts(c, t, view)
+    const { COL, INK, clamp, mix, phase } = P
+    const L = view.L
+    const n = view.narrow
+    const g = this.setup(view)
+    P.ground()
+
+    // 0~8s: Anisotropic 3D PSF corrected -> radial gradients -> RANSAC intersection center -> 8~11s hold
+    // 11~23s: 1 px overlap block -> Bigstream non-rigid grid -> Starfinity 3D non-convex mask -> en passant neurite warning
+    // 23~28s: settled comparison
+    const pIso = phase(t, 1.2, 4.2)
+    const pGrad = phase(t, 3.8, 7.2)
+    const pReg = phase(t, 11.4, 16.0)
+    const pSeg = phase(t, 15.8, 20.0)
+    const pEnp = phase(t, 19.6, 22.8)
+
+    // --- Card 1: RS-FISH anisotropic 3D PSF & RANSAC radial symmetry ---
+    P.card(g.cards[0], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 24, L('RS-FISH 이방성 3D PSF와 RANSAC', 'RS-FISH anisotropic 3D PSF & RANSAC'), 1, { size: n ? 12.0 : 13.0 })
+
+      const cy = n ? 112 : 148
+      // Smooth optical 3D PSF ellipsoid (outer + inner shell) rescaled toward isotropic sphere
+      const rx = mix(n ? 24 : 30, n ? 36 : 44, pIso)
+      const ry = mix(n ? 52 : 66, n ? 36 : 44, pIso)
+      const drawPsf = (erx, ery, a) => {
+        c.save()
+        c.globalAlpha *= a
+        const gPsf = c.createRadialGradient(cx - 0.25 * erx, cy - 0.30 * ery, erx * 0.08, cx, cy, Math.max(erx, ery))
+        gPsf.addColorStop(0, P.rgb(P.tint(COL.d3, P.WHITE, 0.72)))
+        gPsf.addColorStop(0.55, P.rgb(P.tint(COL.d3, P.WHITE, 0.22)))
+        gPsf.addColorStop(1, P.rgb(P.tint(COL.d3, P.INK, 0.12)))
+        c.fillStyle = gPsf
+        c.strokeStyle = P.edge(COL.d3, 0.56)
+        c.lineWidth = 1.35
+        c.beginPath(); c.ellipse(cx, cy, erx, ery, 0, 0, P.TAU); c.fill(); c.stroke()
+        c.restore()
+      }
+      drawPsf(rx, ry, 0.74)
+      drawPsf(rx * 0.56, ry * 0.56, 0.88)
+
+      // 7 radial gradient inlier vectors converging on (cx, cy) + 1 RANSAC-rejected outlier missing the center
+      const angles = [20, 65, 110, 155, 200, 245, 290, 335]
+      P.shown(pGrad, () => {
+        angles.forEach((deg, idx) => {
+          const rad = (deg * Math.PI) / 180
+          const isOut = idx === 6
+          const rStart = 1.28
+          const rEnd = mix(1.15, 0.24, pGrad)
+          const x1 = cx + Math.cos(rad) * rx * rStart
+          const y1 = cy + Math.sin(rad) * ry * rStart
+          let x2 = cx + Math.cos(rad) * rx * rEnd
+          let y2 = cy + Math.sin(rad) * ry * rEnd
+          if (isOut) {
+            // Outlier gradient points markedly off-center so RANSAC rejects it
+            const tx = cx + rx * 0.92
+            const ty = cy - ry * 0.25
+            x2 = mix(x1, tx, pGrad * 0.85)
+            y2 = mix(y1, ty, pGrad * 0.85)
+          }
+          c.save()
+          if (isOut) c.setLineDash([3, 2.5])
+          c.strokeStyle = isOut ? P.rgb(COL.warnDeep, 0.85) : P.rgb(INK, 0.82)
+          c.lineWidth = isOut ? 1.35 : 1.5
+          c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke()
+          c.restore()
+        })
+      })
+
+      // Confirmed subpixel spot center with restrained halo
+      const pCenter = phase(t, 6.2, 8.0)
+      P.halo(cx, cy, 20, COL.mark, pCenter * 0.75)
+      P.orb(cx, cy, 4.6, COL.opt, { alpha: pCenter })
+      P.cellFront(cx, cy, rx, ry, COL.d3, { alpha: 0.7 })
+
+      P.note(cx, n ? 186 : 246, L('기울기 최소자승 교차로 서브픽셀 중심 확정', 'Gradient intersection locks subpixel center'), phase(t, 5.2, 7.6), { size: 11.2, color: COL.d3Deep })
+      P.note(cx, n ? 206 : 268, L('기울기 교차와 이상치 기각 (모의 수치)', 'Inlier intersection & outlier (Simulated)'), 1, { size: 11.2 })
+      P.badge(cx, h - (n ? 17 : 24), L('148 GiB, 1 px 중첩 32 h (Bahry)', '148 GiB, 1 px overlap, 32 h (Bahry)'), COL.d3, { alpha: phase(t, 6.0, 8.0), size: 11.2 })
+    })
+
+    // --- Card 2: Bigstream non-rigid registration + Starfinity 3D mask + en passant warning ---
+    P.card(g.cards[1], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 24, L('Bigstream 정합과 Starfinity 3D 분할', 'Bigstream reg. & Starfinity 3D mask'), 1, { size: n ? 12.0 : 13.0 })
+
+      const cy = n ? 112 : 148
+      const gw = n ? 112 : 132
+      const gh = n ? 56 : 70
+
+      // Back: Warped non-rigid displacement grid straightening as Bigstream registers
+      const warp = mix(9.0, 0.8, pReg)
+      c.save()
+      c.strokeStyle = P.rgb(COL.exp, 0.42)
+      c.lineWidth = 1.0
+      for (let i = 0; i <= 4; i++) {
+        const bx = cx - gw + (2 * gw * i) / 4
+        c.beginPath()
+        for (let j = 0; j <= 8; j++) {
+          const by = cy - gh + (2 * gh * j) / 8
+          const dx = Math.sin((j / 8) * Math.PI) * warp * (i % 2 === 0 ? 1 : -0.7)
+          if (j === 0) c.moveTo(bx + dx, by); else c.lineTo(bx + dx, by)
+        }
+        c.stroke()
+      }
+      for (let j = 0; j <= 4; j++) {
+        const by = cy - gh + (2 * gh * j) / 4
+        c.beginPath()
+        for (let i = 0; i <= 8; i++) {
+          const bx = cx - gw + (2 * gw * i) / 8
+          const dy = Math.cos((i / 8) * Math.PI) * warp * 0.65
+          if (i === 0) c.moveTo(bx, by + dy); else c.lineTo(bx, by + dy)
+        }
+        c.stroke()
+      }
+      c.restore()
+
+      // Middle: Two adjacent 3D non-convex cells segmented by Starfinity
+      const c1x = cx - (n ? 34 : 42), c1y = cy - 4
+      const c2x = cx + (n ? 40 : 48), c2y = cy + 12
+      P.cellBack(c1x, c1y, n ? 36 : 44, n ? 28 : 34, COL.d3, { alpha: mix(0.25, 1, pSeg), seed: 1 })
+      P.orb(c1x - 4, c1y, n ? 12 : 15, COL.exp, { alpha: mix(0.25, 0.85, pSeg), lw: 0.9 })
+      P.cellBack(c2x, c2y, n ? 28 : 34, n ? 22 : 27, COL.grey, { alpha: mix(0.25, 1, pSeg), seed: 4 })
+
+      // Registered RNA spots inside cell 1
+      const sPts = [[-16, -12], [14, -10], [-10, 14], [16, 10]]
+      sPts.forEach(([dx, dy]) => {
+        P.orb(c1x + dx, c1y + dy, 3.0, COL.opt, { alpha: pReg, lw: 0.7 })
+      })
+
+      // En passant passing neurite crossing boundary with ambiguous spot
+      P.shown(pEnp, () => {
+        const neur = [
+          [cx - gw * 0.85, cy + 36],
+          [cx - 12, cy + 14],
+          [cx + 12, cy - 8],
+          [cx + gw * 0.82, cy - 34],
+        ]
+        P.ribbon(neur, COL.warn, 3.8)
+        P.halo(cx + 2, cy + 1, 14, COL.warn, 0.65 * pEnp)
+        P.orb(cx + 2, cy + 1, 4.2, COL.warn)
+        P.note(cx + (n ? 40 : 54), cy - (n ? 42 : 46), L('en passant 돌기', 'en passant neurite'), pEnp, { size: 11.2, color: COL.warnDeep })
+      })
+
+      // Front: cell specular glass highlight
+      P.cellFront(c1x, c1y, n ? 36 : 44, n ? 28 : 34, COL.d3, { alpha: pSeg })
+      P.cellFront(c2x, c2y, n ? 28 : 34, n ? 22 : 27, COL.grey, { alpha: pSeg })
+
+      P.note(cx, n ? 186 : 246, L('변위장 정합 99% SSIM, Starfinity 95.5%', 'Bigstream 99% SSIM, Starfinity 95.5%'), pSeg, { size: 11.2, color: COL.expDeep })
+      P.note(cx, n ? 206 : 268, L('경계 통과 돌기 스폿 귀속 주의', 'Caution on passing-neurite spots'), pEnp, { size: 11.2, color: COL.warnDeep })
+      P.badge(cx, h - (n ? 17 : 24), L('4×4 타일 8% 중첩과 3D 분할 (Wang)', '4×4 tile 8% overlap & 3D mask (Wang)'), COL.exp, { alpha: phase(t, 20.4, 23.0), size: 11.2 })
+    })
+  },
+  caption(t, { L }) {
+    if (t < 8) return L(
+      'RS-FISH는 z축으로 길쭉한 이방성 3차원 PSF의 축 비율을 보정하고 주변 기울기 벡터의 RANSAC 교차점으로 서브픽셀 스폿 중심을 찾는다.',
+      'RS-FISH corrects anisotropic 3D PSF aspect ratios and intersects radial gradient vectors with RANSAC for subpixel centers.'
+    )
+    if (t < 11) return L(
+      '이방성 보정과 1픽셀 블록 중첩 덕분에 148 GiB 광시트 스택의 스폿 검출 시간이 156시간에서 32시간으로 약 5배 줄어든다.',
+      'Anisotropy correction and 1-pixel block overlap cut spot detection on a 148 GiB stack from 156 h down to 32 h.'
+    )
+    if (t < 19.6) return L(
+      'Bigstream 분산 비강체 정합이 cytoDAPI 기준으로 99% SSIM 정밀도를 맞춘 뒤 Starfinity가 3차원 비볼록 세포 경계를 95.5% 정확도로 복원한다.',
+      'Bigstream non-rigid registration aligns rounds to 99% SSIM on cytoDAPI before Starfinity reconstructs 3D cell masks at 95.5% accuracy.'
+    )
+    return L(
+      '다만 다른 세포체를 스쳐 지나는 en passant 신경돌기 위 스폿은 경계 귀속 오차가 남으므로 분할 뒤 사후 확인이 필요하다.',
+      'Spots on en passant neurites crossing adjacent somata remain susceptible to boundary misassignment and require post-mask verification.'
+    )
+  },
+})
+</script>
+</body>
+</html>
