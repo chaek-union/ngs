@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정적 혈통 바코드와 진화형 Cas9-TdT DARLIN 3개 위치 계통수 복원 비교</title>
+</head>
+<body>
+<noscript><img src="pert-static-vs-evolving-lineage.png" alt="정적 혈통 바코드와 진화형 Cas9-TdT DARLIN 3개 위치 계통수 복원 비교" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="pert-parts.js?v=2"></script>
+<script>
+// 좌: 정적 바코드(LARRY) 1회 표지 -> 모든 후손 동일 색(클론 크기만 확인, 분기 순서 소실).
+// 우: 진화형 DARLIN 3층 Cas9-TdT + 3중 리본 3위치 DNA(CA, TA, RA, 10^18 다양성) -> 세대별 흉터 누적으로 1~3세대 계통수 복원(Li 2025).
+// 30초, 넓음 722x395 좌우 2카드 / 좁음 350x560 상하 2카드.
+conceptAnimation({
+  seconds: 30,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 395]),
+  alt: ({ L }) => L(
+    '1회 삽입으로 클론 정체성만 남기는 정적 바코드와 Cas9-TdT가 세 유전체 위치에 흉터를 누적해 다세대 계통수를 복원하는 진화형 DARLIN 비교 애니메이션',
+    'Conceptual animation comparing static single-insertion lineage barcodes with evolving Cas9-TdT DARLIN 3-locus scar accumulation reconstructing multi-generation trees'
+  ),
+  setup({ narrow }) {
+    return narrow
+      ? { cards: [[10, 10, 330, 264], [10, 286, 330, 264]], narrow: true }
+      : { cards: [[12, 12, 343, 371], [367, 12, 343, 371]], narrow: false }
+  },
+  paint(c, t, view) {
+    const P = pertParts(c, t, view)
+    const { COL, INK, clamp, mix, phase } = P
+    const L = view.L
+    const n = view.narrow
+    const g = this.setup(view)
+    P.ground()
+
+    // 타임라인: 0~8s 정적 바코드 3세대 | 8~11s 3초 정지 | 11~24s 진화형 3층 Cas9-TdT + 3세대 계통수 | 24~30s 완결 정지
+    const pS2 = phase(t, 2.0, 4.6)
+    const pS3 = phase(t, 4.8, 7.6)
+    const pCas = phase(t, 11.4, 15.6)
+    const pE2 = phase(t, 15.8, 19.6)
+    const pE3 = phase(t, 19.8, 23.6)
+
+    // --- 카드 1: 정적 바코드 (fig07 a 색상 약속 일치: 중립 PERT_NEUTRAL 회색 동일 표지) ---
+    P.card(g.cards[0], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 22, L('정적 바코드 (LARRY 1회 표지)', 'Static barcode (LARRY single tag)'), 1, { size: n ? 12 : 13 })
+
+      const x1 = 44, x2 = cx, x3 = w - 44
+      const yc = n ? 126 : 178
+      const dy2 = n ? 38 : 54
+      const dy3 = n ? 20 : 28
+
+      // 1세대 -> 2세대 가지
+      P.shown(pS2, () => {
+        c.strokeStyle = P.rgb(INK, 0.55); c.lineWidth = 1.6
+        for (const sgn of [-1, 1]) {
+          c.beginPath(); c.moveTo(x1 + 14, yc); c.lineTo(mix(x1 + 14, x2 - 14, pS2), mix(yc, yc + sgn * dy2, pS2)); c.stroke()
+        }
+      })
+      // 2세대 -> 3세대 가지
+      P.shown(pS3, () => {
+        c.strokeStyle = P.rgb(INK, 0.45); c.lineWidth = 1.4
+        for (const s2 of [-1, 1]) {
+          const yStart = yc + s2 * dy2
+          for (const s3 of [-1, 1]) {
+            const yEnd = yStart + s3 * dy3
+            c.beginPath(); c.moveTo(x2 + 12, yStart); c.lineTo(mix(x2 + 12, x3 - 12, pS3), mix(yStart, yEnd, pS3)); c.stroke()
+          }
+        }
+      })
+
+      // 1세대 모세포 (중립 회색 정적 바코드)
+      P.cell3d(x1, yc, n ? 14 : 17, COL.grey, { bands: [COL.greyDeep] })
+      P.note(x1, yc - (n ? 24 : 30), L('1세대', 'Gen 1'), 1, { size: 11 })
+
+      // 2세대 딸세포 (모두 동일 정적 바코드)
+      P.shown(pS2, () => {
+        P.cell3d(x2, yc - dy2, n ? 12 : 15, COL.grey, { bands: [COL.greyDeep] })
+        P.cell3d(x2, yc + dy2, n ? 12 : 15, COL.grey, { bands: [COL.greyDeep] })
+        P.note(x2, yc - dy2 - (n ? 20 : 25), L('2세대', 'Gen 2'), pS2, { size: 11 })
+      })
+
+      // 3세대 손자세포 (모두 동일 중립 색 -> 분기 순서 구별 불가)
+      P.shown(pS3, () => {
+        for (const s2 of [-1, 1]) {
+          for (const s3 of [-1, 1]) {
+            P.cell3d(x3, yc + s2 * dy2 + s3 * dy3, n ? 10 : 13, COL.grey, { bands: [COL.greyDeep] })
+          }
+        }
+        P.note(x3, yc - dy2 - dy3 - (n ? 16 : 22), L('3세대', 'Gen 3'), pS3, { size: 11 })
+      })
+
+      P.note(cx, h - (n ? 44 : 60), L('후손 모두 동일 바코드 (모의 수치)', 'Identical barcode in all cells (Simulated)'), phase(t, 5.8, 7.6), { size: 11, color: COL.noiseDeep })
+      P.badge(cx, h - (n ? 20 : 28), L('클론 확인 가능, 분기 순서 소실', 'Clone ID only, tree order lost'), COL.noise, { alpha: phase(t, 6.8, 8.2), size: 11.2 })
+    })
+
+    // --- 카드 2: 진화형 DARLIN (3층 Cas9-TdT + 3중 리본 3위치 DNA -> 분기 계통수 복원) ---
+    P.card(g.cards[1], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 22, L('진화형 DARLIN (Cas9-TdT 3위치)', 'Evolving DARLIN (Cas9-TdT 3-locus)'), 1, { size: n ? 12 : 13 })
+
+      // 상단: 3층 Cas9-TdT가 3중 리본 3위치 DNA(CA, TA, RA)를 감싸며 누적 편집
+      // 편집 완료 직후(22.0~23.4초) Cas9-TdT를 RA 우측 옆(w*0.76)으로 비켜 세워 노란 RA 타일과 TdT 로브 모두 100% 카드 내부 노출
+      const yDna = n ? 74 : 84
+      const casX = mix(w * 0.18, w * 0.63, phase(t, 12.0, 21.8)) + mix(0, w * 0.13, phase(t, 22.0, 23.4))
+      const sc = n ? 0.56 : 0.64
+      P.cas9Back(casX, yDna - 6, sc, COL.lineage, { alpha: pCas, effector: true, effHue: COL.edit, effLbl: 'TdT' })
+      P.dnaHelix(20, w - 20, yDna, { amp: 3.8, period: 36, w: 3.2, colA: COL.lineage, colB: COL.slate })
+      // 3위치 표지 타일 (CA, TA, RA): 색 블록은 DNA 위에, 글자는 아래 줄에 고정
+      const locX = [w * 0.18, w * 0.41, w * 0.63]
+      const locNames = ['CA', 'TA', 'RA']
+      const locCols = [
+        pCas > 0.4 ? COL.lineage : COL.grey,
+        pE2 > 0.4 ? COL.edit : COL.grey,
+        pE3 > 0.4 ? COL.orf : COL.grey,
+      ]
+      locX.forEach((lx, i) => {
+        c.fillStyle = P.rgb(P.tint(locCols[i], P.WHITE, 0.28))
+        c.strokeStyle = P.edge(locCols[i], 0.62)
+        c.lineWidth = 1.2
+        c.beginPath(); c.roundRect(lx - 13, yDna - 7, 26, 14, 4); c.fill(); c.stroke()
+        if ((i === 0 && pCas > 0.4) || (i === 1 && pE2 > 0.4) || (i === 2 && pE3 > 0.4)) {
+          P.halo(lx, yDna, 14, COL.mark, 0.50)
+        }
+      })
+      P.cas9Front(casX, yDna - 6, sc, COL.lineage, { alpha: pCas })
+      locX.forEach((lx, i) => {
+        P.note(lx, yDna + 19, locNames[i], 1, { size: 11.2, color: INK })
+      })
+
+      // 하단: 세대별 흉터가 누적되는 1~3세대 분기 계통수
+      const x1 = 44, x2 = cx, x3 = w - 44
+      const yc = n ? 164 : 230
+      const dy2 = n ? 25 : 43
+      const dy3 = n ? 13.5 : 22
+
+      P.shown(pE2, () => {
+        c.lineWidth = 1.8
+        c.strokeStyle = P.rgb(COL.lineageDeep)
+        c.beginPath(); c.moveTo(x1 + 12, yc); c.lineTo(mix(x1 + 12, x2 - 12, pE2), mix(yc, yc - dy2, pE2)); c.stroke()
+        c.strokeStyle = P.rgb(COL.editDeep)
+        c.beginPath(); c.moveTo(x1 + 12, yc); c.lineTo(mix(x1 + 12, x2 - 12, pE2), mix(yc, yc + dy2, pE2)); c.stroke()
+      })
+      P.shown(pE3, () => {
+        c.lineWidth = 1.5
+        const cols3 = [COL.lineageDeep, COL.crisprDeep, COL.editDeep, COL.noiseDeep]
+        let k = 0
+        for (const s2 of [-1, 1]) {
+          const yStart = yc + s2 * dy2
+          for (const s3 of [-1, 1]) {
+            c.strokeStyle = P.rgb(cols3[k++])
+            const yEnd = yStart + s3 * dy3
+            c.beginPath(); c.moveTo(x2 + 11, yStart); c.lineTo(mix(x2 + 11, x3 - 11, pE3), mix(yStart, yEnd, pE3)); c.stroke()
+          }
+        }
+      })
+
+      // 1세대: CA 편집 1개
+      P.cell3d(x1, yc, n ? 12 : 15, COL.lineage, { alpha: pCas, bands: [COL.lineage, COL.grey, COL.grey] })
+      // 2세대: CA + 서로 다른 TA 편집 누적
+      P.shown(pE2, () => {
+        P.cell3d(x2, yc - dy2, n ? 11 : 14, COL.lineage, { bands: [COL.lineage, COL.crispr, COL.grey] })
+        P.cell3d(x2, yc + dy2, n ? 11 : 14, COL.edit, { bands: [COL.lineage, COL.edit, COL.grey] })
+      })
+      // 3세대: 4개 잎 모두 고유 3위치 조합
+      P.shown(pE3, () => {
+        const leafSpecs = [
+          [yc - dy2 - dy3, COL.lineage, [COL.lineage, COL.crispr, COL.orf]],
+          [yc - dy2 + dy3, COL.crispr,  [COL.lineage, COL.crispr, COL.lineage]],
+          [yc + dy2 - dy3, COL.edit,    [COL.lineage, COL.edit, COL.orf]],
+          [yc + dy2 + dy3, COL.noise,   [COL.lineage, COL.edit, COL.noise]],
+        ]
+        for (const [ly, mainC, bnds] of leafSpecs) {
+          P.cell3d(x3, ly, n ? 9.5 : 12, mainC, { bands: bnds })
+        }
+      })
+
+      P.note(cx, h - (n ? 44 : 60), L('3위치 조합 다양성 10¹⁸ (Li 2025, 모의 트리)', '10¹⁸ diversity (Li 2025, Simulated tree)'), phase(t, 20.4, 22.8), { size: 11, color: COL.lineageDeep })
+      P.badge(cx, h - (n ? 20 : 28), L('누적 흉터로 분기 순서와 깊이 복원', 'Cumulative scars reconstruct full tree'), COL.lineage, { alpha: phase(t, 22.4, 23.8), size: 11.2 })
+    })
+  },
+  caption(t, view) {
+    const L = view.L
+    if (t < 11.0) {
+      return L(
+        '정적 렌티바이러스 바코드(LARRY)는 1회 삽입으로 모든 후손이 같은 표지를 물려받으므로 같은 클론 여부는 알 수 있지만 분기 순서는 복원하지 못한다.',
+        'Static lentiviral barcodes (LARRY) label a founder once, so all descendants share the same tag and reveal clonal identity without branching order.'
+      )
+    }
+    if (t < 24.0) {
+      return L(
+        '진화형 DARLIN 기록기는 Cas9-TdT가 CA, TA, RA 세 유전체 위치에 세대마다 무작위 삽입 흉터를 누적해 10¹⁸ 다양성으로 1~3세대 계통수를 복원한다(Li 2025).',
+        'Evolving DARLIN uses Cas9-TdT across three loci (CA, TA, RA) to accumulate random insertions each generation, yielding 10¹⁸ diversity to reconstruct phylogenies (Li 2025).'
+      )
+    }
+    return L(
+      '정적 바코드가 클론 정체성을, 진화형 3위치 기록기가 다세대 분기 계통수와 깊이를 열어 준다(세대별 흉터 패턴과 분기 트리는 모의 수치다).',
+      'Static tags identify clones while evolving 3-locus recorders resolve multi-generation branching order and depth (scar patterns and tree are simulated).'
+    )
+  },
+})
+</script>
+</body>
+</html>

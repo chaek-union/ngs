@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>닫힌 염색질의 CRISPRa 한계와 외인성 ORF 및 TFome 과발현 바코드 비교</title>
+</head>
+<body>
+<noscript><img src="pert-orf-vs-crispra-gof.png" alt="닫힌 염색질의 CRISPRa 한계와 외인성 ORF 및 TFome 과발현 바코드 비교" style="width:100%"></noscript>
+<script src="player.js?v=2"></script>
+<script src="pert-parts.js?v=2"></script>
+<script>
+// 닫힌 이질염색질 장벽에 막히는 CRISPRa 대 외인성 ORF/TFome 렌티바이러스(3' UTR >1 kb 분리 바코드로
+// 내인성 positive 피드백 구별, Joung 2023) 비교.
+// 28초, 넓음 722x390 좌우 2카드 / 좁음 350x560 상하 2카드.
+conceptAnimation({
+  seconds: 28,
+  size: ({ narrow }) => (narrow ? [350, 560] : [722, 390]),
+  alt: ({ L }) => L(
+    '닫힌 이질염색질 장벽에 막히는 CRISPRa와 염색질을 우회해 3′ UTR 1 kb 이상 분리 바코드로 외인성 및 내인성 전사체를 구분하는 ORF TFome 과발현 비교 애니메이션',
+    'Conceptual animation comparing CRISPRa blocked by closed heterochromatin with exogenous ORF/TFome overexpression using a 3′ UTR barcode separated by more than 1 kb'
+  ),
+  setup({ narrow }) {
+    return narrow
+      ? { cards: [[10, 10, 330, 264], [10, 286, 330, 264]], narrow: true }
+      : { cards: [[12, 12, 343, 366], [367, 12, 343, 366]], narrow: false }
+  },
+  paint(c, t, view) {
+    const P = pertParts(c, t, view)
+    const { COL, INK, clamp, mix, phase } = P
+    const L = view.L
+    const n = view.narrow
+    const g = this.setup(view)
+    P.ground()
+
+    // 타임라인: 0~8s CRISPRa 닫힌 염색질 장벽 | 8~11s 3초 정지 | 11~20s 외인성 ORF 우회 발현 | 20~25s >1 kb 바코드 피드백 분리 | 25~28s 완결 정지
+    const pTry = phase(t, 1.2, 7.2)
+    const pOrf = phase(t, 11.2, 19.2)
+    const pSep = phase(t, 20.0, 24.6)
+
+    // --- 카드 1: 내인성 CRISPRa (닫힌 이질염색질 뉴클레오솜 장벽) ---
+    P.card(g.cards[0], {}, (w, h) => {
+      const cx = w / 2
+      const sc = n ? 0.72 : 0.84
+      P.note(cx, n ? 18 : 22, L('CRISPRa (내인성 프로모터 의존)', 'CRISPRa (endogenous promoter)'), 1, { size: n ? 12 : 13 })
+
+      const yDna = n ? 114 : 156
+      P.dnaHelix(24, w - 24, yDna, { amp: 4.8, period: 42, w: 3.6, colA: COL.slate, colB: COL.noise })
+
+      // 촘촘히 닫힌 뉴클레오솜 장벽 4개
+      const xs = [cx - 86, cx - 32, cx + 28, cx + 84].map((x) => (n ? cx + (x - cx) * 0.82 : x))
+      for (const nx of xs) P.nucleosome(nx, yDna, n ? 12 : 14)
+      P.note(cx, yDna + (n ? 25 : 32), L('닫힌 이질염색질 장벽', 'Closed heterochromatin barrier'), phase(t, 0.8, 3.0), { size: 11.5, color: COL.noiseDeep })
+
+      // dCas9-VP64 접근 후 튕겨 나감
+      const approach = t < 4.4 ? phase(t, 1.4, 4.2) : 1 - 0.35 * phase(t, 4.4, 6.8)
+      const casY = mix(yDna - 66, yDna - 26, approach)
+      P.cas9Back(cx - 8, casY, sc, COL.edit, { effector: true, effHue: COL.orf, effLbl: 'VP64' })
+      P.cas9Front(cx - 8, casY, sc, COL.edit)
+
+      // 하단 모의 mRNA 산출 게이지 (사방 둥근 수평 게이지)
+      const gy = h - (n ? 60 : 88)
+      P.bar(36, gy, w - 72, 16, COL.grey, { ghost: true, horiz: true })
+      const fillW = mix(6, 18, phase(t, 4.0, 6.8))
+      P.bar(36, gy, fillW, 16, COL.noise, { horiz: true })
+      P.note(cx, gy - 12, L('내인성 mRNA 산출 (모의 수치)', 'Endogenous mRNA (Simulated)'), phase(t, 2.5, 4.8), { size: 11 })
+
+      P.badge(cx, h - (n ? 22 : 30), L('비발현 TF 및 isoform 유도 한계', 'Blocked at silent TF & isoforms'), COL.noise, { alpha: phase(t, 6.4, 8.0), size: 11.2 })
+    })
+
+    // --- 카드 2: 외인성 ORF/TFome (염색질 우회 + 3' UTR >1 kb 분리 바코드) ---
+    P.card(g.cards[1], {}, (w, h) => {
+      const cx = w / 2
+      P.note(cx, n ? 18 : 22, L('ORF / TFome (외인성 전장 벡터)', 'ORF / TFome (exogenous full-length)'), 1, { size: n ? 12 : 13 })
+
+      // 상단: MORF 렌티바이러스 벡터 구조 (EF1a -> TF ORF -> >1 kb -> 3' UTR BC)
+      const yVec = n ? 68 : 88
+      P.shown(phase(t, 11.2, 13.4), () => {
+        P.virion(36, yVec, n ? 14 : 17, COL.orf)
+        P.ribbon([[58, yVec], [w - 22, yVec]], COL.orf, 4.2)
+        // ORF 박스
+        c.fillStyle = P.rgb(P.tint(COL.orf, P.WHITE, 0.42))
+        c.strokeStyle = P.edge(COL.orf, 0.62)
+        c.lineWidth = 1.25
+        c.beginPath(); c.roundRect(72, yVec - 11, n ? 78 : 90, 22, 5); c.fill(); c.stroke()
+        P.note(72 + (n ? 39 : 45), yVec, L('전장 TF ORF', 'Full TF ORF'), 1, { size: 11, color: COL.orfText, outline: false })
+
+        // >1 kb 간격 표시
+        const bx = w - (n ? 78 : 86)
+        P.note((72 + (n ? 78 : 90) + bx) / 2, yVec - 15, '>1 kb', 1, { size: 11, color: COL.orfText })
+        // 3' UTR 바코드 블록
+        c.fillStyle = P.rgb(P.tint(COL.edit, P.WHITE, 0.35))
+        c.strokeStyle = P.edge(COL.edit, 0.62)
+        c.beginPath(); c.roundRect(bx, yVec - 11, 52, 22, 5); c.fill(); c.stroke()
+        P.note(bx + 26, yVec, '3′ BC', 1, { size: 11, outline: false })
+      })
+
+      // 중단: 3층 RNA 중합효소 관통 + 외인성 mRNA(코랄 3' BC + polyA) 대 내인성 피드백 mRNA(polyA만 보유)
+      const yExo = n ? 124 : 168
+      const yEndo = n ? 162 : 216
+      const exoP = phase(t, 13.8, 18.6)
+      P.shown(exoP, () => {
+        const xEnd = mix(56, w - 54, exoP)
+        const polX = mix(48, 66, clamp(exoP * 1.4))
+        // 3층 깊이 분리: rnaPolBack -> 외인성 mRNA 3중 리본 -> rnaPolFront
+        P.rnaPolBack(polX, yExo, n ? 0.52 : 0.58, COL.orf)
+        P.ribbon([[38, yExo], [xEnd, yExo]], COL.orf, 4.2)
+        P.rnaPolFront(polX, yExo, n ? 0.52 : 0.58, COL.orf)
+        if (exoP > 0.72) {
+          const bcA = phase(t, 17.0, 19.2)
+          const bcX = xEnd - 44
+          P.halo(bcX + 20, yExo, 18, COL.mark, bcA * 0.65)
+          P.shown(bcA, () => {
+            c.fillStyle = P.rgb(P.tint(COL.edit, P.WHITE, 0.35))
+            c.strokeStyle = P.edge(COL.edit, 0.62)
+            c.lineWidth = 1.2
+            c.beginPath(); c.roundRect(bcX, yExo - 9, 44, 18, 4); c.fill(); c.stroke()
+            P.note(bcX + 22, yExo, '3′ BC', 1, { size: 11, outline: false })
+            P.note(bcX + 62, yExo, 'pA', 1, { size: 11, color: COL.orfText })
+          })
+        }
+        P.note(cx + 12, yExo - 22, L('외인성 mRNA (3′ BC + poly(A))', 'Exogenous mRNA (3′ BC + poly(A))'), phase(t, 14.5, 16.8), { size: 11.2, color: COL.orfText })
+      })
+
+      P.shown(pSep, () => {
+        const xEnd2 = mix(56, w - 54, pSep)
+        P.ribbon([[38, yEndo], [xEnd2, yEndo]], COL.lineage, 4.2)
+        if (pSep > 0.72) {
+          const paA = phase(t, 22.4, 24.4)
+          P.halo(xEnd2, yEndo, 14, COL.lineage, paA * 0.55)
+          P.note(xEnd2 + 18, yEndo, 'pA', paA, { size: 11, color: COL.lineageDeep })
+        }
+        P.note(cx, yEndo - 16, L('내인성 피드백 mRNA (3′ BC 없음)', 'Endogenous feedback mRNA (no 3′ BC)'), phase(t, 20.6, 22.8), { size: 11.2, color: COL.lineageDeep })
+      })
+
+      // 하단 모의 산출 게이지 (pOrf 이후 등장, 사방 둥근 수평 게이지)
+      const gy = h - (n ? 60 : 88)
+      P.shown(phase(t, 13.0, 14.4), () => {
+        P.bar(36, gy, w - 72, 16, COL.grey, { ghost: true, horiz: true })
+        const fillW2 = mix(8, (w - 72) * 0.90, phase(t, 14.2, 19.4))
+        P.bar(36, gy, fillW2, 16, COL.lineage, { horiz: true })
+        P.note(cx, gy - 12, L('외인성 + 내인성 발현 (모의 수치)', 'Exogenous + endogenous (Simulated)'), 1, { size: 11 })
+      })
+
+      P.badge(cx, h - (n ? 22 : 30), L('염색질 우회 + isoform 정밀 분리', 'Bypasses chromatin & resolves isoforms'), COL.lineage, { alpha: phase(t, 23.0, 25.0), size: 11.2 })
+    })
+  },
+  caption(t, view) {
+    const L = view.L
+    if (t < 11.0) {
+      return L(
+        '내인성 유전자가 닫힌 이질염색질에 잠겨 있거나 다중 isoform을 가지면 CRISPRa만으로는 충분한 발현을 유도하기 어렵다.',
+        'When a silent locus is locked in closed heterochromatin or has multiple splice isoforms, CRISPRa alone often fails to drive expression.'
+      )
+    }
+    if (t < 20.0) {
+      return L(
+        '외인성 ORF와 TFome 렌티바이러스 벡터는 내인성 염색질 장벽을 우회해 원하는 전장 isoform을 직접 강제 발현시킨다(Joung 2023).',
+        'Exogenous ORF/TFome lentiviral vectors bypass endogenous heterochromatin to express a defined full-length isoform directly (Joung 2023).'
+      )
+    }
+    if (t < 25.0) {
+      return L(
+        '3′ UTR 바코드를 코딩 서열에서 1 kb 이상 떼어 두면 외인성 ORF 전사체와 세포가 깨운 내인성 positive 피드백 전사체를 3′ scRNA-seq에서 분리해 읽는다.',
+        'Placing the 3′ UTR barcode more than 1 kb downstream cleanly separates exogenous ORF transcripts from endogenous positive-feedback mRNA in 3′ scRNA-seq.'
+      )
+    }
+    return L(
+      '외인성 ORF 아틀라스는 염색질 제약과 isoform 혼재를 넘어 비발현 전사인자와 합성 동인을 직접 검증한다(하단 발현 게이지는 모의 수치다).',
+      'Exogenous ORF atlases overcome chromatin barriers and isoform ambiguity to test silent factors directly (bottom expression gauges are simulated).'
+    )
+  },
+})
+</script>
+</body>
+</html>

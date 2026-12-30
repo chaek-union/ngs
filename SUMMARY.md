@@ -72,3 +72,4 @@
 * [45장. 유세포분석과 질량세포측정의 단일세포 단백질 측정](part8/chapter45.md)
 * [46장. SNP 마이크로어레이: Infinium과 Axiom 원리, 유전형 호출과 모자이크 검출](part8/chapter46.md)
 * [47장. eCLIP, RIP-seq와 Ribo-seq: RNA 결합 단백질과 번역체 측정](part8/chapter47.md)
+* [48장. Pooled CRISPR, ORF 스크린과 혈통 바코드 scRNA-seq](part8/chapter48.md)
