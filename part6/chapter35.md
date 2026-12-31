@@ -56,7 +56,7 @@ f = [P] / (Kd + [P])
 
 [P]가 Kd와 같을 때 분모는 분자의 2배가 된다. 이때 전체 위치의 절반에 P가 붙는다. 따라서 Kd는 결합 위치의 절반을 채우는 데 필요한 자유 P의 농도로도 읽을 수 있다([NCBI Bookshelf 해리상수 해설](https://www.ncbi.nlm.nih.gov/books/NBK569501/)). 여기서 자유 P는 이미 A에 붙어 있는 P를 뺀 나머지다. 처음 넣은 P의 상당 부분이 A에 붙었다면 처음의 총농도를 [P]에 대입할 수 없다. Kd가 1 nM이라고 가정해 보자. 자유 P의 농도가 1 nM에서 2 nM으로 늘면 f는 1/2에서 2/3로 커진다. 9 nM에서 18 nM으로 늘면 9/10에서 18/19로 커진다. 두 경우 모두 농도를 2배로 높였다. 그런데 9 nM에서는 이미 결합 위치 10개 중 9개에 P가 붙어 있어 농도를 더 높여도 채울 위치가 적다. 농도가 높아질수록 f가 1에 가까워지는 현상을 결합의 포화(saturation)라고 한다.
 
-<iframe src="../assets/animations/ch28-saturation-v3.html" title="단백질 농도와 항체에 남은 빈 위치" loading="lazy" style="display:block;width:100%;height:497px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch28-saturation-v3.html?v=2" title="단백질 농도와 항체에 남은 빈 위치" loading="lazy" style="display:block;width:100%;height:497px;margin:1.5em 0 1em;border:0">
 
 ![단백질 농도와 항체에 남은 빈 위치](../assets/animations/ch28-saturation-v3.png)
 
