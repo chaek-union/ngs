@@ -9,57 +9,30 @@
 <noscript><img src="ch24-diffusion-v2.png" alt="온도가 다른 용액에서 같은 시간 동안 퍼진 복합체" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch24-diffusion-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter31/ch24-diffusion-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '잘려 나온 DNA에 단백질 P와 항체, pA-MN이 함께 붙어 있다. 물 분자에 부딪힐 때마다 복합체가 불규칙하게 움직인다.', 'Protein P, the antibody and pA-MN stay on the released DNA. Each hit from water molecules moves the complex at random.'],
     [8, '같은 곳에서 출발한 복합체 12개를 같은 시간 동안 지켜본다. 차가운 쪽은 절대온도가 0.95배, 점도가 1.9배다.', 'Watch 12 complexes that start at one point for the same time. The cold side has 0.95 times the absolute temperature and 1.9 times the viscosity.'],
     [18, '차가운 쪽의 확산 계수는 0.95 ÷ 1.9 = 0.5배다. 퍼진 거리(점선)는 약 0.71배로 줄지만 멈추지는 않는다.', 'On the cold side the diffusion coefficient is 0.95 ÷ 1.9 = 0.5 times. The spread (dashed) shrinks to about 0.71 times but does not stop.'],
     [24, '기준 용액에서는 떠돌던 MNase가 이웃 DNA에 닿았다. 칼슘 이온이 있으면 P와 관계없는 이곳도 잘린다.', 'In the reference solution a wandering MNase has reached neighboring DNA. With calcium present, this unrelated site is cut too.'],
   ]
-  // 두 조건에 똑같은 난수를 쓴다. 차가운 쪽은 걸음마다 √0.5배로 줄인다. 끝점을 고르게 맞추어 평균 제곱 거리가 1이 되게 한다.
-  const STEP = 90, RND = motion.seeded(41), WALK = Array.from({ length: 12 }, (_, i) => { let x = 0, y = 0; const w = [[0, 0]]; for (let j = 0; j < STEP; j++) { x += RND() - 0.5; y += RND() - 0.5; w.push([x, y]) } const a = (i / 12) * 6.283 + 0.1, R = [0.95, 0.5, 1.3, 0.8, 1.1, 0.6, 1.2, 0.9, 1.35, 0.7, 1.0, 1.15][i]; return w.map(([u, v], j) => { const f = j / STEP; return [u * 0.3 + f * (Math.cos(a) * R - x * 0.3), v * 0.3 + f * (Math.sin(a) * R - y * 0.3)] }) }), RMS = Math.sqrt(WALK.reduce((s, w) => s + w[STEP][0] ** 2 + w[STEP][1] ** 2, 0) / 12)
-  function paint(c, t, view) {
-    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HH = N ? 318 : 398
-    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
-      c.fillStyle = m ? 'rgba(250,236,222,.45)' : 'rgba(214,230,246,.5)'; c.fillRect(0, 40, W, H - 40)
-      k.text(m ? L('II  기준 용액', 'II  Reference solution') : L('I  차가운 용액', 'I  Cold solution'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const cx = W * 0.44, cy = N ? 180 : 218, R = (N ? 96 : 112) * (m ? 1 : Math.SQRT1_2), u = clamp((t - 8.2) / 13.4), f = u * STEP, one = p(8, 9), s0 = mix(1, 0.3, p(7, 8.6)), jx = (i) => Math.sin(t * 4.1 + i * 3) * 1.3
-      k.rope([[W - 26, 48], [W - 26, H - (N ? 46 : 52)]], { w: 13 }); k.text(L('이웃 DNA', 'Neighbor DNA'), W - 18, H - 24, 14, '#33484f', 'right', 800)
-      // 복합체 하나
-      const comp = (x, y, s, r, al = 1) => k.shown(al, () => { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); k.straight(-46, 46, 34, { w: 12 }); k.prot(-4, 10, 21, { label: s > 0.6 ? 'P' : '' }); const q = k.ab(-4, -46, 0.72, { a1: Math.PI, a2: -0.8, fc: 1.7, ss: false, loops: false }), d = q.dock(1); k.pamn(d[0], d[1], 62, 6, { s: 0.8, turn: 1.57, aim: 1.2, sag: -8, r: 19 }); c.restore() })
-      const at = (w, g) => { const i = Math.min(STEP - 1, Math.floor(g)), v = g - i; return [cx + mix(w[i][0], w[i + 1][0], v) * R / RMS, cy + mix(w[i][1], w[i + 1][1], v) * R / RMS] }
-      if (one < 1) { const wig = p(0, 1) * (1 - p(7, 8)); comp(cx + wig * (8 * Math.sin(t * 2.3) + 5 * Math.sin(t * 5.1)) * (m ? 1 : 0.71), cy + 10 + wig * (7 * Math.cos(t * 1.9) + 4 * Math.sin(t * 6.3)) * (m ? 1 : 0.71), (N ? 0.95 : 1.15) * s0, 0.12 * Math.sin(t * 1.7) * wig, 1 - one * 0.9); const rr = seeded(5); for (let i = 0; i < 16; i++) { const a = rr() * 6.28, d = 76 + rr() * 60 - 18 * Math.abs(Math.sin(t * (1.6 + rr()) + i)), x = cx + Math.cos(a) * d * 1.05, y = cy + Math.sin(a) * d * 0.85; if (x < W - 44) k.water(x, y, 5, rr() * 6 + t, { alpha: (1 - one) * 0.9, hue: [120, 176, 222] }) } }
-      if (one > 0) { const e = p(18.4, 20); k.shown(e, () => { const q = Array.from({ length: 61 }, (_, i) => [cx + Math.cos(i / 60 * 6.283) * R, cy + Math.sin(i / 60 * 6.283) * R]); k.dash(q, m ? '#b8611a' : '#2f6aa8', 2.6, [7, 5]); k.line([[cx, cy], [cx + R * 0.707, cy - R * 0.707]], m ? '#b8611a' : '#2f6aa8', 2) })
-        WALK.forEach((w, i) => { const q = []; for (let j = Math.max(0, Math.floor(f) - 26); j <= f; j++) q.push(at(w, j)); q.push(at(w, f)); k.shown(one * 0.55, () => { if (q.length > 1) k.line(q, m ? '#e0a272' : '#8fb4d8', 1.6) }) })
-        // 기준 용액의 한 복합체는 이웃 DNA까지 간다
-        WALK.forEach((w, i) => { const hit = m && i === 0 ? p(20.4, 24.6) : 0, q = at(w, f), x = mix(q[0], W - 47, hit) + (1 - hit) * jx(i), y = mix(q[1], cy + 12, hit) + (1 - hit) * jx(i + 5); comp(x, y, 0.3 + hit * 0.06, 0.4 * Math.sin(t * 0.8 + i) * (1 - hit), one); if (hit > 0.95) k.shown(p(25, 26), () => { k.line([[W - 38, cy + 14], [W - 14, cy + 14]], '#fff', 6); k.line([[W - 38, cy + 14], [W - 14, cy + 14]], '#d23b34', 3.4) }) }) }
-      k.shown(p(18.4, 20), () => { k.disc(cx + R * 0.36, cy - R * 0.36, 17); k.fill('rgba(255,255,255,.9)'); k.text(m ? '1' : '0.71', cx + R * 0.36, cy - R * 0.36, 15, m ? '#9a4d12' : '#23507f', 'center', 800) })
-      k.shown(p(9, 10.2), () => k.text(m ? L('확산 계수 1', 'Coefficient 1') : L('확산 계수 0.5', 'Coefficient 0.5'), 18, H - 24, 15, m ? '#9a4d12' : '#23507f', 'left', 800))
-    }))
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b)
+    ;[0, 1].forEach((m) => { const x0 = narrow ? 6 : 8 + m * 356, y0 = narrow ? 6 + m * 324 : 8, W = narrow ? 338 : 350, H = narrow ? 318 : 398, hue = m ? '#a5530f' : '#23507f', cx = at[10 + 4 * m], cy = at[11 + 4 * m], r = at[12 + 4 * m] - cx
+      k.text(m ? L('II  기준 용액', 'II  Reference solution') : L('I  차가운 용액', 'I  Cold solution'), x0 + 10, y0 + 14, 16, '#1f5f59', 'left', 800); k.note(L('이웃 DNA', 'Neighbor DNA'), x0 + W - 8, y0 + H - 20, 14, '#33484f', 'right', 800)
+      k.shown(p(17.6, 18.8), () => { k.dash(Array.from({ length: 61 }, (_, i) => [cx + Math.cos(i / 60 * 6.2832) * r, cy + Math.sin(i / 60 * 6.2832) * r]), hue, 2.6, [7, 5]); const a = m ? 2.2 : 2.2, x = cx + Math.cos(a) * r, y = cy - Math.sin(a) * r; k.line([[cx, cy], [x, y]], hue, 2.2); k.disc(x, y, 17); k.fill('rgba(255,255,255,.95)'); k.stroke(hue, 1.6); k.text(m ? '1' : '0.71', x, y + 0.5, 14, hue, 'center', 800) })
+      k.shown(p(9, 10.2), () => k.note(m ? L('확산 계수 1', 'Coefficient 1') : L('확산 계수 0.5', 'Coefficient 0.5'), x0 + 10, y0 + H - 20, 15, hue, 'left', 800)) })
   }
-  conceptAnimation({
-    seconds: 30,
-    size: ({ narrow }) => (narrow ? [350, 654] : [722, 414]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch24-diffusion-v2.wasm?v=1', picture: 'ch24-diffusion-v2.png', describe: '온도가 다른 용액에서 같은 시간 동안 퍼진 복합체',
+    parts: ch01Parts, sizes: [[722, 414], [350, 654]], seconds: 30, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

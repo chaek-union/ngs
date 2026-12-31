@@ -288,7 +288,7 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 표적 P가 붙은 짧은 DNA가 양옆의 긴 DNA에서 떨어져 나왔다고 해 보자. P에 항체가, 그 항체에 pA-MN이 그대로 붙어 있다면 MNase도 이 조각과 함께 움직일 수 있다. 효소는 여전히 P 가까이에 있는데도 처음 P가 붙어 있던 곳과 아무 관계가 없는 DNA가 잘릴 수 있다. 왜 그럴까? 용액에서 DNA와 단백질로 이루어진 복합체에는 주변의 물 분자들이 쉴 새 없이 부딪친다. 짧은 순간마다 여러 방향에서 받은 힘의 합이 조금씩 달라져 복합체가 불규칙하게 움직이며 이를 브라운 운동(Brownian motion)이라고 한다. 같은 곳에서 출발한 복합체 여럿을 지켜보면 각자 다른 쪽으로 움직여 시간이 지나면서 넓게 퍼진다. 이런 움직임 때문에 농도가 높은 곳에서 낮은 곳으로 분자가 퍼지는 현상이 확산(diffusion)이다.
 
-<iframe src="../assets/animations/ch24-diffusion-v2.html" title="온도가 다른 용액에서 같은 시간 동안 퍼진 복합체" loading="lazy" style="display:block;width:100%;height:489px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-diffusion-v2.html?v=2" title="온도가 다른 용액에서 같은 시간 동안 퍼진 복합체" loading="lazy" style="display:block;width:100%;height:512px;margin:1.5em 0 1em;border:0">
 
 ![온도가 다른 용액에서 같은 시간 동안 퍼진 복합체](../assets/animations/ch24-diffusion-v2.png)
 
