@@ -9,88 +9,52 @@
 <noscript><img src="ch01-phase-drift-v2.png" alt="클러스터 1개 안에서 가닥마다 합성 속도가 다르면" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch01-phase-drift-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part1/chapter1/ch01-phase-drift-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, mix } = motion
-  const READ = 'ACTG', CYCLES = [2.6, 11, 19.2]
-  // 사이클마다 각 가닥에 새로 붙는 염기의 번호. 그림 1-11과 같다.
-  const ROWS = [
-    { ko: '뒤처진 가닥', en: 'Lagging strand', add: [[], [0], [1]] },
-    { ko: '제때 붙은 가닥', en: 'In-step strand', add: [[0], [1], [2]] },
-    { ko: '앞선 가닥', en: 'Leading strand', add: [[0, 1], [2], [3]] },
-  ]
+  const { phase, mix, clamp } = motion
   const cues = [
-    [0, '클러스터 1개에서 A, C, T, G를 차례로 합성하는 가닥 3개를 골라 보자.', 'Pick three strands of one cluster. Each should add A, C, T and G in turn.'],
-    [2.8, '사이클 1에 첫째 가닥은 A를 붙이지 못했고 셋째 가닥은 A와 C를 연달아 붙였다고 가정해 보자.', 'Suppose that in cycle 1 the first strand adds nothing and the third adds A and then C.'],
-    [11, '사이클 2에는 세 가닥이 모두 염기를 하나씩 붙이지만 붙은 염기는 A, C, T로 다르다.', 'In cycle 2 every strand adds one base, yet the bases differ: A, C and T.'],
-    [19.2, '사이클 3에도 차이가 이어져 C, T, G의 빛이 한 점에서 함께 나온다.', 'The gap carries into cycle 3, so C, T and G shine from the same spot.'],
-    [25.4, '제때 붙은 염기는 T인데 이웃한 두 염기의 신호가 섞였다. 세 가닥만 그린 모식도다.', 'The in-step base is T, but signals of its two neighbors are mixed in. Only three strands are drawn.'],
+    [0, '클러스터 1개에 모인 가닥들이 같은 서열을 한 염기씩 합성한다.', 'The strands of one cluster copy the same sequence, one base at a time.'],
+    [2, '사이클 1에는 모든 가닥이 A를 붙여 형광이 한 색으로 난다.', 'In cycle 1 every strand adds A, so the cluster glows in one color.'],
+    [5.2, '사이클 2부터 몇 가닥은 염기를 붙이지 못하고 몇 가닥은 두 개를 연달아 붙인다고 가정해 보자.', 'From cycle 2, suppose a few strands add nothing and a few add two bases at once.'],
+    [11.8, '한번 어긋난 가닥은 계속 어긋난 채로 남는다. 한 층을 이루던 형광체가 위아래로 흩어진다.', 'A strand that slips stays out of step. The dyes, once in one layer, spread up and down.'],
+    [21, '이웃한 염기의 빛이 섞여 제때 붙은 염기의 신호가 흐려진다. 어긋나는 비율은 실제보다 크게 그렸다.', 'Light from neighboring bases mixes in and blurs the in-step signal. The slip rate is exaggerated.'],
   ]
-  function paint(c, t, view) {
-    const k = ch01Parts(c, t, view), { PITCH, HALF, PAIR, GLOW } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b), s = narrow ? 0.6 : 0.7
-    k.ground()
-    const [main, grid] = narrow ? [[6, 6, 338, 322], [6, 336, 338, 212]] : [[8, 8, 404, 364], [422, 8, 292, 364]]
-    const lit = CYCLES.map((a) => p(a + 3.4, a + 4) - (a === CYCLES[2] ? 0 : p(a + 5.8, a + 6.3)))
-    const cut = CYCLES.map((a, i) => (i === 2 ? 0 : p(a + 6.4, a + 7)))
-    k.panel(main, false, (W, H) => {
-      const X = narrow ? 104 : 168, rh = narrow ? 104 : 117
-      ROWS.forEach((row, r) => {
-        const cy = (narrow ? 58 : 64) + rh * r, at = (i) => PITCH * (i + 0.5)
-        if (r) k.line([[14, cy - rh / 2 - 1], [W - 14, cy - rh / 2 - 1]], '#d9e4e6', 1.2)
-        const when = {}
-        row.add.forEach((list, n) => list.forEach((b, i) => { when[b] = [CYCLES[n] + 1.4 + 1.1 * i, n, i === list.length - 1] }))
-        const joined = (i) => (when[i] ? p(when[i][0] - 0.12, when[i][0] + 0.12) : 0)
-        const grown = [0, 1, 2, 3].reduce((a, i) => a + joined(i), 0)
-        const spot = Math.min(3, Math.max(0, Math.round(grown) - (CYCLES.some((a) => t > a + 1.4 && t < a + 3.2) ? 1 : 0)))
-        k.placed(X, cy, s, () => {
-          const active = CYCLES.reduce((a, q) => a + p(q, q + 0.7) - p(q + 2.8, q + 3.4), 0)
-          const slot = CYCLES.reduce((v, q, n) => (t >= q - 0.3 ? (row.add[n][0] ?? 0) : v), 0) + (r === 2 ? p(CYCLES[0] + 1.6, CYCLES[0] + 2.1) * (1 - p(CYCLES[1] - 0.4, CYCLES[1] - 0.3)) : 0)
-          const ex = at(Math.min(3, slot)) + 90 * (1 - active)
-          k.polymerase(ex, 0, active, 1, 'back', { size: 0.74 })
-          k.untwisting({
-            left: -X / s - 8, start: 0, cy: 0, top: PITCH * 4 + 16, bottom: PITCH * grown,
-            between: () => [...READ].forEach((b, i) => { k.base(PAIR[b], at(i), 0, true, { faint: 0.35 }); if (joined(i) > 0.5) k.base(b, at(i), 0, false) }),
-          })
-          for (let i = 0; i <= 4; i++) k.phosphate(PITCH * i, -HALF, 3.6)
-          for (let i = 0; i <= 4; i++) if (grown >= i - 0.01) k.phosphate(PITCH * i, HALF, 3.6)
-          k.polymerase(ex, 0, active, 1, 'front', { size: 0.74 })
-          for (const [i, [j, n, last]] of Object.entries(when)) {
-            const b = READ[i], come = p(j - 1, j - 0.08), x = at(+i)
-            if (joined(i) < 0.5) k.shown(p(j - 1.1, j - 0.8), () => k.nucleotide(b, mix(x + 110, x, come), mix(34, 0, come), mix(0.6, 1, come)))
-            else if (last) k.shown(1 - cut[n], () => { k.dye(x + 3, 34, b, lit[n]); k.blocker(x + 22, HALF) })
-            else k.shown(1 - p(j + 0.1, j + 0.4), () => { k.dye(x + 3, 34, b, 0); k.blocker(x + 22, HALF) })
-          }
-        })
-        const words = L(row.ko, row.en).split(' ')
-        k.note(narrow ? L(row.ko, row.en.split(' ')[0]) : L(row.ko, row.en), narrow ? 10 : 14, cy - s * HALF - 14, 13, '#26383a', 'left')
-      })
+  function words(c, t, view, k, at) {
+    const { GLOW } = k, { narrow, L } = view, B = 'ACGT', p = (a, b) => phase(t, a, b), cyc = at[5], light = at[7]
+    if (light > 0.01) k.shown(light, () => { for (let i = 0; i < 160; i++) if (at[100 + 2 * i] > -900) k.halo(at[100 + 2 * i], at[101 + 2 * i], narrow ? 11 : 14, GLOW[B[at[420 + i]]], 0.55) })
+    k.note(L('클러스터 1개', 'One cluster'), narrow ? 175 : 236, at[13] + 14, 14)
+    const label = (i, s, a, side) => k.shown(a, () => { const x = at[i], y = at[i + 1]; k.disc(x, y, 9); k.stroke('#d23c3c', 2.2); k.line([[x + 8 * side, y + 6], [x + 26 * side, y + 34]], '#d23c3c', 1.6); k.note(s, x + 26 * side, y + 44, 13, '#a82c2c') })
+    label(8, L('뒤처진 가닥', 'Lagging'), p(6.6, 7.2) - p(11, 11.6), -1); label(10, L('앞선 가닥', 'Leading'), p(6.6, 7.2) - p(11, 11.6), 1)
+    // 네 채널의 사진과 제때 붙은 가닥의 비율
+    const [gx, gy, cell, gap] = narrow ? [14, 366, 70, 14] : [480, 74, 50, 10], hold = cyc ? at[14] : 0, dev = cyc ? (hold > 0.36 ? 1 : 0) : 0
+    k.text(L('4채널 장비의 사진', 'Four-channel photographs'), gx, gy - (narrow ? 32 : 40), 14, undefined, 'left', 700)
+    k.shown(cyc ? 1 : 0, () => k.text(L(`사이클 ${cyc}`, `Cycle ${cyc}`), gx + 4 * cell + 3 * gap, gy - (narrow ? 32 : 40), 14, '#1d5a50', 'right', 700))
+    ;[...B].forEach((b, i) => {
+      const x = gx + (cell + gap) * i, h = narrow ? 62 : 62, on = i === at[6]
+      k.photo(x, gy, cell, h, 1, dev && at[i] > 0.004 ? [[0.5, 0.5, 8 + 20 * Math.sqrt(at[i]), GLOW[b], Math.min(1, 0.2 + 0.9 * at[i])]] : [])
+      if (on) { k.round(x - 3, gy - 3, cell + 6, h + 6, 9); k.stroke('#ffcd48', 3) }
+      k.text(b, x + cell / 2, gy - 12, 14, k.rgb(k.tint(k.HUE[b], k.INK, 0.3)), 'center', 700)
+      k.shown(dev, () => k.text(`${Math.round(100 * at[i])}%`, x + cell / 2, gy + h + 14, 13, '#3c5054', 'center', 600))
     })
-
-    const [gx, gy, gw, gh] = grid
-    k.card(...grid)
-    const cell = narrow ? 48 : 48, dx = narrow ? 62 : 55, x0 = gx + (narrow ? 82 : 64), y0 = gy + (narrow ? 34 : 66), dy = narrow ? 50 : 82
-    const ch = narrow ? 42 : 62
-    if (!narrow) k.text(L('4채널 장비의 사진', 'Four-channel photographs'), gx + 16, gy + 22, 14, undefined, 'left', 700)
-    ;[...'ACGT'].forEach((b, i) => k.tile(b, x0 + dx * i + cell / 2 - (narrow ? 4 : 0), y0 - 17, 22))
-    CYCLES.forEach((a, n) => {
-      const y = y0 + dy * n, develop = p(a + 3.8, a + 4.8), glow = ROWS.map((r) => READ[r.add[n].at(-1)])
-      k.text(L(`사이클 ${n + 1}`, `Cycle ${n + 1}`), gx + 14, y + ch / 2, 13, undefined, 'left', 700)
-      ;[...'ACGT'].forEach((b, i) => {
-        const x = x0 + dx * i - (narrow ? 4 : 0)
-        k.photo(x, y, cell, ch, develop, glow.includes(b) ? [[0.5, 0.5, 19, GLOW[b], 0.95]] : [], READ[n] === b ? 15 : 0)
-      })
-      k.shown(p(a + 3.4, a + 3.9) - p(a + 6, a + 6.6), () => { k.round(x0 - (narrow ? 8 : 4), y - 4, dx * 3 + cell + 8, ch + 8, 9); k.stroke('#ffcd48', 3) })
-    })
-    const ly = gy + gh - (narrow ? 17 : 21), lx = narrow ? gx + 82 : gx + 24
-    k.disc(lx, ly, 7); k.fill('#14242b'); k.stroke('#fff', 1.4)
-    k.disc(lx, ly, 8.4); k.stroke('#14242b', 1.4)
-    k.text(L('제때 붙은 염기', 'In-step base'), lx + 16, ly, 12.5, '#40585b', 'left')
+    // 사이클마다 제때 붙은 가닥의 비율을 잇는다
+    const [x0, y0, w, h] = narrow ? [52, 540, 284, 64] : [512, 338, 200, 110]
+    k.line([[x0, y0 - h], [x0, y0], [x0 + w, y0]], '#8fa3a8', 1.4)
+    k.text('100%', x0 - 6, y0 - h, 12, '#55706e', 'right'); k.text('0', x0 - 6, y0, 12, '#55706e', 'right')
+    k.text(L('제때 붙은 가닥', 'In-step strands'), x0 + 8, y0 - h - 16, 13, undefined, 'left', 700)
+    if (!narrow) { k.text('1', x0 + w / 30, y0 + 13, 12, '#55706e'); k.text(L('사이클 30', 'Cycle 30'), x0 + w - 18, y0 + 13, 12, '#55706e') }
+    if (cyc) {
+      const P = Array.from(at.subarray(601, 601 + cyc)).map((v, i) => [x0 + (w * (i + 1)) / 30, y0 - h * v]); k.line(P.length > 1 ? P : [[P[0][0] - 1, P[0][1]], P[0]], '#2b7a68', 2.6)
+      const e = P.at(-1); k.disc(...e, 4.5); k.fill('#2b7a68'); k.note(`${Math.round(100 * at[4])}%`, Math.min(e[0], x0 + w - 14), e[1] + 19, 14, '#1d5a50')
+    }
   }
-  conceptAnimation({
-    seconds: 29,
-    size: ({ narrow }) => (narrow ? [350, 556] : [722, 382]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch01-phase-drift-v2.wasm?v=1', picture: 'ch01-phase-drift-v2.png', describe: '클러스터 1개 안에서 가닥마다 합성 속도가 다르면',
+    parts: ch01Parts, sizes: [[722, 392], [350, 560]], seconds: 32, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

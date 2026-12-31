@@ -298,13 +298,13 @@ Phred+33에서 물음표는 Q30이고 문자 5는 Q20이다. Q20의 예상 오�
 
 **그림 1-11. 클러스터 1개 안에서 어긋난 합성 순서.** (a) A, C, T, G를 차례로 합성하는 가닥 3개다. 굵은 테두리는 그 사이클에 붙어 빛을 내는 염기이며 앞선 가닥은 첫 사이클에 A와 C를 연달아 붙였다. (b) 사이클 3에 찍은 사진이다. 4채널 장비에서는 C, G, T의 빛이 함께 들어오고 NovaSeq 6000에서는 G를 붙인 가닥이 어느 채널에도 빛을 보태지 않는다. (c) 사이클이 거듭되면 T가 붙을 차례에 C나 G를 붙인 가닥이 섞여 신호가 흐려진다. 섞인 비율은 실제보다 크게 그렸다.
 
-<iframe src="../assets/animations/ch01-phase-drift-v2.html" title="클러스터 1개 안에서 가닥마다 합성 속도가 다르면" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-phase-drift-v2.html?v=2" title="클러스터 1개 안에서 가닥마다 합성 속도가 다르면" loading="lazy" style="display:block;width:100%;height:466px;margin:1.5em 0 1em;border:0">
 
 ![클러스터 1개 안에서 가닥마다 합성 속도가 다르면](../assets/animations/ch01-phase-drift-v2.png)
 
 </iframe>
 
-가운데 가닥에 T가 붙는 동안 한 사이클 늦은 가닥에는 C가, 한 사이클 앞선 가닥에는 G가 붙는다. 3가닥만 그린 이 예에서 장비는 3개 신호를 한꺼번에 받는다.
+가닥 160개가 두 번째 사이클부터 2%의 확률로 염기를 붙이지 못하고 1.2%의 확률로 두 개를 연달아 붙인다고 가정한 계산 예다. 30번째 사이클에 이르면 제때 붙은 가닥은 44%로 줄고, 앞서거나 뒤처진 가닥이 이웃한 염기의 빛을 보탠다.
 
 사이클마다 합성 속도가 달라지는 가닥은 일부에 불과해도 여러 사이클을 거치면 한꺼번에 같은 염기를 붙이는 가닥의 비율이 줄어든다(**그림1-11c**). [일루미나의 실시간 분석 프로그램](https://support-docs.illumina.com/IN/NovaSeq6000Dx_HTML/Content/IN/NovaSeqDx/RTAWorkflow_RTA3.htm)은 앞뒤 사이클의 신호가 얼마나 섞였는지 추정해 보정한 뒤 염기를 판정한다. 그래도 형광 세기를 그린 그래프에서 서로 다른 염기에 해당하는 점들이 넓게 겹치면 후반부의 품질 점수가 낮아질 수 있다. 같은 장비에서도 클러스터의 밀도에 따라 R1과 R2가 받는 영향이 다르고 처음 몇 사이클에는 염기 다양성이 낮아서 점수가 낮을 수도 있다([일루미나 과밀 클러스터 안내서](https://support.illumina.com/content/dam/illumina-marketing/documents/products/other/miseq-overclustering-primer-770-2014-038.pdf#page=4), 4쪽). 따라서 어느 부분을 잘라 낼지는 실제로 얻은 파일에서 사이클별 점수 분포를 보고 판단해야 한다.
 
