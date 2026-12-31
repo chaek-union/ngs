@@ -4,7 +4,7 @@
 
 얇은 절편이 만드는 기하학적 왜곡은 구조 연결성에 그치지 않는다. 지름 15 µm인 구형 신경세포체가 10 µm 두께 절편과 무작위 높이에서 만난다고 가정해 보자. 절편 두께가 세포 지름보다 얇으므로 절편에 걸치는 세포 가운데 칼날에 전혀 잘리지 않는 온전한 세포의 비율은 정확히 0%다. 기하학적으로 두께 T인 평면 슬랩에 걸치는 지름 D인 구의 평균 포획 부피 분율은 T / (T + D)다. 이 식에 D = 15 µm를 넣으면 10 µm 절편은 평균 세포 부피의 40.0%만 담고 100 µm 두꺼운 절편은 87.0%, 300 µm 조직 블록은 95.2%를 담는다. 100 µm 대비 10 µm의 이론 포획 부피 비는 2.17배다. 실제로 같은 마우스 대뇌피질 100 µm 3D MERFISH 부피를 10 µm 단위 가상 절편으로 쪼개 비교한 측정에서도 100 µm 부피에서 검출된 세포당 RNA 분자 수는 10 µm 절편보다 정확히 2배 높았다([Fang et al. 2024](https://doi.org/10.7554/eLife.90029.3), 논문 그림 2h; **그림26-1c**). 세포 부피로 단순 정규화하더라도 RNA가 핵 주변과 수상돌기에 불균일하게 분포하기 때문에 절단 오차는 일부만 보정된다.
 
-<iframe src="../assets/animations/easi-2d-vs-3d-truncation.html" title="10 µm 2차원 절편 절단 착시와 300 µm 3차원 체적 복원" loading="lazy" style="display:block;width:100%;height:469px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/easi-2d-vs-3d-truncation.html?v=2" title="10 µm 2차원 절편 절단 착시와 300 µm 3차원 체적 복원" loading="lazy" style="display:block;width:100%;height:538px;margin:1.5em 0 1em;border:0">
 
 ![10 µm 2차원 절편 절단 착시와 300 µm 3차원 체적 복원](../assets/animations/easi-2d-vs-3d-truncation.png)
 
