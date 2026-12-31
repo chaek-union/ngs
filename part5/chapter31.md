@@ -44,7 +44,7 @@ DNA 이중나선의 바깥쪽에 인산기가 늘어서 있다면 효소가 어�
 
 뉴클레오솜에 감긴 DNA에서 단백질이 알아보는 짧은 서열을 찾았다고 해 보자. 이 서열이 8량체 표면을 향하고 있다면 단백질은 어떻게 결합할 수 있을까? 분자들은 열운동을 한다. DNA가 히스톤에 들어가거나 빠져나오는 끝에서는 히스톤과 맺었던 접촉 몇 개가 끊어졌다 다시 생긴다. 그 사이에 염기쌍을 유지한 이중나선의 일부가 그대로 들리면서 안쪽을 향하던 표면이 용액에 드러난다. 이처럼 감긴 DNA의 일부가 풀렸다 다시 감기는 현상을 뉴클레오솜 호흡(nucleosome breathing)이라고 한다.
 
-<iframe src="../assets/animations/ch24-access-v2.html" title="뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-access-v2.html?v=2" title="뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
 
 ![뉴클레오솜 가장자리에서 드러났다 가려지는 결합 서열](../assets/animations/ch24-access-v2.png)
 
