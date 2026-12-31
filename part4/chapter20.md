@@ -140,7 +140,7 @@
 
 3′ v3.1 키트의 프라이머에서 시퀀싱 프라이머(sequencing primer)가 붙을 위치와 T가 이어지는 구간 사이에는 28염기가 있다([Chromium Next GEM 3′ v3.1 이중 인덱스 키트 설명서](https://cdn.10xgenomics.com/image/upload/v1722285481/support-documents/CG000315_ChromiumNextGEMSingleCell3__GeneExpression_v3.1_DualIndex__RevF.pdf#page=15)). 5′ 쪽부터 처음 16염기는 같은 비드에서 나온 프라이머끼리 서열이 같으며 이 부분이 세포 바코드(cell barcode)다. 그다음 12염기는 한 비드에서 풀려난 프라이머끼리도 서열이 다를 수 있고 분자를 구별하는 이 무작위 서열을 UMI(unique molecular identifier)라고 한다. 같은 액적에 서열이 똑같은 X의 RNA가 2분자 있어도 서로 다른 프라이머에서 합성을 시작하면 대개 UMI가 다르다. 역전사가 끝나면 기름을 걷어 내고 여러 액적에서 만든 cDNA를 한데 모아 복제해도 되며 DNA를 복제할 때 RNA에서 옮겨 적은 서열과 프라이머에 있던 두 표지를 함께 복제한다. 같은 비드에서 풀려난 두 프라이머의 세포 바코드는 모두 ‘가’다. 같은 RNA 서열을 옮겨 적은 두 가닥을 구별하는 표지는 바코드 옆의 UMI여서 위쪽 가닥에는 P가, 아래쪽 가닥에는 Q가 붙어 있다.
 
-<iframe src="../assets/animations/ch06-primer-release-v2.html" title="프라이머에서 자라는 cDNA" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-primer-release-v2.html?v=2" title="프라이머에서 자라는 cDNA" loading="lazy" style="display:block;width:100%;height:469px;margin:1.5em 0 1em;border:0">
 
 ![프라이머에서 자라는 cDNA](../assets/animations/ch06-primer-release-v2.png)
 

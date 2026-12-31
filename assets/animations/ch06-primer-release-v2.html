@@ -9,19 +9,14 @@
 <noscript><img src="ch06-primer-release-v2.png" alt="액적 안에서 프라이머가 풀려나고 cDNA가 자란다" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch06-primer-release-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part4/chapter20/ch06-primer-release-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '액적 안에 세포 1개와 젤 비드 1개가 있다. 세포막이 터지면 RNA가 나오고 비드가 녹으면 프라이머가 풀려난다.', 'A droplet holds one cell and one gel bead. The cell bursts and releases its RNA, and the bead dissolves and releases its primers.'],
     [8, '한 비드에서 나온 프라이머는 세포 바코드 ‘가’가 모두 같고 UMI는 P와 Q로 서로 다르다.', 'Primers from one bead all carry the same cell barcode A, but their UMIs differ, here P and Q.'],
@@ -29,28 +24,35 @@
     [19, '역전사효소가 프라이머의 3′ 끝에 RNA와 짝을 이루는 염기를 붙여 cDNA가 자란다. 두 표지는 5′ 끝에 남는다.', 'Reverse transcriptase adds matching bases to the 3′ end of the primer. The cDNA grows, and the two labels stay at its 5′ end.'],
   ]
   const TPL = 'AAACGGACA', NEW = 'TTTGCCTGT'
-  function paint(c, t, view) {
-    const k = cellParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    k.panel(narrow ? [6, 6, 338, 494] : [8, 8, 706, 352], false, (W, H) => {
-      const cx = narrow ? W / 2 : 140, cy = narrow ? 112 : 172, R = narrow ? 98 : 124, z = R / 124, g = p(0, 1.4), burst = p(2.4, 4.6), melt = p(3.4, 6)
-      k.drop(cx, cy, R, { alpha: g }); const ax = cx - 46 * z, ay = cy + 8 * z, bx = cx + 48 * z, by = cy - 6 * z; k.blood(ax, ay, 40 * z, { seed: 3, alpha: g, burst: burst }); k.gel(bx, by, 25 * z, { bc: 'a', melt: melt, turn: t * 0.1, alpha: g })
-      const rd = seeded(6), n = 7; for (let i = 0; i < n; i++) { const [sx, sy, sa] = k.inside(ax, ay, 40 * z, i, n), a = rd(), b = rd(), an = (i / n) * 6.28 + 0.4, rr = R * (0.42 + 0.34 * a), e = p(3, 6.4); k.mol(mix(sx, cx + rr * Math.cos(an), e) + 3 * Math.sin(t + i) * e, mix(sy, cy + rr * Math.sin(an), e) + 3 * Math.cos(t * 0.8 + i) * e, 27 * z, { turn: mix(sa % Math.PI, 0.6 * (a - 0.5), e), seed: i, alpha: g, hue: i < 4 ? k.GX : [150, 160, 172] }) }
-      for (let i = 0; i < 9; i++) { const an = (i / 9) * 6.28, a = rd(), e = p(3.6 + i * 0.1, 7 + i * 0.1), rr = R * (0.3 + 0.5 * a), x = mix(bx, cx + rr * Math.cos(an + 0.9), e) + 3 * Math.cos(t * 0.9 + i), y = mix(by, cy + rr * Math.sin(an + 0.9), e) + 3 * Math.sin(t * 1.1 + i); if (e > 0) k.tag(x - 14 * z, y, { bc: 'a', umi: 'PQRS'[i % 4], s: 0.42 * z, dt: 26, label: false, alpha: clamp(e * 3) }) }
-      // 확대한 두 분자
-      const s = narrow ? 21 : 26, dx = narrow ? 24.6 : 30.5, X = narrow ? 24 : 304, y0 = narrow ? 286 : 104, rh = narrow ? 120 : 142; ['P', 'Q'].forEach((u, j) => { const yy = y0 + j * rh, a = p(8.2 + j * 0.6, 9.8 + j * 0.6); if (a <= 0) return; const w1 = narrow ? 30 : 42, w2 = narrow ? 23 : 32, x1 = X + w1 + w2 + 5, hy = yy, ex = (i) => x1 + (i + 0.5) * dx, grow = clamp((t - 19.4 - j * 0.6) / 5.4) * 6, bind = p(14 + j * 0.5, 16 + j * 0.5), my = hy - s - 11 - (1 - bind) * 34
-          k.shown(a, () => { const len = 3 + grow; k.line([[X + 4, hy + s / 2 + 4], [x1 + Math.min(9, len) * dx, hy + s / 2 + 4]], '#5a7484', 5); const box = (x, w, hue, q) => { k.round(x, hy - s / 2, w, s, 4); k.fill(rgb(tint(hue, WHITE, 0.1))); k.stroke(rgb(tint(hue, INK, 0.4)), 1.3); k.text(q, x + w / 2, hy + 0.5, narrow ? 14 : 16, '#fff', 'center', 800) }; box(X, w1, k.BC.a, k.name('a')); box(X + w1 + 2, w2, k.UM[u], u); for (let i = 0; i < 9 && i < len; i++) { const f = i < 3 ? 1 : clamp(len - i); k.shown(f, () => k.nt(NEW[i], ex(i), hy + (1 - f) * 20, s)) } })
-          k.shown(p(13 + j * 0.4, 14.4 + j * 0.4), () => { k.line([[x1 - 2, my - s / 2 - 4], [x1 + 9 * dx + 2, my - s / 2 - 4]], rgb(tint(k.GX, INK, 0.12)), 5); [...TPL].forEach((b, i) => k.nt(b, ex(i), my, s)); k.text('3′', x1 - 9, my - s / 2 - 4, 13.5, '#5d7177', 'right', 800); k.text('5′', x1 + 9 * dx + (narrow ? -2 : 9), my - s / 2 - (narrow ? 17 : 4), 13.5, '#5d7177', narrow ? 'right' : 'left', 800); if (bind > 0.95) for (let i = 0; i < Math.min(9, 3 + Math.floor(grow)); i++) for (const q of [-4, 0, 4]) if (q || 'GC'.includes(TPL[i])) k.line([[ex(i) + q * 0.8, my + s / 2], [ex(i) + q * 0.8, hy - s / 2]], '#8fa2aa', 1.3) })
-          if (grow > 0 && grow < 6) k.enzyme(ex(2.6 + grow), (hy + my) / 2, narrow ? 27 : 34, { hue: [132, 168, 146], alpha: 0.6 }); k.text('5′', X - (narrow ? 5 : 8), hy, 13.5, `rgba(93,113,119,${a})`, 'right', 800); k.shown(p(25 + j * 0.3, 26 + j * 0.3), () => k.text('3′', x1 + 9 * dx + (narrow ? 0 : 9), hy + (narrow ? s / 2 + 15 : 0), 13.5, '#5d7177', narrow ? 'right' : 'left', 800)) })
-      k.shown(p(9.6, 10.6), () => { const yy = y0 + s / 2 + 22; k.text(L('세포 바코드', 'Cell barcode'), X, yy, 13.5, rgb(tint(k.BC.a, INK, 0.3)), 'left', 800); k.text('UMI', X + (narrow ? 92 : 98), yy, 13.5, '#3f5f9c', 'left', 800) })
-      if (!narrow) k.shown(p(7.6, 8.6), () => k.line([[282, 20], [282, H - 20]], '#d5dde0', 1.2))
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), f = narrow ? 12.5 : 13.5
+    // 액적 안의 이름
+    const cx = narrow ? 175 : 140, cy = narrow ? 112 : 180, z = narrow ? 0.8 : 1
+    k.shown(p(0.4, 1) * (1 - p(2.6, 3.2)), () => { k.note(L('세포', 'Cell'), cx - 46 * z, cy + 66 * z, f, '#1f6a55'); k.note(L('젤 비드', 'Gel bead'), cx + 56 * z, cy + 50 * z, f, '#6b4a8c') })
+    const s = narrow ? 21 : 26, dx = narrow ? 24.6 : 30.5, X = narrow ? 24 : 304, y0 = narrow ? 286 : 112, rh = narrow ? 120 : 142, w1 = narrow ? 30 : 42, w2 = narrow ? 23 : 32, x1 = X + w1 + w2 + 5, ex = (i) => x1 + (i + 0.5) * dx
+    ;['P', 'Q'].forEach((u, j) => {
+      const a = p(8.2 + j * 0.6, 9.8 + j * 0.6); if (a <= 0) return
+      const hy = y0 + j * rh, grow = clamp((t - 19.4 - j * 0.6) / 5.4) * 6, bind = p(14.4 + j * 0.4, 16.2 + j * 0.4), my = hy - s - 14 - 16 * (1 - bind)
+      k.shown(a, () => {
+        k.line([[X + 4, hy + s / 2 + 4], [x1 + (3 + grow) * dx, hy + s / 2 + 4]], '#5a7484', 4)
+        const box = (x, w, hue, edge, q) => { k.round(x, hy - s / 2, w, s, 4); k.fill(hue); k.stroke(edge, 1.3); k.text(q, x + w / 2, hy + 0.5, narrow ? 13.5 : 15.5, '#fff', 'center', 700) }
+        box(X, w1, '#3f9486', '#21594f', L('가', 'A')); box(X + w1 + 2, w2, j ? '#dc6a5c' : '#4f80d2', j ? '#8c3b31' : '#2c4f8c', u)
+        for (let i = 0; i < Math.min(9, 3 + grow); i++) k.shown(i < 3 ? 1 : clamp(3 + grow - i), () => k.tile(NEW[i], ex(i), hy, s))
+        k.text('5′', X - (narrow ? 4 : 8), hy, f, '#5d7177', 'right', 700)
+      })
+      k.shown(p(13 + j * 0.4, 14.4 + j * 0.4), () => {
+        k.line([[x1 - 2, my - s / 2 - 4], [x1 + 9 * dx + 2, my - s / 2 - 4]], '#dc7a42', 4); [...TPL].forEach((b, i) => k.tile(b, ex(i), my, s))
+        const y3 = my - s / 2 - 4; k.text('3′', x1 - 9, y3, f, '#5d7177', 'right', 700); k.text('5′', x1 + 9 * dx + (narrow ? -2 : 9), y3 - (narrow ? 14 : 0), f, '#5d7177', narrow ? 'right' : 'left', 700)
+        for (let i = 0; i < 9; i++) { const on = i < 3 ? bind : clamp(2.6 + grow - i); if (on > 0) k.shown(on, () => { const n = 'CG'.includes(TPL[i]) ? [-4, 0, 4] : [-2.6, 2.6]; for (const d of n) k.line([[ex(i) + d, my + s / 2 + 1], [ex(i) + d, hy - s / 2 - 1]], '#6f8a94', 1.4) }) }
+      })
+      k.shown(p(25.4 + j * 0.3, 26.2 + j * 0.3), () => k.text('3′', x1 + 9 * dx + (narrow ? 0 : 9), hy + (narrow ? s / 2 + 15 : 0), f, '#5d7177', narrow ? 'right' : 'left', 700))
     })
+    k.shown(p(9.6, 10.6), () => { const yy = y0 + s / 2 + 22; k.text(L('세포 바코드', 'Cell barcode'), X, yy, f, '#256458', 'left', 700); k.text('UMI', X + (narrow ? 88 : 94), yy, f, '#3f5f9c', 'left', 700) })
+    k.shown(p(19.2, 20) * (1 - p(25, 25.6)), () => k.note(L('역전사효소', 'Reverse transcriptase'), narrow ? 338 : 706, narrow ? 226 : 24, f, '#46589a', 'right'))
   }
-  conceptAnimation({
-    seconds: 28,
-    size: ({ narrow }) => (narrow ? [350, 506] : [722, 368]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch06-primer-release-v2.wasm?v=1', picture: 'ch06-primer-release-v2.png', describe: '액적 안에서 프라이머가 풀려나고 cDNA가 자란다',
+    parts: ch01Parts, sizes: [[722, 372], [350, 512]], seconds: 28, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
