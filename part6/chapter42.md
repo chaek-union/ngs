@@ -30,7 +30,7 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 **그림 42-3. 오비트랩의 왕복 운동과 유도 전류.** (a) 오비트랩을 긴 축을 따라 자른 모습. 이온(파란 선)은 가운데 전극을 돌면서 좌우로 왕복한다. 바깥 전극의 왼쪽 부분과 오른쪽 부분 사이에 흐르는 전류를 증폭해 읽는다. (b) m/z가 200인 이온과 800인 이온의 축 방향 위치. 점선 사이가 같은 시간이다.
 
-<iframe src="../assets/animations/ch34-orbitrap-v2.html" title="오비트랩에서 축을 따라 왕복하는 두 이온" loading="lazy" style="display:block;width:100%;height:552px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-orbitrap-v2.html?v=2" title="오비트랩에서 축을 따라 왕복하는 두 이온" loading="lazy" style="display:block;width:100%;height:583px;margin:1.5em 0 1em;border:0">
 
 ![m/z 200 이온이 축을 따라 두 번 왕복하는 동안 m/z 800 이온은 한 번 왕복한다.](../assets/animations/ch34-orbitrap-v2.png)
 

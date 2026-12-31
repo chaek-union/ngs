@@ -9,58 +9,37 @@
 <noscript><img src="ch34-orbitrap-v2.png" alt="오비트랩에서 축을 따라 왕복하는 두 이온" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
-<script src="omics-parts.js?v=1"></script>
-<script src="mass-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch34-orbitrap-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part7/chapter42/ch34-orbitrap-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
-    [0, '오비트랩을 긴 축을 따라 자른 모습이다. 두 이온은 가운데 전극을 돌면서 축을 따라 왕복한다.', 'This is an orbitrap cut along its long axis. Two ions circle the central electrode while moving back and forth along the axis.'],
-    [6, '아래 곡선은 두 이온의 축 방향 위치를 시간에 따라 이은 것이다.', 'The curves below trace the position of each ion along the axis over time.'],
+    [0, '오비트랩을 긴 축을 따라 자른 모습이다. m/z가 다른 두 이온 무리가 가운데 전극을 돌면서 축을 따라 왕복한다.', 'This is an orbitrap cut along its long axis. Two groups of ions with different m/z circle the central electrode while moving back and forth along the axis.'],
+    [6, '아래 곡선은 두 이온 무리의 축 방향 위치를 시간에 따라 이은 것이다.', 'The curves below trace the position of each ion group along the axis over time.'],
     [13, 'm/z 200(파란색)이 두 번 왕복하는 동안 m/z 800(주황색)은 한 번 왕복한다. m/z가 4배면 진동수는 절반이다.', 'While m/z 200 (blue) makes two round trips, m/z 800 (orange) makes one. Four times the m/z means half the frequency.'],
     [20, '이온이 바깥 전극의 양쪽을 오갈 때마다 전류가 흐른다. 오비트랩은 이 전류의 진동수를 재어 m/z를 구한다.', 'Each pass between the two outer electrodes drives a current. The orbitrap measures the frequency of this current to find m/z.'],
   ]
-  function paint(c, t, view) {
-    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, { BLU, ORG } = k, HU = [BLU, ORG], PER = [6, 12], T0 = 0.6
-    k.panel(N ? [6, 6, 338, 500] : [8, 8, 706, 460], false, (W, H) => {
-      const cx = N ? 169 : 300, cy = N ? 114 : 122, hw = N ? 132 : 226, hh = N ? 94 : 102, amp = hw * 0.62, spin = (x) => (N ? 11 : 14) + (N ? 19 : 25) * Math.exp(-((x / hw) ** 2) * 5), barrel = (x) => (N ? 44 : 50) + (N ? 24 : 28) * Math.exp(-((x / hw) ** 2) * 4)
-      const ion = (i, s) => { const z = amp * Math.cos((s / PER[i]) * 2 * Math.PI), a = s * (i ? 4.2 : 6.2) + i * 1.2, R = (spin(z) + barrel(z)) / 2 + (i ? 3 : -1); return [cx + z, cy + R * Math.cos(a), Math.sin(a), z] }, now = Math.max(0, t - T0)
-      const trail = (i, front) => { const n = 26; for (let j = n; j > 0; j--) { const s0 = now - j * 0.05, s1 = s0 + 0.05; if (s0 < 0) continue; const a = ion(i, s0), b = ion(i, s1); if ((a[2] > 0) !== front) continue; c.strokeStyle = `rgba(${tint(HU[i], INK, 0.12).map(Math.round).join()},${(1 - j / n) * 0.9})`; c.lineWidth = N ? 2.6 : 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke() } const q = ion(i, now); if ((q[2] > 0) === front) k.orb(q[0], q[1], N ? 6.4 : 8.4, HU[i], { charge: 1 }) }
-      // 바깥 전극 네 조각의 단면
-      ;[-1, 1].forEach((v) => [-1, 1].forEach((d) => { c.beginPath(); const lit = p(20, 21); for (let j = 0; j <= 20; j++) { const x = d * mix(5, hw, j / 20); c.lineTo(cx + x, cy + v * barrel(x)) } c.lineTo(cx + d * hw, cy + v * hh); c.lineTo(cx + d * 5, cy + v * hh); c.closePath(); const g = c.createLinearGradient(0, cy - hh, 0, cy + hh); g.addColorStop(0, '#d5deea'); g.addColorStop(0.5, '#a9b8ce'); g.addColorStop(1, '#cdd8e6'); k.fill(g); const pull = lit * clamp(d * (Math.cos((now / 6) * 6.283) + Math.cos((now / 12) * 6.283)) / 2); if (pull > 0) { c.fillStyle = `rgba(200,16,46,${0.34 * pull})`; c.fill() } k.stroke('#5f7186', 1.6) }))
-      ;[0, 1].forEach((i) => trail(i, false))
-      // 가운데 전극
-      c.beginPath(); for (let j = 0; j <= 40; j++) { const x = mix(-hw * 1.08, hw * 1.08, j / 40); c.lineTo(cx + x, cy - spin(x)) } for (let j = 40; j >= 0; j--) { const x = mix(-hw * 1.08, hw * 1.08, j / 40); c.lineTo(cx + x, cy + spin(x)) } c.closePath(); const g = c.createLinearGradient(0, cy - 34, 0, cy + 34); g.addColorStop(0, '#c9a75c'); g.addColorStop(0.35, '#fbf0cf'); g.addColorStop(1, '#b9954a'); k.fill(g); k.stroke('#7a5f22', 1.6); k.text(L('가운데 전극', N ? 'Center' : 'Central electrode'), cx, cy, N ? 13 : 15, '#5a4310', 'center', 800)
-      ;[0, 1].forEach((i) => trail(i, true)); k.text(L('바깥 전극', 'Outer electrode'), cx - hw * 0.56, cy - hh + 14, N ? 13 : 15, '#33485c', 'center', 800)
-      // 축 방향 위치의 기록: 시간은 아래로 흐른다
-      const y0 = N ? 236 : 246, y1 = H - (N ? 66 : 26), Y = (s) => mix(y0, y1, s / 24); k.shown(p(0.6, 1.6), () => { k.arrow(cx - hw - (N ? 14 : 26), y0, cx - hw - (N ? 14 : 26), y1, '#7d9098', 1.8); k.text(L('시간', 'Time'), N ? 14 : cx - hw - 34, N ? y0 - 12 : (y0 + y1) / 2, 14, '#4b6164', N ? 'left' : 'right', 700); k.dash([[cx, y0], [cx, y1]], '#b7c4cc', 1.2, [4, 4]) })
-      const show = Math.min(now, 24); [1, 0].forEach((i) => { const P = []; for (let s = 0; s <= show; s += 0.08) P.push([ion(i, s)[0], Y(s)]); if (P.length > 1) { k.line(P, rgb(tint(HU[i], INK, 0.4)), N ? 4.4 : 5); k.line(P, rgb(HU[i]), N ? 2.8 : 3.2) } if (now < 24) { const q = ion(i, now); k.dash([[q[0], q[1]], [q[0], Y(now)]], rgb(tint(HU[i], INK, 0.2)), 1.3, [3, 4]); k.disc(q[0], Y(now), 4.6); k.fill(rgb(HU[i])); k.stroke(rgb(tint(HU[i], INK, 0.5)), 1.3) } })
-      const m = p(13, 14); k.shown(m, () => { [0, 12].forEach((s) => k.line([[cx - hw, Y(s)], [cx + hw, Y(s)]], '#c8102e', 1.6)); const w = [[0, L('m/z 200', 'm/z 200'), L('2번 왕복', '2 round trips'), '#2f5a9e'], [1, 'm/z 800', L('1번 왕복', '1 round trip'), '#8a5a00']]; w.forEach(([i, a, b, col]) => { if (N) { const x = i ? 256 : 86; k.text(a, x, H - 46, 15, col, 'center', 800); k.text(b, x, H - 24, 15, col, 'center', 800) } else { const y = Y(0) + 26 + i * 50; k.orb(cx + hw + 22, y, 8, HU[i], {}); k.text(a, cx + hw + 38, y - 1, 17, col, 'left', 800); k.text(b, cx + hw + 38, y + 20, 15, col, 'left', 700) } }) })
-      // 두 바깥 전극 사이의 전류
-      const e = p(20, 21.2); if (!N) k.shown(e, () => { const ax = cx + hw + 72, L1 = [[cx - 60, cy - hh], [cx - 60, cy - hh - 10], [ax, cy - hh - 10], [ax, cy - 24]], L2 = [[cx + 60, cy + hh], [cx + 60, cy + hh + 10], [ax, cy + hh + 10], [ax, cy + 24]]; k.line(L1, '#33484f', 2); k.line(L2, '#33484f', 2); c.beginPath(); c.moveTo(ax - 20, cy - 28); c.lineTo(ax - 20, cy + 28); c.lineTo(ax + 28, cy); c.closePath(); k.fill('#f6d79a'); k.stroke('#8a6400', 2); k.text(L('전류', 'Current'), ax + 6, cy + 46, 15, '#33484f', 'left', 800); const P = []; for (let j = 0; j <= 60; j++) { const s = now - (60 - j) * 0.12; P.push([ax + 34 + j * 0.95, cy - (Math.cos((s / 6) * 6.283) * 13 + Math.cos((s / 12) * 6.283) * 13)]) } k.line(P, '#c8102e', 2.4) })
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), cx = narrow ? 148 : 262, cy = narrow ? 112 : 138, hw = narrow ? 132 : 178, R2 = narrow ? 84 : 112, amp = hw * 0.6 * Math.cos(0.27), now = Math.max(0, t - 0.6), show = Math.min(24, now)
+    const y0 = narrow ? 244 : 286, y1 = narrow ? 454 : 468, Y = (s) => mix(y0, y1, s / 24), pos = (m, s) => cx + amp * Math.cos((s / (m ? 12 : 6)) * 2 * Math.PI), HU = ['#4f86e0', '#ee8a30'], DK = ['#2f5a9e', '#9a5608']
+    k.text(L('바깥 전극', 'Outer electrode'), cx - hw * 0.6, cy - R2 * 0.93, narrow ? 13 : 14.5, '#33485c', 'center', 800)
+    if (narrow) { k.text(L('가운데', 'Central'), 346, cy + 30, 13, '#7a5a10', 'right', 800); k.text(L('전극', 'electrode'), 346, cy + 46, 13, '#7a5a10', 'right', 800) } else k.text(L('가운데 전극', 'Central electrode'), cx + hw * 1.05 + 14, cy, 14.5, '#7a5a10', 'left', 800)
+    // 축 방향 위치의 기록. 시간은 아래로 흐른다
+    k.shown(p(0.6, 1.6), () => { const x = cx - amp - (narrow ? 30 : 46); k.line([[x, y0], [x, y1 - 6]], '#7d9098', 1.8); c.beginPath(); c.moveTo(x, y1); c.lineTo(x - 5, y1 - 9); c.lineTo(x + 5, y1 - 9); c.closePath(); c.fillStyle = '#7d9098'; c.fill(); k.text(L('시간', 'Time'), narrow ? x - 6 : x - 10, narrow ? y1 + 14 : (y0 + y1) / 2, 14, '#4b6164', narrow ? 'left' : 'right', 700); k.dash([[cx, y0], [cx, y1]], '#b7c4cc', 1.2, [4, 4]) })
+    k.shown(p(13, 14), () => { [0, 12].forEach((s) => k.dash([[cx - amp - 12, Y(s)], [cx + amp + 12, Y(s)]], '#c8102e', 1.6, [6, 4])) })
+    ;[1, 0].forEach((m) => { const P = []; for (let s = 0; s <= show; s += 0.08) P.push([pos(m, s), Y(s)]); if (P.length > 1) k.line(P, HU[m], narrow ? 2.8 : 3.4); if (now < 24) { k.dash([[pos(m, now), cy + R2 * 1.14], [pos(m, now), Y(now)]], DK[m], 1.3, [3, 4]); k.disc(pos(m, now), Y(now), 5); k.fill(HU[m]); k.stroke(DK[m], 1.4) } })
+    k.shown(p(13, 14), () => [['m/z 200', L('2번 왕복', '2 round trips')], ['m/z 800', L('1번 왕복', '1 round trip')]].forEach(([a, b], m) => { if (narrow) { const x = m ? 222 : 118; k.text(a, x, 482, 14.5, DK[m], 'center', 800); k.text(b, x, 502, 14.5, DK[m], 'center', 800) } else { const y = mix(Y(0), Y(12), m ? 0.72 : 0.28); k.text(`${a}  ${b}`, cx + amp + 24, y, 14.5, DK[m], 'left', 800) } }))
+    // 두 바깥 전극 사이의 전류
+    k.shown(p(20, 21), () => { const x = narrow ? 306 : 622, w = narrow ? 13 : 22; const P = [], a = Math.max(0, 0); for (let s = a; s <= show; s += 0.08) P.push([x + w * (2 * Math.sin((s / 6) * 2 * Math.PI) + Math.sin((s / 12) * 2 * Math.PI)), Y(s)]); k.dash([[x, y0], [x, y1]], '#b7c4cc', 1.2, [4, 4]); if (P.length > 1) k.line(P, '#33484f', 2.6)
+      if (narrow) k.text(L('전류', 'Current'), x, y0 - 14, 14, '#33484f', 'center', 800); else { const q = x, top = cy - R2 * 1.12 - 8, bot = cy + R2 * 1.12 + 8, l = cx - 56, r = cx + 56; k.line([[l, top + 9], [l, top], [q, top], [q, cy - 34]], '#33484f', 2); k.line([[r, bot - 9], [r, bot], [q - 40, bot], [q - 40, cy + 46], [q, cy + 46], [q, cy + 34]], '#33484f', 2); c.beginPath(); c.moveTo(q - 26, cy - 34); c.lineTo(q + 26, cy - 34); c.lineTo(q + 26, cy + 34); c.lineTo(q - 26, cy + 34); c.closePath(); k.fill('#fff3cf'); k.stroke('#8a6a20', 1.8); k.text(L('증폭', 'Amp'), q, cy, 14.5, '#6a4a00', 'center', 800); k.text(L('전류', 'Current'), q + 74, (y0 + y1) / 2, 14.5, '#33484f', 'center', 800) } })
   }
-  conceptAnimation({
-    seconds: 27,
-    size: ({ narrow }) => (narrow ? [350, 512] : [722, 476]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch34-orbitrap-v2.wasm?v=1', picture: 'ch34-orbitrap-v2.png', describe: '오비트랩에서 축을 따라 왕복하는 두 이온',
+    parts: ch01Parts, sizes: [[722, 484], [350, 520]], seconds: 27, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
