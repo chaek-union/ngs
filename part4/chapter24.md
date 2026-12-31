@@ -156,7 +156,7 @@
 
 **그림 24-13. 조직의 깊이와 두께가 RNA 수에 미치는 영향.** (a) 조직을 옆에서 본 모습이다. 첫 번째 촬영(파란 실선)과 두 번째 촬영(빨간 점선)의 초점이 깊은 곳일수록 더 어긋난다. 노란 원은 형광 구슬이다. 어긋난 정도는 확대해 그렸다. (b) 초점과 젤 크기 등의 차이를 보정하기 전에는 깊은 곳에서 검출한 RNA가 적지만 보정한 뒤에는 깊이에 따른 감소가 사라진다. 곡선은 경향을 나타낸 모식이다. (c) 같은 세포와 RNA(빨간 점)를 두께 100 µm 영상과 10 µm씩 나눈 10층에서 각각 센 예다. 세포가 두 층에 걸치면 층마다 센 세포당 RNA 수는 절반이 된다. 세포와 분자의 위치는 모의 자료다.
 
-<iframe src="../assets/animations/ch09-depth-slice-v2.html" title="영상의 깊이에 따른 RNA 검출 수" loading="lazy" style="display:block;width:100%;height:446px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch09-depth-slice-v2.html?v=2" title="영상의 깊이에 따른 RNA 검출 수" loading="lazy" style="display:block;width:100%;height:480px;margin:1.5em 0 1em;border:0">
 
 ![영상의 깊이에 따른 RNA 검출 수](../assets/animations/ch09-depth-slice-v2.png)
 

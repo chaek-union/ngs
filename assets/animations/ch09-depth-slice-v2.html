@@ -9,50 +9,34 @@
 <noscript><img src="ch09-depth-slice-v2.png" alt="두께 100 µm 조직과 10 µm 층에서 센 RNA" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch09-depth-slice-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part5/chapter24/ch09-depth-slice-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
-  const SH = Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 2 * Math.PI, z = 1 + 0.08 * Math.sin(a * 3 + 0.8) + 0.05 * Math.cos(a * 5); return [Math.cos(a) * 1.12 * z, Math.sin(a) * z] }), RN = [[-0.62, -0.36], [-0.3, -0.72], [0.16, -0.76], [0.56, -0.56], [0.74, -0.2], [0.42, 0.62]]
-  const CE = [[0.16, 0.12, 1], [0.52, 0.09, 1.7], [0.85, 0.16, 2], [0.31, 0.31, 3], [0.76, 0.36, 0.4], [0.13, 0.58, 2.6], [0.86, 0.6, 1.2], [0.32, 0.77, 0.7], [0.62, 0.74, 2.2], [0.14, 0.91, 1.5], [0.86, 0.89, 3.1]]
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '두께 100 µm인 조직을 옆에서 본다. 초점면을 위에서 아래로 옮기며 촬영하면 RNA의 형광점이 깊이마다 나타난다.', 'A 100 µm thick tissue is seen from the side. As the focal plane moves down, the fluorescent spots of RNA appear at each depth.'],
     [7, '같은 영상을 10 µm 두께의 층 10개로 나눈다. 가운데 세포는 두 층에 걸쳐 있다.', 'The same image is split into ten layers of 10 µm. The cell in the middle spans two layers.'],
     [13, '이 세포에 RNA가 6분자 있고 5분자는 위쪽 절반에, 1분자는 아래쪽 절반에 있다고 하자.', 'Say this cell holds 6 RNA molecules, 5 in the upper half and 1 in the lower half.'],
     [20, '아래쪽 층만 보면 1분자를 센다. 여기에 2를 곱해도 2분자여서 세포 전체의 6분자보다 적다.', 'The lower layer alone gives 1 molecule. Doubling it gives only 2, fewer than the 6 in the whole cell.'],
   ]
-  function paint(c, t, view) {
-    const k = spaceParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    k.panel(narrow ? [6, 6, 338, 502] : [8, 8, 706, 356], false, (W, H) => {
-      const N = narrow, tx = N ? 58 : 66, ty = N ? 18 : 28, tw = N ? 226 : 246, lh = N ? 20 : 29, th = 10 * lh, foc = p(0.4, 6.4) * 10, cell = (x, y, r, s, al = 1, big = false) => { const path = k.outline(SH.map(([a, b]) => { const C = Math.cos(big ? 0 : s), D = Math.sin(big ? 0 : s); return [x + (a * C - b * D) * r, y + (a * D + b * C) * r] })); k.cellArea(path, [120, 170, 190], { fill: 0.42, line: big ? 2.4 : 1.4, alpha: al }) }
-      k.round(tx, ty, tw, th, 4); k.fill('#eef4f3'); k.stroke('#8fa7a5', 1.6); c.save(); k.round(tx, ty, tw, th, 4); c.clip(); CE.forEach(([a, b, s], i) => { const x = tx + a * tw, y = ty + b * th; cell(x, y, lh * 0.92, s); k.nucleus(x, y, lh * 0.36, lh * 0.33, { seed: i }); const q = seeded(i + 30); for (let j = 0; j < 4; j++) { const an = q() * 6.28, r = lh * (0.52 + 0.26 * q()), yy = y + Math.sin(an) * r, d = (yy - ty) / lh; k.spot(x + Math.cos(an) * r, yy, N ? 2 : 2.7, [226, 74, 60], { alpha: clamp((foc - d) * 2) }) } }); c.restore(); k.round(tx, ty, tw, th, 4); k.stroke('#8fa7a5', 1.6)
-      const X = tx + 0.52 * tw, Y = ty + 5 * lh, r = lh * 0.96; cell(X, Y, r, 0, 1, true); k.nucleus(X, Y, r * 0.38, r * 0.35, { seed: 77 }); RN.forEach(([a, b]) => k.spot(X + a * r * 1.0, Y + b * r, N ? 2.2 : 3, [226, 74, 60], { alpha: clamp((foc - 5 - b) * 2) }))
-      const ly = p(7.4, 10); if (ly > 0) for (let i = 1; i < 10; i++) k.dash([[tx, ty + i * lh], [tx + tw * clamp(ly * 10 - i + 1), ty + i * lh]], '#5e7f86', 1.3, [5, 4])
-      if (foc > 0 && foc < 10) { const y = ty + foc * lh; k.line([[tx - 8, y], [tx + tw + 8, y]], '#1f9c8c', 3); k.shown(0.18, () => { k.round(tx, y - 7, tw, 14, 3); k.fill('#1f9c8c') }) }
-      ;[0, 50, 100].forEach((v) => { const y = ty + (v / 100) * th; k.line([[tx - 6, y], [tx, y]], '#4b6164', 1.6); k.text(v, tx - 10, y, 14, '#4b6164', 'right', 700) }); k.text('µm', tx - 10, ty + th * 0.25, 14, '#4b6164', 'right', 700)
-      // 두 층을 확대한다
-      const z = p(10.6, 12.8), bx = N ? 58 : 400, by = N ? 252 : 56, bw = N ? 262 : 280, bh = N ? 190 : 232, mk = p(10.2, 11.2); if (z > 0) { k.mark(tx, ty + 4 * lh, tw, 2 * lh, mk, 3); k.shown(z, () => { const A = N ? [[tx, ty + 6 * lh], [bx, by]] : [[tx + tw, ty + 4 * lh], [bx, by]], B = N ? [[tx + tw, ty + 6 * lh], [bx + bw, by]] : [[tx + tw, ty + 6 * lh], [bx, by + bh]]; [A, B].forEach((q) => k.dash(q, '#7f959c', 1.4, [5, 4])); k.round(bx, by, bw, bh, 6); k.fill('#eef4f3'); k.stroke('#8fa7a5', 1.8)
-        const CX = bx + bw * (N ? 0.4 : 0.42), CY = by + bh / 2, R = N ? 76 : 98; cell(CX, CY, R, 0, 1, true); k.nucleus(CX, CY, R * 0.38, R * 0.35, { seed: 77 }); RN.forEach(([a, b], i) => { const e = p(13 + i * 0.4, 14 + i * 0.4); k.spot(CX + a * R, CY + b * R, (N ? 7 : 8.5) * (1 + 0.5 * (1 - e)), [226, 74, 60], { alpha: 0.4 + 0.6 * e }) }); const f = p(20.4, 21.6); if (f > 0) k.shown(0.66 * f, () => { k.round(bx + 1, by + 1, bw - 2, bh / 2 - 1, 5); k.fill('#f3f6f6') })
-        k.dash([[bx, CY], [bx + bw, CY]], '#3f626a', 2, [7, 5]); const rx = bx + bw - 14; k.shown(p(16, 17), () => { k.text(L('위쪽 5', 'Upper 5'), rx, by + 24, 17, f > 0.5 ? '#8c9ca0' : '#a33d30', 'right', 800); k.text(L('아래쪽 1', 'Lower 1'), rx, by + bh - 24, 17, '#a33d30', 'right', 800) }) }) }
-      const y1 = N ? 472 : 322; k.shown(p(22.4, 23.6), () => k.text(L('1 × 2 = 2분자   세포 전체 6분자', '1 × 2 = 2   Whole cell 6'), bx + bw / 2, y1, 17.5, '#1f6f62', 'center', 800))
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), P = (i) => [at[i], at[i + 1]], f = narrow ? 12.5 : 14
+    ;[[0, '0'], [2, '50'], [4, '100 µm']].forEach(([i, w]) => { const [x, y] = P(i); k.line([[x - 7, y], [x - 1, y]], '#4b6164', 1.6); k.text(w, x - 11, y, f, '#4b6164', 'right', 700) })
+    k.shown(p(0.2, 0.7) * (1 - p(6.2, 6.9)), () => { k.trace([P(6), P(8), P(10), P(12)], true); k.fill('rgba(38,176,156,.20)'); k.stroke('#1f9c8c', 2); k.note(L('초점면', 'Focal plane'), P(8)[0] + (narrow ? -4 : 6), P(8)[1] + 16, f, '#14776a', narrow ? 'right' : 'left') })
+    if (at[36] <= 0.02) return
+    const [x, y] = P(32), R = at[34], up = at[35], lift = at[37]
+    k.shown(p(11.6, 12.8), () => { const A = narrow ? [P(20), P(18)] : [P(14), P(16)], B = narrow ? [[x - R - 10, y - R - 4], [x + R + 10, y - R - 4]] : [[x - R - 14, y - R * 0.8], [x - R - 14, y + R * 0.8]]; A.forEach((a, i) => k.dash([a, B[i]], '#8a9ea5', 1.3, [5, 4])) })
+    k.dash([[x - R - 8, y], [x + R + (narrow ? 60 : 40), y]], '#3f626a', 1.8, [7, 5])
+    k.shown(p(16, 17), () => { const X = x + R + (narrow ? 8 : 14); k.text(L('위쪽 5', 'Upper 5'), X, y - 40, narrow ? 14.5 : 16, lift > 0.5 ? '#8c9ca0' : '#a33d30', 'left', 700); k.text(L('아래쪽 1', 'Lower 1'), X, y + 40, narrow ? 14.5 : 16, '#a33d30', 'left', 700) })
+    k.shown(p(22.4, 23.6), () => k.text(L('1 × 2 = 2분자, 세포 전체는 6분자', '1 × 2 = 2, whole cell 6'), narrow ? 175 : x + 14, narrow ? 568 : 350, narrow ? 15 : 16.5, '#1f6f62', 'center', 700))
   }
-  conceptAnimation({
-    seconds: 28,
-    size: ({ narrow }) => (narrow ? [350, 514] : [722, 372]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch09-depth-slice-v2.wasm?v=1', picture: 'ch09-depth-slice-v2.png', describe: '두께 100 µm 조직과 10 µm 층에서 센 RNA',
+    parts: ch01Parts, sizes: [[722, 384], [350, 586]], seconds: 28, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
