@@ -9,63 +9,30 @@
 <noscript><img src="ch36-imac-v2.png" alt="금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
-<script src="omics-parts.js?v=1"></script>
-<script src="mass-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch36-imac-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part7/chapter44/ch36-imac-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '펩타이드 혼합물의 일부는 미리 떼어 두고, 나머지를 철 이온이 붙은 입자 위에 붓는다.', 'Part of the peptide mixture is set aside. The rest is poured over beads that carry iron ions.'],
     [6, '인산기(주황색)의 산소가 철 이온에 결합해 인산화 펩타이드(파란색)는 붙잡힌다. 인산기가 없는 펩타이드(회색)는 대부분 씻겨 나간다.', 'Oxygens of the phosphate (orange) bind the iron, so phosphopeptides (blue) are held. Most peptides without phosphate (gray) are washed out.'],
     [15, '용액의 조건을 바꾸면 붙잡힌 인산화 펩타이드가 떨어져 나온다.', 'Changing the solution releases the held phosphopeptides.'],
     [22, '씻겨 나간 펩타이드에도 같은 단백질의 조각이 있다. 전체 단백질량은 미리 떼어 둔 시료로 잰다.', 'The washed-out peptides include pieces of the same proteins. Total protein is measured from the part set aside.'],
   ]
-  function paint(c, t, view) {
-    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, { BLU, ORG, GRY, BRN } = k, Q = seeded(4)
-    k.panel(N ? [6, 6, 338, 462] : [8, 8, 706, 446], false, (W, H) => {
-      const cx = N ? 104 : 300, cw = N ? 108 : 140, x0 = cx - cw / 2, x1 = cx + cw / 2, ty = 30, by = N ? 232 : 230, ny = by + (N ? 50 : 52), r = N ? 4 : 5, br = N ? 13 : 16, el = p(15.2, 17), vy = ny + (N ? 20 : 18), vw = N ? 74 : 84, vh = N ? 100 : 104
-      // 컬럼과 용액
-      const P = new Path2D(); P.moveTo(x0, ty); P.lineTo(x0, by); P.lineTo(cx - 13, by + 30); P.lineTo(cx - 13, ny); P.lineTo(cx + 13, ny); P.lineTo(cx + 13, by + 30); P.lineTo(x1, by); P.lineTo(x1, ty); c.fillStyle = rgb(tint([218, 234, 247], [251, 234, 208], el)); c.fill(P); c.strokeStyle = '#4c626c'; c.lineWidth = 2.4; c.stroke(P)
-      const beads = [[-0.32, 0.36], [0.02, 0.33], [0.34, 0.4], [-0.16, 0.53], [0.2, 0.56], [-0.36, 0.7], [0.0, 0.73], [0.35, 0.75], [-0.2, 0.9], [0.18, 0.93]].map(([a, b]) => [cx + a * cw, mix(ty, by, b)])
-      const pp = (x, y, ph, a, al, seed, rr = r) => { if (al <= 0) return; const hue = ph ? BLU : GRY, S = k.pep(x + Math.cos(a) * rr * (ph ? 4.6 : 2.4), y + Math.sin(a) * rr * (ph ? 4.6 : 2.4), [hue, hue, hue, hue], rr, { turn: a, seed, alpha: al }); if (ph) k.orb(x, y, rr * 1.12, ORG, { alpha: al, word: rr > 6 ? 'P' : '' }) }
-      beads.forEach(([x, y]) => { k.orb(x, y, br, BRN, { word: N ? '' : 'Fe', size: 14, color: '#fff' }) })
-      // 시험관 세 개
-      const vx = N ? [246, 246, cx - vw / 2] : [66, 536, cx - vw / 2], vyy = N ? [ny - 172, vy, vy] : [vy, vy, vy], sw = p(14, 15.4), NM = [L('떼어 둔 시료', 'Set aside'), L('씻겨 나온 액', 'Washed out'), L('떼어 낸 액', 'Released')]
-      const V = [[vx[0], vyy[0], p(0.2, 1)], [mix(vx[2], vx[1], sw), vyy[1], 1], [vx[2] - (1 - sw) * (N ? 120 : 160), vyy[2], sw]]; V.forEach(([x, y, a], i) => k.shown(a, () => { k.vial(x, y, vw, vh, { level: i === 0 ? 0.62 * p(0.6, 3) : i === 1 ? 0.76 * p(7, 13) : 0.6 * p(16, 21), hue: i === 2 ? [248, 222, 184] : [206, 226, 240], cap: false }); k.text(NM[i], x + vw / 2, y + vh + 15, N ? 14 : 16, i === 0 ? '#1c6a50' : '#33484f', 'center', 800) }))
-      const put = (i, j) => [V[i][0] + vw / 2 + ((j % 3) - 1) * (N ? 13 : 16), V[i][1] + vh - 26 - Math.floor(j / 3) * (N ? 14 : 16)]
-      // 미리 떼어 둔 몫
-      for (let j = 0; j < 9; j++) { const f = p(0.8 + j * 0.25, 1.8 + j * 0.25); if (f > 0) { const [x, y] = put(0, j); pp(x - 6, mix(y - 90, y, f), j % 4 === 1, 0.3 * (j % 3 - 1), clamp(f * 2), j, r * 0.85) } }
-      // 인산기 없는 펩타이드 12개는 입자 사이를 지나 씻겨 나간다
-      for (let j = 0; j < 12; j++) { const T = 2.6 + j * 0.35, a = clamp((t - T) / 3), b = clamp((t - 6.6 - j * 0.42) / 3), sx = cx + (Q() - 0.5) * cw * 0.72, my = mix(ty, by, 0.12 + Q() * 0.62), turn = (Q() - 0.5) * 1.2; if (a <= 0) continue; const [px, py] = put(1, j); let x = sx + Math.sin(t * 1.7 + j) * 3, y = mix(ty - 30, my, a); if (b > 0) { const f1 = clamp(b / 0.62), f2 = clamp((b - 0.62) / 0.38); x = mix(mix(x, cx - r * 2.4, f1), px - r * 2.4, f2); y = mix(mix(my, ny, f1), py, f2) } if (b >= 1) { x = px - r * 2.4; y = py } pp(x, y, 0, turn, a < 0.12 ? a * 8 : 1, j) }
-      // 인산화 펩타이드 5개는 철 이온에 붙는다
-      ;[[0, 1], [2, -1], [4, -1], [5, 1], [7, -1]].forEach(([bi, d], j) => { const [bx, byy] = beads[bi], an = d > 0 ? -0.5 : -2.6, ax = bx + Math.cos(an) * (br + r * 0.6), ay = byy + Math.sin(an) * (br + r * 0.6), a = p(3 + j * 0.5, 6.4 + j * 0.5), b = clamp((t - 15.8 - j * 0.6) / 3); if (a <= 0) return; let x = mix(cx + (j - 2) * 14, ax, a), y = mix(ty - 30, ay, a), turn = d > 0 ? -0.15 : Math.PI + 0.15; if (b > 0) { const [px, py] = [V[2][0] + vw / 2, V[2][1] + vh - 24 - j * (N ? 11 : 12)], f1 = clamp(b / 0.62), f2 = clamp((b - 0.62) / 0.38); x = mix(mix(ax, cx - r * 4, f1), px - r * 4.6, f2); y = mix(mix(ay, ny, f1), py, f2); turn = mix(d > 0 ? -0.15 : Math.PI + 0.15, 0, f1) } pp(x, y, 1, turn, Math.min(1, a * 6), j) })
-      k.shown(p(3, 4) * (1 - p(14, 15)), () => 0)
-      // 철 이온과 인산기의 결합을 확대
-      const z = p(6.4, 7.6), zx = N ? 262 : 560, zy = N ? 0 : 136, zr = N ? 0 : 92; if (!N) k.shown(z, () => { c.save(); k.disc(zx, zy, zr); k.fill('#fbfdfe'); c.clip(); k.orb(zx - 122, zy + 18, 78, BRN, {}); const off = p(15.4, 17) * 24, Fx = zx - 34, Fy = zy + 8, px = zx + 22 + off, py = zy - 4; k.line([[px + 24, py], [px + 52, py + 2]], '#5b6b73', 4); [[-20, -22], [-22, 18], [24, 0], [4, 30]].forEach(([a, b]) => k.line([[px, py], [px + a, py + b]], '#5b6b73', 4)); if (off < 2) { k.dash([[Fx, Fy], [px - 20, py - 22]], '#8a5a00', 2.4, [4, 3]); k.dash([[Fx, Fy], [px - 22, py + 18]], '#8a5a00', 2.4, [4, 3]) } [[-20, -22], [-22, 18], [24, 0], [4, 30]].forEach(([a, b]) => k.ball('O', px + a, py + b, 10.5)); k.orb(px, py, 13, ORG, { word: 'P', size: 15 }); k.pep(px + 66, py + 4, [BLU, BLU, BLU], 10, { turn: 0.2 }); k.orb(Fx, Fy, 17, [178, 104, 62], { word: 'Fe', size: 15, color: '#fff' }); c.restore(); k.disc(zx, zy, zr); k.stroke('#5b7179', 2.4) })
-      const e = p(22.2, 23.4); k.shown(e, () => k.mark(vx[0] - 9, vyy[0] - 6, vw + 18, vh + 34, 1, 9))
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), cx = narrow ? 78 : 296, half = narrow ? 60 : 76, b1 = narrow ? 230 : 236, vy = b1 + 54, vh = 104, vr = narrow ? 36 : 42, sz = narrow ? 13 : 15
+    if (!narrow) k.text(L('철 이온이 붙은 입자', 'Beads with iron'), cx - half - 16, 158, 14.5, '#7a4a2c', 'right', 800)
+    k.shown(p(0.3, 1), () => k.text(L('떼어 둔 시료', 'Set aside'), narrow ? 290 : 96, vy + vh + 18, sz, '#1c6a50', 'center', 800)); k.shown(p(7, 8) * (1 - p(13.6, 14)) + p(15, 15.6), () => k.text(L('씻겨 나온 액', 'Washed out'), at[3], vy + vh + 18, sz, '#46585f', 'center', 800)); k.shown(p(15, 15.6), () => k.text(L('떼어 낸 액', 'Released'), at[4], vy + vh + 18, sz, '#9a5608', 'center', 800))
+    k.shown(p(7.4, 8.2), () => { k.text(L('철 이온', 'Iron ion'), at[5] + (narrow ? -12 : -14), at[6] - (narrow ? 36 : 44), narrow ? 13 : 14.5, '#8f3c1c', 'right', 800); k.line([[at[5] - (narrow ? 14 : 18), at[6] - (narrow ? 28 : 34)], [at[5] - 4, at[6] - (narrow ? 9 : 12)]], '#8f3c1c', 1.5); k.text(L('인산기', 'Phosphate'), at[7] + (narrow ? 8 : 10), at[8] - (narrow ? 28 : 38), narrow ? 13 : 14.5, '#b0560a', 'center', 800) })
+    k.shown(p(22.2, 23.2), () => { const x = narrow ? 290 : 96; k.round(x - vr - 8, vy - 10, vr * 2 + 16, vh + 42, 10); k.stroke('#c8102e', 2.4) })
   }
-  conceptAnimation({
-    seconds: 28,
-    size: ({ narrow }) => (narrow ? [350, 474] : [722, 462]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch36-imac-v2.wasm?v=1', picture: 'ch36-imac-v2.png', describe: '금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드',
+    parts: ch01Parts, sizes: [[722, 438], [350, 434]], seconds: 28, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

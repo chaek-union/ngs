@@ -34,7 +34,7 @@
 
 이 과정을 거치면 인산화 펩타이드가 차지하는 비중은 커진다. 그 대신 처음 시료에서 인산기가 없던 분자들 상당수가 씻겨 나간다. 인산기가 여러 개 달리거나 다른 산성 잔기가 많은 펩타이드는 붙고 떨어지는 정도가 다를 수 있다. 금속 이온으로 골라낸 뒤 인산화 펩타이드의 신호가 전체의 90%였다는 말에서 원래 세포에 있던 세린의 90%가 인산화됐다는 결론을 얻을 수 있을까? 씻겨 나간 분자들이 바로 그 계산의 분모에 들어가야 한다. 같은 시료에서 처음부터 일부를 따로 떼어 두는 이유가 여기에 있다.
 
-<iframe src="../assets/animations/ch36-imac-v2.html" title="금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch36-imac-v2.html?v=2" title="금속 이온에 붙잡힌 펩타이드와 씻겨 나간 펩타이드" loading="lazy" style="display:block;width:100%;height:536px;margin:1.5em 0 1em;border:0">
 
 ![시료 일부는 따로 보관한다. 잘 붙지 않은 펩타이드는 세척액에 섞여 나오고 철 이온에 붙잡힌 인산화 펩타이드는 조건을 바꾸면 떨어져 나온다.](../assets/animations/ch36-imac-v2.png)
 
