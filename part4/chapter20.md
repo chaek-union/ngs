@@ -489,7 +489,7 @@ S를 읽으면 **표20-3**에 ‘가’, X, S가 적힌 줄이 1줄 늘고 발�
 
 혈액에서 분리한 세포 가운데 한 종류가 유전자 X의 RNA를 많이 만든다고 해 보자. 발현 행렬을 보면 다른 종류의 세포에서도 X의 RNA가 1~2분자씩 검출된다. 이 세포들도 X를 발현했을까? 세포를 분리하는 동안 일부 세포가 손상되면 RNA가 주위 용액으로 흘러나오며 이렇게 용액에 떠 있는 RNA를 ambient RNA라고 한다. 용액이 작은 액적으로 나뉠 때 이 RNA도 여러 액적에 흩어져 들어가므로 비드에서 풀려난 프라이머가 이 RNA에 붙으면 세포가 없는 액적에서도 cDNA가 만들어질 수 있다. 주황색 가닥은 X의 RNA다. 오른쪽 액적에서 맨 위의 가닥은 세포막이 터지기 전부터 세포 밖에 있었고 나머지 2분자는 세포 안에서 나왔지만 이 RNA로 만든 cDNA 3가닥에는 모두 바코드 ‘나’가 붙는다.
 
-<iframe src="../assets/animations/ch06-ambient-rna-v2.html" title="빈 액적에 들어간 RNA" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-ambient-rna-v2.html?v=2" title="빈 액적에 들어간 RNA" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
 
 ![빈 액적에 들어간 RNA](../assets/animations/ch06-ambient-rna-v2.png)
 
