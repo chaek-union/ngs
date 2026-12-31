@@ -9,62 +9,34 @@
 <noscript><img src="ch27-orientation-v3.png" alt="접촉 피크와 CTCF 결합 서열의 방향" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
-<script src="omics-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch27-orientation-v3.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter34/ch27-orientation-v3-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, 'CTCF(주황색)가 결합하는 서열 7개에서 접촉 피크가 4쌍 나왔다고 하자. 화살표는 결합 서열의 방향이고 초록색 고리는 코헤신이다.', 'Say 7 CTCF (orange) binding sites form 4 contact peaks. Arrows show the direction of each site, and the green ring is cohesin.'],
     [6, '피크 4쌍의 양 끝을 하나씩 살핀다. 3번과 7번에서만 두 화살표가 등을 진다.', 'Check both ends of the four peaks one by one. Only in 3 and 7 do the arrows point apart.'],
     [15, '피크부터 고르면 4쌍 가운데 3쌍의 화살표가 마주 본다(75%).', 'Start from the peaks: in 3 of 4 pairs the arrows face each other (75%).'],
     [20, '화살표가 마주 보는 8쌍부터 고르면 피크가 있는 쌍은 같은 3쌍이다(37.5%). 분모에 따라 비율이 달라진다.', 'Start from the 8 facing pairs: the same 3 have a peak (37.5%). The ratio depends on the denominator.'],
   ]
-  function paint(c, t, view) {
-    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, D = [1, 1, -1, 1, -1, -1, 1], PK = [[1, 5], [2, 6], [4, 6], [3, 7]], FA = [[1, 3], [1, 5], [1, 6], [2, 3], [2, 5], [2, 6], [4, 5], [4, 6]], RD = [226, 104, 84], PU = [142, 100, 186], CT = [240, 160, 60], CO = [82, 190, 160]
-    k.panel(N ? [6, 6, 338, 602] : [8, 8, 706, 392], false, (W, H) => {
-      const arrow = (x, y, d, len, h, hue) => { c.save(); c.translate(x, y); c.scale(d, 1); c.beginPath(); const a = len / 2, b = h * 0.5; c.moveTo(-a, -b * 0.55); c.lineTo(a - h * 0.75, -b * 0.55); c.lineTo(a - h * 0.75, -b); c.lineTo(a, 0); c.lineTo(a - h * 0.75, b); c.lineTo(a - h * 0.75, b * 0.55); c.lineTo(-a, b * 0.55); c.closePath(); c.fillStyle = rgb(hue); c.fill(); c.strokeStyle = rgb(tint(hue, INK, 0.5)); c.lineWidth = 1.3; c.lineJoin = 'round'; c.stroke(); c.restore() }
-      // 고리
-      const Tq = [0, 6.2, 9.2, 12.2], q = t < 6.2 ? 0 : t < 9.2 ? 1 : t < 12.2 ? 2 : 3, gr = clamp((t - Tq[q]) / 1.9), e = gr * gr * (3 - 2 * gr), cx = N ? W / 2 : 146, by = N ? 160 : 232, R = mix(8, (N ? 44 : 62) + (PK[q][1] - PK[q][0]) * (N ? 3 : 5), e), nx = 13, top = by - 16
-      const ang = Math.asin(Math.min(0.95, nx / Math.max(R, nx + 1))), cy = top - R * Math.cos(ang) - 4, pts = [[cx - 132, by + 4], [cx - 90, by + 3], [cx - 40, by], [cx - 19, by - 8]]; for (let i = 0; i <= 30; i++) { const a = Math.PI / 2 + ang + ((2 * Math.PI - 2 * ang) * i) / 30; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]) } pts.push([cx + 19, by - 8], [cx + 40, by], [cx + 90, by + 3], [cx + 132, by + 4])
-      const ring = (front) => { c.beginPath(); c.ellipse(cx, by - 12, 30, 13, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); c.lineWidth = 10; c.strokeStyle = rgb(tint(CO, INK, 0.5)); c.stroke(); c.lineWidth = 7.4; c.strokeStyle = rgb(front ? CO : tint(CO, INK, 0.18)); c.stroke() }
-      ring(false); k.rope(k.curve(pts, 3), { w: 9 }); ring(true)
-      const face = D[PK[q][0] - 1] > 0 && D[PK[q][1] - 1] < 0
-      ;[0, 1].forEach((s) => { const x = cx + (s ? 1 : -1) * 68, i = PK[q][s], u = 1 + 0.03 * Math.sin(t * 2 + s); k.blob(x, by - 2, 20 * u, 17 * u, { hue: CT, seed: 3 + s, label: String(i), size: 17, color: '#4a2c00' }); arrow(x, by + 33, D[i - 1], 44, 19, face ? RD : PU) })
-      k.text('CTCF', cx - 112, by - 24, 15, '#96560f', 'center', 800); k.text(L('코헤신', 'Cohesin'), cx, by + 15 + (N ? 0 : 0), 14, '#1c6a50', 'center', 800)
-      k.shown(clamp((t - Tq[q] - (q ? 1.2 : 2.6)) * 2), () => k.text(face ? L('마주 봄', 'Facing') : L('등을 짐', 'Pointing apart'), cx, by + 62, 17, face ? '#a43a30' : '#6a4a96', 'center', 800))
-      // 서열 위의 두 줄
-      const x0 = N ? 34 : 336, gx = N ? 45 : 55, Y = N ? [360, 528] : [158, 328], at = (i) => x0 + (i - 1) * gx
-      ;[0, 1].forEach((m) => { const y = Y[m], on = m ? p(19.6, 20.6) : p(0.4, 1.4); k.shown(on, () => {
-        k.text(m ? L('II  마주 보는 8쌍', 'II  8 facing pairs') : L('I  피크 4쌍', 'I  4 peaks'), N ? 16 : 306, y - (N ? 112 : 122), 16, '#1f5f59', 'left', 800)
-        k.straight(at(1) - 22, at(7) + 22, y, { w: 8 }); D.forEach((d, i) => { const x = at(i + 1), l = !m && t < 15 && t > 0.6 && PK[q].includes(i + 1) ? 1 : 0; k.blob(x, y, N ? 13 : 15, N ? 12 : 14, { hue: CT, seed: i + 2, label: String(i + 1), size: 14, color: '#4a2c00' }); arrow(x, y + 24, d, N ? 29 : 34, 14, [120, 134, 146]); if (l) k.mark(x - (N ? 17 : 20), y - 18, N ? 34 : 40, 52, 1, 8) })
-        const arc = (a, b, hue, dash, al, w) => k.shown(al, () => { const xa = at(a), xb = at(b), h = (N ? 14 : 17) * (b - a) + 6; c.beginPath(); c.ellipse((xa + xb) / 2, y - 16, (xb - xa) / 2, h, 0, Math.PI, 2 * Math.PI); c.strokeStyle = rgb(hue); c.lineWidth = w; if (dash) c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]) })
-        if (!m) PK.forEach(([a, b], i) => { const T = [2, 7.6, 10.6, 13.6][i], ff = i < 3; arc(a, b, ff ? RD : PU, false, p(T, T + 0.8), 3.4) })
-        else FA.forEach(([a, b], i) => { const T = 20.4 + i * 0.35, pk = PK.some(([u, v]) => u === a && v === b); arc(a, b, pk ? RD : [140, 152, 162], !pk, p(T, T + 0.7), pk ? 3.4 : 2) }) }) })
-      k.shown(p(15.2, 16.4), () => k.text(L('마주 봄  3 ÷ 4 = 75%', 'Facing  3 ÷ 4 = 75%'), W - 18, Y[0] + 52, 16.5, '#a43a30', 'right', 800))
-      k.shown(p(24, 25.2), () => k.text(L('피크  3 ÷ 8 = 37.5%', 'Peaks  3 ÷ 8 = 37.5%'), W - 18, Y[1] + (N ? 52 : 50), 16.5, '#a43a30', 'right', 800))
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), D = [1, 1, -1, 1, -1, -1, 1], PK = [[1, 5], [2, 6], [4, 6], [3, 7]], q = at[16], face = q < 3, hue = face ? '#d9604e' : '#8d68b8', z = narrow ? 0.84 : 1
+    const arrow = (x, y, d, len, h, fill) => { const a = len / 2, b = h / 2, pts = [[-a, -b * 0.5], [a - h * 0.75, -b * 0.5], [a - h * 0.75, -b], [a, 0], [a - h * 0.75, b], [a - h * 0.75, b * 0.5], [-a, b * 0.5]]; c.beginPath(); pts.forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](x + d * u, y + v)); c.closePath(); k.fill(fill); k.stroke('rgba(40,30,40,.65)', 1.1) }
+    k.text(L('코헤신이 만든 고리', 'Loop held by cohesin'), narrow ? 12 : 16, 20, 16, '#1f5f59', 'left', 800)
+    k.shown(at[17], () => { ;[0, 1].forEach((s) => { const x = at[10 + 2 * s], y = at[11 + 2 * s], n = PK[q][s]; k.text(String(n), x, y + 0.5, 16, '#4a2c00', 'center', 800); k.note('CTCF', x, y - 29 * z, 13, '#96560f', 'center', 800); arrow(x, y + 31 * z, D[n - 1], 44 * z, 19 * z, hue) }); k.note(L('코헤신', 'Cohesin'), at[14], at[15], 14, '#1c6a50', 'center', 800) })
+    k.shown(at[18], () => k.text(face ? L('마주 봄', 'Facing') : L('등을 짐', 'Pointing apart'), at[14], at[15] + (narrow ? 31 : 38), 17, face ? '#a43a30' : '#6a4a96', 'center', 800))
+    const x0 = narrow ? 40 : 356, gx = narrow ? 45 : 54, r = narrow ? 338 : 710
+    ;[0, 1].forEach((m) => k.shown(m ? p(19.6, 20.6) : p(0.4, 1.4), () => { const y = m ? (narrow ? 542 : 344) : (narrow ? 368 : 144); k.text(m ? L('II  마주 보는 8쌍', 'II  8 facing pairs') : L('I  피크 4쌍', 'I  4 peaks'), narrow ? 12 : 328, y - (narrow ? 107 : 124) , 16, '#1f5f59', 'left', 800)
+      D.forEach((d, i) => { const x = x0 + i * gx, l = !m && t < 15 && PK[q].includes(i + 1); k.text(String(i + 1), x, y - 0.5, 14, '#4a2c00', 'center', 800); arrow(x, y + 25, d, narrow ? 29 : 34, 14, l ? hue : '#aebac2') }) }))
+    k.shown(p(15.2, 16.4), () => k.text(L('마주 봄  3 ÷ 4 = 75%', 'Facing  3 ÷ 4 = 75%'), r, (narrow ? 368 : 144) + 52, 16, '#a43a30', 'right', 800)); k.shown(p(24, 25.2), () => k.text(L('피크  3 ÷ 8 = 37.5%', 'Peaks  3 ÷ 8 = 37.5%'), r, (narrow ? 542 : 344) + 52, 16, '#a43a30', 'right', 800))
   }
-  conceptAnimation({
-    seconds: 31,
-    size: ({ narrow }) => (narrow ? [350, 614] : [722, 408]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch27-orientation-v3.wasm?v=1', picture: 'ch27-orientation-v3.png', describe: '접촉 피크와 CTCF 결합 서열의 방향',
+    parts: ch01Parts, sizes: [[722, 408], [350, 614]], seconds: 31, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

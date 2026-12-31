@@ -540,7 +540,7 @@ X의 프로모터와 접촉하는 빈도가 같은 두 후보 E와 F가 있다�
 
 **그림 34-28. 고리 양 끝의 단백질과 CTCF 결합 서열의 방향.** (a) 고리의 양 끝에 CTCF와 코헤신이 놓인 모식도. 붉은 화살표는 CTCF 결합 motif의 방향이다. (b) GM12878에서 접촉 피크의 양 끝 가운데 각 단백질의 결합 신호가 나온 비율([Rao et al. 2014](https://doi.org/10.1016/j.cell.2014.11.021)). (c) 한 motif를 두 가닥에서 5′에서 3′ 방향으로 읽으면 서열이 다르다. (d) 두 motif의 배치 3가지.
 
-<iframe src="../assets/animations/ch27-orientation-v3.html" title="접촉 피크와 CTCF 결합 서열의 방향" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch27-orientation-v3.html?v=2" title="접촉 피크와 CTCF 결합 서열의 방향" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
 ![접촉 피크와 CTCF 결합 서열의 방향](../assets/animations/ch27-orientation-v3.png)
 
