@@ -96,7 +96,7 @@
 
 세포 1,000개를 크기가 같은 액적 1,000개에 나누어 담는다고 해 보자. 세포마다 액적을 1개씩 차지하면 1,000개를 모두 따로 조사할 수 있다. 실제로는 세포가 떠 있는 수용액이 가느다란 통로를 따라 흐르다가 기름을 만나 조금씩 끊어지면서 액적이 생긴다. 같은 액적에 세포가 몇 개 들어갈지는 수용액이 끊어지는 동안 세포가 몇 개 지나가느냐에 달려 있다. 세포 2개가 잇따라 지나간 뒤에 수용액이 끊어지면 그 액적에 세포 2개가 함께 들어가고 적어도 1개는 빈 액적으로 남는다. 이 경우에도 액적당 평균 세포 수는 1개여서 평균만으로는 세포가 1개씩 든 액적을 몇 개 얻었는지 알 수 없다. 세포 3개가 지나가는 동안 액적이 3개 생긴다고 해 보자. 가장 먼저 떨어져 오른쪽으로 흘러간 액적에는 세포가 1개 들어 있다. 가운데 액적은 비어 있고 마지막으로 떨어지는 액적에는 세포 2개가 함께 들어간다.
 
-<iframe src="../assets/animations/ch06-droplet-formation-v2.html" title="액적이 떨어지는 순간" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-droplet-formation-v2.html?v=2" title="액적이 떨어지는 순간" loading="lazy" style="display:block;width:100%;height:584px;margin:1.5em 0 1em;border:0">
 
 ![액적이 떨어지는 순간](../assets/animations/ch06-droplet-formation-v2.png)
 
