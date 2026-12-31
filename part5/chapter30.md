@@ -116,7 +116,7 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 **그림 30-5. 유리 항원의 농도와 결합 부위의 점유율.** (a) Kd가 100 nM인 항체와 1,000 nM인 항체의 계산 곡선이다. 두 값은 변형 NGF에 대한 12G8과 4C6의 겉보기 Kd다. 농도가 Kd와 같으면 점유율이 50%이고 Kd의 9배면 90%다. (b) 결합 부위 100곳 가운데 항원이 붙은 곳을 주황색으로 칠했다.
 
-<iframe src="../assets/animations/ch23-affinity-v2.html" title="항원 농도에 따라 달라지는 결합 부위의 점유율" loading="lazy" style="display:block;width:100%;height:462px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-affinity-v2.html?v=2" title="항원 농도에 따라 달라지는 결합 부위의 점유율" loading="lazy" style="display:block;width:100%;height:485px;margin:1.5em 0 1em;border:0">
 
 ![항원 농도에 따라 달라지는 결합 부위의 점유율](../assets/animations/ch23-affinity-v2.png)
 
