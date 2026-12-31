@@ -28,7 +28,7 @@
     k.text(L('I  히스톤 8량체', 'I  Histone octamer'), narrow ? 14 : 20, 20, 16, '#1f5f59', 'left', 800); k.text(L('II  DNA가 감긴 뉴클레오솜', 'II  Nucleosome wrapped by DNA'), narrow ? 14 : 376, narrow ? 332 : 20, 16, '#1f5f59', 'left', 800)
     ;['H3', 'H4', 'H2A', 'H2B'].forEach((w, i) => k.shown(a[i], () => { const x = (narrow ? [26, 104, 182, 262] : [36, 118, 200, 284])[i], y = narrow ? 292 : 378; k.disc(x, y, 8.5); k.fill(HU[i]); k.stroke(DK[i], 1.2); k.text(`${w} ×2`, x + 14, y + 0.5, narrow ? 13.5 : 14.5, DK[i], 'left', 800) }))
     k.shown(p(12.6, 13.6), () => k.text(L(`감긴 DNA ${Math.max(1, Math.round(at[14]) + 1)} bp`, `Wrapped DNA ${Math.max(1, Math.round(at[14]) + 1)} bp`), narrow ? 175 : 536, narrow ? 642 : 378, 17, '#1f5f59', 'center', 800))
-    k.shown(p(23.6, 24.8), () => k.note(L('연결 DNA', 'Linker DNA'), at[12] + (narrow ? 44 : 54), at[13] + 16, narrow ? 13.5 : 14.5, '#33484f'))
+    k.shown(p(23.6, 24.8), () => k.note(L('연결 DNA', 'Linker DNA'), at[10] + (narrow ? 50 : 58), at[11] + 14, narrow ? 13.5 : 14.5, '#33484f'))
   }
   solidAnimation({
     wasm: 'ch24-nucleosome-v2.wasm?v=1', picture: 'ch24-nucleosome-v2.png', describe: '히스톤 8분자에 감긴 DNA와 연결 DNA',
