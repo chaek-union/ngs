@@ -30,12 +30,6 @@ A에서 D까지 이어 읽으려면 시험관에 든 RNA가 A에서 D까지 이�
 
 같은 표본에서 길이가 5,000개 염기인 전사산물은 약 37%만 온전하다. 10,000개 염기라면 약 14%다. 500개 염기짜리는 90%가 온전하다. 분해된 정도는 하나인데 긴 전사산물일수록 끝에서 끝까지 남은 분자가 적다. 이 상태로 온전한 분자만 세면 긴 전사산물이 실제보다 드물어 보인다.
 
-<iframe src="../assets/animations/ch17-intact-v2.html" title="RNA의 길이에 따라 온전하게 남는 분자의 수" loading="lazy" style="display:block;width:100%;height:429px;margin:1.5em 0 1em;border:0">
-
-![RNA의 길이에 따라 온전하게 남는 분자의 수](../assets/animations/ch17-intact-v2.png)
-
-</iframe>
-
 한 번이라도 잘린 분자는 회색으로 표시했다. 평균 5,000개 염기마다 1번 잘리는 조건은 길이가 1,670개, 5,000개, 10,000개 염기인 3종의 전사산물에 똑같이 적용된다. 길이가 다르므로 20분자 가운데 온전하게 남는 분자는 14개, 7개, 3개로 달라진다(**그림15-2b**). 길이를 이어서 바꾸어 보면 온전한 분자의 비율은 처음에 빠르게 줄고 뒤로 갈수록 천천히 준다(**그림15-2c**).
 
 그래서 라이브러리를 만들기 전에 RNA가 얼마나 온전한지 잰다. 흔히 쓰는 값이 RNA 완전성 지수(RNA integrity number, RIN)다. RNA를 전기영동으로 길이에 따라 나눈 뒤 리보솜 RNA(rRNA)의 피크를 비롯한 여러 구간의 신호를 종합해 계산하며 10에 가까울수록 온전하다([Schroeder et al. 2006](https://doi.org/10.1186/1471-2199-7-3)). 분해된 RNA에서는 rRNA의 피크가 낮아지고 짧은 조각의 신호가 커진다(**그림15-2d**). Iso-Seq 라이브러리 1개를 만들 때는 총 RNA 300 ng과 RIN 7.0 이상인 표본이 권장된다([팩바이오 Iso-Seq 라이브러리 절차서](https://crtp.ccr.cancer.gov/wp-content/uploads/fsgc-protocols/Procedure-checklist-Preparing-Iso-Seq-libraries-using-SMRTbell-prep-kit-3.0.pdf), 2024년 5월판). RIN이 그보다 낮으면 라이브러리 제작에 실패하거나 자료의 품질이 떨어질 수 있다.
