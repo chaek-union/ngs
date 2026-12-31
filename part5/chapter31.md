@@ -232,7 +232,7 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 용액에 떠 있는 pA-MN이 항체에 결합하기도 전에 DNA를 자른다고 해 보자. 그러면 P와 떨어진 곳에서도 DNA가 잘릴 것이고 잘린 말단에는 그때 효소가 어디에 붙어 있었는지 표시가 남지 않는다. 어떻게 하면 P 곁에 효소가 모인 다음에야 절단이 시작되게 할 수 있을까? MNase가 DNA를 자르려면 칼슘 이온(Ca²⁺)이 필요하다. MNase의 결정 구조에서는 활성 부위의 아스파트산 2개가 칼슘 이온 가까이 놓여 있다([RCSB PDB 2SNS](https://www.rcsb.org/structure/2SNS)). 아스파트산 곁사슬 끝의 카복실기에는 산소가 2개 있다. 이 산소에 있는 전자쌍을 칼슘 이온과 공유하면서 배위 결합을 맺을 수 있으며 단백질의 여러 원자가 이런 결합을 맺으면 칼슘 이온이 일정한 위치에 머문다.
 
-<iframe src="../assets/animations/ch24-calcium-v2.html" title="MNase의 활성 부위에서 칼슘 이온과 만나는 산소" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-calcium-v2.html?v=2" title="MNase의 활성 부위에서 칼슘 이온과 만나는 산소" loading="lazy" style="display:block;width:100%;height:512px;margin:1.5em 0 1em;border:0">
 
 ![MNase의 활성 부위에서 칼슘 이온과 만나는 산소](../assets/animations/ch24-calcium-v2.png)
 

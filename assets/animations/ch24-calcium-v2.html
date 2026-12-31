@@ -9,59 +9,35 @@
 <noscript><img src="ch24-calcium-v2.png" alt="MNase의 활성 부위에서 칼슘 이온과 만나는 산소" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch24-calcium-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter31/ch24-calcium-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
-    [0, 'MNase의 결정 구조에서 활성 부위를 본다. 21번과 40번 아스파트산의 산소가 전자쌍을 내어 칼슘 이온과 배위 결합(점선)을 맺는다.', 'Look at the active site in the crystal structure of MNase. Oxygens of aspartates 21 and 40 donate electron pairs to the calcium ion (dashed).'],
-    [9, '결정에는 DNA 대신 반응을 억제하는 작은 분자가 들어 있다. 그 인산기의 산소도 칼슘 이온에 배위한다.', 'Instead of DNA, the crystal contains a small inhibitor. An oxygen of its phosphate also coordinates the calcium.'],
-    [15, 'DNA가 들어온 모형이다. 칼슘 이온에 붙은 물에서는 양성자(H⁺) 1개가 떨어지기 쉽다.', 'This model has DNA in place. Water bound to the calcium loses a proton (H⁺) easily.'],
-    [22, '남은 산소가 인에 다가간다. 인 둘레에 음전하가 모이면 칼슘 이온의 양전하가 이를 안정하게 한다.', 'The remaining oxygen approaches the phosphorus. As negative charge gathers there, the positive calcium stabilizes it.'],
+    [0, 'MNase의 결정 구조에서 활성 부위를 본다. 21번과 40번 아스파트산의 산소가 전자쌍을 내어 칼슘 이온과 배위 결합(점선)을 맺는다.', 'The active site in the crystal structure of MNase. Oxygens of Asp 21 and Asp 40 donate electron pairs to the calcium ion (dotted lines).'],
+    [9, '결정에는 DNA 대신 반응을 억제하는 작은 분자가 들어 있다. 그 인산기의 산소도 칼슘 이온에 배위한다.', 'The crystal holds a small inhibitor instead of DNA. An oxygen of its phosphate also coordinates the calcium ion.'],
+    [15, 'DNA가 들어온 모형이다. 칼슘 이온에 붙은 물에서는 양성자(H⁺) 1개가 떨어지기 쉽다.', 'In the model with DNA, the water held by the calcium ion easily loses one proton (H⁺).'],
+    [22, '남은 산소가 인에 다가간다. 인 둘레에 음전하가 모이면 칼슘 이온의 양전하가 이를 안정하게 한다.', 'The remaining oxygen approaches the phosphorus. The positive calcium ion stabilizes the negative charge that builds up there.'],
   ]
-  function paint(c, t, view) {
-    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HH = N ? 326 : 398, HB = [150, 74, 168], WT = [150, 38, 34]
-    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
-      const z = N ? 0.8 : 1, X = (v) => W / 2 + (v - 175) * (N ? 0.94 : 1), Y = (v) => 40 + (v - 46) * z, r = N ? 10.5 : 12, a = p(m * 0.4, 1.2 + m * 0.4)
-      // 효소의 틈
-      k.shown(a, () => { c.beginPath(); c.moveTo(X(4), Y(60)); c.quadraticCurveTo(X(20), Y(34), X(60), Y(42)); c.lineTo(X(290), Y(42)); c.quadraticCurveTo(X(334), Y(36), X(346), Y(66)); c.lineTo(X(346), Y(240)); c.quadraticCurveTo(X(312), Y(262), X(300), Y(196)); c.quadraticCurveTo(X(282), Y(134), X(175), Y(134)); c.quadraticCurveTo(X(68), Y(134), X(50), Y(196)); c.quadraticCurveTo(X(38), Y(262), X(4), Y(240)); c.closePath(); const g = c.createLinearGradient(0, Y(40), 0, Y(250)); g.addColorStop(0, rgb(tint(k.MN, WHITE, 0.45))); g.addColorStop(1, rgb(tint(k.MN, WHITE, 0.72))); c.fillStyle = g; c.fill(); c.strokeStyle = rgb(tint(k.MN, INK, 0.15)); c.lineWidth = 1.8; c.stroke() })
-      c.fillStyle = '#fff'; k.text(m ? L('II  DNA가 들어온 모형', 'II  Model with DNA') : L('I  결정 구조', 'I  Crystal structure'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const ca = [X(175), Y(196)], pul = 1 + 0.03 * Math.sin(t * 3)
-      const co = (q, e) => k.bond(ca, q, { order: 'h', hue: HB, w: 5, cut: r + 6, to: e })
-      const asp = (d, name, e) => { const x = (v) => X(175 + d * v), cb = [x(128), Y(74)], cc = [x(102), Y(108)], o1 = [x(62), Y(142)], o2 = [x(142), Y(128)]; co(o1, e); k.bond(cb, cc); k.bond(cc, o1); k.bond(cc, o2, { order: 2 }); k.atom('C', ...cb, r, { word: 'CH₂', size: 9.5 }); k.atom('C', ...cc, r); k.atom('O', ...o1, r); k.atom('O', ...o2, r); k.text('−', o1[0] - d * 2, o1[1] - r - 7, 16, '#a43a30', 'center', 800); k.text(name, x(78), Y(76), 15, '#7c2c38', 'center', 800) }
-      const e1 = p(2, 3.4), e2 = p(3.6, 5)
-      if (!m) {
-        const q = p(9.4, 12), dy = (1 - q) * 70, P = [X(175), Y(318) + dy], o = [X(175), Y(262) + dy]; co(o, p(12, 13)); k.shown(clamp(q * 3), () => { k.bond(P, o); k.bond(P, [X(126), Y(330) + dy], { order: 2 }); k.bond(P, [X(175), Y(368) + dy]); k.bond(P, [X(224), Y(326) + dy]); k.bond([X(224), Y(326) + dy], [X(268), Y(346) + dy]); k.atom('O', ...o, r); k.text('−', o[0] + r + 7, o[1] - 5, 16, '#a43a30', 'center', 800); k.atom('O', X(126), Y(330) + dy, r); k.atom('O', X(175), Y(368) + dy, r); k.text('−', X(175) + r + 7, Y(363) + dy, 16, '#a43a30', 'center', 800); k.atom('O', X(224), Y(326) + dy, r); k.atom('C', X(268), Y(346) + dy, r, { word: '5′' }); k.atom('P', ...P, r * 1.35); k.text(L('억제제', 'Inhibitor'), X(300), Y(312) + dy, 15, '#7a5a00', 'center', 800) })
-      } else {
-        const q = p(0.6, 2.4), P = [X(232), Y(306)], o = [X(214), Y(254)], h = p(15.8, 18), at = p(22.4, 25.4), w0 = [X(122), Y(256)], w = [mix(w0[0], P[0] - 46 * z * 1.1, at), mix(w0[1], P[1] - 8, at)]
-        co(o, p(3, 4.4)); k.shown(p(3.4, 4.8), () => co(w, 1)); k.shown(q, () => { k.bond(P, o); k.bond(P, [X(250), Y(256)], { order: 2 }); k.bond(P, [X(222), Y(360)]); k.bond([X(222), Y(360)], [X(178), Y(380)]); k.bond(P, [X(284), Y(318)]); k.bond([X(284), Y(318)], [X(322), Y(300)]); k.atom('O', ...o, r); k.atom('O', X(254), Y(256), r); k.atom('O', X(222), Y(358), r); k.atom('C', X(178), Y(378), r, { word: '3′' }); k.atom('O', X(284), Y(318), r); k.atom('C', X(322), Y(300), r, { word: '5′' }); k.shown(at * (0.35 + 0.2 * Math.sin(t * 4)), () => { k.disc(...P, r * 2.7); k.fill('rgba(226,98,88,.42)') }); k.atom('P', ...P, r * 1.35) })
-        // 물
-        const hx = [w[0] - 20, w[1] + 4], h2 = [mix(w[0] - 2, X(60), h), mix(w[1] + 22, Y(330), h)]; k.shown(p(2.6, 3.8), () => { k.bond(w, hx, { w: 4 }); if (h < 0.15) k.bond(w, h2, { w: 4, alpha: 1 - h * 6 }); k.atom('H', ...hx, r * 0.72); k.atom('H', ...h2, h > 0.3 ? r * 0.95 : r * 0.72, { word: h > 0.3 ? 'H⁺' : 'H', size: h > 0.3 ? 11 : 11 }); k.atom('O', ...w, r, { hue: WT }); if (h > 0.9) k.text('−', w[0], w[1] - r - 7, 16, '#a43a30', 'center', 800) })
-        k.shown(p(3.6, 4.8) * (1 - p(21.4, 22.2)), () => k.text(L('물', 'Water'), X(N ? 62 : 74), Y(258), 15, '#8a2a26', 'center', 800))
-      }
-      asp(-1, L('21번', 'Asp 21'), m ? 1 : e1); asp(1, L('40번', 'Asp 40'), m ? 1 : e2); k.shown(a, () => k.atom('Ca', ...ca, (N ? 20 : 23) * pul, { word: 'Ca²⁺', size: N ? 12.5 : 14 }))
-    }))
+  const LETTER = ['O', 'N', 'C', 'P', 'H', 'S', 'Ca²⁺', 'Zn²⁺', 'CH₂', 'H⁺'], INKS = ['#ffffff', '#ffffff', '#ffffff', '#4a3005', '#33484f', '#4a3a05', '#0b3a1e', '#ffffff', '#ffffff', '#8a2a26']
+  const letters = (k, at) => { for (let i = 0; i < at[99]; i++) { const [x, y, r, e] = [0, 1, 2, 3].map((j) => at[100 + 4 * i + j]), w = LETTER[e]; if (r > 5) k.text(w, x, y + 0.5, w.length > 3 ? r * 0.62 : w.length > 1 ? r * 0.8 : r * 1.12, INKS[e], 'center', 800) } }
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), f = narrow ? 13 : 14
+    letters(k, at); const minus = (x, y, a) => k.shown(a, () => k.note('−', x, y, 17, '#a43a30'))
+    ;[0, 1].forEach((m) => {
+      const o = 10 + 20 * m; k.text(m ? L('II  DNA가 들어온 모형', 'II  Model with DNA') : L('I  결정 구조', 'I  Crystal structure'), narrow ? 14 : 20 + 356 * m, narrow ? 20 + 334 * m : 20, 16, '#1f5f59', 'left', 800)
+      k.shown(p(0.8, 1.8), () => { k.note(L('21번', 'Asp 21'), at[o], at[o + 1], f, '#33484f'); k.note(L('40번', 'Asp 40'), at[o + 2], at[o + 3], f, '#33484f') }); minus(at[o + 4], at[o + 5], p(1.4, 2.2)); minus(at[o + 6], at[o + 7], p(1.4, 2.2))
+    })
+    minus(at[18], at[19], p(12, 13)); k.shown(p(12.4, 13.6), () => k.note(L('억제제의 인산기', 'Inhibitor phosphate'), at[20], at[21], f, '#8a5a00'))
+    k.shown(p(3.6, 4.8) * (1 - p(21.4, 22.2)), () => k.note(L('물', 'Water'), at[38], at[39], f + 1, '#8a2a26')); minus(at[40], at[41], p(17.4, 18.4)); k.shown(p(3, 4), () => k.note(L('DNA의 인산기', 'DNA phosphate'), at[42] + (narrow ? 62 : 76), at[43], f, '#8a5a00'))
   }
-  conceptAnimation({
-    seconds: 29,
-    size: ({ narrow }) => (narrow ? [350, 670] : [722, 414]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch24-calcium-v2.wasm?v=1', picture: 'ch24-calcium-v2.png', describe: 'MNase의 활성 부위에서 칼슘 이온과 만나는 산소',
+    parts: ch01Parts, sizes: [[722, 414], [350, 670]], seconds: 29, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
