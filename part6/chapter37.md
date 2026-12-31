@@ -164,7 +164,7 @@ CD3 항체의 끝이 표적에 다가가면 항원결정기와 맞닿는다. 두
 
 둥근 물방울 2개가 만나 1개가 되면 전체 겉넓이는 어떻게 달라질까? 반지름이 r인 구 1개의 부피는 4πr³ / 3이고 겉넓이는 4πr²이다. 크기가 같은 물방울 2개가 합쳐져 반지름 R인 구가 된다고 해 보자. 물의 부피는 그대로이므로 4πR³ / 3 = 2 × 4πr³ / 3이다. 양변에서 4π / 3을 약분하면 R³ = 2r³이다. 다시 r³으로 나누면 (R / r)³ = 2다. 같은 수를 3번 곱해서 2가 되는 수는 약 1.26이므로 합쳐진 물방울의 반지름은 처음의 약 1.26배다. 처음 두 물방울의 겉넓이를 합하면 2 × 4πr²이다. 합쳐진 물방울의 겉넓이를 이 값으로 나누면 4πR² / (2 × 4πr²) = (R / r)² / 2다. 반지름의 비에 1.26을 넣으면 약 0.79다. 두 방울이 합쳐지면 물과 기름이 맞닿는 면이 처음의 약 79%로 줄어 자유에너지도 낮아진다. 계면장력은 방울을 둥글게 만들지만 방울끼리 합쳐지는 일을 막지는 못한다.
 
-<iframe src="../assets/animations/ch30-interface-v2.html" title="두 물방울이 합쳐질 때 줄어드는 계면의 넓이" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch30-interface-v2.html?v=2" title="두 물방울이 합쳐질 때 줄어드는 계면의 넓이" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
 ![두 물방울이 합쳐질 때 줄어드는 계면의 넓이](../assets/animations/ch30-interface-v2.png)
 
