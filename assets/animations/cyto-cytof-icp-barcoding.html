@@ -42,7 +42,7 @@
       k.shown(p(24 + l * 1.6, 24.8 + l * 1.6), () => { const x = gx + 5.5 * st + 6; k.text(l ? L('5개 탈락', '5, discard') : L('3개 통과', '3, pass'), x, gy[l] + 0.5, 15.5, l ? '#b0322a' : '#1c7a4a', 'left', 800) }) })
   }
   solidAnimation({
-    wasm: 'cyto-cytof-icp-barcoding.wasm?v=1', picture: 'cyto-cytof-icp-barcoding.png', describe: 'CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락',
+    wasm: 'cyto-cytof-icp-barcoding.wasm?v=2', picture: 'cyto-cytof-icp-barcoding.png', describe: 'CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락',
     parts: ch01Parts, sizes: [[722, 428], [350, 626]], seconds: 30, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
