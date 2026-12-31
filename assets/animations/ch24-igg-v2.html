@@ -9,53 +9,30 @@
 <noscript><img src="ch24-igg-v2.png" alt="IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch24-igg-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter31/ch24-igg-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
-    [0, 'IgG에는 같은 중쇄(청록색)가 2개, 같은 경쇄(파란색)가 2개 있다. 중쇄는 팔 끝에서 줄기 끝까지 이어진다.', 'IgG has two identical heavy chains (teal) and two identical light chains (blue). A heavy chain runs from arm tip to stem.'],
-    [8, '팔 끝에서 중쇄의 가변 도메인 VH와 경쇄의 VL이 나란히 항원을 알아본다. 노란 이황화 결합이 사슬을 잇는다.', 'At each arm tip the variable domains VH and VL sit side by side and recognize the antigen. Yellow disulfide bonds join the chains.'],
-    [15, '팔 하나가 Fab, 줄기가 Fc다. 한쪽 Fab가 단백질 P에 붙어 있어도 경첩이 휘면 다른 팔과 Fc가 향하는 방향은 달라진다.', 'Each arm is a Fab and the stem is the Fc. With one Fab held on protein P, the hinge still bends and the other arm and Fc swing.'],
+    [0, 'IgG에는 같은 중쇄(청록색)가 2개, 같은 경쇄(파란색)가 2개 있다. 중쇄는 팔 끝에서 줄기 끝까지 이어진다.', 'IgG has two identical heavy chains (teal) and two identical light chains (blue). A heavy chain runs from an arm tip to the end of the stem.'],
+    [8, '팔 끝에서 중쇄의 가변 도메인 VH와 경쇄의 VL이 나란히 항원을 알아본다. 노란 이황화 결합이 사슬을 잇는다.', 'At each arm tip, the variable domains VH and VL together recognize the antigen. Yellow disulfide bonds link the chains.'],
+    [15, '팔 하나가 Fab, 줄기가 Fc다. 한쪽 Fab가 단백질 P에 붙어 있어도 경첩이 휘면 다른 팔과 Fc가 향하는 방향은 달라진다.', 'Each arm is a Fab and the stem is the Fc. With one Fab on protein P, the hinge still lets the other arm and the Fc point elsewhere.'],
   ]
-  function paint(c, t, view) {
-    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HA = N ? 336 : 396, HB = N ? 318 : 396
-    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
-      k.text(L('I  네 사슬', 'I  Four chains'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const s = N ? 1.9 : 2.2, x = W / 2, y = N ? 178 : 208, br = 0.03 * Math.sin(t * 1.1); k.ab(x, y, s, { a1: -0.82 + br, a2: 0.82 - br, alpha: p(0.1, 1.3), names: p(8.2, 9.6) })
-      // 중쇄 하나를 따라가는 빛
-      const u = p(2.4, 6.4), pathA = [[-0.82, 66, 8.2], [-0.82, 49, 8.2], [-0.82, 25, 8.2], [Math.PI, 7, 6], [Math.PI, 19, 7.6], [Math.PI, 44, 8], [Math.PI, 57, 8]].map(([a, r, o]) => [x + (Math.sin(a) * r + Math.cos(a) * o) * s, y + (-Math.cos(a) * r + Math.sin(a) * o) * s]); if (u > 0 && u < 1) { const f = u * 6, i = Math.min(5, Math.floor(f)); const q = [mix(pathA[i][0], pathA[i + 1][0], f - i), mix(pathA[i][1], pathA[i + 1][1], f - i)]; k.disc(...q, 15); k.stroke('#ffcd48', 4.5) }
-      const e = p(8.6, 9.8); k.shown(e, () => { k.text(L('경첩', 'Hinge'), x + 50, y + 26, 15, '#33484f', 'left', 800); k.line([[x + 46, y + 25], [x + 16, y + 9]], '#8c9ca3', 1.5) })
-      k.shown(p(1.6, 2.8), () => { k.text(L('중쇄 2개', '2 heavy chains'), 20, H - 24, 15, '#1d6f60', 'left', 800); k.text(L('경쇄 2개', '2 light chains'), W - 20, H - 24, 15, '#3a5ca6', 'right', 800) })
-    })
-    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
-      k.text(L('II  휘는 경첩', 'II  Bending hinge'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const s = N ? 1.5 : 1.75, x = W * 0.48, y = N ? 172 : 206, sw = p(15.4, 16.6), f = Math.PI + 0.72 * Math.sin((t - 15.4) * 0.95) * sw * (t > 27 ? 1 - p(27, 28.6) * 0.25 : 1), a2 = 0.82 + 0.34 * Math.sin((t - 15.4) * 0.8 + 0.4) * sw, a1 = -0.9
-      k.shown(p(17, 18.6) * 0.32, () => [0.7, -0.7].forEach((d) => k.ab(x, y, s, { a1, a2: a2 + d * 0.3, fc: Math.PI + d, dim: 0.6 })))
-      const q = k.ab(x, y, s, { a1, a2, fc: f, alpha: p(0.5, 1.7) }), T = q.tips[0], b = p(9, 11.6), r = N ? 24 : 28, d = [Math.sin(a1), -Math.cos(a1)]; k.prot(mix(-30, T[0] + d[0] * (r - 3), b), mix(60, T[1] + d[1] * (r - 3), b), r, { hue: k.PP, label: 'P', epi: a1 + Math.PI / 2, wide: 0.5, alpha: clamp(b * 6) })
-      k.shown(p(15.4, 16.4), () => { const at = (a, R, o) => [x + (Math.sin(a) * R + Math.cos(a) * o) * s, y + (-Math.cos(a) * R + Math.sin(a) * o) * s], u = at(a2, 34, 34), v = at(a1, 40, -31), w = at(f, 72, 0); k.text('Fab', ...v, 17, '#33484f', 'center', 800); k.text('Fab', ...u, 17, '#33484f', 'center', 800); k.text('Fc', ...w, 17, '#33484f', 'center', 800) })
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), f = narrow ? 13.5 : 14.5, g = narrow ? 11.5 : 13
+    k.text(L('I  네 사슬', 'I  Four chains'), narrow ? 14 : 20, 20, 16, '#1f5f59', 'left', 800); k.text(L('II  휘는 경첩', 'II  Bending hinge'), narrow ? 14 : 376, narrow ? 358 : 20, 16, '#1f5f59', 'left', 800)
+    k.shown(p(8.2, 9.6), () => { ['VH', 'VL', 'CH1', 'CL', 'VH', 'VL', 'CH1', 'CL', 'CH2', 'CH3', 'CH2', 'CH3'].forEach((w, i) => k.text(w, at[10 + 2 * i], at[11 + 2 * i], g, '#10302b', 'center', 800)); const x = at[34], y = at[35]; k.line([[x - 8, y - 4], [x + 34, y + 10]], '#7b8b92', 1.4); k.text(L('경첩', 'Hinge'), x + 38, y + 12, f, '#33484f', 'left', 800) })
+    k.shown(p(1.6, 2.8), () => { const y = narrow ? 326 : 388; k.text(L('중쇄 2개', '2 heavy chains'), narrow ? 24 : 26, y, f, '#1d6f60', 'left', 800); k.text(L('경쇄 2개', '2 light chains'), narrow ? 326 : 340, y, f, '#3a5ca6', 'right', 800) })
+    k.shown(p(10.8, 11.8), () => k.text('P', at[36], at[37], narrow ? 15 : 17, '#4d2806', 'center', 800))
+    k.shown(p(15.4, 16.4), () => { k.note('Fab', at[38], at[39], narrow ? 15 : 16.5, '#33484f'); k.note('Fab', at[40], at[41], narrow ? 15 : 16.5, '#33484f'); k.note('Fc', at[42], at[43], narrow ? 15 : 16.5, '#33484f') })
   }
-  conceptAnimation({
-    seconds: 30,
-    size: ({ narrow }) => (narrow ? [350, 672] : [722, 412]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch24-igg-v2.wasm?v=1', picture: 'ch24-igg-v2.png', describe: 'IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기',
+    parts: ch01Parts, sizes: [[722, 412], [350, 672]], seconds: 30, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

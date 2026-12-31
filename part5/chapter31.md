@@ -128,7 +128,7 @@ BPTF에는 H3의 첫 부분이, CBX7에는 27번 라이신 주위가 결합해 �
 
 세포 안의 단백질 대신 실험자가 고른 항체로 H3K4me3를 찾는다고 해 보자. 항체는 변형된 라이신과 그 양옆의 아미노산을 구별할 수 있다. 그런데 이 작은 부위에 항체가 붙은 다음에는 어떻게 DNA를 자르는 효소까지 곁에 둘 수 있을까? 면역글로불린 G(immunoglobulin G, IgG) 1분자를 Y자 모양으로 펴 보면 긴 폴리펩타이드 2개와 짧은 폴리펩타이드 2개가 보인다([Janeway의 IgG 구조 설명](https://www.ncbi.nlm.nih.gov/books/NBK27144/)). 한 줄로 이어진 아미노산 사슬 중 긴 쪽이 중쇄(무거운 사슬, heavy chain), 짧은 쪽이 경쇄(가벼운 사슬, light chain)다. 중쇄 하나를 따라가면 팔 끝에서 시작해 가운데를 지나 줄기의 끝까지 이어지고 경쇄 하나는 팔 하나의 길이만큼만 중쇄와 나란히 놓인다. 서로 다른 사슬의 시스테인 곁사슬에 있는 황 원자들이 이황화 결합(–S–S–)을 맺어 사슬들을 잇는다.
 
-<iframe src="../assets/animations/ch24-igg-v2.html" title="IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-igg-v2.html?v=2" title="IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
 
 ![IgG의 중쇄와 경쇄가 이루는 두 팔과 줄기](../assets/animations/ch24-igg-v2.png)
 
