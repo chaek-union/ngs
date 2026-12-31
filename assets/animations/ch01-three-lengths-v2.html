@@ -9,89 +9,60 @@
 <noscript><img src="ch01-three-lengths-v2.png" alt="인서트 길이와 라이브러리 길이" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 젤과 DNA의 입체 그림은 C++ 프로그램(ch01-three-lengths-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 치수선을 얹는다.
+ * C++ 원본은 원고 저장소의 ngs/part1/chapter1/ch01-three-lengths-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
   const { phase, mix } = motion
   const cues = [
-    [0, '시료에서 얻은 DNA 조각의 길이가 250 bp라고 해 보자. 이 조각이 인서트다.', 'Suppose the DNA fragment from the sample is 250 bp long. This fragment is the insert.'],
+    [0, '시료에서 얻은 DNA 조각의 길이가 250 bp라고 해 보자. 이 조각이 인서트다. 나선이 감긴 횟수는 실제보다 줄여 그렸다.', 'Suppose the sample fragment, the insert, is 250 bp. The helix is drawn with fewer turns than real DNA.'],
     [4, '전기영동을 하면 짧은 분자일수록 젤에서 멀리 이동한다. 인서트의 띠는 250 bp에 나타난다.', 'In electrophoresis, shorter molecules travel farther. The insert runs at 250 bp.'],
     [9.6, '양쪽에 어댑터를 붙이면 두 어댑터를 합한 135 bp만큼 길어진다.', 'Adapters on both sides add 135 bp in total.'],
     [14, '어댑터를 붙인 라이브러리 분자의 띠는 385 bp에 나타난다. 인서트의 길이는 385에서 135를 뺀 250 bp다.', 'The library molecule runs at 385 bp. Subtracting 135 gives back the 250 bp insert.'],
     [20.4, '인서트 없이 어댑터끼리 이어진 이합체도 생긴다. 약 136 bp인데 150 bp 가까이에 나타나기도 한다.', 'Adapters can also join each other. This dimer is about 136 bp and may run near 150 bp.'],
   ]
-  function paint(c, t, view) {
-    const k = ch01Parts(c, t, view), { PART } = k, { narrow, L } = view
+  // 자리와 시각은 ch01-three-lengths-v2.cpp와 같은 값이다. 한쪽을 고치면 다른 쪽도 고친다.
+  function words(c, t, view, k) {
+    const { narrow, L } = view
     const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const [gel, stage] = narrow ? [[6, 320, 338, 260], [6, 6, 338, 306]] : [[8, 8, 236, 384], [252, 8, 462, 384]]
-    const GREEN = [96, 236, 170]
-
-    k.panel(gel, true, (W, H) => {
-      const x0 = narrow ? 58 : 46, top = narrow ? 34 : 40, low = H - 14
-      const slab = c.createLinearGradient(0, top, 0, low)
-      slab.addColorStop(0, '#2c4a55'); slab.addColorStop(1, '#223c46')
-      k.round(x0, top, W - x0 - 12, low - top, 6); k.fill(slab); k.stroke('#5b7d89', 1)
-      const lane = (i) => x0 + (W - x0 - 12) * (i + 0.5) / 3, well = top + 14
-      const far = (bp) => mix(well + (narrow ? 34 : 56), low - 16, Math.log(500 / bp) / Math.log(5))
-      const band = (i, bp, run, power, w = narrow ? 50 : 40) => {
-        const y = mix(well, far(bp), run), x = lane(i)
-        k.shown(power, () => {
-          c.save(); c.translate(x, y); c.scale(1, 0.2); k.halo(0, 0, w * 0.75, GREEN, 0.6); c.restore()
-          k.round(x - w / 2, y - 2.6, w, 5.2, 2.6); k.fill(k.rgb(k.tint(GREEN, k.WHITE, 0.45)))
-        })
-        return y
-      }
-      for (let i = 0; i < 3; i++) { k.round(lane(i) - 21, well - 5, 42, 9, 2); k.fill('#122229'); k.stroke('#7f9fab', 0.8) }
-      const names = [L('크기 표준', 'Ladder'), L('붙이기 전', 'Before'), L('붙인 뒤', 'After')]
-      names.forEach((n, i) => k.text(n, lane(i), top - 15, 12.5, '#dfeaec', 'center', 700))
-      const run1 = p(4.4, 8.4), run2 = p(14.2, 18.2)
-      for (const bp of [500, 400, 300, 200, 100]) {
-        band(0, bp, run1, 0.55 * p(3.6, 4.4))
-        k.shown(run1, () => k.text(`${bp}`, x0 - 7, far(bp), 11.5, '#c4d5d8', 'right'))
-      }
-      k.text('bp', x0 - 7, well, 11.5, '#c4d5d8', 'right')
-      band(1, 250, run1, p(3.6, 4.4))
-      band(2, 385, run2, p(13.4, 14.2)); band(2, 150, run2, 0.75 * p(13.4, 14.2), narrow ? 40 : 32)
-      const mark = (a, i, bp, words) => k.shown(a, () => k.text(words, lane(i), far(bp) - (bp === 150 ? 19 : 12), 12.5, '#ffffff', 'center', 700))
-      mark(p(8.2, 9), 1, 250, '250'); mark(p(18, 18.8), 2, 385, '385'); mark(p(21.6, 22.4), 2, 150, L('150 부근', 'near 150'))
-      k.shown(p(20.8, 21.6), () => { k.round(lane(2) - 30, far(150) - 9, 60, 18, 6); k.stroke('#ffcd48', 2) })
+    c.lineCap = c.lineJoin = 'round'
+    // 젤
+    const [x0, x1, top, low] = narrow ? [64, 334, 356, 556] : [52, 234, 46, 366], well = top + 16
+    const lane = (i) => x0 + (x1 - x0) * (i + 0.5) / 3
+    const far = (bp) => mix(well + (narrow ? 34 : 56), low - 16, Math.log(500 / bp) / Math.log(5))
+    const names = [L('크기 표준', 'Ladder'), L('붙이기 전', 'Before'), L('붙인 뒤', 'After')]
+    names.forEach((n, i) => k.text(n, lane(i), top - 15, 12.5, '#3c5054', 'center', 600))
+    const run1 = p(4.4, 8.4)
+    for (const bp of [500, 400, 300, 200, 100]) k.shown(run1, () => k.text(`${bp}`, x0 - 13, far(bp), 12, '#4b6164', 'right', 400))
+    k.text('bp', x0 - 13, well, 12, '#4b6164', 'right', 400)
+    const mark = (a, i, bp, s) => k.shown(a, () => k.text(s, lane(i), far(bp) - (bp === 150 ? 20 : 14), 13, '#ffffff', 'center', 600))
+    mark(p(8.2, 9), 1, 250, '250'); mark(p(18, 18.8), 2, 385, '385'); mark(p(21.6, 22.4), 2, 150, L('150 부근', 'near 150'))
+    k.shown(p(20.8, 21.6), () => { k.round(lane(2) - 27, far(150) - 10, 54, 20, 7); k.stroke('#ffcd48', 2) })
+    // 분자
+    c.translate(...(narrow ? [6, 6] : [252, 8]))
+    const W = narrow ? 338 : 462, s = narrow ? 0.79 : 1.09, half = 67.5 * s, m0 = (W - 385 * s) / 2, a = m0 + half, b = a + 250 * s, m1 = b + half
+    const y1 = narrow ? 46 : 62, y2 = narrow ? 138 : 176, y3 = narrow ? 254 : 318
+    const label = (s, y) => k.note(s, narrow ? 8 : 14, y, 13, '#3c5054', 'left', 600)
+    label(L('시료의 DNA 조각', 'Fragment from the sample'), y1 - 30)
+    // 분자가 지나가는 동안 치수를 감춘다
+    k.shown(p(1.4, 2.4) * (1 - p(9.1, 9.5) + p(10.6, 11.2)), () => k.span(a, b, y1 + 32, L('인서트 250 bp', 'Insert 250 bp')))
+    k.shown(p(10.4, 11.2), () => label(L('라이브러리 분자', 'Library molecule'), y2 - 31))
+    k.shown(p(12.4, 13.2), () => {
+      k.note(L('어댑터', 'Adapter'), (m0 + a) / 2, y2 + 28, 12.5, '#2c7489', 'center', 600)
+      k.note(L('어댑터', 'Adapter'), (b + m1) / 2, y2 + 28, 12.5, '#8d4d75', 'center', 600)
     })
-
-    k.panel(stage, false, (W, H) => {
-      const s = narrow ? 0.79 : 1.09, half = 67.5 * s, x0 = (W - 385 * s) / 2, a = x0 + half, b = a + 250 * s, x1 = b + half
-      const y1 = narrow ? 46 : 62, y2 = narrow ? 138 : 176, y3 = narrow ? 254 : 318
-      const opt = { amp: narrow ? 11 : 14, turn: 10.5 * s * (narrow ? 2.6 : 2.4), w: narrow ? 3.2 : 4 }
-      const label = (words, y) => k.text(words, 14, y, 13, '#3c5054', 'left', 700)
-      const come = p(0, 1), add = p(10, 12.6), INS = [a, b, PART.insert, PART.insertc]
-      const LEFT = (dx) => [x0 + dx, a + dx, PART.P5, PART.P5c], RIGHT = (dx) => [b + dx, x1 + dx, PART.P7, PART.P7c]
-      label(L('시료의 DNA 조각', 'Fragment from the sample'), y1 - 30)
-      k.shown(come, () => k.helix([INS], y1, opt))
-      k.shown(p(1.4, 2.4), () => k.span(a, b, y1 + 24, L('인서트 250 bp', 'Insert 250 bp')))
-      // 어댑터를 붙인 분자
-      k.shown(p(9.6, 10.4), () => {
-        k.dash([[a, y1 + 44], [a, y2 - 18]], '#9db0b4', 1.1); k.dash([[b, y1 + 44], [b, y2 - 18]], '#9db0b4', 1.1)
-        k.note(L('라이브러리 분자', 'Library molecule'), 14, y2 - 32, 13, '#3c5054', 'left')
-        const gap = 26 * (1 - add)
-        if (add > 0.98) k.helix([LEFT(0), INS, RIGHT(0)], y2, opt)
-        else { k.helix([INS], y2, opt); k.helix([LEFT(-gap * 0.6)], y2 + gap, opt); k.helix([RIGHT(gap * 0.6)], y2 + gap, opt) }
-        k.shown(p(12.4, 13.2), () => { k.text(L('어댑터', 'Adapter'), (x0 + a) / 2 + (narrow ? 6 : 8), y2 + 25, 12.5, '#2c7489', 'center', 700); k.text(L('어댑터', 'Adapter'), (b + x1) / 2 - (narrow ? 6 : 8), y2 + 25, 12.5, '#8d4d75', 'center', 700) })
-        k.shown(p(16.6, 17.6), () => k.span(x0, x1, y2 + 42, L('어댑터 135 bp를 더해 385 bp', '385 bp with 135 bp of adapters')))
-      })
-      // 어댑터 이합체
-      k.shown(p(20.6, 21.6), () => {
-        label(L('어댑터 이합체', 'Adapter dimer'), y3 - 32)
-        const m = 14 + 136 * s / 2, e = 14 + 136 * s, d = 20 * (1 - p(21, 22.4))
-        if (d < 0.4) k.helix([[14, m, PART.P5, PART.P5c], [m, e, PART.P7, PART.P7c]], y3, opt)
-        else { k.helix([[14 - d * 0.2, m - d * 0.2, PART.P5, PART.P5c]], y3, opt); k.helix([[m + d, e + d, PART.P7, PART.P7c]], y3, opt) }
-        k.shown(p(22.2, 23), () => k.span(14, e, y3 + 24, L('약 136 bp', 'about 136 bp')))
-        k.shown(p(22.6, 23.6), () => k.text(L('시료의 DNA가 없음', 'No sample DNA'), e + 18, y3, 13, '#a32d30', 'left', 700))
-      })
-    })
+    k.shown(p(16.6, 17.6), () => k.span(m0, m1, y2 + 45, L('어댑터 135 bp를 더해 385 bp', '385 bp with 135 bp of adapters')))
+    k.shown(p(20.6, 21.6), () => label(L('어댑터 이합체', 'Adapter dimer'), y3 - 32))
+    const e = 14 + 136 * s
+    k.shown(p(22.2, 23), () => k.span(14, e, y3 + 32, L('약 136 bp', 'about 136 bp')))
+    k.shown(p(22.6, 23.6), () => k.text(L('시료의 DNA가 없음', 'No sample DNA'), e + 18, y3, 13, '#a32d30', 'left', 600))
   }
-  conceptAnimation({
-    seconds: 28,
-    size: ({ narrow }) => (narrow ? [350, 588] : [722, 402]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch01-three-lengths-v2.wasm?v=1', picture: 'ch01-three-lengths-v2.png', describe: '인서트 길이와 라이브러리 길이',
+    parts: ch01Parts, sizes: [[722, 402], [350, 588]], seconds: 28, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

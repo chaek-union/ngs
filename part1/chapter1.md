@@ -8,7 +8,7 @@
 
 연구자가 시퀀싱을 의뢰하면서 보낸 DNA 조각의 길이는 대개 250 bp였다. 그런데 시퀀싱에 쓸 분자의 길이를 전기영동으로 재 보니 385 bp 부근에 가장 큰 피크가 나타났다. 2번 다 같은 DNA를 썼지만 길이를 잰 시점이 달랐다. 처음에 잰 것은 시료에서 얻은 DNA 조각이다. 이중가닥을 이루는 염기쌍(base pair, bp)이 한쪽 끝에서 다른 쪽 끝까지 250개라면 길이가 250 bp다. 이 조각을 인서트(insert), 그 길이를 인서트 크기(insert size)라고 한다. 시퀀싱을 하려면 DNA를 장비 안에 고정하고 중합효소가 합성을 시작할 곳도 정해 주어야 한다. 이 두 가지에 쓸 서열을 미리 만들어 DNA 조각의 양쪽에 붙이는데 이렇게 덧붙이는 DNA가 어댑터(adapter)다. 어댑터까지 붙여서 시퀀싱할 수 있게 준비한 분자들을 통틀어 라이브러리(library)라고 한다. 두 번째로 길이를 쟀을 때는 이미 어댑터를 붙인 뒤였다. 왼쪽과 오른쪽의 어댑터 길이(adapter size)를 합해 135 bp라면 가운데 인서트 250 bp에 135 bp를 더해 385 bp가 된다(**그림1-1a**). 전기영동 결과에서 라이브러리 크기(library size)라고 할 때는 대개 이렇게 완성한 분자의 길이를 가리킨다.
 
-<iframe src="../assets/animations/ch01-three-lengths-v2.html" title="인서트 길이와 라이브러리 길이" loading="lazy" style="display:block;width:100%;height:476px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-three-lengths-v2.html?v=2" title="인서트 길이와 라이브러리 길이" loading="lazy" style="display:block;width:100%;height:476px;margin:1.5em 0 1em;border:0">
 
 ![인서트 길이와 라이브러리 길이](../assets/animations/ch01-three-lengths-v2.png)
 
