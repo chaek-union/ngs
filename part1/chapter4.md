@@ -226,7 +226,7 @@ A  A  A
 
 구슬에 가닥이 1,000개 붙어 있고 모두 A를 1개씩 받아들였다고 해 보자. 표지 달린 A가 들어갈 기회가 1,000번이다. 가닥마다 A가 3개씩 들어갔다면 그 기회는 3,000번으로 늘어난다.
 
-<iframe src="../assets/animations/ch04-bead-v2.html" title="구슬 하나에 붙은 DNA 가닥과 형광 표지의 수" loading="lazy" style="display:block;width:100%;height:485px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch04-bead-v2.html?v=2" title="구슬 하나에 붙은 DNA 가닥과 형광 표지의 수" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
 ![구슬 하나에 붙은 DNA 가닥과 형광 표지의 수](../assets/animations/ch04-bead-v2.png)
 
