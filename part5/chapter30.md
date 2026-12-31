@@ -59,7 +59,7 @@ P가 항체의 팔 옆면에 닿았을 때는 그대로 지나간다. P가 돌�
 
 앞에서 살펴본 단백질 P에서 항체의 아스파트산과 마주 보는 라이신이 20번째 아미노산이고 항체와 수소결합을 하는 산소가 85번째 아미노산이라고 해 보자. 이렇게 멀리 떨어진 두 아미노산이 어떻게 항체의 한쪽 팔 끝에 함께 닿을까? 아미노산 사슬을 일렬로 펼쳐 놓으면 20번과 85번은 멀리 떨어져 있다. 물속에서 사슬이 접힐 때 20번을 지난 사슬이 굽어 되돌아오면 85번이 20번 바로 옆에 놓일 수 있다(**그림30-3a**). 이처럼 서열에서는 서로 먼 아미노산이 단백질 표면에서 한데 모여 이루는 항원결정기를 입체적 항원결정기(conformational epitope)라고 한다. 열을 가해 P의 접힌 구조를 풀면 20번과 85번은 다시 멀어진다. 항체가 라이신에 닿아도 85번 아미노산과는 수소결합을 하기 어렵다. 두 아미노산에 함께 닿아야 안정하게 결합하던 항체라면 아미노산 서열이 그대로여도 결합력이 약해진다.
 
-<iframe src="../assets/animations/ch23-fold-v3.html" title="단백질이 접히기 전과 후의 20번, 85번 아미노산" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-fold-v3.html?v=2" title="단백질이 접히기 전과 후의 20번, 85번 아미노산" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
 ![단백질이 접히기 전과 후의 20번, 85번 아미노산](../assets/animations/ch23-fold-v3.png)
 

@@ -9,55 +9,34 @@
 <noscript><img src="ch23-fold-v3.png" alt="사슬이 접히며 가까워지는 20번과 85번 아미노산" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch23-fold-v3.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter30/ch23-fold-v3-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '단백질 P의 아미노산 사슬이 물속에서 접힌다고 하자. 구슬 하나가 아미노산 하나이고, 85번이 20번 옆으로 온다.', 'Say the amino acid chain of protein P folds in water. Each bead is one amino acid, and residue 85 comes next to residue 20.'],
     [8, '접힌 P에서는 항체의 한쪽 팔 끝이 20번과 85번에 함께 닿는다.', 'On folded P, the tip of one antibody arm touches residues 20 and 85 at the same time.'],
     [15, '열을 가하면 접힌 구조가 풀려 두 아미노산이 멀어지고, 항체는 둘에 함께 닿지 못해 떨어진다.', 'Heat unfolds the chain and the two residues move apart. The antibody can no longer touch both and comes off.'],
     [23, '20번에서 85번까지는 어느 쪽이나 사슬을 따라 65칸이다. 직선거리(점선)는 풀린 쪽이 훨씬 길다.', 'Along the chain, residues 20 and 85 are 65 steps apart in both. The straight distance (dashed) is much longer when unfolded.'],
   ]
-  // 접힌 모양을 정하는 점: [아미노산 번호, x, y]
-  const FOLD = [[1, -20, 66], [8, -58, 44], [14, -50, 6], [20, -15, -50], [26, -46, -34], [33, -66, 10], [40, -26, 34], [47, 16, 56], [54, 56, 34], [61, 24, 14], [67, -14, 2], [73, 18, -18], [79, 52, -30], [85, 15, -50], [90, 40, -4], [95, 6, 30], [100, 34, 62]]
-  function paint(c, t, view) {
-    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HH = N ? 312 : 392
-    const fold = (i) => { let j = 0; while (j < FOLD.length - 2 && FOLD[j + 1][0] < i) j++; const at = (q) => FOLD[clamp(q / (FOLD.length - 1)) * (FOLD.length - 1)], [a, b, d, e] = [at(j - 1), at(j), at(j + 1), at(j + 2)].map((q, z) => q || FOLD[j + z - 1]), u = (i - b[0]) / (d[0] - b[0]); return [1, 2].map((z) => 0.5 * (2 * b[z] + (d[z] - a[z]) * u + (2 * a[z] - 5 * b[z] + 4 * d[z] - e[z]) * u * u + (3 * b[z] - a[z] - 3 * d[z] + e[z]) * u * u * u)) }
-    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
-      const s = N ? 1.02 : 1.2, cx = W / 2, cy = N ? 196 : 246, q = m ? p(15.6, 21.4) : 1 - p(0.2, 6.6), ap = p(8.4, 12), off = m ? p(16.4, 20) : 0
-      const loose = (i) => { const u = (i - 1) / 99; return [mix(-W / 2 + 24, W / 2 - 24, u), (N ? -4 : -6) + Math.sin(u * Math.PI * 6.4 + 0.6) * (N ? 30 : 36)] }
-      const P = Array.from({ length: 100 }, (_, i) => { const a = fold(i + 1), b = loose(i + 1), v = clamp(q * 1.25 - 0.25 * Math.abs(i - 50) / 50); const e = v * v * (3 - 2 * v); return [cx + mix(a[0] * s, b[0], e) + Math.sin(t * 1.3 + i * 0.5) * 0.8, cy + mix(a[1] * s, b[1], e) + Math.cos(t * 1.1 + i * 0.6) * 0.8, Math.sin(i * 0.42 + 1)] })
-      k.text(m ? L('II  풀린 P', 'II  Unfolded') : L('I  접힌 P', 'I  Folded'), 16, 22, 16, '#1f5f59', 'left', 800)
-      // 항체
-      const hot = m ? p(14.8, 15.8) : 0; if (ap > 0) { const S = N ? 0.92 : 1.1, tipY = cy - 50 * s - 15 - (1 - ap) * 90 - off * (N ? 22 : 34), tx = cx - (m ? off * 10 : 0), turn = Math.PI - 0.72 + off * 0.12; k.igg(tx, tipY - 60 * S, S, turn, { alpha: Math.min(1, ap * 2) }) }
-      const order = P.map((_, i) => i).sort((a, b) => P[a][2] - P[b][2]); k.line(P.map((a) => [a[0], a[1]]), '#9a5a22', 4.2); k.line(P.map((a) => [a[0], a[1]]), '#f0b27a', 2.2)
-      order.forEach((i) => { if (i === 19 || i === 84) return; k.ball('', P[i][0], P[i][1], (N ? 4.4 : 5.2) * (1 + 0.14 * P[i][2]), { hue: tint(k.PP, P[i][2] > 0 ? WHITE : INK, Math.abs(P[i][2]) * 0.14) }) })
-      const A = P[19], B = P[84], r = N ? 11 : 12.5, e = p(23.2, 24.6); k.shown(e, () => k.dash([[A[0], A[1]], [B[0], B[1]]], '#a43a30', 3, [6, 4]))
-      k.ball('20', A[0], A[1], r, { hue: k.LC, size: N ? 12 : 13.5 }); k.ball('85', B[0], B[1], r, { hue: k.EPI, size: N ? 12 : 13.5 })
-      if (hot > 0) k.shown(hot * (1 - p(21.5, 22.5)), () => { for (let i = 0; i < 5; i++) { const x = cx - 80 + i * 40, y0 = H - 54; k.line(Array.from({ length: 13 }, (_, j) => [x + 4 * Math.sin(j * 0.9 + t * 4), y0 + 26 - j * 2.6]), '#e07a45', 2.6) } k.text(L('가열', 'Heat'), cx, H - 16, 14.5, '#b0531f', 'center', 800) })
-      k.shown(e, () => { k.text(L('사슬을 따라 65칸', '65 steps along the chain'), cx, H - (N ? 34 : 46), N ? 14.5 : 15.5, '#33484f', 'center', 800); k.text(m ? L('직선거리가 길다', 'Far apart in a straight line') : L('직선거리가 짧다', 'Close in a straight line'), cx, H - (N ? 14 : 22), N ? 14.5 : 15.5, '#a43a30', 'center', 800) })
-    }))
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b)
+    ;[0, 1].forEach((m) => {
+      const cx = narrow ? 175 : 183 + 356 * m, top = narrow ? 318 * m : 0, end = top + (narrow ? 316 : 400), o = 10 + 10 * m, A = [at[o], at[o + 1]], B = [at[o + 2], at[o + 3]], f = narrow ? 13.5 : 15
+      k.text(m ? L('II  풀린 P', 'II  Unfolded P') : L('I  접힌 P', 'I  Folded P'), narrow ? 14 : 20 + 356 * m, top + 20, 16, '#1f5f59', 'left', 800)
+      const e = p(23.2, 24.6); k.shown(e, () => { k.dash([A, B], '#ffffff', 5.5, []); k.dash([A, B], '#a43a30', 2.8, [6, 4]) })
+      k.text('20', A[0], A[1] + 0.5, narrow ? 11.5 : 13, '#0f3550', 'center', 800); k.text('85', B[0], B[1] + 0.5, narrow ? 11.5 : 13, '#4d120b', 'center', 800)
+      if (m) k.shown(p(14.8, 15.8) * (1 - p(21.5, 22.5)), () => { for (let i = 0; i < 5; i++) { const x = cx - 80 + i * 40; k.line(Array.from({ length: 13 }, (_, j) => [x + 4 * Math.sin(j * 0.9 + t * 4), end - 26 - j * 2.4]), '#e07a45', 2.6) } k.text(L('가열', 'Heat'), cx, end - 12, 14, '#b0531f', 'center', 800) })
+      k.shown(e, () => { k.text(L('사슬을 따라 65칸', '65 steps along the chain'), cx, end - 34, f, '#33484f', 'center', 800); k.text(m ? L('직선거리가 길다', 'Far apart in a straight line') : L('직선거리가 짧다', 'Close in a straight line'), cx, end - 13, f, '#a43a30', 'center', 800) })
+    })
   }
-  conceptAnimation({
-    seconds: 30,
-    size: ({ narrow }) => (narrow ? [350, 642] : [722, 408]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch23-fold-v3.wasm?v=1', picture: 'ch23-fold-v3.png', describe: '사슬이 접히며 가까워지는 20번과 85번 아미노산',
+    parts: ch01Parts, sizes: [[722, 408], [350, 642]], seconds: 30, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
