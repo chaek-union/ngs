@@ -179,7 +179,7 @@ TOF 분석기는 이온 구름에 동일한 정전기 가속 전압 V를 순간�
 
 여기서 왜 6개 동위원소의 모든 이진 부분집합인 2⁶ = 64개 시료 대신 정확히 3개만 positive인 C(6, 3) = 20개 대칭 조합(6-choose-3)만 쓰는가? 답은 이중체 자동 제거 수학에 있다(**그림 38-7b**, **그림 38-7c**). 2⁶ 조합을 그대로 쓰면 1채널 바코드 세포와 2채널 바코드 세포가 붙어 3채널 바코드 시료의 가짜 단일세포로 둔갑해 버린다. 반면 모든 시료가 정확히 3개 채널만 켜지도록 제약하면, 서로 다른 두 시료의 세포가 뭉친 이종 이중체는 두 바코드의 합집합에 반드시 4개, 5개, 또는 6개의 Pd 채널이 동시에 켜진다. 20 × 20 = 400가지 순서쌍을 전수 계산하면 같은 시료끼리 뭉친 3채널 동종 이중체는 20쌍(5.0%)에 불과하고 나머지 380쌍(4채널 180쌍 45.0%, 5채널 180쌍 45.0%, 6채널 20쌍 5.0%)은 모두 4채널 이상 positive로 드러나 19/20 = 95.0%의 이종 이중체가 추가 가정 없이 자동 제거된다([Zunder et al. 2015](https://doi.org/10.1038/nprot.2015.020), **그림 38-7c**).
 
-<iframe src="../assets/animations/cyto-cytof-icp-barcoding.html?v=1" title="CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락 애니메이션" loading="lazy" style="display:block;width:100%;height:522px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/cyto-cytof-icp-barcoding.html?v=2" title="CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락 애니메이션" loading="lazy" style="display:block;width:100%;height:526px;margin:1.5em 0 1em;border:0">
 
 ![CyTOF ICP 원자화, 사중극자 저질량 제거, TOF 질량순 비행 경주 및 6-choose-3 팔라듐 이중체 탈락 애니메이션](../assets/animations/cyto-cytof-icp-barcoding.png)
 
