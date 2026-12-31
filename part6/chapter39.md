@@ -30,7 +30,7 @@
 
 단백질체 분석에 흔히 쓰는 역상 크로마토그래피에서는 입자 표면이 소수성을 띤다. 물과 잘 섞이지 않는 성질이 강한 펩타이드가 대체로 더 오래 붙어 있다. 연구자는 흘려보내는 액체 중에서 유기 용매가 차지하는 비율을 서서히 높여 오래 붙어 있는 펩타이드까지 차례로 떼어 낸다(**그림39-4a**). 같은 서열의 펩타이드도 모든 분자가 같은 순간에 표면을 떠나지는 않는다. 처음에는 조금씩 빠져나오다가 어느 시각에 가장 많이 나오고 다시 양이 줄어든다. 가로축에 시간, 세로축에 특정 이온의 신호 세기를 놓으면 신호가 커졌다가 다시 줄어드는 피크(peak)가 생긴다. 시료를 넣은 뒤 이 피크의 꼭대기에 이를 때까지 걸린 시간을 RT(retention time)라고 한다(**그림39-4b**). 컬럼의 길이나 용매의 조성을 바꾸면 같은 펩타이드도 다른 시각에 나온다(**그림39-4c**).
 
-<iframe src="../assets/animations/ch31-elution-v2.html" title="컬럼에서 나온 펩타이드가 만드는 피크" loading="lazy" style="display:block;width:100%;height:515px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-elution-v2.html?v=2" title="컬럼에서 나온 펩타이드가 만드는 피크" loading="lazy" style="display:block;width:100%;height:538px;margin:1.5em 0 1em;border:0">
 
 ![컬럼에서 나온 두 종류의 펩타이드가 시간에 따라 폭이 있는 피크를 하나씩 만들고 꼭대기의 시간이 RT다.](../assets/animations/ch31-elution-v2.png)
 
