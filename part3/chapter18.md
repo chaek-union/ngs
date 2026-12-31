@@ -42,7 +42,7 @@ RNA 중합효소는 A, C, G, U를 이어 RNA를 만들며 m⁶A는 전사가 진
 
 여기서 C는 결합하지 않고 남은 항체의 농도이고 K는 조각의 절반이 항체에 붙는 농도인 해리상수(dissociation constant)다. C에 K를 넣어 보면 비율이 1/2이 된다. K가 작을수록 적은 항체로도 절반이 붙으므로 결합이 강하다. m⁶A가 있는 조각의 K가 10 nM, 메틸기가 없는 조각의 K가 10,000 nM이라고 가정해 보자. 항체의 농도가 90 nM이면 m⁶A 조각은 90/100, 곧 90%가 붙는다. 메틸기가 없는 조각은 90/10,090으로 약 0.9%가 붙어 100배 차이다(**그림18-3b**). 항체를 990 nM으로 늘리면 어떻게 될까? m⁶A 조각은 99%가 붙어 이미 대부분 붙어 있던 상태에서 1.1배가 되는 데 그쳤다. 반면 메틸기가 없는 조각은 약 9%가 붙어 전의 10배가 되면서 두 비율의 차이는 100배에서 11배로 줄었다.
 
-<iframe src="../assets/animations/ch20-binding-v2.html" title="항체의 농도에 따라 결합하는 두 종류의 조각" loading="lazy" style="display:block;width:100%;height:456px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-binding-v2.html?v=2" title="항체의 농도에 따라 결합하는 두 종류의 조각" loading="lazy" style="display:block;width:100%;height:521px;margin:1.5em 0 1em;border:0">
 
 ![항체의 농도에 따라 결합하는 두 종류의 조각](../assets/animations/ch20-binding-v2.png)
 

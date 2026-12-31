@@ -9,43 +9,33 @@
 <noscript><img src="ch20-binding-v2.png" alt="항체의 농도와 붙은 RNA 조각" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch20-binding-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part4/chapter18/ch20-binding-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, 'I은 m⁶A가 있는 조각, II는 메틸기가 없는 조각이고 100개씩 있다. 해리상수는 10 nM과 10,000 nM이라고 하자.', 'I holds fragments with m⁶A and II fragments without, 100 each. Say the dissociation constants are 10 nM and 10,000 nM.'],
     [6, '항체가 90 nM이면 I에서는 90개, II에서는 평균 1개가 붙는다.', 'With 90 nM antibody, 90 are bound in I and one on average in II.'],
     [14, '항체를 990 nM으로 늘린다.', 'The antibody is raised to 990 nM.'],
     [20, 'I은 99개로 1.1배, II는 9개로 약 10배가 된다.', 'I rises to 99, or 1.1 times. II rises to 9, about 10 times.'],
   ]
-  const ord = (seed) => { const r = seeded(seed), a = Array.from({ length: 100 }, (_, i) => [r(), i]).sort((u, v) => u[0] - v[0]), o = []; a.forEach(([, i], q) => (o[i] = q)); return o }, O1 = ord(3), O2 = ord(11)
-  function paint(c, t, view) {
-    const k = meripParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    k.panel(narrow ? [6, 6, 338, 500] : [8, 8, 706, 366], false, (W, H) => {
-      const conc = t < 6 ? 90 * p(3.6, 6) : 90 + 900 * p(14.2, 19), n1 = 100 * conc / (conc + 10), n2 = 100 * conc / (conc + 10000)
-      // 항체 용액
-      const tx = narrow ? 34 : 44; k.tube(tx, 10, narrow ? 0.62 : 0.72, [170, 196, 226], 0.5); const na = Math.round(3 + conc / 60); for (let i = 0; i < Math.min(na, 14); i++) { const r = seeded(40 + i), a = r(), b = r(); k.shown(conc > 3 ? 1 : 0, () => k.antibody(tx + (a - 0.5) * 22, (narrow ? 42 : 48) + b * 20 + 2 * Math.sin(t * 2 + i), 0.16, a * 6)) }
-      k.text(L('항체', 'Antibody'), tx + 38, narrow ? 34 : 38, 14, '#3f5f9c', 'left', 800); k.text(`${Math.round(conc)} nM`, tx + 38, narrow ? 56 : 62, 21, '#26383a', 'left', 800)
-      ;[[O1, n1, 1, 'I'], [O2, n2, 0, 'II']].forEach(([O, n, me, name], j) => { const X = narrow ? 14 : 22 + j * 350, Y = narrow ? 96 + j * 204 : 102, cw = narrow ? 31 : 31, rh = narrow ? 17.4 : 23.4; k.text(name, X, Y + 2, 17, '#6d4c91', 'left', 800); k.text(me ? L('m⁶A가 있는 조각', 'With m⁶A') : L('메틸기가 없는 조각', 'Without a methyl group'), X + 26, Y + 2, 14, '#33484f', 'left', 800); const cnt = Math.round(n); k.shown(p(6, 7), () => k.text(L(`${cnt}개 붙음`, `${cnt} bound`), X + 10 * cw, Y + 2, 16, me ? '#a03468' : '#3f5f9c', 'right', 800))
-        for (let i = 0; i < 100; i++) { const g = clamp(p(0.2 + j * 0.5, 3 + j * 0.5) * 100 - i); if (!g) continue; const x = X + (i % 10 + 0.5) * cw, y = Y + 24 + Math.floor(i / 10) * rh, on = clamp(n - O[i] + 0.5); k.shown(g, () => { if (on > 0) { k.shown(on * 0.9, () => { k.round(x - cw / 2 + 1, y - rh / 2 + 1, cw - 2, rh - 2, 5); k.fill(me ? '#f5dde8' : '#dce6f5') }); k.antibody(x + 5, y - 1.5 - (1 - on) * 10, narrow ? 0.2 : 0.25, Math.PI * 1.0 + 0.5, { alpha: on }) } k.frag(x - 1, y + 3.4, cw * 0.66, { th: 2.4, teeth: 0, amp: 1.6, seed: i, hue: me ? k.TEAL : k.GREY }); if (me) { k.disc(x - 1, y + 2.4, 2.7); k.fill('#d0568f'); k.stroke('#fff', 0.7) } }) } })
-      const f = p(20.4, 21.4); k.shown(f, () => { ;[[0, L('90 → 99, 1.1배', '90 → 99, 1.1×')], [1, L('1 → 9, 약 10배', '1 → 9, about 10×')]].forEach(([j, w]) => { const X = narrow ? 14 : 22 + j * 350, Y = narrow ? 96 + j * 204 : 102; k.text(w, narrow ? W - 14 : X + 310, narrow ? (j ? 66 : 34) : 62, narrow ? 14 : 16.5, j ? '#3f5f9c' : '#a03468', 'right', 800) }) })
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), C = at[0]
+    k.text(L('항체의 농도', 'Antibody'), narrow ? 14 : 22, 20, narrow ? 13.5 : 15, '#3f5f9c', 'left', 700); k.text(`${Math.round(C)} nM`, narrow ? 100 : 114, 19, narrow ? 19 : 22, '#26383a', 'left', 800)
+    for (let u = 0; u < 2; u++) {
+      const x = narrow ? 14 : 22 + 361 * u, y = narrow ? 50 + 276 * u : 62, r = narrow ? 336 : x + 318, n = (100 * C) / (C + (u ? 10000 : 10)), hue = u ? '#3f5f9c' : '#a03468'
+      k.note(`${u ? 'II' : 'I'}  ${u ? L('메틸기가 없는 조각', 'Without a methyl group') : L('m⁶A가 있는 조각', 'With m⁶A')}`, x, y, narrow ? 13.5 : 15, '#33484f', 'left')
+      k.shown(p(4.4, 5.2), () => k.note(L(`${Math.round(n)}개 붙음`, `${Math.round(n)} bound`), r, y, narrow ? 15 : 17, hue, 'right'))
+      k.shown(p(20.4, 21.4), () => k.note(u ? L('1 → 9, 약 10배', '1 → 9, about 10×') : L('90 → 99, 1.1배', '90 → 99, 1.1×'), r, y + (narrow ? 22 : 26), narrow ? 14 : 15.5, hue, 'right'))
+    }
   }
-  conceptAnimation({
-    seconds: 26,
-    size: ({ narrow }) => (narrow ? [350, 512] : [722, 382]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch20-binding-v2.wasm?v=1', picture: 'ch20-binding-v2.png', describe: '항체의 농도와 붙은 RNA 조각',
+    parts: ch01Parts, sizes: [[722, 424], [350, 580]], seconds: 26, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
