@@ -9,57 +9,32 @@
 <noscript><img src="ch23-magnetic-beads-v2.png" alt="자석으로 두 번 분리해 P에 붙어 있던 DNA를 얻는 과정" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch23-magnetic-beads-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter30/ch23-magnetic-beads-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '항체의 팔 끝은 P에, 줄기는 자성 구슬에 붙은 단백질 G(노란색)에 결합한다. P에는 DNA가 가교되어 있다.', 'The arm of the antibody holds P, and its stem binds protein G (yellow) on a magnetic bead. DNA is crosslinked to P.'],
-    [7, '자석을 대면 구슬과 이에 연결된 DNA가 관 벽에 모인다. 다른 DNA 조각은 액체와 함께 걷어 낸다.', 'A magnet pulls the beads and the attached DNA to the wall. The other DNA fragments are removed with the liquid.'],
+    [7, '자석을 대면 구슬과 이에 연결된 DNA가 관 벽에 모인다. 다른 DNA 조각(회색)은 액체와 함께 걷어 낸다.', 'A magnet pulls the beads and the attached DNA to the wall. The other DNA fragments (grey) are removed with the liquid.'],
     [15, 'II에서는 새 용액을 넣고 구슬에서 복합체를 떼어 낸다.', 'In II, fresh solution is added and the complexes are released from the beads.'],
     [21, '다시 자석을 대면 구슬만 관 벽에 모인다. 이번에는 DNA가 든 액체를 모은다.', 'With the magnet back in place, only the beads go to the wall. This time the liquid with the DNA is collected.'],
   ]
-  function paint(c, t, view) {
-    const k = proteinParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HH = N ? 336 : 392
-    // 구슬, 단백질 G, 항체, P, DNA로 이어진 복합체. dir은 구슬에서 항체 쪽으로 향하는 각도(0은 위)다.
-    const complex = (bx, by, dir, S, free, wob, bead = true) => { const r = 19 * S, ux = Math.sin(dir), uy = -Math.cos(dir), d = free * 58 * S, gx = bx + ux * (r + 4 * S), gy = by + uy * (r + 4 * S); const hx = bx + ux * (r + 9 * S + 58 * S) + d * wob[0], hy = by + uy * (r + 9 * S + 58 * S) + d * wob[1], T = dir, q = k.igg(hx, hy, S, T, { loops: false, ss: false }), tip = q.tips[wob[2] < 0 ? 0 : 1]; const [tx, ty, a] = tip, pr = 15 * S, px = tx + Math.sin(a) * pr, py = ty - Math.cos(a) * pr, vx = Math.cos(a), vy = Math.sin(a), ex = px + Math.sin(a) * pr * 0.9, ey = py - Math.cos(a) * pr * 0.9; k.rope([[ex - vx * 40 * S, ey - vy * 40 * S], [ex + vx * 40 * S, ey + vy * 40 * S]], { w: 9 * S }); k.prot(px, py, pr, { label: 'P', size: 15 * S }); if (bead) { k.bead(bx, by, r); k.blob(gx, gy, 6.5 * S, 6 * S, { hue: [240, 200, 84] }) } }
-    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
-      const on = m ? p(14.6, 15.8) : 1; k.text(m ? 'II' : 'I', 16, 22, 16, '#1f5f59', 'left', 800); if (on <= 0) return
-      k.shown(on, () => {
-        const vx = 34, vy = 52, vw = 210, vh = H - 84, S = N ? 0.66 : 0.74, wall = vx + vw - 19 * S - 5, mg = m ? p(21.4, 22.6) : p(7.4, 8.6), go = m ? p(22.2, 25) : p(8.2, 11), out = m ? 0 : p(12, 14.6), rel = m ? p(17, 20.4) : 0
-        const lv = m ? mix(0.12, 0.86, p(15.2, 16.8)) - 0.06 * p(25.6, 28) : mix(0.86, 0.12, out)
-        k.vial(vx, vy, vw, vh, { level: lv })
-        k.shown(mg, () => k.magnet(vx + vw + 8 + (1 - mg) * 46, vy + vh * 0.3, 60, vh * 0.34)); k.shown(mg, () => k.text(L('자석', 'Magnet'), vx + vw + 42, vy + vh * 0.3 - 12, 15, '#33484f', 'center', 800))
-        // 떠 있는 다른 조각
-        if (!m) { const rnd = seeded(23); for (let i = 0; i < 7; i++) { const x = vx + 24 + rnd() * (vw - 100), y = vy + vh * (0.2 + 0.52 * rnd()), a = rnd() * 3 + t * 0.12, f = p(12 + (1 - (y - vy) / vh) * 0.4, 13.4), Y = y + 3 * Math.sin(t + i), l = 15; k.rope([[x - l * Math.cos(a), Y - l * Math.sin(a)], [x + l * Math.cos(a), Y + l * Math.sin(a)]], { w: 6.5, alpha: 1 - f }) } }
-        const near = m ? 1 : p(0.3, 5), B = [[vx + 150, vy + vh * 0.42, 0.1], [vx + 144, vy + vh * 0.64, 0.05]]
-        B.forEach(([x, y, z], i) => { const wy = vy + vh * (0.38 + 0.23 * i), st = m ? 1 - p(16.6, 18.6) * (1 - go) : go, bx = mix(x, wall, m ? (rel < 1 && go === 0 ? 1 - 0.0 * rel : 1) : go), by = mix(y, wy, m ? 1 : go), dir = -1.45 + (1 - (m ? 1 : go)) * (0.18 + z); void st
-          if (!m) { const off = 1 - near; complex(bx, by, dir, S, off * 0.7, [-0.4, i ? 0.6 : -0.5, i ? -1 : 1]) } else { complex(bx, by, dir, S, rel * (0.9 + 0.2 * i) + 0.04 * Math.sin(t * 1.4 + i) * rel, [-0.42, i ? 0.35 : 0.15, i ? -1 : 1]) } })
-        // 피펫
-        const pp = m ? p(25, 26) : p(11.4, 12.2) * (1 - p(14.6, 15.6)); if (pp > 0) k.shown(pp, () => { const x = vx + 22, y = m ? vy + vh * 0.5 : vy + vh * mix(0.3, 0.72, out); c.beginPath(); c.moveTo(x - 9, y - 150); c.lineTo(x - 7, y - 40); c.lineTo(x - 2.4, y); c.lineTo(x + 2.4, y); c.lineTo(x + 7, y - 40); c.lineTo(x + 9, y - 150); c.closePath(); c.fillStyle = 'rgba(178,212,230,.72)'; c.fill(); c.strokeStyle = '#6f8b96'; c.lineWidth = 1.6; c.stroke() })
-        const e = m ? p(26, 27.2) : p(13.6, 14.8); k.shown(e, () => { const w = m ? L(['액체를', '모은다'], ['Keep the', 'liquid']) : L(['구슬을', '남긴다'], ['Keep the', 'beads']); w.forEach((v, i) => k.text(v, vx + vw + 48, vy + vh * 0.78 + i * 20, 16, m ? '#1f6f62' : '#1f6f62', 'center', 800)) })
-      })
-    }))
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b)
+    ;[0, 1].forEach((m) => {
+      const x = narrow ? 14 : 16 + 362 * m, y = narrow ? 20 + 346 * m : 20, o = 10 + m * 4; if (m && t < 14.7) return
+      k.text(m ? 'II' : 'I', x, y, 17, '#1f5f59', 'left', 800)
+      k.shown(m ? Math.max(1 - p(16.2, 17.2), p(21.4, 22.6)) : p(7.4, 8.6), () => k.text(L('자석', 'Magnet'), at[o] + 4, at[o + 1], narrow ? 14 : 15, '#33484f', 'center', 800))
+      k.shown(m ? p(26, 27.2) : p(13.6, 14.8), () => { const w = m ? L('액체를 모은다', 'Keep the liquid') : L('구슬을 남긴다', 'Keep the beads'); k.text(w, at[o + 2] + (narrow ? 34 : 24), at[o + 3], narrow ? 14.5 : 15.5, '#1f6f62', 'center', 800) })
+    })
   }
-  conceptAnimation({
-    seconds: 29,
-    size: ({ narrow }) => (narrow ? [350, 690] : [722, 408]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch23-magnetic-beads-v2.wasm?v=1', picture: 'ch23-magnetic-beads-v2.png', describe: '자석으로 두 번 분리해 P에 붙어 있던 DNA를 얻는 과정',
+    parts: ch01Parts, sizes: [[722, 408], [350, 690]], seconds: 29, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

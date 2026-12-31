@@ -178,7 +178,7 @@ NGF의 어느 부분에 두 항체가 결합하는지는 짧은 펩타이드로 
 
 시험관 옆에 자석을 대면 자성 구슬이 관 벽에 모이고 구슬에 연결된 DNA도 관 벽으로 이동한다(**그림30-6d**). 나머지 DNA 조각은 대부분 액체에 남는다. 액체를 걷어 내고 새 용액으로 구슬을 씻는 동안 항체의 줄기가 구슬에 붙어 있어도 팔 끝에서 P가 떨어질 수 있다. 이때 세척액을 버리면 P에 가교된 DNA도 함께 잃는다. 구슬을 다 씻은 뒤에는 구슬에서 복합체를 떼어 낸다. 다시 자석을 대면 구슬만 관 벽에 모이고 복합체에 들어 있는 DNA는 액체에 남는다. 처음 자석을 댔을 때는 구슬을 남겨 두었지만 이번에는 액체를 모은다(**그림30-6e**).
 
-<iframe src="../assets/animations/ch23-magnetic-beads-v2.html" title="구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch23-magnetic-beads-v2.html?v=2" title="구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
 ![구슬에서 복합체를 떼어 내기 전과 후의 DNA 위치](../assets/animations/ch23-magnetic-beads-v2.png)
 
