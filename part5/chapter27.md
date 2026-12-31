@@ -82,7 +82,7 @@ Tn5의 결정 구조 1MUS에서 두 위치에 결합한 금속은 마그네슘 �
 
 종이에 DNA 두 가닥을 나란히 그리면 아래 가닥에서 이웃한 인산기로 옮겨 갈 때 좌우 위치만 바뀐다. 실제 DNA에서는 당과 인산기로 이루어진 골격이 나선 축을 감고 돈다. 염기쌍 하나만 옆으로 가도 인산기가 나선 축에서 어느 쪽에 놓이는지, 인과 산소를 잇는 결합이 어느 방향을 향하는지가 모두 달라진다. 예를 들어 두 활성 부위에 9 bp 간격으로 맞는 인산기가 하나씩 놓여 있다고 가정해 보자. 아래 가닥에서 바로 옆의 인산기를 택하면 간격은 8 bp나 10 bp가 된다. 나선 모양을 그대로 유지하면서 이 인산기를 두 번째 활성 부위에 맞추려면 DNA를 길이 방향으로 밀고 나선 축을 중심으로 돌려야 한다. 그러면 위 가닥의 인산기도 함께 움직여 첫 번째 활성 부위에서 벗어난다. Tn5 이량체의 결정 구조에는 옮겨 갈 DNA의 두 끝만 보이고 이 두 끝이 붙을 표적 DNA는 들어 있지 않다([RCSB PDB 1MUH](https://www.rcsb.org/structure/1MUH)). 따라서 이 구조에서 두 활성 부위 사이의 거리를 재는 것만으로 9 bp라는 수를 얻을 수는 없고 표적 DNA가 결합할 때 DNA나 단백질의 모양이 달라질 수도 있다. 두 가닥의 절단 위치가 서로 영향을 받는 이유는 이량체와 이중나선의 구조에서 비롯하며 실제 간격이 몇 염기쌍인지는 반응 산물에서 드러난다.
 
-<iframe src="../assets/animations/ch21-helix-fit-v3.html" title="DNA 이중나선에서 두 인산기의 위치와 방향" loading="lazy" style="display:block;width:100%;height:576px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch21-helix-fit-v3.html?v=2" title="DNA 이중나선에서 두 인산기의 위치와 방향" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
 
 ![이중나선에서 한쪽 인산기를 옆 인산기로 바꾸어 맞출 때 반대쪽 인산기의 이동](../assets/animations/ch21-helix-fit-v3.png)
 
