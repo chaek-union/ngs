@@ -29,13 +29,7 @@ SNP 마이크로어레이 실험은 DNA 200 ng 안팎을 등온 전장 유전체
 
 Affymetrix Axiom 플랫폼은 대규모 바이오뱅크 자동화에 맞춘 96-well GeneTitan 다채널 플레이트 구조를 택한다. UK Biobank는 94명의 참여자 시료와 2개의 1000 Genomes 대조군 시료를 한 96-well 플레이트에 배치해 GeneTitan 장비에서 한꺼번에 처리했고 한국인칩 역시 동일한 Axiom 화학 위에서 833,535개 마커를 구현했다([Bycroft et al. 2018](https://doi.org/10.1038/s41586-018-0579-z); [Moon et al. 2019](https://doi.org/10.1038/s41598-018-37832-9)). Axiom은 증폭하고 단편화한 DNA를 칩 표면에 고정된 올리고뉴클레오타이드 프로브에 혼성화한 뒤, 표적 염기에 상보적인 2색 형광 표지 프로브가 용액 속에서 특이적으로 결합해 효소로 이어지는 2색 결찰(ligation)과 세척 과정을 거쳐 두 allele의 형광 세기를 판독한다. 중합효소의 3′ 말단 단일 염기 연장(Infinium)과 용액 내 2색 결찰(Axiom)은 사용하는 효소 반응은 다르지만 표적 염기 하나를 두 개의 형광 채널 강도로 변환한다는 점에서는 같은 물리적 제약을 공유한다.
 
-<iframe src="../assets/animations/array-sbe-vs-axiom.html" title="Illumina Infinium 3 µm 비드 단일염기연장과 Affymetrix Axiom 96-well 2색 결찰 비교" loading="lazy" style="display:block;width:100%;height:476px;margin:1.5em 0 1em;border:0">
-
-![Illumina Infinium 3 µm 비드 단일염기연장과 Affymetrix Axiom 96-well 2색 결찰 비교](../assets/animations/array-sbe-vs-axiom.png)
-
-</iframe>
-
-애니메이션 13-1은 왼쪽 카드의 Infinium 50-mer 비드 3′ 단일염기연장과 오른쪽 카드의 Axiom 고정 프로브 2색 용액 결찰이 어떻게 초록(C/G)과 빨강(A/T) 두 채널 형광을 만들어 내는지, 그리고 A/T allele에서 왜 단일 색 채널 혼동이 발생하는지 차례로 보여 준다.
+Infinium의 3′ 단일염기연장과 Axiom의 2색 용액 결찰은 모두 초록(C/G)과 빨강(A/T) 두 채널의 형광을 만든다. 두 allele이 같은 채널에서 빛나는 A/T 변이는 색만으로 구별할 수 없다.
 
 이 2색 형광 화학에는 반드시 짚고 넘어가야 할 서열 설계의 제약이 숨어 있다. A와 T는 둘 다 빨강 채널에, C와 G는 둘 다 초록 채널에 배정되어 있다(**그림 13-1b**). A/G나 C/T 같은 비모호(unambiguous) SNP는 한 allele이 빨강, 다른 allele이 초록으로 갈라지므로 비드나 프로브 한 종류만으로 두 allele을 말끔히 분리한다. 반면 A/T 또는 C/G 변이는 두 allele이 서로 상보적이어서 정가닥과 역가닥의 염기쌍이 대칭을 이루며 단일 비드 2색 SBE에서는 두 allele 모두 같은 색 채널로 발색된다. 이 문제를 피하려면 두 allele에 별도의 프로브를 두 배로 심어야 하므로 칩 공간 효율이 반으로 줄어든다. 게다가 서로 다른 코호트나 reference panel을 병합할 때 정가닥과 역가닥 표기가 뒤집혀도 A/T와 C/G 변이는 allele 빈도가 0.5 부근이면 가닥 방향을 되찾을 수 없다. 실제로 한국인칩 설계에서는 필수 태그 SNP나 빈도 0.1% 이상의 기능성 비동의 변이, 기지 관심 마커가 아닌 한 A/T와 C/G 변이를 어레이 탑재 후보에서 원칙적으로 제외했다([Moon et al. 2019](https://doi.org/10.1038/s41598-018-37832-9)).
 
@@ -55,13 +49,7 @@ Affymetrix Axiom 플랫폼은 대규모 바이오뱅크 자동화에 맞춘 96-w
 
 정규화 평면 `(X, Y)` 위에서 한 SNP의 수백에서 수천 명 시료를 찍어 보면 `AA`는 X축 부근, `BB`는 Y축 부근, `AB`는 45도 대각선 부근에 세 무리로 모인다. 유전형 호출과 복제수 분석을 동시에 수행하려면 이 직교 좌표를 극좌표 `(R, θ)`로 바꾸는 편이 훨씬 유리하다([Wang et al. 2007](https://doi.org/10.1101/gr.6861907); [Laurie et al. 2010](https://doi.org/10.1002/gepi.20516)). 총 신호 강도 `R = X + Y`는 그 자리에 결합한 DNA의 총량, 즉 복제수에 비례하고 정규화 allele 각도 `θ = arctan(Y / X) / (π / 2)`는 0(`AA`), 0.5(`AB`), 1(`BB`) 구간에서 두 allele의 상대 비율을 나타낸다(**그림 13-2a**). 이상적인 이배체 정상 시료라면 `AA`는 `(R = 1, θ = 0)`, `AB`는 `(R = 1, θ = 0.5)`, `BB`는 `(R = 1, θ = 1)` 근처에 깔끔한 세 덩어리로 정렬된다.
 
-<iframe src="../assets/animations/array-cluster-polar.html" title="직교 형광 강도에서 극좌표 클러스터 변환과 배치 드리프트 및 HWE 붕괴" loading="lazy" style="display:block;width:100%;height:477px;margin:1.5em 0 1em;border:0">
-
-![직교 형광 강도에서 극좌표 클러스터 변환과 배치 드리프트 및 HWE 붕괴](../assets/animations/array-cluster-polar.png)
-
-</iframe>
-
-애니메이션 13-2는 왼쪽 직교 `(X, Y)` 평면의 세 점군이 오른쪽 극좌표 `(R, θ)` 클러스터로 펼쳐지는 기하학적 변환과, 저강도 시료가 `GenCall 0.15` 경계 안쪽 미호출(no-call)로 걸러진 뒤 배치 이동과 한쪽 동형접합 붕괴가 어떻게 유전형 오호출을 일으키는지 보여 준다.
+강도가 낮은 시료는 `GenCall 0.15` 경계에 못 미쳐 미호출(no-call)로 걸러진다. 배치에 따라 클러스터가 옮겨 가거나 한쪽 동형접합 클러스터가 무너지면 유전형을 잘못 호출할 수 있다.
 
 유전형 호출기는 미리 학습된 클러스터 중심과 분산, 또는 해당 배치 시료들의 분포를 이용해 각 점이 세 클러스터 중 어디에 속하는지 판정한다. 일루미나 GenomeStudio는 각 SNP 클러스터의 분리 품질을 `GenTrain` 점수(통상 0.7 이상을 고품질로 판단)로, 개별 시료 호출의 신뢰도를 `GenCall` 점수(표준 임계값 0.15 미만은 미호출 처리)로 매긴다. 2,010,207개 마커로 구성된 NeuroBooster 어레이를 2,793명 시료에서 클러스터링했을 때 전체 평균 `GenTrain` 점수는 0.83(표준편차 0.091)이었지만 클러스터 분리가 불량한 49,590개 마커(2.47%)는 최종 분석에서 제외해야 했다([Bandres-Ciga et al. 2024](https://doi.org/10.1002/mds.29902)). 애피메트릭스 계열에서는 구형 6.0 어레이가 96-well 플레이트 단위로 Birdseed를 썼고 현행 Axiom 어레이는 `apt-genotype-axiom`의 BRLMM-P 알고리즘과 SNPolisher 클러스터 분류기를 사용해 allele 강도 대조축(`contrast`)과 크기축(`size`) 위에서 세 군집을 가른다([Laurie et al. 2010](https://doi.org/10.1002/gepi.20516); [Moon et al. 2019](https://doi.org/10.1038/s41598-018-37832-9)).
 
@@ -97,14 +85,6 @@ Affymetrix Axiom 플랫폼은 대규모 바이오뱅크 자동화에 맞춘 96-w
 | 상태 6 (이중 중복) | 4 | +1.00 | +0.68 | 0, 0.25, 0.50, 0.75, 1 | AAAA, AAAB, AABB, ABBB, BBBB | 100 kb |
 
 이 깔끔한 6상태 지문을 실전 데이터에서 무너뜨리는 주범이 세 가지다. 첫째는 유전체 파동(genomic wave)이다. DNA 양이나 추출 시약, 증폭 조건이 배치나 시료마다 조금만 달라도 GC 함량이 높은 영역과 낮은 영역의 등온 증폭 효율이 다르게 반응해, 염색체 전체의 `LRR`이 수 메가염기 주기의 완만한 사인파처럼 오르내린다(**그림 13-3b** 상단). 이 파동이 `LRR`을 −0.3이나 +0.3까지 밀어 올리면 CNV 호출기는 정상이었던 염색체 마루와 골짜기를 죄다 대형 중복과 결실로 오인한다. 자폐 코호트 SPARK(Infinium GSA-24 v1.0, 27,376명)에서는 시료별 및 코호트 평균 이동을 적용한 뒤 각 염색체의 `LRR` 행렬에서 상위 10개 주성분(PC)을 투영해 제거했는데 단 10개의 주성분이 전체 상염색체 `LRR` 분산의 57.1%를 설명했다([Sherman et al. 2020](https://doi.org/10.1038/s41593-020-00766-5)). 공통 파동 성분을 걷어내고 나서야 진짜 생물학적 복제수 변동이 수면 위로 떠오른다(**그림 13-3b** 하단).
-
-<iframe src="../assets/animations/array-lrr-baf-cnv.html" title="4가지 카피 수 상태의 LRR과 BAF 지문 및 GC 파동과 10-PC 투영 제거" loading="lazy" style="display:block;width:100%;height:487px;margin:1.5em 0 1em;border:0">
-
-![4가지 카피 수 상태의 LRR과 BAF 지문 및 GC 파동과 10-PC 투영 제거](../assets/animations/array-lrr-baf-cnv.png)
-
-</iframe>
-
-애니메이션 13-3은 정상 이배체, 결실, CN-LOH, 중복 네 구간이 상단 `LRR`과 하단 `BAF` 트랙에 남기는 고유 지문을 보여 준 뒤, GC 파동 잡음이 `LRR`을 출렁이게 해 가짜 CNV를 유발하다가 10-PC 투영 제거로 평탄화되는 과정을 재현한다.
 
 둘째 주범은 시료 오염과 국소 잡음 폭증이다. 다른 사람의 DNA가 소량이라도 섞이면 정상 이형접합 `BAF = 0.5` 띠가 넓게 번지거나 네 갈래로 쪼개져 모자이크 CNV처럼 위장한다. 이를 차단하기 위해 SSC 코호트에서는 `BAF` 일치도 > 0.51 또는 `BAF` 자기상관 > 0.03 기준을 적용해 오염 의심 시료(proband 11명, 형제 9명)를 사전에 걸러냈고 SPARK에서는 초저분율 CN-LOH 호출이 한 시료에 여러 염색체 동시 출현하는 양상을 오염 대리 지표로 삼았다([Sherman et al. 2020](https://doi.org/10.1038/s41593-020-00766-5)). 또한 시료 단위 강도 잡음을 재는 인접 프로브 간 차분 분산 지표인 DLRS(derivative log-ratio spread)가 1번 염색체 기준 0.35를 넘으면(제3사분위수 + 1.5 IQR) 신뢰할 수 없는 시료로 제외한다([Bjurling et al. 2025](https://doi.org/10.1038/s43856-025-00966-9)). 배치에 맞지 않는 구형 클러스터 파일을 그대로 쓰면 `R_expected` 기준선 자체가 틀어져 전 유전체에 인공 CNV가 쏟아지는 점도 치명적이다([Wang et al. 2007](https://doi.org/10.1101/gr.6861907)).
 
@@ -151,14 +131,6 @@ Affymetrix Axiom 플랫폼은 대규모 바이오뱅크 자동화에 맞춘 96-w
 세 변이 유형의 기하학적 분리는 `|ΔBAF|`를 가로축, `LRR`을 세로축에 놓은 2차원 분류 평면에서 한눈에 드러난다(**그림 13-5a**). 세포 분율 `f`가 0에서 100%로 커짐에 따라 단일 복사 증가는 양의 기울기(`β_Gain > 0`)로 오른쪽 위로 뻗고 CN-LOH는 수평선(`LRR = 0`, `β_CNLOH = 0`)을 따라 오른쪽으로 뻗으며 단일 복사 소실은 음의 기울기(`β_Loss < 0`)로 오른쪽 아래로 내려간다([Sherman et al. 2020](https://doi.org/10.1038/s41593-020-00766-5)). 경험적 압축 모형(`LRR_emp = 0.68 × log2(CN_eff / 2)`) 위에서도 순수 소실(`f = 100%`)은 `(|ΔBAF| = 0.50, LRR_emp = −0.68)`, 순수 증가는 `(0.167, +0.40)`, 순수 CN-LOH는 `(0.50, 0.00)`에 뚜렷이 갈라진다.
 
 그렇다면 세포 분율 `f`가 5%나 1.5%까지 내려가면 무슨 일이 벌어지는가? `f = 5%` 모자이크 소실을 대입해 보자. 기대 편차는 `ΔBAF = ±0.0128`(`bdev = 0.0128`)에 불과하고 `f = 1.5%`에서는 `0.00378`까지 줄어든다. 반면 일반적인 SNP 어레이에서 개별 이형접합 프로브 하나의 `BAF` 측정 표준편차 `σ`는 `0.03` 안팎이다. 단일 SNP 수준에서 신호 대 잡음비 `z = bdev / σ`는 `f = 5%`에서 0.43, `f = 1.5%`에서 0.13에 그친다. Phasing되지 않은(unphased) `BAF` 트랙을 그대로 쳐다보면 5% 모자이크조차 측정 잡음 구름 속에 완벽하게 파묻혀 보이지 않는다(**그림 13-5b** 상단). 게다가 phasing되지 않은 상태에서는 어떤 이형접합 SNP에서 B allele이 모계 염색체에 실렸는지 부계 염색체에 실렸는지 모르므로 인접 SNP들의 편차 부호(`+0.0128`과 `−0.0128`)가 무작위로 뒤섞여 평균을 내면 서로 상쇄되어 0이 된다.
-
-<iframe src="../assets/animations/array-mosaic-phased-baf.html" title="5% 모자이크 소실의 unphased BAF 잡음 매몰과 위상 결합 MoChA 합산 이득" loading="lazy" style="display:block;width:100%;height:487px;margin:1.5em 0 1em;border:0">
-
-![5% 모자이크 소실의 unphased BAF 잡음 매몰과 위상 결합 MoChA 합산 이득](../assets/animations/array-mosaic-phased-baf.png)
-
-</iframe>
-
-애니메이션 13-4는 5% 모자이크 소실의 미세 편차(`ΔBAF = ±0.0128`)가 상단 unphased 트랙에서 개별 SNP 잡음(`σ = 0.03`)에 묻혀 보이지 않다가 하단에서 장거리 위상 결합으로 모계와 부계 haplotype 부호를 정렬해 합산하자 `√N` 이득으로 뚜렷한 신호 띠가 잡음 밖으로 솟아오르는 원리를 보여 준다.
 
 이 한계를 단숨에 뚫어낸 열쇠가 장거리 통계적 위상 결합(long-range haplotype phasing)과 `MoChA`의 위상 결합 `BAF` 모형이다([Sherman et al. 2020](https://doi.org/10.1038/s41593-020-00766-5); [Liu et al. 2024b](https://doi.org/10.1038/s41586-024-07533-7)). Eagle2나 SHAPEIT4로 수십만 명 코호트의 염색체 haplotype을 긴 구간에 걸쳐 phasing해 두면(UK Biobank SHAPEIT3 중앙 스위치 오차 0.229%, [Bycroft et al. 2018](https://doi.org/10.1038/s41586-018-0579-z)), 염색체 구간 안의 모든 이형접합 SNP를 모계 haplotype(`H1`)과 부계 haplotype(`H2`) 기준으로 같은 부호 방향으로 뒤집어 정렬할 수 있다. 부호가 한 방향으로 맞춰진 `N`개 독립 이형접합 SNP의 `BAF` 편차를 합산하면, 잡음 표준오차는 `σ / √N`으로 줄어든다. 모의 계산으로 `σ = 0.03`인 321개 이형접합 SNP를 위상 정렬해 묶으면 `f = 5%`의 `z` 점수는 단일 SNP의 0.43에서 `7.66`으로 17.9배 뛰어오르고(**그림 13-5b** 하단), `f = 1.5%` 초저분율조차 321개 SNP에서 `z = 2.26`, X 염색체 전체 규모인 1,200개 SNP에서는 `z = 4.36`으로 통계적 유의 경계를 가볍게 넘어선다.
 
