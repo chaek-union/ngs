@@ -14,7 +14,7 @@ DNA 1가닥이 구부러지면 서열에서 멀리 떨어진 두 구간이 서�
 
 가운데 TTAC를 남기고 오른쪽의 GCGT를 왼쪽 ACGC 밑으로 접어 보자. 맨 오른쪽의 T가 맨 왼쪽의 A와 마주 본다. 두 끝에서 안으로 1염기씩 옮겨 가면 C와 G, G와 C, C와 G가 차례로 마주 본다. 4개 위치에서 모두 염기가 짝을 이룰 수 있다. 염기쌍 4개가 나란히 놓인 부분은 줄기가 된다. 줄기의 한쪽 끝에는 위아래 두 구간을 잇는 TTAC가 고리를 이룬다. 이렇게 1가닥이 되접혀 줄기와 고리를 이룬 구조를 머리핀(hairpin)이라고 한다(**그림36-1a**).
 
-<iframe src="../assets/animations/ch29-fold-v2.html" title="DNA 한 가닥에 생기는 줄기와 고리" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-fold-v2.html?v=2" title="DNA 한 가닥에 생기는 줄기와 고리" loading="lazy" style="display:block;width:100%;height:425px;margin:1.5em 0 1em;border:0">
 
 ![DNA 한 가닥에 생기는 줄기와 고리](../assets/animations/ch29-fold-v2.png)
 

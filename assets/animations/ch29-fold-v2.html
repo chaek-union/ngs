@@ -9,61 +9,29 @@
 <noscript><img src="ch29-fold-v2.png" alt="DNA 한 가닥이 접혀 생긴 줄기와 고리" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
-<script src="omics-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch29-fold-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter36/ch29-fold-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, 'DNA 한 가닥에 염기 12개가 이어져 있다. 가운데 TTAC에서 가닥이 휘면 양 끝이 가까워진다.', 'One DNA strand has 12 bases. When it bends at TTAC in the middle, its two ends come close.'],
     [9, '맨 끝의 A와 T가 짝을 이루고 안쪽으로 C와 G, G와 C, C와 G가 차례로 짝을 이룬다.', 'The end bases A and T pair first, then C with G, G with C and C with G toward the inside.'],
     [18, '염기쌍 4개가 놓인 곳이 줄기, 짝이 없는 TTAC가 고리다. 이 구조를 머리핀이라고 한다.', 'The four base pairs form the stem and the unpaired TTAC forms the loop. This shape is a hairpin.'],
     [24, '실제 줄기에서는 염기쌍이 조금씩 돌아가며 쌓여 나선을 이룬다.', 'In the real stem the base pairs stack with a slight turn each and form a helix.'],
   ]
-  function paint(c, t, view) {
-    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HB = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }, LOOP = [122, 178, 228], SQ = 'ACGCTTACGCGT'
-    k.panel(N ? [6, 6, 338, 480] : [8, 8, 706, 336], false, (W, H) => {
-      const a = N ? 27 : 42, r = N ? 11.5 : 17, e1 = p(1, 6.4), e2 = p(6, 9), a2 = N ? 40 : 52, gap = N ? 84 : 104, hx = N ? 46 : 58, hy = N ? 82 : 96
-      // 접히는 가닥: 다섯 곳에서 조금씩 휜다
-      const P = [[0, 0]]; let th = 0; for (let i = 1; i < 12; i++) { if (i >= 5 && i <= 9) th += (Math.PI / 5) * e1; const l = P.at(-1); P.push([l[0] + Math.cos(th) * a, l[1] + Math.sin(th) * a]) }
-      const off = [mix((W - 11 * a) / 2, N ? 60 : 120, e1), mix(N ? 150 : 150, N ? 70 : 44, clamp(e1 * 2.2))], cx = hx + 3 * a2 + a2 * 0.95, cy = hy + gap / 2, R = gap / 2 + 3
-      const T = [...[0, 1, 2, 3].map((i) => [hx + i * a2, hy]), ...[-0.62, -0.2, 0.2, 0.62].map((q) => [cx - a2 * 0.1 + Math.cos(q * 1.75) * R * (N ? 0.95 : 1), cy + Math.sin(q * 1.75) * R * 1.02]), ...[3, 2, 1, 0].map((i) => [hx + i * a2, hy + gap])]
-      const w = (i) => [2.2 * Math.sin(t * 1.2 + i * 0.7) * (1 - e2), 3 * Math.cos(t * 1.1 + i * 0.6) * (1 - e2)], at = P.map((q, i) => [mix(q[0] + off[0], T[i][0], e2) + w(i)[0], mix(q[1] + off[1], T[i][1], e2) + w(i)[1]])
-      const on = p(18.4, 19.6); k.shown(on, () => { k.round(hx - r - 12, hy - r - 10, 3 * a2 + 2 * r + 24, gap + 2 * r + 20, 12); k.fill('#fff4cf'); k.stroke('#ffcd48', 2) })
-      const bb = k.curve(at, 6); k.line(bb, '#3f5f86', N ? 7 : 9); k.line(bb, '#9cb8da', N ? 4 : 5.4)
-      ;[0, 1, 2, 3].forEach((i) => { const T1 = 9.4 + i * 1.9, e = p(T1, T1 + 1), x = at[i][0], y0 = at[i][1] + r + 3, y1 = at[11 - i][1] - r - 3, n = i === 0 ? 2 : 3; k.shown(e, () => { for (let q = 0; q < n; q++) { const dx = (q - (n - 1) / 2) * (N ? 6 : 8); k.dash([[x + dx, y0], [x + dx, y1]], '#7b5cc0', 2.4) } }); const m = e * (1 - p(T1 + 1.5, T1 + 2.1)); if (m > 0) k.mark(x - r - 5, at[i][1] - r - 5, 2 * r + 10, at[11 - i][1] - at[i][1] + 2 * r + 10, m, 9) })
-      at.forEach((q, i) => { const h = HB[SQ[i]], lp = i > 3 && i < 8; k.round(q[0] - r, q[1] - r, 2 * r, 2 * r, r * 0.42); const G = c.createLinearGradient(0, q[1] - r, 0, q[1] + r); G.addColorStop(0, rgb(tint(h, WHITE, 0.6))); G.addColorStop(1, rgb(tint(h, WHITE, 0.3))); k.fill(G); k.stroke(rgb(lp && on > 0 ? tint(h, INK, 0.2) : tint(h, INK, 0.35)), 1.6); k.text(SQ[i], q[0], q[1] + 0.5, N ? 15 : 20, '#1c2b33', 'center', 800) })
-      k.text('5′', at[0][0] - r - 12, at[0][1], 16, '#33484f', 'center', 800); k.text('3′', mix(at[11][0] + r + 12, at[11][0] - r - 12, clamp((e1 - 0.75) * 5)), at[11][1], 16, '#33484f', 'center', 800)
-      k.shown(on, () => { k.text(L('줄기', 'Stem'), hx + 1.5 * a2, hy + gap + r + 28, 18, '#8a5a00', 'center', 800); k.text(L('고리', 'Loop'), T[5][0] + (N ? 26 : 34), cy, 18, '#2f5a9e', 'left', 800) })
-      // 나선으로 본 줄기
-      const z = p(23.6, 25.6), x0 = N ? 62 : 452, x1 = N ? 206 : 604, yy = N ? 366 : cy, tw = N ? 34 : 38
-      k.shown(z, () => { const n = 34, ph = t * 0.5, turn = 3.3, S = (u, s) => { const A = u * turn + ph + s * Math.PI; return [mix(x0, x1, u), yy + Math.sin(A) * tw * 0.62, Math.cos(A)] }, open = (u, s) => { const [x, y] = S(u, s); return [x, y] }
-        for (let i = 0; i < 4; i++) { const u = (i + 0.35) / 3.7, A = S(u, 0), B = S(u, 1), m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], h0 = HB[SQ[i]], h1 = HB[SQ[11 - i]]; k.line([A, m], rgb(tint(h0, WHITE, 0.15)), 8); k.line([m, B], rgb(tint(h1, WHITE, 0.15)), 8) }
-        const E0 = S(1, 0), E1 = S(1, 1), tan = 16, hi = E0[1] < E1[1] ? 0 : 1, U = hi ? E1 : E0, V = hi ? E0 : E1, lp = k.curve([[U[0] - tan, U[1]], [U[0], U[1]], [x1 + 24, yy - 42], [x1 + 62, yy - 26], [x1 + 72, yy + 4], [x1 + 56, yy + 34], [x1 + 24, yy + 40], [V[0], V[1]], [V[0] - tan, V[1]]].slice(1, 8), 8); k.line(lp, '#2f5f96', 11); k.line(lp, rgb(LOOP), 7.4)
-        for (const front of [0, 1]) for (const s of [0, 1]) { let run = []; const fl = () => { if (run.length > 1) { k.line(run, '#3f5f86', 11); k.line(run, front ? '#a9c3e2' : '#7f9dc4', 7.4) } run = [] }; for (let i = 0; i <= n; i++) { const q = S(i / n, s); if ((q[2] > 0 ? 1 : 0) === front) run.push(open(i / n, s)); else fl() } fl() } })
-      k.shown(z, () => k.text(L('나선으로 감긴 줄기', 'Stem as a helix'), N ? 170 : 560, yy + (N ? 74 : gap / 2 + r + 28), 17, '#33484f', 'center', 800))
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), z = at[79], tw = at[78]
+    for (let i = 0; i < 12; i++) { const loop = i > 3 && i < 8; k.shown(loop ? 1 : 1 - tw * 1.6, () => k.text('ACGT'[at[12 + 4 * i]], at[10 + 4 * i], at[11 + 4 * i], Math.max(12, 19 * z), '#17323c', 'center', 800)) }
+    k.note('5′', at[70], at[71], 16, '#33484f', 'center', 800); k.note('3′', at[72], at[73], 16, '#33484f', 'center', 800)
+    k.shown(p(18.4, 19.6) * (1 - Math.min(1, tw * 2)), () => k.text(L('줄기', 'Stem'), at[74], at[75], 18, '#8a5a00', 'center', 800)); k.shown(p(26, 27.2), () => k.text(L('나선으로 감긴 줄기', 'Stem as a helix'), at[74], at[75] + 14, 17, '#8a5a00', 'center', 800)); k.shown(p(18.4, 19.6), () => k.note(L('고리', 'Loop'), at[76] - 40 * z, at[77], 18, '#2f5a9e', 'center', 800))
   }
-  conceptAnimation({
-    seconds: 31,
-    size: ({ narrow }) => (narrow ? [350, 492] : [722, 352]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch29-fold-v2.wasm?v=1', picture: 'ch29-fold-v2.png', describe: 'DNA 한 가닥이 접혀 생긴 줄기와 고리',
+    parts: ch01Parts, sizes: [[722, 352], [350, 372]], seconds: 31, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
