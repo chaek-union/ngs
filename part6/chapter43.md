@@ -69,12 +69,6 @@
 
 **그림 43-4. 한 통에 모은 구간과 두 번째 컬럼의 붐비는 시간.** 점 하나가 펩타이드 하나이고 주황색은 가 통에 모인 펩타이드다. 아래는 가 통의 시료를 두 번째 컬럼에서 분리한 결과다. (a) 1, 2, 3번 구간을 모은 경우. (b) 1, 5, 9번 구간을 모은 경우. 두 컬럼에서 나오는 순서가 어느 정도 비슷하다고 가정한 모의 자료다.
 
-<iframe src="../assets/animations/ch35-fraction-order-v2.html" title="이웃한 구간을 모을 때와 떨어진 구간을 모을 때" loading="lazy" style="display:block;width:100%;height:501px;margin:1.5em 0 1em;border:0">
-
-![네 통을 3분마다 바꾸면 가 통에 1, 2, 3번 구간이, 매분 바꾸면 1, 5, 9번 구간이 모인다.](../assets/animations/ch35-fraction-order-v2.png)
-
-</iframe>
-
 같은 시료를 12분 동안 모아도 통을 바꾸는 간격에 따라 한 통에 모이는 구간이 달라진다. 매분 다음 통으로 바꾸면 첫 통으로 돌아올 때까지 4분이 걸린다.
 
 ---
@@ -109,12 +103,6 @@
 ![창의 중심에 따라 바뀌는 동시 통과 여부](../assets/figures/ch35_fig06_edges.png)
 
 **그림 43-6. 창의 중심에 따라 바뀌는 동시 통과 여부.** 분홍색 상자는 모두 폭이 0.6 Th인 창이고 오른쪽에 창을 통과한 펩타이드를 적었다. (a) Q의 m/z가 500.45이면 P를 중심에 놓은 창에서 함께 통과한다. (b) Q의 m/z가 499.80이면 고정 창에서 함께 통과한다.
-
-<iframe src="../assets/animations/ch35-window-edge-v2.html" title="폭이 같은 두 창에서 함께 들어오는 이온" loading="lazy" style="display:block;width:100%;height:523px;margin:1.5em 0 1em;border:0">
-
-![P가 m/z 500.25이고 창 폭이 0.6 Th로 같아도 창의 위치에 따라 Q가 함께 들어오는지가 달라진다.](../assets/animations/ch35-window-edge-v2.png)
-
-</iframe>
 
 창의 폭이 같아도 중심 위치가 다르면 가장자리가 달라져 함께 선택되는 이온이 바뀐다. 두 이온의 m/z는 가정한 값이므로 실제 시료에서 함께 선택되는 빈도를 뜻하지 않는다.
 
@@ -171,12 +159,6 @@ PIP가 75%인 P에 대해 모든 채널의 리포터 신호에 0.75를 곱하면
 ![순도 75%인 P와 채널마다 다른 Q의 몫](../assets/figures/ch35_fig10_purity.png)
 
 **그림 43-10. 순도 75%인 P와 채널마다 다른 Q의 몫.** 파란색이 P, 자주색이 Q다. (a) MS1의 분리 창 안에 있는 피크로 계산한 순도. 빨간 점선이 70% 기준이다. (b) 읽은 리포터에 순도를 똑같이 곱하면 환자 가의 값이 더 크지만 실제 P는 환자 나에 더 많다.
-
-<iframe src="../assets/animations/ch35-purity-v2.html" title="순도 기준을 적용한 뒤에도 남는 리포터 신호" loading="lazy" style="display:block;width:100%;height:529px;margin:1.5em 0 1em;border:0">
-
-![70% 순도 기준으로 Q를 목록에서 빼도 측정한 리포터 합계 55와 45는 그대로이며 0.75를 곱해도 P만의 순서는 돌아오지 않는다.](../assets/animations/ch35-purity-v2.png)
-
-</iframe>
 
 순도 기준은 관측 목록에서 Q를 걸러 낼 뿐 이미 합쳐서 측정한 리포터 신호에서 Q의 몫을 떼어 내지 못한다. 두 환자의 시료에서 Q가 낸 신호가 25와 0으로 달라서 합계에 순도 0.75를 곱해도 P만의 순서는 복원되지 않는다.
 
