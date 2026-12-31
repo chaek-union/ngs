@@ -592,7 +592,7 @@ P에 대한 항체를 쓴 시료와 대조 IgG 시료에서 모두 신호가 낮
 
 사람의 CTCF(CCCTC-binding factor)가 DNA에 붙은 위치를 세어 왔다. CTCF의 어느 부분이 DNA와 접촉할까? 사람 CTCF가 DNA에 결합한 구조에서는 비슷한 모양으로 접힌 작은 도메인 여러 개가 주홈을 따라 나란히 놓여 있으며 각 도메인 안에는 아연 이온(Zn²⁺)이 1개씩 있다([RCSB PDB 5KKQ](https://www.rcsb.org/structure/5KKQ)). 이런 구조를 아연 손가락(zinc finger)이라고 한다. CTCF에는 아연 손가락이 11개 있고 그중 5번째를 확대해 보면 구조가 뚜렷하다. 단백질의 381번과 384번 시스테인에는 곁사슬 끝에 황 원자가 있고 397번과 401번 히스티딘에는 고리 안에 질소 원자가 있다. 접히기 전의 사슬을 따라가면 384번과 397번은 한참 떨어져 있지만 접힌 상태에서는 황 2개와 질소 2개가 같은 아연 이온에 배위 결합을 맺는다. 시스테인(C) 2개와 히스티딘(H) 2개가 참여해 C₂H₂형이라고 부른다.
 
-<iframe src="../assets/animations/ch24-zinc-v2.html" title="사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-zinc-v2.html?v=2" title="사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조" loading="lazy" style="display:block;width:100%;height:512px;margin:1.5em 0 1em;border:0">
 
 ![사람 CTCF의 아연 손가락이 DNA의 주홈에 닿는 구조](../assets/animations/ch24-zinc-v2.png)
 
