@@ -134,7 +134,7 @@ f = ([P]/Kd) / (1 + [P]/Kd) = [P] / (Kd + [P])
 
 혈장에서는 압타머 1종류가 여러 단백질에 붙기도 한다. P에 잘 붙어서 고른 압타머가 Q에도 붙는다고 해 보자. 압타머를 단백질에서 떼어 내면 방금 P에서 떨어진 분자와 Q에서 떨어진 분자의 염기서열이 똑같다. 이 서열의 DNA를 100개 회수했다고 해도 그중 몇 개가 P에 붙어 있었는지는 알 수 없다. 압타머를 떼어 내기 전에 기다리면 어떻게 될까? P에서보다 Q에서 압타머가 빨리 떨어진다면 얼마간 기다리는 동안 Q에 붙어 있는 압타머가 더 빠르게 줄어들 것이다. 다만 떨어진 압타머가 곧바로 Q에 다시 붙는다면 결합이 자주 풀려도 Q에 붙은 압타머 수는 좀처럼 줄지 않는다. 1번 떨어진 압타머가 다시 붙지 않는 조건을 가정해 보자(**그림36-3a**). 이때 결합한 압타머 수가 절반으로 줄어드는 시간을 반감기라고 한다. P에 붙었을 때의 반감기는 4분, Q에 붙었을 때의 반감기는 1분이라고 해 보자. 처음에 P와 Q에 압타머가 각각 64개씩 붙어 있었다면 4분 뒤에는 얼마나 남을까?
 
-<iframe src="../assets/animations/ch29-offrate-v2.html" title="결합이 풀리는 속도에 따라 달라지는 압타머 수" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-offrate-v2.html?v=2" title="결합이 풀리는 속도에 따라 달라지는 압타머 수" loading="lazy" style="display:block;width:100%;height:533px;margin:1.5em 0 1em;border:0">
 
 ![결합이 풀리는 속도에 따라 달라지는 압타머 수](../assets/animations/ch29-offrate-v2.png)
 
