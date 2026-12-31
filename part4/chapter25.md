@@ -89,7 +89,7 @@ SNAIL은 한 유전자의 mRNA에 대해 서로 다른 역할을 맡은 두 개�
 
 다만 유전자 1,000개 이상을 다루는 대규모 패널에서는 탐침 4,000개마다 5′-아크리다이트를 개별 합성하는 비용만 40만 달러를 훌쩍 넘는다. Deep-STARmap은 모든 프라이머 끝에 공용 5′ 링커를 달고 200달러 미만인 광가교 `CNVK` 어댑터를 366 nm 자외선으로 결합해 탐침 전체를 4% 아크릴아마이드 젤에 고정하는 방식으로 이 병목을 풀었다([Sui et al. 2025](https://doi.org/10.1038/s41592-025-02867-0)). 이어 proteinase K(0.4 mg/mL)와 지질 제거로 조직을 먼저 투명화한 뒤 결찰과 회전환 증폭을 돌리고 마지막으로 회전환 증폭으로 새로 합성된 단일 가닥 DNA 증폭산물에 MA-NHS와 2% 아크릴아마이드 2차 젤을 한 번 더 씌우는 재포매 단계를 추가했다(원논문에서는 역전사 산물이 아닌 이 회전환 DNA 증폭산물의 2차 고정을 관례적으로 cDNA 재포매, 즉 cDNA re-embedding이라 부른다). 재포매의 효과는 극적이다(**그림25-2b**). 2차 재포매 없이 6회차 시퀀싱을 반복하면 형광점의 SNR이 1회차 `177.9 ± 28.3`에서 2회차 `35.3 ± 10.0`, 6회차 `2.72 ± 0.42`로 65.4배나 무너진다. 반면 2차 젤 재포매를 거치면 1회차 `248.3 ± 31.2`에서 6회차 `277.2 ± 95.6`까지 신호가 전혀 흔들리지 않고 유지된다(`P < 0.0001`; [Sui et al. 2025](https://doi.org/10.1038/s41592-025-02867-0), 그림 1d).
 
-<iframe src="../assets/animations/starmap-snail-hydrogel-clearing.html" title="얇은 절편에서 SNAIL 고리화, RCA, 하이드로젤 고정과 투명화 뒤 남는 DNA 증폭산물" loading="lazy" style="display:block;width:100%;height:532px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/starmap-snail-hydrogel-clearing.html?v=2" title="얇은 절편에서 SNAIL 고리화, RCA, 하이드로젤 고정과 투명화 뒤 남는 DNA 증폭산물" loading="lazy" style="display:block;width:100%;height:522px;margin:1.5em 0 1em;border:0">
 
 ![얇은 절편에서 SNAIL 고리화, RCA, 하이드로젤 고정과 투명화 뒤 남는 DNA 증폭산물](../assets/animations/starmap-snail-hydrogel-clearing.png)
 
