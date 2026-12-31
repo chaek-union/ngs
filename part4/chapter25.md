@@ -29,7 +29,7 @@
 
 둘째는 해석의 경계다. 실제 3차원 거리 계산에서 C가 A에 가장 가까운 이웃으로 나왔더라도 그 사실만으로 세포 A와 세포 C의 세포막이 서로 맞닿아 있다거나 두 신경세포가 시냅스로 연결되어 있다고 판정할 수는 없다. 세포 중심 사이의 거리는 핵이나 세포질 중심점 간의 직선 길이일 뿐이다. 세포의 돌기가 뻗는 방향과 세포막의 실제 접촉 여부는 중심 좌표만으로 드러나지 않는다.
 
-<iframe src="../assets/animations/starmap-3d-projection-distance.html" title="시점을 회전하며 평면 투영 거리와 3차원 실제 거리가 역전되는 과정" loading="lazy" style="display:block;width:100%;height:522px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/starmap-3d-projection-distance.html?v=2" title="시점을 회전하며 평면 투영 거리와 3차원 실제 거리가 역전되는 과정" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
 
 ![시점을 회전하며 평면 투영 거리와 3차원 실제 거리가 역전되는 과정](../assets/animations/starmap-3d-projection-distance.png)
 
