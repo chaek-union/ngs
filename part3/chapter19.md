@@ -35,13 +35,7 @@ RNA 결합 단백질(RBP)이 세포 안에서 어떤 전사체와 맞닿아 있�
 
 직접 접촉만 가려내려면 가교 거리가 0에 가까운 영거리(zero-length) 공유결합이 필요하다. HITS-CLIP은 살아 있는 세포나 조직에 254 nm 자외선(UV-C)을 쬐어 아미노산 잔기와 RNA 핵염기가 반데르발스 접촉 거리 안에서만 공유결합을 맺도록 유도한다([Darnell 2010](https://doi.org/10.1002/wrna.31)). 일단 공유결합이 생기면 강력한 변성 세척, SDS-PAGE 전기영동, 나이트로셀룰로스 막 전사를 거쳐 비특이 RNA와 유리 RNA를 떼어 낼 수 있다. 막에는 단백질과 가교된 RNA만 남는다. 마우스 뇌 Argonaute(Ago, 97 kDa) HITS-CLIP에서는 항체 2A8 침강 뒤 약 110 kDa 띠에서 약 22 nt miRNA가, 약 130 kDa 띠에서 mRNA 조각이 분리되었다([Chi et al. 2009](https://doi.org/10.1038/nature08170)). 이 방식으로 얻은 약 1.5 × 10⁶개 고유 Ago-mRNA 태그와 1,463개 고신뢰 클러스터(BC = 5)는 62 nt 풋프린트 안에 miR-124 예측 부위의 86.0%를 가두었다. 순수 서열 seed 예측 대비 위양성률은 3배 이상 낮아졌고 참양성률 73.0%, 특이도 92.5%를 기록했다([Chi et al. 2009](https://doi.org/10.1038/nature08170)).
 
-<iframe src="../assets/animations/rbp-rip-vs-clip-rt.html" title="비가교 RIP-seq 대 UV-254 및 4SU CLIP 가교와 역전사 절단 및 T→C 치환 비교" loading="lazy" style="display:block;width:100%;height:487px;margin:1.5em 0 1em;border:0">
-
-![비가교 RIP-seq 대 UV-254 및 4SU CLIP 가교와 역전사 절단 및 T→C 치환 비교](../assets/animations/rbp-rip-vs-clip-rt.png)
-
-</iframe>
-
-애니메이션 19-1은 왼쪽 카드의 비가교 RIP-seq에서 간접 복합체와 용해 후 재결합 RNA가 함께 포획되는 과정과, 오른쪽 카드의 UV 가교 CLIP에서 부분 RNase 절단과 Proteinase K 소화 뒤 남은 잔류 펩타이드 흉터가 역전사효소의 +1 nt 절단(iCLIP과 eCLIP) 또는 4SU T→C 치환(PAR-CLIP)으로 단일 염기 좌표를 남기는 과정을 나란히 보여 준다.
+비가교 RIP-seq에서는 간접 복합체와 용해 뒤에 재결합한 RNA도 함께 포획된다. UV 가교 CLIP에서는 부분 RNase 절단과 Proteinase K 소화를 거친 뒤에도 가교 위치에 펩타이드 일부가 남는다. 이 위치는 역전사효소의 +1 nt 절단(iCLIP과 eCLIP)이나 4SU의 T→C 치환(PAR-CLIP)으로 단일 염기 좌표를 남긴다.
 
 그럼에도 254 nm UV 가교는 효율이 1~5%에 불과하다. 세포 전체 RNA의 약 98%를 차지하는 rRNA가 세포당 10카피 수준인 저발현 mRNA보다 약 10⁶배 몰 과잉으로 존재해 미세한 배경 오염에도 민감하다([Darnell 2010](https://doi.org/10.1002/wrna.31)). 광활성 뉴클레오사이드 강화 가교법인 PAR-CLIP은 세포 배양액에 100 µM 4-티오우리딘(4SU)을 넣어 전사되는 RNA의 우리딘 약 40개 중 1개를 광반응성 염기로 치환한 뒤 장파장 365 nm UV를 쪼인다([Hafner et al. 2010](https://doi.org/10.1016/j.cell.2010.03.009)). 같은 에너지의 254 nm UV보다 RNA 회수량이 100~1,000배 치솟는다. 가교된 4SU 자리는 역전사 과정에서 시토신처럼 읽혀 cDNA 서열에 특징적인 T→C 치환을 남긴다(**그림 19-1b**). 비조사 배경에서는 10~20% 수준이던 T→C 전환 비율이 QKI 가교 클러스터에서는 50~80%, PUM2에서는 70% 이상(3′ UTR 결합 93%)으로 뛰어올라 배경 잡음과 진짜 가교 자리를 단일 염기 수준에서 갈라놓는다(**그림 19-1c**, [Hafner et al. 2010](https://doi.org/10.1016/j.cell.2010.03.009)). 우리딘이 드문 motif는 6-티오구아노신(6SG)으로 대체해 G→A 치환을 유도할 수 있으며 4SU 결과와 r = 0.65(59% 표적 일치)로 정합한다. 또한 `IGF2BP2`에서 PAR-CLIP으로 찾은 motif를 변이시키면 해리상수 Kd가 야생형 30 nM에서 570 nM으로 19배 약화되어 결합 특이성이 검증되었다([Hafner et al. 2010](https://doi.org/10.1016/j.cell.2010.03.009)).
 
@@ -61,13 +55,7 @@ PAR-CLIP과 비가교 RIP-seq를 교차 여과망으로 묶으면 각 기법의 
 
 효율 차이는 정량 PCR(qPCR) 사이클 수에서 바로 드러난다. 격차는 10사이클을 넘긴다. 같은 RBFOX2 단백질로 비교했을 때 사전 증폭 완료에 필요한 외삽 사이클 수(eCT)가 iCLIP 23.6에서 eCLIP 13.0과 13.3으로 10.3~10.6사이클 줄어들었다. 증폭 효율 100% 기준으로 `2^10.3 ≈ 1,261`배에서 `2^10.6 ≈ 1,552`배, 즉 사전 증폭 산물이 약 1,000배 늘어난다([Van Nostrand et al. 2016](https://doi.org/10.1038/nmeth.3810)). 그 결과 2,000만 리드 깊이에서 RBFOX2의 가용 고유 리드 비율은 iCLIP 30.8%에서 eCLIP 85.2%로 54.4%p(2.77배) 뛰었고 전체 벤치마크 중앙값도 84.1%까지 상승했다(**그림 19-2b**). 사전 증폭량 지표인 `eCT < 14` 라이브러리는 가용 리드 비율 중앙값이 91.0%인 반면 `eCT > 17`이면 21.2%로 급락한다. 시퀀싱 전에 품질 실패를 미리 거를 수 있었고 총 209개 시도 가운데 199개(95.2%)가 성공했다([Van Nostrand et al. 2016](https://doi.org/10.1038/nmeth.3810)).
 
-<iframe src="../assets/animations/rbp-eclip-sminput-umi.html" title="PCR 중복과 UMI 붕괴 및 eCLIP 크기 일치 입력(SMInput) 정규화 원리" loading="lazy" style="display:block;width:100%;height:492px;margin:1.5em 0 1em;border:0">
-
-![PCR 중복과 UMI 붕괴 및 eCLIP 크기 일치 입력(SMInput) 정규화 원리](../assets/animations/rbp-eclip-sminput-umi.png)
-
-</iframe>
-
-애니메이션 19-2는 왼쪽 카드에서 소수 cDNA가 PCR 중복 탑(83.8%)을 쌓아 올리는 착시를 UMI와 eCLIP 2단계 결찰로 바로잡는 과정을, 오른쪽 카드에서 항체 IP 트랙에 거대하게 솟은 snoRNA와 미토콘드리아 가짜 피크가 병렬 SMInput 트랙으로 나누는 순간 사라지고 참 RBFOX2 피크만 남는 과정을 보여 준다(트랙과 막대 좌표는 원리 설명용 모의 수치다).
+소수의 cDNA에서 생긴 PCR 중복(83.8%)은 UMI로 가려내고 eCLIP의 2단계 결찰로 줄인다. 항체 IP에서 크게 솟은 snoRNA와 미토콘드리아의 가짜 피크는 SMInput으로 나누면 사라지고 RBFOX2의 실제 피크만 남는다.
 
 두 번째 핵심 혁신은 크기 일치 입력(SMInput) 대조군의 도입이다. 항체 IP를 생략한 전체 세포 용해액의 2%를 같은 SDS-PAGE 겔 옆 레인에 흘려 표적 RBP와 정확히 같은 분자량 범위(+75 kDa 상단 구간)를 잘라 동일한 라이브러리 공정으로 시퀀싱한다(**그림 19-2a**). 왜 같은 크기 구간의 배경 입력이 필수적인가? 세포 안에서 고발현되는 snoRNA, 미토콘드리아 RNA, 다른 풍부한 RBP에 가교된 RNA 조각은 항체 세척을 뚫고 비특이적으로 묻어 들어와 IP 트랙에 거대한 피크를 만든다. 실제로 히스톤 mRNA 말단에만 결합하는 SLBP의 eCLIP에서 peak calling 도구 `CLIPper`는 23,034개 클러스터를 잡아냈다. 그러나 병렬 SMInput 대비 8배 이상 enrichment 및 p ≤ 10⁻⁵ 기준을 통과한 것은 겨우 284개(1.2%)였고 그중 251개(88.4%)가 진짜 히스톤 RNA였다(**그림 19-2c**, [Van Nostrand et al. 2016](https://doi.org/10.1038/nmeth.3810)). RBFOX2에서도 전체 74,902개 클러스터 중 24,444개(32.6%)가 오히려 SMInput보다 IP에서 줄어든(depletion) 배경 산물이었다(미토콘드리아 클러스터 86%, snoRNA 클러스터 90%가 depletion). SMInput 기준을 통과한 5,954개 피크는 RBFOX2 녹다운 시 스플라이싱이 변하는 엑손 주변에 5.4배 강하게 모여 있었다([Van Nostrand et al. 2016](https://doi.org/10.1038/nmeth.3810)).
 
@@ -95,13 +83,7 @@ RBP 결합을 넘어 mRNA가 실제로 단백질로 번역되는 순간을 포�
 
 반면 미세구균 뉴클레아제(MNase)는 Ca²⁺ 의존적으로 작동하고 EGTA 첨가로 반응을 즉시 멈출 수 있다. 세포 수가 1개에서 수백 개로 들쭉날쭉한 단일세포나 극미량 배아 시료에서도 넓은 농도 범위에서 80S 리보솜을 손상시키지 않는다([Ozadam et al. 2023](https://doi.org/10.1038/s41586-023-06228-9); [VanInsberghe & van Oudenaarden 2024](https://doi.org/10.1038/s41580-024-00822-z)). 그 대가는 뚜렷한 서열 절단 편향이다. 끝 위치가 들쭉날쭉해진다. MNase는 A와 U가 풍부한 염기 앞을 선호해 자르기 때문에 풋프린트 말단이 리보솜 물리 경계에서 몇 염기씩 어긋난다. 분석 구간도 29~35 nt로 넓어지며([Ozadam et al. 2023](https://doi.org/10.1038/s41586-023-06228-9)) 코돈 해상도 복원에는 기계학습 기반 A-site 보정이 추가로 요구된다(**그림 19-4a**, **그림 19-4b**). 한편 마우스 대뇌피질 발달 연구나 해마 절편 연구처럼 RNase I에 민감한 조직에서는 RNase A와 RNase T1 혼합 효소를 써 25~31 nt 또는 26~34 nt 풋프린트를 안정적으로 회수한다([Hien et al. 2020](https://doi.org/10.1186/s13229-020-00384-9); [Harnett et al. 2022](https://doi.org/10.1038/s41594-022-00882-9)).
 
-<iframe src="../assets/animations/rbp-ribo-periodicity-psite.html" title="80S 리보솜의 3 nt 보행, RNase I 절단과 riboWaltz 길이별 P-site 오프셋 보정" loading="lazy" style="display:block;width:100%;height:469px;margin:1.5em 0 1em;border:0">
-
-![80S 리보솜의 3 nt 보행, RNase I 절단과 riboWaltz 길이별 P-site 오프셋 보정](../assets/animations/rbp-ribo-periodicity-psite.png)
-
-</iframe>
-
-애니메이션 19-3은 상단 카드에서 80S 리보솜이 mRNA 코돈을 3 nt씩 밟고 이동할 때 RNase I이 노출 RNA를 28~29 nt 풋프린트로 절단하는 장면을, 하단 카드에서 27, 28, 29 nt 풋프린트의 흩어진 5′ 말단이 `riboWaltz` 길이별 `cPO_L` 오프셋(+10, +11, +12 nt)을 거쳐 Frame 0 빗살로 정렬되는 과정을 보여 준다(화면의 궤적과 프레임 막대는 원리 설명용 모의 수치다).
+80S 리보솜이 mRNA 코돈을 3 nt씩 이동하는 동안 RNase I은 리보솜 밖으로 드러난 RNA를 잘라 28~29 nt 풋프린트를 남긴다. 길이가 27, 28, 29 nt인 풋프린트의 5′ 말단에 `riboWaltz`의 길이별 `cPO_L` 오프셋(+10, +11, +12 nt)을 적용하면 흩어져 있던 위치가 Frame 0에 모인다.
 
 효소 다음으로 실험 설계를 좌우하는 변수는 번역 억제제의 선택이다. 오랫동안 표준 프로토콜은 세포 수확 직전에 시클로헥시마이드(cycloheximide, CHX, 보통 100 µg/mL)를 넣어 신장 중인 80S 리보솜을 제자리에 고정했다([Wang et al. 2015](https://doi.org/10.1016/j.cell.2015.05.014); [Hien et al. 2020](https://doi.org/10.1186/s13229-020-00384-9)). 이후 CHX 전처리가 특정 코돈에 가짜 리보솜 정체 파동을 만든다는 우려가 제기되면서 마우스 대뇌피질 코돈 해상도 연구처럼 CHX 없이 액체질소 급속 동결만으로 용해하는 프로토콜이 보급되었다([Harnett et al. 2022](https://doi.org/10.1038/s41594-022-00882-9)). 다만 최신 단일세포 번역체 총설은 벌크 Ribo-seq에서 보고된 서열 특이 풋프린트 왜곡 상당수가 CHX 전처리 자체보다 효소 절단과 라이브러리 결찰 편향에서 비롯되었다고 재평가한다([VanInsberghe & van Oudenaarden 2024](https://doi.org/10.1038/s41580-024-00822-z)). 그럼에도 생리적 코돈 체류 시간을 정밀하게 재려면 급속 동결 무CHX 조건을 우선 택하는 편이 안전하다.
 
@@ -192,13 +174,7 @@ P-site와 A-site가 단일 코돈 정확도로 고정되면 전사체 길이를 
 
 회수율의 도약은 단일 난모세포와 초기 배아의 번역체 해독으로 이어졌다. 100세포 `Ribo-ITP`는 1,000만 세포 벌크 Ribo-seq와 스피어만 상관계수 ρ = 0.88(P < 2.2 × 10⁻¹⁶)을 기록했다(**그림 19-8c**). 단일 마우스 난모세포와 1세포 배아에서는 세포당 중앙 48,017개 고유 CDS 풋프린트와 평균 5,064개 유전자가 검출되었다. 나아가 4세포기와 8세포기에서 한쪽 allele로 치우친 유전자(>70%)의 번역 효율이 biallelic 유전자의 0.55배(단일 allele 유전자는 0.2배 이하) 수준에 그친다는 현상을 포착했다([Ozadam et al. 2023](https://doi.org/10.1038/s41586-023-06228-9)). 후속 연구에서는 미세절개한 마우스 해마 CA1 수천 세포(12반복 ρ > 0.83, 주 프레임 >77%, CDS 90.8~93.7%, 고유 리드 2,000만 개 이상)와 16/32세포 단일 배아에서 6,680개 신규 translon과 251개 uORF, 28개 dORF를 발굴했다([Ghatpande et al. 2026](https://doi.org/10.1038/s41467-026-75571-y)). 다만 칩당 처리량이 실험당 약 10세포 수준이라는 물리적 한계가 남는다([VanInsberghe & van Oudenaarden 2024](https://doi.org/10.1038/s41580-024-00822-z)).
 
-<iframe src="../assets/animations/rbp-riboitp-stamp-ribomap.html" title="Ribo-ITP 미세유체 집속, 벌크 LR-Ribo-STAMP isoform 편집, RIBOmap 3-프로브 공간 번역체 비교" loading="lazy" style="display:block;width:100%;height:502px;margin:1.5em 0 1em;border:0">
-
-![Ribo-ITP 미세유체 집속, 벌크 LR-Ribo-STAMP isoform 편집, RIBOmap 3-프로브 공간 번역체 비교](../assets/animations/rbp-riboitp-stamp-ribomap.png)
-
-</iframe>
-
-애니메이션 19-4는 첫째 카드의 Ribo-ITP 미세유체 경계 집속(29 nt 회수 대 >36 nt 배제), 둘째 카드의 벌크 LR-Ribo-STAMP에서 `RPS2-APOBEC1`이 번역 중인 `GRK6-206` isoform에만 C→U 편집 흔적을 찍어 PacBio 롱리드로 전장 판독하는 과정, 셋째 다크 카드의 RIBOmap 3-프로브(18S 스플린트, 패드락, 프라이머)가 번역 중인 mRNA에서만 형광 나노볼을 발광시키고 핵 내 비번역 `MALAT1`은 침묵시키는 원리를 차례로 보여 준다(화면의 집속 분포와 형광 좌표는 원리 설명용 모의 수치다).
+Ribo-ITP는 미세유체 경계에서 29 nt 조각을 모으고 36 nt보다 긴 조각은 배제한다. 벌크 LR-Ribo-STAMP에서는 `RPS2-APOBEC1`이 번역 중인 `GRK6-206` isoform에만 C→U 편집을 남기고 이를 PacBio 롱리드로 전장 판독한다. RIBOmap의 세 프로브(18S 스플린트, 패드락, 프라이머)는 번역 중인 mRNA에서만 형광 나노볼을 만들며 핵에 있는 비번역 `MALAT1`에서는 신호가 나오지 않는다.
 
 두 번째 돌파구는 뉴클레아제 절단과 리보솜 정제를 생략하고 리보솜이 지나간 자리에 효소로 염기 편집 도장을 찍는 `STAMP`와 `Ribo-STAMP`다([Brannan et al. 2021](https://doi.org/10.1038/s41592-021-01128-0)). 표적 RBP나 리보솜 소단위체 단백질 `RPS2`에 시토신 탈아미노효소 `APOBEC1`을 융합 발현하면 단백질이나 리보솜이 mRNA를 스쳐 지나갈 때마다 주변 시토신이 우라실(C→U)로 바뀐다. 표준 RNA-seq나 10x 3′ 단일세포 RNA-seq만 돌리면 전사량과 C→U 편집 빈도(EPKM)가 한꺼번에 읽힌다. 단일세포 처리량이 약 10,000세포까지 확장된다([VanInsberghe & van Oudenaarden 2024](https://doi.org/10.1038/s41580-024-00822-z)). `RBFOX2-STAMP`는 고발현 유도 시 반복 R² = 0.83에 eCLIP 피크와 47.0% 일치(SLBP는 >70%)했고 단일세포 844개에서 벌크 유전자의 80.0%를 재현했다. `RPS2-STAMP`는 벌크 Ribo-seq와 R² = 0.46, 폴리솜-seq와 R² = 0.54, 단일세포 3,917개에서 벌크와 R² = 0.53을 보였으며 mTOR 억제제 Torin-1 처리 시 상위 사분위 EPKM이 유의하게 내려갔다(p = 1.9 × 10⁻¹⁴⁷; [Brannan et al. 2021](https://doi.org/10.1038/s41592-021-01128-0)).
 
