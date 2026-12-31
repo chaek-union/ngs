@@ -216,7 +216,7 @@ Fab과 P, Fc와 단백질 A는 각각 맞닿은 표면에서 여러 비공유 �
 
 P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보자. P에서 오른쪽으로 몇 염기 떨어진 곳이 잘릴지 미리 계산할 수 있을까? P의 표면에서 출발해 DNA를 자르는 위치까지 따라가 보자. P에 결합한 Fab의 기울기가 정해져 있어도 경첩이 굽으면 Fc의 위치가 바뀌고 단백질 A에 이어진 사슬이 굽으면 MNase의 방향도 바뀐다. MNase 바깥쪽이 DNA에 닿았을 때 활성 부위가 반대 방향을 향하고 있다면 인산기는 활성 부위 안으로 들어가지 못한다.
 
-<iframe src="../assets/animations/ch24-reach-v2.html" title="이웃 단백질에 따라 달라지는 MNase의 도달 범위" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-reach-v2.html?v=2" title="이웃 단백질에 따라 달라지는 MNase의 도달 범위" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
 
 ![이웃 단백질에 따라 달라지는 MNase의 도달 범위](../assets/animations/ch24-reach-v2.png)
 
