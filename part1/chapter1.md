@@ -36,7 +36,7 @@ TruSeq 단일 인덱스 키트는 공통으로 쓰는 TruSeq Universal Adapter �
 
 양쪽 끝의 P5와 P7은 플로셀 표면에 있는 상보 서열과 결합하고 인서트 바로 옆에는 프라이머가 결합한다. 이 예에서 표본을 식별할 인덱스는 P7 쪽의 i7 하나다. [이중 인덱스 라이브러리](https://knowledge.illumina.com/library-preparation/general/library-preparation-general-faq-list/000005669)에서는 P5 쪽에 i5를 하나 더 넣어 두 인덱스의 조합으로 표본을 구별한다.
 
-<iframe src="../assets/animations/ch01-library-map-v2.html" title="두 표본의 공통 어댑터 서열과 서로 다른 인덱스" loading="lazy" style="display:block;width:100%;height:431px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-library-map-v2.html?v=2" title="두 표본의 공통 어댑터 서열과 서로 다른 인덱스" loading="lazy" style="display:block;width:100%;height:431px;margin:1.5em 0 1em;border:0">
 
 ![두 표본의 공통 어댑터 서열과 서로 다른 인덱스](../assets/animations/ch01-library-map-v2.png)
 
