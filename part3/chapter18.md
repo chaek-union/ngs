@@ -125,7 +125,7 @@ NEB의 짧은 절차에서는 RNA를 넣기 전에 비드와 항체를 씻고 RN
 
 얼마나 많이 넣어야 할까? 경쟁 용출 조건을 비교한 실험에서 경쟁 용출액 225 µl에는 20 mM m⁶A가 75 µl 들어 있었다([Zeng et al. 2018](https://doi.org/10.1371/journal.pbio.2006092)). 농도로는 약 6.7 mM이고 1회에 100 µl를 쓰므로 m⁶A 분자는 약 670 nmol이다. RNA는 mRNA 5 µg을 넣었다고 해 보자. 뉴클레오타이드 1개의 평균 질량을 320 g/mol, 그중 아데노신을 1/4, 메틸화 비율을 0.4%로 잡자. 뉴클레오타이드는 약 15.6 nmol, 아데노신은 약 3.9 nmol이고 m⁶A는 약 16 pmol이다. 용액에 넣은 m⁶A가 RNA의 m⁶A보다 4만 배 넘게 많다(**그림18-7b**).
 
-<iframe src="../assets/animations/ch20-elution-v2.html" title="항체에 붙은 RNA의 세척과 경쟁 용출" loading="lazy" style="display:block;width:100%;height:474px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch20-elution-v2.html?v=2" title="항체에 붙은 RNA의 세척과 경쟁 용출" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
 ![항체에 붙은 RNA의 세척과 경쟁 용출](../assets/animations/ch20-elution-v2.png)
 
