@@ -304,7 +304,7 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 이미 풀려난 복합체가 이동하더라도 MNase가 더는 DNA를 자르지 못하게 할 방법이 있을까? 활성 부위에 필요한 칼슘 이온에 주목해 보자. 칼슘 이온은 단백질에 결합했다가 떨어지고 용액에서 다른 분자와도 결합한다. 용액에 남아 자유롭게 결합할 수 있는 칼슘 이온이 줄어들면 효소에서 1번 떨어진 위치에 다른 칼슘 이온이 들어올 기회도 줄어든다. 에틸렌다이아민테트라아세트산(EDTA)에는 가운데에 질소 원자 2개가 있고 두 질소에 각각 2갈래씩 곁가지가 달려 있다. 각 가지 끝의 카복실기에서 양성자가 떨어지면 가지 하나를 –CH₂–COO⁻로 쓸 수 있다. 카복실기 하나에 산소는 2개지만 그중 1개씩만 세어 보자. 산소 4개와 질소 2개가 전자쌍을 내어 같은 금속 이온에 배위 결합을 맺을 수 있다.
 
-<iframe src="../assets/animations/ch24-chelate-v2.html" title="EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-chelate-v2.html?v=2" title="EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
 
 ![EDTA 한 분자의 질소 2개와 산소 4개가 결합한 칼슘 이온](../assets/animations/ch24-chelate-v2.png)
 
