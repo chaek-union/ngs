@@ -68,12 +68,6 @@ EASI-FISH(Expansion-Assisted Iterative Fluorescence In Situ Hybridization)는 30
 
 하이드로젤 팽창이 EASI-FISH에서 그렇게 강력한 무기였다면 수백에서 수천 유전자를 조합 이진 바코드로 읽는 MERFISH에도 똑같이 팽창을 적용하면 되지 않을까? 두꺼운 조직 3D MERFISH 연구는 이 직관과 정반대의 물리적 진실을 보여 준다([Fang et al. 2024](https://doi.org/10.7554/eLife.90029.3)). EASI-FISH에서는 팽창이 기능(feature)이지만 조합 바코드 방식에서는 팽창이 치명적인 오차 요인(artifact)으로 돌변한다(**그림26-4a**).
 
-<iframe src="../assets/animations/easi-expansion-vs-barcode-reg.html" title="비바코드 세포 수준 정합(EASI-FISH)과 조합 바코드 분자 수준 정합(3D MERFISH)의 물리적 대비" loading="lazy" style="display:block;width:100%;height:492px;margin:1.5em 0 1em;border:0">
-
-![비바코드 세포 수준 정합(EASI-FISH)과 조합 바코드 분자 수준 정합(3D MERFISH)의 물리적 대비](../assets/animations/easi-expansion-vs-barcode-reg.png)
-
-</iframe>
-
 이 상반된 부호의 근원은 정합(registration) 단위의 차이에 있다. 비바코드 순차 HCR인 EASI-FISH는 라운드마다 서로 다른 3개 유전자를 따로 세어 세포 경계에 배정한다. 따라서 라운드 사이에 젤이 미세하게 부풀거나 뒤틀려도 스폿이 같은 세포체 안에만 머물면 세포당 발현량 계수는 흔들리지 않는다. 반면 MERFISH는 한 mRNA 분자에 20비트에서 22비트짜리 이진 코드워드를 새기고 10회 이상 이어지는 판독 라운드마다 같은 분자가 정확히 같은 (x, y, z) 픽셀 좌표에서 켜지고 꺼지는지 대조해 유전자를 해독한다. 라운드 사이에 분자 위치가 스폿 지름의 절반만 어긋나도 1이 0으로, 0이 1로 뒤바뀌어 코드북 해독이 통째로 무너진다.
 
 실제로 100 µm에서 200 µm 두꺼운 마우스 뇌 절편에 기존 MERFISH 프로토콜을 그대로 적용하자 깊이가 깊어질수록 해독된 RNA 카피 수가 급격히 떨어지고 벌크 RNA-seq과의 상관성도 무너졌다([Fang et al. 2024](https://doi.org/10.7554/eLife.90029.3), 보충 그림 2-2a~2-2d). 연구팀은 라운드 간 기준 비드(488 nm 형광 비드)의 3차원 변위를 추적해 세 가지 독립적인 물리 변위 원인을 분리해 냈다. 첫째는 완충액 교체에 따른 폴리아크릴아마이드 젤의 미세 팽창과 수축이다. 특히 판독 프로브 세척에 쓰이는 15% 에틸렌 카보네이트(EC)가 젤을 눈에 띄게 뒤틀어 놓았다. 연구팀은 개시제 농도를 낮추어 젤 변형을 줄이고 완충액 조성을 조정하며 2× SSC에서 10분에서 15분간 이완 단계를 두어 젤 치수를 원래대로 되돌렸다. 둘째는 대물렌즈 z축 주사 장치인 피에조(piezo) 스테이지의 위치 오차였다. 여러 피에조 장치를 비교한 끝에 Queensgate OP400을 선정했을 때만 200 µm 미만 깊이에서 z축 오차가 무시할 수준으로 내려갔으며 200 µm를 넘으면 다시 오차가 커졌다. 셋째는 560 nm와 650 nm 두 판독 파장 사이의 축 색수차(axial chromatic aberration)로, 형광 비드 3차원 캘리브레이션으로 보정했다.

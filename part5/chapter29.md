@@ -55,13 +55,7 @@
 
 정방향 read만 합치면 C 40개, T 60개가 된다. 유전형을 모른 채 계산하면 이 자리의 메틸화율은 40/100 = 40%로 실제 80%의 절반으로 뚝 떨어진다. 만약 이 사람이 T/T 동형접합이었다면 C가 0개, T가 100개로 나와 완전히 비메틸화된 자리(0%)로 둔갑한다. 이 혼동을 풀 단서는 반대쪽 가닥(OB)에 숨어 있다. 정방향의 C/T 자리는 반대 가닥에서 G/A다. 중아황산염은 G와 A를 전혀 건드리지 않으므로 반대 가닥을 100 read 읽었을 때 G가 50개, A가 50개 나오면 이 자리가 비메틸화 C가 아닌 원래 C/T 이형접합 변이임을 즉시 알 수 있다. C allele 몫인 50 read를 분모로 되돌려 계산하면 참 메틸화율 40/50 = 80%가 복원된다.
 
-<iframe src="../assets/animations/meth-four-strands.html" title="중아황산염 전환과 PCR로 네 가닥이 갈라지고 C/T 변이를 역방향 가닥으로 판별하는 과정" loading="lazy" style="display:block;width:100%;height:524px;margin:1.5em 0 1em;border:0">
-
-![중아황산염 전환과 PCR로 네 가닥이 갈라지고 C/T 변이를 역방향 가닥으로 판별하는 과정](../assets/animations/meth-four-strands.png)
-
-</iframe>
-
-애니메이션 29-1은 상보 이중가닥이 중아황산염 처리 뒤 비상보 두 가닥으로 갈라지고 PCR에서 네 가닥(OT, CTOT, OB, CTOB)을 형성하는 과정과, 정방향 가닥에서 비메틸화 C와 겹쳐 보이는 C/T 변이가 역방향 가닥의 G와 A 신호로 구분되는 원리를 보여 준다. Quartet 기준 데이터셋 분석에서도 단일 가닥 1× 수준에서는 두 가닥 간 메틸화 차이가 모든 프로토콜에서 10%포인트 이상 나타났고 가닥당 10×(CpG당 20×) 이상에서 가닥 불일치(>20%) 자리를 걸러내야 높은 정밀도에 도달했다([Guo et al. 2025b](https://doi.org/10.1038/s41467-025-64250-z), 그림 2). 이 3문자 비대칭성 때문에 숏리드 WGBS에서는 양가닥을 충분히 덮고 공지된 SNP나 일치하는 WGS 유전형으로 C/T 자리를 가려내야 한다.
+정방향 가닥에서 비메틸화 C와 겹쳐 보이는 C/T 변이는 이렇게 역방향 가닥의 G와 A 신호로 구분된다. Quartet 기준 데이터셋 분석에서도 단일 가닥 1× 수준에서는 두 가닥 간 메틸화 차이가 모든 프로토콜에서 10%포인트 이상 나타났고 가닥당 10×(CpG당 20×) 이상에서 가닥 불일치(>20%) 자리를 걸러내야 높은 정밀도에 도달했다([Guo et al. 2025b](https://doi.org/10.1038/s41467-025-64250-z), 그림 2). 이 3문자 비대칭성 때문에 숏리드 WGBS에서는 양가닥을 충분히 덮고 공지된 SNP나 일치하는 WGS 유전형으로 C/T 자리를 가려내야 한다.
 
 ---
 
@@ -115,13 +109,7 @@
 
 **표 29-2. SEQC2 EpiQC 벤치마크의 다섯 전체 메틸롬 프로토콜 비교.** 인간 표준 세포주(HG002 기준 요약 포함)에서 측정한 20× 평균 CpG 깊이 도달 필요 read pair 수와 최종 사용 가능 read 비율이다([Foox et al. 2021](https://doi.org/10.1186/s13059-021-02529-2), 그림 1, 표 2).
 
-<iframe src="../assets/animations/meth-bisulfite-vs-emseq.html" title="중아황산염 전환의 DNA 절단과 EM-seq 2단계 효소 보호 및 탈아미노화 비교" loading="lazy" style="display:block;width:100%;height:511px;margin:1.5em 0 1em;border:0">
-
-![중아황산염 전환의 DNA 절단과 EM-seq 2단계 효소 보호 및 탈아미노화 비교](../assets/animations/meth-bisulfite-vs-emseq.png)
-
-</iframe>
-
-애니메이션 29-2는 같은 DNA 가닥이 위쪽 중아황산염 경로에서는 고온 산성 조건에 노출되어 골격이 끊어지며 짧은 조각으로 소실되는 반면 아래쪽 EM-seq 경로에서는 TET2와 T4-BGT가 5mC와 5hmC를 산화와 포도당 결합으로 먼저 보호한 뒤 APOBEC3A가 긴 골격을 유지한 채 비메틸화 시토신만 우라실로 바꾸는 대비를 보여 준다.
+같은 DNA 가닥이 중아황산염 경로에서는 고온 산성 조건에 노출되어 골격이 끊어지며 짧은 조각으로 소실된다. EM-seq 경로에서는 TET2와 T4-BGT가 5mC와 5hmC를 산화와 포도당 결합으로 먼저 보호한 뒤 APOBEC3A가 긴 골격을 유지한 채 비메틸화 시토신만 우라실로 바꾼다.
 
 EM-seq에도 단편 길이와 극단적 메틸화 밀도에 따른 제약이 남는다. SEQC2에서 짧은 단편으로 제작한 두 번째 실험실(Lab 2) EM-seq는 사용 가능 read 비율이 86%에서 73%로 떨어졌고 100% 모든 시토신이 메틸화된 XP12 파지 DNA처럼 극단적인 고밀도 메틸화 주형에서는 TET2 산화가 96%, 검출률이 90.2~97.4%로 다소 낮아졌다([Vaisvila et al. 2021](https://doi.org/10.1101/gr.266551.120), 보충 그림 2B, 12). 또한 비메틸화 C를 T로 바꾸는 3문자 서열 축소와 C/T SNP 혼동 문제는 WGBS와 똑같이 남으며 무엇보다 T4-BGT가 5hmC까지 함께 보호하므로 표준 EM-seq 역시 5mC와 5hmC를 분리하지 못한다.
 
@@ -157,13 +145,7 @@ EM-seq에도 단편 길이와 극단적 메틸화 밀도에 따른 제약이 남
 
 **표 29-3. 시토신 변형 상태에 따른 다섯 가지 염기 전환 실험법의 최종 판독 결과 비교.** 각 방법의 실측 전환율과 매핑률은 해당 원논문의 스파이크인 및 배아줄기세포 벤치마크 기준이다.
 
-<iframe src="../assets/animations/meth-5mc-vs-5hmc.html" title="표준 중아황산염, TAB-seq, TAPSβ에서 C, 5mC, 5hmC가 최종 C와 T로 갈라지는 과정" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
-
-![표준 중아황산염, TAB-seq, TAPSβ에서 C, 5mC, 5hmC가 최종 C와 T로 갈라지는 과정](../assets/animations/meth-5mc-vs-5hmc.png)
-
-</iframe>
-
-애니메이션 29-3은 같은 DNA 가닥에 나란히 놓인 비메틸화 C, 5mC, 5hmC 세 자리가 표준 중아황산염에서는 5mC와 5hmC가 똑같은 C로 합쳐지지만 TAB-seq에서는 5hmC만 5gmC 포도당 캡으로 보호되어 C로 남고 TAPSβ에서는 반대로 비메틸화 C와 5hmC가 그대로 C로 유지된 채 5mC만 DHU를 거쳐 T로 직접 전환되는 과정을 단계별로 보여 준다. 다만 TAPS 계열에서도 비CpG 맥락이나 5hmC 전환 효율은 CpG 5mC보다 8~11% 낮아 연구 목적에 맞는 대조군 스파이크인 검증이 빠질 수 없다([Liu et al. 2019](https://doi.org/10.1038/s41587-019-0041-2)).
+같은 DNA 가닥에 비메틸화 C, 5mC, 5hmC가 나란히 놓여 있을 때 표준 중아황산염에서는 5mC와 5hmC가 똑같은 C로 합쳐지지만 TAB-seq에서는 5hmC만 5gmC 포도당 캡으로 보호되어 C로 남는다. TAPSβ에서는 반대로 비메틸화 C와 5hmC가 그대로 C로 유지된 채 5mC만 DHU를 거쳐 T로 직접 전환된다. 다만 TAPS 계열에서도 비CpG 맥락이나 5hmC 전환 효율은 CpG 5mC보다 8~11% 낮아 연구 목적에 맞는 대조군 스파이크인 검증이 빠질 수 없다([Liu et al. 2019](https://doi.org/10.1038/s41587-019-0041-2)).
 
 ---
 
@@ -183,13 +165,7 @@ Type I 프로브(EPIC v2 기준 127,537개, 약 13.6%, [Noguera-Castells et al. 
 
 Type II 프로브(EPIC v2 기준 808,694개, 약 86.4%)는 비드 한 종류로 CpG 한 자리를 측정해 칩 공간 효율을 두 배로 끌어올렸다. 50 bp 프로브의 3′ 말단은 표적 CpG를 덮지 않고 바로 앞 염기에서 멈춘다. 그리고 50 bp 안쪽에 놓인 인접 CpG 자리(최대 3곳)에는 A와 G가 반씩 섞인 축퇴 염기 R을 넣어, 2³ = 8가지 서열 조합을 한 비드에 함께 합성하므로 이웃 CpG의 동시메틸화 가정이 필요 없다. 단일염기연장이 시작되면 표적 자리가 메틸화된 C일 때는 초록 형광이 달린 ddGTP(실제 시약에서는 비오틴 표지 C/G로 초록 채널 발색)가 붙고 비메틸화 T일 때는 빨강 형광이 달린 ddATP(디니트로페닐 표지 A/T로 빨강 채널 발색)가 붙는다. Type II는 한 비드 위에서 초록 형광 세기(M)와 빨강 형광 세기(U)의 비율로 메틸화 정도를 판독한다.
 
-<iframe src="../assets/animations/meth-infinium-type12.html" title="Infinium Type I 두 비드 단일 색 채널과 Type II 단일 비드 두 색 채널의 형광 연장 비교" loading="lazy" style="display:block;width:100%;height:532px;margin:1.5em 0 1em;border:0">
-
-![Infinium Type I 두 비드 단일 색 채널과 Type II 단일 비드 두 색 채널의 형광 연장 비교](../assets/animations/meth-infinium-type12.png)
-
-</iframe>
-
-애니메이션 29-4는 왼쪽 Type I 카드에서 메틸화 DNA와 비메틸화 DNA가 각자 짝이 맞는 M 비드와 U 비드에 나뉘어 결합한 뒤 동일한 색 채널 형광을 내는 과정과, 오른쪽 Type II 카드에서 두 DNA가 같은 비드에 결합한 뒤 표적 CpG 위치에서 초록(G)과 빨강(A) 두 색 형광으로 갈라지는 과정을 나란히 보여 준다.
+Type I에서는 메틸화 DNA와 비메틸화 DNA가 각자 짝이 맞는 M 비드와 U 비드에 나뉘어 결합한 뒤 동일한 색 채널 형광을 낸다. Type II에서는 두 DNA가 같은 비드에 결합한 뒤 표적 CpG 위치에서 초록(G)과 빨강(A) 두 색 형광으로 갈라진다.
 
 이 물리적 설계 차이는 측정 분포에 곧바로 흔적을 남긴다. Type I은 M과 U를 같은 색 채널에서 잴 수 있어 염료 감도 차이가 없지만 Type II는 서로 다른 초록과 빨강 두 형광 채널의 발광 효율 차이와 축퇴 프로브의 혼성화 친화도 차이를 고스란히 안는다. 실제로 0%, 50%, 100% 기준 표준 DNA를 450K 어레이에 올렸을 때 Type II 프로브는 Type I보다 0% 표준에서 평균 +0.02 위로, 100% 표준에서는 평균 −0.08 아래로 당겨져 양쪽 피크가 가운데로 좁혀졌다([Bibikova et al. 2011](https://doi.org/10.1016/j.ygeno.2011.07.007), 그림 3). 현행 EPIC v2에서도 Type II 베타값의 두 피크가 Type I보다 안쪽에 자리하는 동일한 압축 현상이 확인되므로([Peters et al. 2024](https://doi.org/10.1186/s12864-024-10027-5), 그림 3b), 어레이 전처리에서는 염료 편향 보정(dye-bias correction)과 Type I/II 분포 보정(RCP, BMIQ, SWAN 등)이 필수 단계로 뒤따른다.
 

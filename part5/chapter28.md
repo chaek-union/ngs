@@ -20,12 +20,6 @@ Fiber-seq의 출발점은 살아 있는 세포에서 핵막이 온전한 핵을 
 
 사람을 비롯한 포유류 유전체 DNA의 주된 내인성 메틸화는 시토신의 5번 탄소에 붙는 5mC이며 자연 상태의 6mA는 거의 존재하지 않는다. 따라서 Hia5를 처리한 뒤 검출되는 6mA는 배경 잡음이 매우 낮고 거의 전부가 처리 시점에 단백질이 비워 둔 열린 DNA의 좌표로 해석할 수 있다. 무엇보다 Hia5는 DNA의 인산다이에스터 골격을 자르지 않으므로 시료를 추출했을 때 10~20 kb 이상 긴 고분자 DNA가 그대로 유지된다.
 
-<iframe src="../assets/animations/ch22-hia5-stencil-v2.html" title="Hia5가 열린 DNA 아데닌에만 6mA 스텐실을 찍는 과정" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
-
-![Hia5가 열린 DNA 아데닌에만 6mA 스텐실을 찍는 과정](../assets/animations/ch22-hia5-stencil-v2.png)
-
-</iframe>
-
 온전한 염색질에 Hia5 효소를 넣으면 뉴클레오솜과 전사인자가 가린 구간은 보호되고 드러난 DNA의 아데닌에만 6mA가 찍힌다. 이후 단백질을 모두 제거하고 DNA만 추출해도 염색질의 구조가 긴 한 분자 위에 6mA 패턴으로 고스란히 남는다.
 
 ---
@@ -75,12 +69,6 @@ Hia5 처리를 마치고 단백질을 제거해 얻은 고분자 DNA에는 원�
 PacBio HiFi 경로에서는 Hia5 처리 DNA 양 끝에 머리핀 어댑터를 붙여 원형 SMRTbell 라이브러리를 만든다. 중합효소가 이 원형 주형을 여러 바퀴 돌며 상보 가닥을 합성할 때 주형에 6mA가 놓여 있으면 정상 A를 지날 때보다 중합효소의 반응 속도가 달라진다. 특히 펄스 사이의 간격(IPD)과 형광 지속 시간(PW)에 특징적인 지연 패턴이 남는다(**그림28-5a**; [Stergachis et al. 2020](https://doi.org/10.1126/science.aaz1646)). 같은 분자를 여러 바퀴 읽으면 한 번의 우연한 속도 흔들림은 평균으로 줄어들고 6mA와 내인성 5mC가 만드는 체계적인 속도 변화는 뚜렷해진다. `fibertools`는 여러 패스의 IPD와 PW 정보를 입력으로 받는 반지도 convolutional neural network(CNN)으로 개별 분자의 6mA를 높은 정밀도로 호출하며([Jha et al. 2024](https://doi.org/10.1101/gr.279095.124)) Revio의 SPRQ-Nx 소프트웨어에서도 6mA와 5mC 동시 판정이 지원된다.
 
 ONT 경로에서는 같은 Hia5 처리 DNA에 나노포어 시퀀싱 어댑터와 모터 단백질을 붙여 R10.4.1 같은 나노포어 플로셀에 바로 흘려 넣는다. DNA 한 가닥이 나노포어의 좁은 감응 부위를 지날 때 그 안에 들어 있는 염기 조합(k-mer)에 6mA나 5mC가 포함되면 구멍을 흐르는 이온 전류의 크기와 파형이 정상 A, C와 미세하게 달라진다(**그림28-5b**). ONT의 오픈소스 신경망 베이스콜러 Dorado는 이 전류 신호에서 염기서열과 함께 각 아데닌의 6mA 확률과 CpG 시토신의 5mC 확률을 계산해 표준 SAM/BAM 파일의 `MM`과 `ML` 태그에 저장한다. 이후 `fibertools`가 PacBio BAM 파일과 똑같은 방식으로 ONT Dorado 출력 파일의 6mA 태그를 읽어 뉴클레오솜과 MSP를 추론한다([Jha et al. 2024](https://doi.org/10.1101/gr.279095.124)).
-
-<iframe src="../assets/animations/ch22-dual-platform-v2.html" title="Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정" loading="lazy" style="display:block;width:100%;height:499px;margin:1.5em 0 1em;border:0">
-
-![Hia5 처리 DNA를 PacBio HiFi와 ONT에서 각각 판독하는 과정](../assets/animations/ch22-dual-platform-v2.png)
-
-</iframe>
 
 같은 Hia5 처리 DNA 분자라도 PacBio에서는 중합효소가 6mA를 지날 때 늘어나는 펄스 간격(IPD)으로, ONT에서는 나노포어를 지날 때 달라지는 이온 전류 수준으로 6mA 좌표를 복원한다. 두 경로 모두 최종 BAM 파일에 표준 변형 태그(`MM`/`ML`)로 같은 좌표의 6mA와 5mC를 남긴다.
 
@@ -171,13 +159,7 @@ ATAC-seq에서도 여러 세포의 Tn5 절단점을 합산해 motif 가운데가
 
 **그림 28-9. 평균이 같은 두 시료의 동시 개방 비율.** **표28-3**의 분자를 한 줄에 하나씩 그렸다. 빨간 점은 열린 구간의 6mA이고, 닫힌 E와 P에는 뉴클레오솜이 놓여 있다. (a) 시료 가에서는 E가 열린 5분자와 P가 열린 5분자가 서로 다르다. (b) 시료 나에서는 같은 5분자에서 E와 P가 함께 열린다. 위쪽의 10분자 평균은 두 시료에서 똑같이 E 50%, P 50%다. (c) 함께 열린 분자의 비율을 한 눈금에 놓으면 시료 가는 0%, 시료 나는 50%로 갈린다. E와 P가 서로 독립적으로 열린다면 기대값은 25%다.
 
-<iframe src="../assets/animations/ch22-haplotype-coopen-v2.html" title="평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
-
-![평균 접근성이 같은 두 시료에서 갈리는 단일 분자 동시 개방 비율](../assets/animations/ch22-haplotype-coopen-v2.png)
-
-</iframe>
-
-왼쪽의 시료 가와 오른쪽의 시료 나 모두 인핸서 E와 프로모터 P의 평균 접근성은 50%로 똑같다. 그러나 DNA를 자르지 않은 단일 분자 6줄을 한 줄씩 펼쳐 짝지으면 시료 가는 동시 개방이 0%, 시료 나는 50%로 완전히 다른 조절 구조가 드러난다.
+시료 가와 시료 나 모두 인핸서 E와 프로모터 P의 평균 접근성은 50%로 똑같다. 그러나 DNA를 자르지 않은 단일 분자 10개를 한 줄씩 펼쳐 E와 P를 짝지으면 시료 가는 동시 개방이 0%, 시료 나는 50%로 완전히 다른 조절 구조가 드러난다.
 
 ---
 
