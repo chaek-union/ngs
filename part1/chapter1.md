@@ -54,7 +54,7 @@ TruSeq 단일 인덱스 키트는 공통으로 쓰는 TruSeq Universal Adapter �
 
 **그림 1-3. 한 분자가 클러스터로 자라는 과정.** (a) 다리 증폭이다. 표면의 P7 가닥과 결합한 라이브러리 분자를 본떠 새 가닥을 만들고 처음 분자는 씻어 낸다. 표면에 남은 가닥이 휘어져 P5 가닥과 결합하면 반대쪽 가닥이 합성된다. 두 가닥을 분리해도 저마다 한쪽 끝이 표면에 고정돼 있다. (b) 한쪽 방향의 가닥을 제거하면 남은 가닥에서 같은 염기가 함께 합성되고 사진에는 한 점으로 찍힌다. 파란색은 새로 합성한 가닥이고 별 모양은 방금 붙은 염기의 형광체다. (c) 규칙적으로 홈을 판 플로셀의 단면이다. 한 홈에서 두 분자가 함께 증폭되면 신호가 섞인다. 가닥의 수와 길이는 실제 비율이 아니다.
 
-<iframe src="../assets/animations/ch01-cluster-growth-v2.html" title="한 분자에서 자란 클러스터가 한 점으로 보이는 이유" loading="lazy" style="display:block;width:100%;height:484px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch01-cluster-growth-v2.html?v=2" title="한 분자에서 자란 클러스터가 한 점으로 보이는 이유" loading="lazy" style="display:block;width:100%;height:484px;margin:1.5em 0 1em;border:0">
 
 ![한 분자에서 자란 클러스터가 한 점으로 보이는 이유](../assets/animations/ch01-cluster-growth-v2.png)
 
