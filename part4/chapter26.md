@@ -44,7 +44,7 @@
 
 EASI-FISH(Expansion-Assisted Iterative Fluorescence In Situ Hybridization)는 300 µm 두께의 뇌 절편(사전 팽창 기준 최대 400 µm 시험)에서 단일 RNA 분자 하나하나를 빠짐없이 세기 위해 하이드로젤 팽창, 혼성화 연쇄 반응(HCR v3.0), 광시트 현미경을 하나로 묶은 측정 프로토콜이다([Wang et al. 2021](https://doi.org/10.1016/j.cell.2021.11.024)). 얇은 절편에서 쓰이는 기존 단일분자 FISH는 프로브가 두꺼운 조직 안쪽까지 스며들지 못하거나 단일 형광분자 신호가 너무 어두워 깊은 층에서 사라진다. 반대로 분지 DNA 증폭(RNAscope)은 프로브 사슬이 길어 300 µm 두께에서는 균일한 침투에 실패했다. EASI-FISH는 50~100 nt 길이의 짧은 split-initiator 올리고 프로브를 쓰는 HCR v3.0을 채택해 이 난제를 풀었다. 표적 mRNA에 인접한 두 절반 개시자 프로브가 동시에 결합할 때만 형광 표지된 준안정 DNA 헤어핀 쌍(AF488, AF546, JF669)이 연쇄적으로 열리며 중합되어 밝은 앰플리콘을 만들고 비특이적으로 단독 결합한 프로브는 증폭을 일으키지 못한다(**그림26-3a**).
 
-<iframe src="../assets/animations/easi-expansion-hcr-rounds.html" title="하이드로젤 2배 팽창에 의한 분자 비밀집화와 HCR v3.0 다중 라운드 순환" loading="lazy" style="display:block;width:100%;height:492px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/easi-expansion-hcr-rounds.html?v=2" title="하이드로젤 2배 팽창에 의한 분자 비밀집화와 HCR v3.0 다중 라운드 순환" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
 
 ![하이드로젤 2배 팽창에 의한 분자 비밀집화와 HCR v3.0 다중 라운드 순환](../assets/animations/easi-expansion-hcr-rounds.png)
 
