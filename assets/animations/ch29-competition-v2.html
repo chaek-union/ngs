@@ -9,56 +9,32 @@
 <noscript><img src="ch29-competition-v2.png" alt="압타머가 떨어진 자리에 먼저 붙는 분자" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
-<script src="omics-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch29-competition-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter36/ch29-competition-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '단백질 P(보라색)에 압타머 A(파란색)가 붙어 있다. II에는 같은 자리에 붙는 음전하 경쟁 물질 B(노란 사슬)가 많다.', 'Aptamer A (blue) is bound to protein P (purple). In II there is plenty of competitor B (yellow chains), which is negatively charged and binds the same site.'],
     [6, 'B가 많아도 A가 붙어 있는 동안에는 들어갈 수 없다. A가 저절로 떨어져야 자리가 빈다.', 'However much B there is, it cannot enter while A is bound. The site opens only when A leaves on its own.'],
     [13, 'I에서는 떨어진 A가 빈자리에 다시 붙을 수 있다.', 'In I, the A that left can bind the empty site again.'],
     [19, 'II에서는 B가 먼저 자리를 차지해 A가 돌아와도 붙을 곳이 없다.', 'In II, B takes the site first, so A finds no place when it returns.'],
   ]
-  function paint(c, t, view) {
-    const k = omicsParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HH = N ? 330 : 360, PU = [178, 158, 222]
-    ;[0, 1].forEach((m) => k.panel(N ? [6, 6 + m * (HH + 6), 338, HH] : [8 + m * 356, 8, 350, HH], false, (W, H) => {
-      k.text(m ? L('II  경쟁 물질 B가 있음', 'II  With competitor B') : L('I  경쟁 물질 B가 없음', 'I  Without competitor B'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const cx = W / 2, cy = H - (N ? 92 : 100), R = N ? 58 : 64, sy = cy - R * 0.62, s = N ? 2.2 : 2.4
-      const wob = (a, q) => [6 * Math.sin(t * 0.9 + a) + 4 * Math.sin(t * 1.7 + q), 5 * Math.cos(t * 1.1 + q)]
-      const lv = p(8.6, 11.6), back = m ? 0 : p(13.2, 16.2), try2 = m ? Math.sin(clamp((t - 21) / 5.5) * Math.PI) : 0, away = lv * (1 - back) * (1 - try2 * 0.55), F = [cx - (N ? 88 : 94), N ? 148 : 158]
-      const jig = away > 0 ? wob(1, 2) : [0, 1.2 * Math.sin(t * 6)], A = [mix(cx, F[0], away) + jig[0] * away, mix(sy, F[1], away) + jig[1] * away], turn = -0.55 * away + 0.03 * Math.sin(t * 3)
-      k.glob(cx, cy, R, { hue: PU, label: '', seed: 2 }); k.shown(1, () => k.text('P', cx, cy + 10, 30, '#2c1c4a', 'center', 800))
-      const site = lv * (1 - back) * (m ? 1 - p(14.4, 16) : 1); k.shown(site, () => { c.beginPath(); c.ellipse(cx, sy + 6, 44, 20, 0, Math.PI, 2 * Math.PI); c.setLineDash([6, 5]); c.strokeStyle = '#c8102e'; c.lineWidth = 2.6; c.stroke(); c.setLineDash([]); k.text(L('빈자리', 'Empty site'), cx + 58, sy - 22, 16, '#c8102e', 'left', 800) })
-      // 경쟁 물질
-      const hug = Array.from({ length: 6 }, (_, i) => { const a = Math.PI * (1.16 + (i / 5) * 0.68); return [cx + Math.cos(a) * (R * 0.98), cy + Math.sin(a) * (R * 0.98) - 3] })
-      if (m) { const free = (x, y, a, q) => Array.from({ length: 5 }, (_, i) => [x + Math.cos(a) * (i - 2) * 14 + Math.sin(i * 1.6 + q + t) * 4, y + Math.sin(a) * (i - 2) * 14 + Math.cos(i * 1.4 + q + t) * 5]); [[W - 62, 84, 0.5, 1], [W - 48, cy - 16, 1.3, 2], [W - 70, H - 48, -0.4, 3], [52, H - 52, 0.3, 4]].forEach(([x, y, a, q], i) => { const nn = i === 1 ? Math.abs(Math.sin(t * 1.1)) * (1 - lv) * 14 : 0, v = wob(q, q + 1); k.anion(free(x + v[0] - nn, y + v[1] - nn, a + 0.2 * Math.sin(t * 0.6 + q), q), N ? 7 : 7.6) }); const e = p(13.4, 16), s0 = Array.from({ length: 6 }, (_, i) => [cx + 74 + i * 13 + wob(3, 1)[0], 66 + i * 6 + Math.sin(i * 1.5 + t) * 4 + wob(3, 1)[1]]); k.anion(hug.map((h, i) => [mix(s0[i][0], h[0], e), mix(s0[i][1], h[1], e)]), N ? 9 : 9.6) }
-      k.apt(A[0], A[1], s, { turn }); const la = [A[0] + Math.sin(turn) * 62 * s * 0.5 + 34, A[1] - 30 * s]; k.text('A', la[0], la[1], 22, '#2f5a9e', 'center', 800)
-      if (m) k.shown(p(16, 17), () => k.text('B', cx + R + 14, cy - R * 0.62, 22, '#8a6200', 'left', 800))
-      if (m) { const x = try2 > 0.6 ? 1 : 0; k.shown(x * clamp((try2 - 0.6) * 4), () => k.link(cx - 38, sy - 34, 9)) }
-      const w1 = m ? p(24.6, 25.8) : p(16.4, 17.6); k.shown(w1, () => k.text(m ? L('A가 다시 붙지 못함', 'A cannot rebind') : L('A가 다시 붙음', 'A rebinds'), W / 2, H - 18, 17, m ? '#a43a30' : '#1c6a50', 'center', 800)); k.shown(p(9.4, 10.4) * (1 - (m ? p(13.6, 14.4) : p(13, 13.8))), () => k.text(L('A가 떨어짐', 'A leaves'), W / 2, H - 18, 17, '#33484f', 'center', 800))
-    }))
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b)
+    for (let i = 0; i < at[28]; i++) k.text('−', at[30 + 2 * i], at[31 + 2 * i], 12, '#6f4e00', 'center', 800)
+    ;[0, 1].forEach((m) => { const x = narrow ? 175 : m ? 539 : 183, y0 = narrow && m ? 338 : 0, yb = y0 + (narrow ? 320 : 354), px = at[12 + 6 * m], py = at[13 + 6 * m], sx = at[14 + 6 * m], sy = at[15 + 6 * m]
+      k.text(m ? L('II  경쟁 물질 B가 있음', 'II  With competitor B') : L('I  경쟁 물질 B가 없음', 'I  Without competitor B'), narrow ? 12 : m ? 376 : 16, y0 + 20, 16, '#1f5f59', 'left', 800); k.text('P', px, py + 8, 28, '#2c1c4a', 'center', 800); k.note('A', at[10 + 6 * m], at[11 + 6 * m], 21, '#2f5a9e', 'center', 800)
+      const open = p(9.2, 10.6) * (m ? 1 - p(13.2, 14.6) : 1 - p(14.4, 15.8)); k.shown(open, () => { k.dash(Array.from({ length: 21 }, (_, i) => { const a = Math.PI * (0.28 + 0.44 * i / 20); return [px + 68 * Math.cos(a), py - 68 * Math.sin(a)] }), '#c8102e', 2.8, [6, 5]); k.note(L('빈자리', 'Empty site'), sx + 48, sy - 22, 16, '#c8102e', 'left', 800) })
+      if (m) k.shown(p(16, 17), () => k.note('B', px + 76, py - 44, 21, '#8a6200', 'left', 800))
+      const w = m ? p(24.6, 25.8) : p(16.4, 17.6); k.shown(w, () => k.note(m ? L('A가 다시 붙지 못함', 'A cannot rebind') : L('A가 다시 붙음', 'A rebinds'), x, yb, 17, m ? '#a43a30' : '#1c6a50', 'center', 800)); k.shown(p(9.4, 10.4) * (1 - p(13, 13.8)), () => k.note(L('A가 떨어짐', 'A leaves'), x, yb, 17, '#33484f', 'center', 800)) })
   }
-  conceptAnimation({
-    seconds: 30,
-    size: ({ narrow }) => (narrow ? [350, 678] : [722, 376]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch29-competition-v2.wasm?v=1', picture: 'ch29-competition-v2.png', describe: '압타머가 떨어진 자리에 먼저 붙는 분자',
+    parts: ch01Parts, sizes: [[722, 376], [350, 678]], seconds: 30, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

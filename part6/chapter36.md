@@ -202,7 +202,7 @@ A가 붙은 비율 = ([A]/KdA) / (1 + [A]/KdA + [B]/KdB)
 
 자유 A의 농도가 KdA와 같다고 해 보자. B가 없으면 이 비율은 1/(1 + 1)로 절반이다. 자유 A의 농도는 그대로 두고 자유 B의 농도를 KdB의 8배로 높이면 1/(1 + 1 + 8)로 10분의 1이 된다. A와 P 사이의 친화도는 그대로여도 B가 그 위치를 차지하면서 A가 붙을 수 있는 위치가 줄었다. B를 넣은 뒤 A가 붙은 비율이 10분의 1로 낮아지려면 새 평형에 이를 때까지 시간이 걸린다. 이미 A가 붙어 있는 P 1분자를 따라가 보자. 주변에 B가 아무리 많아도 A가 저절로 떨어져야 B가 그 위치에 들어갈 수 있다.
 
-<iframe src="../assets/animations/ch29-competition-v2.html" title="압타머가 떨어진 위치에 결합하는 경쟁 물질" loading="lazy" style="display:block;width:100%;height:450px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch29-competition-v2.html?v=2" title="압타머가 떨어진 위치에 결합하는 경쟁 물질" loading="lazy" style="display:block;width:100%;height:472px;margin:1.5em 0 1em;border:0">
 
 ![압타머가 떨어진 위치에 결합하는 경쟁 물질](../assets/animations/ch29-competition-v2.png)
 
