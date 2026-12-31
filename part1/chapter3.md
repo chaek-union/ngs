@@ -14,7 +14,7 @@
 
 **그림 3-1. 통로를 지나는 이온과 DNA, 채널마다 남는 전류.** (a) 막을 관통하는 나노포어의 단면이다. 양이온은 − 극으로, 음이온은 + 극으로 움직인다. (b) 모터 단백질이 이중가닥을 풀면서 진한 파란색 가닥을 통로로 보낸다. 이온은 DNA와 통로 벽 사이를 계속 지난다. (c) DNA가 지나는 동안에는 통로가 비어 있을 때보다 전류가 작지만 0까지 내려가지는 않는다. (d) 채널 3개에서 같은 시간 동안 따로 얻은 기록이다. 가운데 통로에는 DNA가 없다. 분자의 크기와 전류는 모식이다.
 
-<iframe src="../assets/animations/ch03-open-pore-v2.html" title="DNA가 통로에 들어올 때 달라지는 이온 전류" loading="lazy" style="display:block;width:100%;height:478px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch03-open-pore-v2.html?v=2" title="DNA가 통로에 들어올 때 달라지는 이온 전류" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
 
 ![빈 나노포어를 서로 반대 방향으로 지나는 양이온과 음이온, 모터가 DNA 한 가닥을 통과시킬 때 낮아지는 모의 전류](../assets/animations/ch03-open-pore-v2.png)
 
