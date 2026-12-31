@@ -88,7 +88,7 @@ Orbitrap Astral이라는 장비 이름에는 분석기 두 종류의 이름이 �
 
 아스트랄 분석기에는 길쭉한 전극들이 마주 놓여 있다. 한쪽 끝으로 다가가는 양이온은 앞길을 가로막는 전기장 때문에 느려졌다가 반대 방향으로 돌아 나간다. 금속에 부딪히지 않고 방향이 바뀌는 이 구조를 이온 거울(ion mirror)이라 부른다. 장비 안에서 이온은 두 거울 사이를 비스듬히 오가며 거울의 길이 방향으로도 조금씩 전진한다. 두 거울 사이의 간격은 한쪽으로 갈수록 조금씩 좁아진다. 길이 방향의 운동이 점차 느려지고 끝 부근에서 방향이 바뀌어 되돌아오는 동안에도 두 거울 사이에서 왕복한다(**그림42-6b**). 마지막에는 검출기에 도달한다([Stewart et al. 2023](https://doi.org/10.1021/acs.analchem.3c02856), 원논문 그림 1과 분석기 설계 절).
 
-<iframe src="../assets/animations/ch34-mirrors-v2.html" title="아스트랄의 두 이온 거울 사이를 오가는 비행" loading="lazy" style="display:block;width:100%;height:517px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch34-mirrors-v2.html?v=2" title="아스트랄의 두 이온 거울 사이를 오가는 비행" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
 
 ![이온은 비대칭으로 놓인 두 이온 거울 사이에서 방향을 바꾸며 길이 방향으로 나아갔다가 돌아와 검출기에 닿는다.](../assets/animations/ch34-mirrors-v2.png)
 

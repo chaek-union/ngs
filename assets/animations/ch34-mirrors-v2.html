@@ -9,55 +9,30 @@
 <noscript><img src="ch34-mirrors-v2.png" alt="아스트랄의 두 이온 거울 사이를 오가는 비행" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
-<script src="omics-parts.js?v=1"></script>
-<script src="mass-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch34-mirrors-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part7/chapter42/ch34-mirrors-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, 'm/z가 조금 다른 두 이온 무리가 함께 출발한다. 무거운 쪽(주황색)이 조금 느리다.', 'Two groups of ions with slightly different m/z start together. The heavier group (orange) is a little slower.'],
     [5, '이온은 거울 전극의 전기장에서 되돌아 나오며 두 거울 사이를 여러 번 오간다. 간격이 좁아지는 끝에서 방향을 바꾸어 돌아온다.', 'The electric field of each mirror turns the ions back, so they cross between the mirrors many times. Near the narrow end they reverse and return.'],
     [17, '경로를 10배 날면 도착 시각의 차이도 10배로 벌어진다. 짧은 경로에서 겹친 두 무리가 검출기에서는 갈라진다.', 'Flying ten times the path makes the arrival times ten times further apart. Groups that overlapped after a short path are separated at the detector.'],
   ]
-  function paint(c, t, view) {
-    const k = massParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, { BLU, ORG } = k, HU = [BLU, ORG], SP = [1, 0.955], run = clamp((t - 0.8) / 17), nz = 11
-    k.panel(N ? [6, 6, 338, 254] : [8, 8, 706, 270], false, (W, H) => {
-      const cy = H / 2 + 4, x0 = N ? 78 : 118, x1 = W - (N ? 14 : 30), g0 = N ? 66 : 74, g1 = N ? 50 : 54, half = (x) => mix(g0, g1, clamp((x - x0) / (x1 - x0))), xs = N ? 28 : 56, sy = cy - 26, dy = cy + 30
-      k.rails(x0, cy - g0, x1, cy - g1, -1, { h: N ? 9 : 10 }); k.rails(x0, cy + g0, x1, cy + g1, 1, { h: N ? 9 : 10 }); k.text(L('이온 거울', 'Ion mirror'), N ? W / 2 : x0 - 14, N ? 18 : 40, 15, '#33485c', N ? 'center' : 'right', 800)
-      const path = (u) => { const q = clamp(u), x = xs + (x1 - xs - 14) * Math.pow(Math.sin(Math.PI * q), 0.92), env = Math.min(1, q / 0.05, (1 - q) / 0.05), y = cy + half(x) * 0.93 * k.zig(2 * Math.PI * nz * q * (1 - 0) + 0.35) * env + (q < 0.05 ? (sy - cy) * (1 - q / 0.05) : q > 0.95 ? (dy - cy) * (1 - (1 - q) / 0.05) : 0); return [x, y] }
-      const P = []; for (let i = 0; i <= 900 * run; i++) P.push([i / 900, ...path(i / 900)]); const half1 = P.filter((q) => q[0] <= 0.5).map((q) => [q[1], q[2]]), half2 = P.filter((q) => q[0] >= 0.5).map((q) => [q[1], q[2]]); if (half1.length > 1) k.line(half1, 'rgba(90,130,175,.5)', 1.8); if (half2.length > 1) k.dash(half2, 'rgba(90,110,130,.62)', 1.6, [5, 4])
-      k.disc(xs, sy, 9); k.fill('#e8eef3'); k.stroke('#5f7186', 1.8); k.text(L('출발', 'Start'), xs, sy - 22, 15, '#33484f', 'center', 800); k.round(xs - 10, dy - 17, 13, 40, 3); k.fill('#8a9bb0'); k.stroke('#4b5c70', 1.6); k.text(L('검출기', 'Detector'), N ? 7 : xs - 6, dy + 40, 15, '#33484f', N ? 'left' : 'center', 800)
-      // 두 이온 무리
-      ;[1, 0].forEach((s) => { for (let j = 0; j < 7; j++) { const u = clamp((t - 0.8) / 17) * SP[s] + (t > 17.8 ? (t - 17.8) / 17 : 0) * SP[s], v = u + (j - 3) * 0.0022; if (v >= 1) continue; if (t < 0.8) { k.orb(xs + (j - 3) * 3, sy + (j % 3 - 1) * 4 + (s ? 3 : -3), 4, HU[s], { line: 1 }); continue } const [x, y] = path(Math.max(0, v)); k.orb(x + (j % 3 - 1) * 2, y + ((j * 2) % 5 - 2) * 1.4, N ? 3.6 : 4.6, HU[s], { line: 1 }) } })
-    })
-    // 도착 시각
-    ;[[0.1, L('경로 1배', 'Path ×1'), L('차이 0.01', 'Gap 0.01')], [1, L('경로 10배', 'Path ×10'), L('차이 0.1', 'Gap 0.1')]].forEach(([frac, name, gap], m) => k.panel(N ? [6 + m * 172, 266, 166, 188] : [8 + m * 356, 284, 350, 150], false, (W, H) => {
-      const y0 = H - 44, x0 = 16, x1 = W - 16, h = N ? 74 : 62, sg = N ? 0.055 : 0.04, T = m ? [17.6, 18.6] : [2.5, 3.1], c0 = m ? (N ? 0.32 : 0.36) : 0.47, d = m ? (N ? 0.34 : 0.28) : (N ? 0.034 : 0.028); k.text(name, 14, 20, 16, '#1c6a50', 'left', 800); k.axis(x0, x1, y0, [])
-      ;[1, 0].forEach((s) => k.area((u) => k.bell(u, c0 + s * d, sg) * p(T[s], T[s] + 1), x0, x1, y0, h, HU[s], { fill: 0.7 })); k.text(L('도착 시각', 'Arrival time'), x1, y0 + 17, 14, '#4b6164', 'right', 700)
-      k.shown(p(m ? 20.4 : 4.4, m ? 21.6 : 5.4), () => { const xa = mix(x0, x1, c0), xb = mix(x0, x1, c0 + d); if (m) k.mark(W - (N ? 90 : 104), N ? 32 : 8, N ? 80 : 92, 26, 1, 7); k.text(gap, N ? W - 50 : W - 58, N ? 45 : 21, 15, m ? '#c8102e' : '#33484f', 'center', 800); [xa, xb].forEach((x) => k.line([[x, y0], [x, y0 + 7]], '#c8102e', 2.2)) })
-    }))
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), cy = narrow ? 124 : 150, sx = narrow ? 0.462 : 1, xo = narrow ? 34 : 60
+    k.text(L('이온 거울', 'Ion mirror'), narrow ? 185 : 390, narrow ? 18 : 24, 16, '#4a4390', 'center', 800); k.text(L('검출기', 'Detector'), narrow ? 6 : 48, cy - (narrow ? 48 : 58), 14.5, '#1c6a50', narrow ? 'left' : 'center', 800); k.text(L('출발', 'Start'), narrow ? 6 : 48, cy + (narrow ? 50 : 56), 14.5, '#33484f', narrow ? 'left' : 'center', 800)
+    k.shown(p(2.2, 2.8), () => { k.disc(at[4], at[5], narrow ? 6 : 8); k.stroke('#1c6a50', 2.2); k.note(L('1배', '×1'), at[4], at[5] + (narrow ? 16 : 20), narrow ? 12.5 : 14, '#1c6a50', 'center', 800) })
+    ;[[L('경로 1배', 'Path ×1'), L('차이 0.01', 'Gap 0.01')], [L('경로 10배', 'Path ×10'), L('차이 0.1', 'Gap 0.1')]].forEach(([name, gap], g) => { const w = narrow ? 318 : 316, ax = narrow ? 16 : g ? 386 : 20, ay = narrow ? (g ? 510 : 366) : 452, top = ay - (narrow ? 104 : 114)
+      k.text(name, ax, top, 16, '#1c6a50', 'left', 800); k.line([[ax, ay], [ax + w, ay]], '#7d9098', 1.7); k.text(L('도착 시각', 'Arrival time'), ax + w, ay + 18, 14, '#4b6164', 'right', 700)
+      k.shown(p(g ? 20.2 : 4.4, g ? 21.2 : 5.4), () => { const [xa, xb] = [at[g * 2], at[g * 2 + 1]]; [xa, xb].forEach((x, m) => k.line([[x, ay + 2], [x, ay + 11]], m ? '#c06212' : '#2f5a9e', 2.6)); k.text(gap, ax + w, top, 15, g ? '#c8102e' : '#33484f', 'right', 800) }) })
   }
-  conceptAnimation({
-    seconds: 25,
-    size: ({ narrow }) => (narrow ? [350, 460] : [722, 442]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch34-mirrors-v2.wasm?v=1', picture: 'ch34-mirrors-v2.png', describe: '아스트랄의 두 이온 거울 사이를 오가는 비행',
+    parts: ch01Parts, sizes: [[722, 492], [350, 540]], seconds: 25, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()
