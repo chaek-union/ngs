@@ -124,7 +124,7 @@ m/z는 이온의 질량을 전하 수로 나눈 값이므로 같은 1.0034 Da의
 
 질량분석(mass spectrometry, MS)에서 펩타이드 이온들이 어떤 m/z에 분포하는지 조사한 첫 스펙트럼을 MS1이라고 부른다. 이 중 특정 m/z 범위의 이온들을 통과시켜 기체 분자와 충돌시키면 운동 에너지의 일부가 이온 내부로 옮겨 가서 결합이 끊어진다. 충돌 전에 골라낸 이온이 전구체 이온(precursor ion)이고 그 이온이 분해되어 생긴 이온이 생성물 이온(product ion)이다. 생성물 가운데 원래 사슬의 일부를 담은 이온을 단편 이온(fragment ion)이라고 한다. 이들의 m/z와 세기를 다시 기록한 스펙트럼이 MS2다. 질량에 따라 이온을 고르고 분해한 뒤 다시 질량을 분석하는 방식을 탠덤 질량분석(tandem mass spectrometry, MS/MS)이라 한다(**그림39-9a**). 앞에 액체 크로마토그래피를 연결하면 LC-MS/MS다. 한 번의 MS2에 여러 절단 위치의 조각이 나타나는 것은 같은 펩타이드 이온이 여럿 들어와 서로 다른 위치에서 끊어지기 때문이다(**그림39-9b**).
 
-<iframe src="../assets/animations/ch31-tandem-v2.html" title="하나의 전구체에서 여러 단편 이온을 얻는 과정" loading="lazy" style="display:block;width:100%;height:507px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch31-tandem-v2.html?v=2" title="하나의 전구체에서 여러 단편 이온을 얻는 과정" loading="lazy" style="display:block;width:100%;height:542px;margin:1.5em 0 1em;border:0">
 
 ![서열이 같은 AGSK 전구체 이온이 이온마다 다른 결합에서 끊어져 K, SK, GSK 단편이 MS2의 서로 다른 위치에 나타난다.](../assets/animations/ch31-tandem-v2.png)
 
