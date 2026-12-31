@@ -114,7 +114,7 @@ DNA의 특정 서열에 결합해 전사를 조절하는 단백질을 전사인�
 
 H3K4me3와 H3K27me3에서 곁사슬 끝만 떼어 놓으면 화학 구조가 같다. 어느 쪽이 4번인지 구별하려면 단백질이 라이신 말고도 다른 부분에 닿아야 한다. 사람 BPTF 단백질과 H3 꼬리의 복합체 구조에서 이 원리가 드러난다([RCSB PDB 2FUU](https://www.rcsb.org/structure/2FUU)). 단백질 안에서 독립된 구조와 기능을 갖는 부분을 도메인(domain)이라고 하며 BPTF의 PHD 도메인 표면에는 고리 모양의 곁사슬들이 둘러선 홈이 있다. H3K4me3의 끝이 이 홈에 들어가면 양전하를 띤 질소 주위와 방향족 고리의 전자 구름 사이에 인력이 작용한다. 이렇게 방향족 고리들이 변형된 라이신을 에워싼 구조를 방향족 케이지(aromatic cage)라고 한다. 라이신 옆을 보면 H3의 2번 아르기닌이 같은 단백질 표면의 다른 홈에 닿는다. 라이신이 들어갈 공간과 아르기닌이 들어갈 공간의 간격이 정해져 있으므로 두 아미노산이 꼬리에서 얼마나 떨어져 있는지도 중요하다. CBX7 단백질의 크로모도메인에 붙은 H3 조각에서는 27번 라이신 바로 앞에 26번 아르기닌이 있다([RCSB PDB 4X3K](https://www.rcsb.org/structure/4X3K)).
 
-<iframe src="../assets/animations/ch24-readers-v2.html" title="두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3" loading="lazy" style="display:block;width:100%;height:486px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-readers-v2.html?v=2" title="두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3" loading="lazy" style="display:block;width:100%;height:509px;margin:1.5em 0 1em;border:0">
 
 ![두 단백질의 결합 부위에 들어간 H3K4me3와 H3K27me3](../assets/animations/ch24-readers-v2.png)
 
