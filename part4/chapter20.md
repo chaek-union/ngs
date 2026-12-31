@@ -579,7 +579,7 @@ Cell Ranger는 첫 단계에서 세포로 판정하지 않은 바코드 중 일�
 
 세포가 2개 들어간 액적을 doublet이라고 한다. 같은 액적에서 나온 cDNA에는 같은 세포 바코드가 붙으므로 바코드만으로는 각 RNA가 두 세포 중 어디에서 나왔는지 알 수 없다. 사람 세포 1개와 생쥐 세포 1개가 함께 들어갔다면 두 종의 염기서열 차이로 RNA의 출처를 구별할 수 있고 사람이나 생쥐 중 한 종에만 잘 맞는 서열을 골라 바코드마다 사람에서 온 분자와 생쥐에서 온 분자를 따로 센다. 사람과 생쥐의 세포를 같은 수만큼 섞었다고 해 보자. 액적 4개에는 모두 세포가 2개씩 들어갔지만 가운데 두 액적에서만 사람과 생쥐의 RNA가 함께 검출되고 양 끝 액적에서는 한 종의 RNA만 보인다. 이 결과만으로는 세포가 1개였는지 2개였는지 알 수 없다.
 
-<iframe src="../assets/animations/ch06-species-doublets-v2.html" title="한 액적에서 검출한 두 종의 RNA" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch06-species-doublets-v2.html?v=2" title="한 액적에서 검출한 두 종의 RNA" loading="lazy" style="display:block;width:100%;height:434px;margin:1.5em 0 1em;border:0">
 
 ![한 액적에서 검출한 두 종의 RNA](../assets/animations/ch06-species-doublets-v2.png)
 
