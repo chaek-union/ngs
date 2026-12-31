@@ -2,235 +2,52 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>밀봉 전 용해와 밀봉 후 냉동-해동 용해에서 mRNA 이동 경로와 doublet 한계</title>
 </head>
 <body>
 <noscript><img src="scftd-seal-vs-open-diffusion.png" alt="밀봉 전 용해와 밀봉 후 냉동-해동 용해에서 mRNA 이동 경로와 doublet 한계" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
-<script src="scftd-parts.js?v=1"></script>
+<script src="ch01-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
-conceptAnimation({
-  seconds: 28,
-  size: ({ narrow }) => (narrow ? [350, 560] : [722, 395]),
-  setup() {},
-  alt: ({ L }) => L(
-    '인접한 마이크로웰 두 곳에서 밀봉 전 용해 시 mRNA가 이웃 웰 비드로 확산하지만 밀봉 후 냉동-해동 용해 시 자기 웰 비드에만 포획된다. 오른쪽 분리 비교 웰은 처음부터 세포 두 개가 함께 든 밀봉 웰에서는 doublet이 차단되지 않음을 보여 준다.',
-    'In two adjacent microwells, lysing before sealing allows mRNA to diffuse to the neighboring bead, while sealing before freeze-thaw traps mRNA on its own bead. A separate sealed comparison well shows two co-loaded cells still form a doublet.'
-  ),
-  caption: (t, { L }) => {
-    if (t < 5) return L(
-      '두 조건 모두 웰 A와 웰 B에 세포 1개와 비드 1개씩이 들어 있다. 밀봉 조건에서는 용해하기 전에 유리판이나 기름 덮개로 웰 위를 먼저 밀봉한다.',
-      'Both conditions start with one cell and one bead in wells A and B. The sealed condition closes the wells with a lid or oil layer before lysis.'
-    )
-    if (t < 12) return L(
-      '열린 웰에서 세포 A가 터지면 mRNA 1분자가 상부 용액을 넘어 이웃 웰 B의 비드에 붙는다. 밀봉 웰에서는 천장에 막혀 자기 웰 A 비드에만 포획된다.',
-      'In the open well, lysed cell A mRNA crosses the shared liquid onto bead B. In the sealed well, the lid blocks escape so mRNA binds only bead A.'
-    )
-    if (t < 16) return L(
-      '밀봉 시점만 바꾸어도 이웃 웰로의 교차 확산 경로가 차단된다. 같은 1세포 조건에서 두 경로의 차이를 비교해 본다.',
-      'Changing only the sealing step blocks cross-well diffusion under the same one-cell-per-well starting condition.'
-    )
-    if (t < 24) return L(
-      '점선 너머 별도 비교 웰에는 처음부터 세포 2개가 함께 들어 있다. 덮개가 닫혀 있어도 두 세포의 mRNA가 같은 비드 1개에 함께 붙는다.',
-      'In the separate comparison well across the dashed line, two cells entered the same well from the start, so both mRNAs bind one bead despite sealing.'
-    )
-    return L(
-      '웰 밀봉은 이웃 웰로의 mRNA 확산을 막는다. 그러나 처음부터 한 웰에 세포 2개가 들어간 doublet은 밀봉만으로 없앨 수 없다.',
-      'Sealing blocks cross-well mRNA diffusion, but cannot prevent a doublet when two cells enter the same well initially.'
-    )
-  },
-  paint(c, t, view) {
-    const P = scftdParts(c, t, view)
-    const { clamp, mix, phase, COL, INK, rgb, tint, shown, ground, card, halo, note, ribbon, wavyPts, wellBack, wellFront, organicCell, bead3D, sealLid } = P
-    const narrow = view.narrow
-    const L = view.L
-    ground()
-
-    // Phase timeline (28s total; holds at 12-16s and 24-28s)
-    const pSeal = phase(t, 1.8, 4.4)
-    const pLyse = phase(t, 5.2, 7.6)
-    const pMove = phase(t, 6.8, 11.4)
-    const pBound = phase(t, 10.6, 12.0)
-    const pDoubletShow = phase(t, 16.2, 18.2)
-    const pDoubletLyse = phase(t, 18.4, 20.6)
-    const pDoubletBind = phase(t, 20.4, 23.6)
-
-    const c1 = narrow ? [12, 12, 326, 260] : [12, 12, 326, 371]
-    const c2 = narrow ? [12, 284, 326, 264] : [350, 12, 360, 371]
-
-    // Card 1: Open pre-seal lysis (1 cell x 2 wells)
-    card(c1, {}, (w, h) => {
-      note(w / 2, 22, L('밀봉 전 용해 (1세포 × 2웰)', 'Lysis before sealing (1 cell × 2 wells)'), 1, { size: narrow ? 12.0 : 13.0, weight: 600 })
-
-      const wW = narrow ? 78 : 88
-      const wH = narrow ? 92 : 112
-      const gap = narrow ? 28 : 34
-      const xA = (w - (wW * 2 + gap)) / 2
-      const xB = xA + wW + gap
-      const yTop = narrow ? 98 : 144
-
-      // Shared open liquid layer above both wells
-      c.save()
-      c.fillStyle = rgb(tint(COL.coral, P.WHITE, 0.78), 0.72)
-      c.beginPath()
-      c.roundRect(xA - 12, yTop - 44, wW * 2 + gap + 24, 44, [6, 6, 0, 0])
-      c.fill()
-      c.setLineDash([4, 3])
-      c.strokeStyle = P.edge(COL.coral, 0.45)
-      c.lineWidth = 1.2
-      c.stroke()
-      c.restore()
-      note(w / 2, yTop - 55, L('열린 상부 용액 공유', 'Shared open liquid above wells'), 1, { size: 11.4, weight: 400, color: COL.coralDeep })
-
-      // Back cavities
-      wellBack(xA, yTop, wW, wH)
-      wellBack(xB, yTop, wW, wH)
-
-      // Beads + cells inside wells
-      const bAx = xA + wW * 0.34, bAy = yTop + wH * 0.68
-      const bBx = xB + wW * 0.66, bBy = yTop + wH * 0.68
-      const cellAx = xA + wW * 0.66, cellAy = yTop + wH * 0.38
-      const cellBx = xB + wW * 0.34, cellBy = yTop + wH * 0.38
-
-      bead3D(bAx, bAy, narrow ? 15 : 17, COL.mint, { primers: 5 })
-      bead3D(bBx, bBy, narrow ? 15 : 17, COL.blue, { primers: 5 })
-      organicCell(cellAx, cellAy, narrow ? 14 : 16, COL.mint, pLyse, 0.4)
-      organicCell(cellBx, cellBy, narrow ? 14 : 16, COL.blue, pLyse, 2.1)
-
-      // Front PDMS walls drawn BEFORE upper-bath diffusing trajectory so mRNA clearly arcs above barrier through shared liquid
-      wellFront(xA, yTop, wW, wH, 10, 12)
-      wellFront(xB, yTop, wW, wH, 10, 12)
-
-      // Traveling mRNA molecule from Cell A -> rises into shared open liquid bath above yTop -> binds Bead B
-      if (pMove > 0.01) {
-        const endX = bBx, endY = bBy - 20
-        const midX = (cellAx + endX) / 2
-        // Control point high enough so quadratic Bezier apex sits clearly inside shared liquid [yTop-44, yTop] (~yTop-22)
-        const ctrlY = narrow ? yTop - 92 : yTop - 112
-        const u = 1 - pMove
-        const arcX = u * u * cellAx + 2 * u * pMove * midX + pMove * pMove * endX
-        const arcY = u * u * cellAy + 2 * u * pMove * ctrlY + pMove * pMove * endY
-        // Exact De Casteljau split control point for the partial curve [0, pMove]
-        const subCtrlX = mix(cellAx, midX, pMove)
-        const subCtrlY = mix(cellAy, ctrlY, pMove)
-        // Tangent direction for smooth mRNA ribbon orientation along the arc
-        const tanX = 2 * u * (midX - cellAx) + 2 * pMove * (endX - midX)
-        const tanY = 2 * u * (ctrlY - cellAy) + 2 * pMove * (endY - ctrlY)
-        const tanL = Math.max(1e-4, Math.hypot(tanX, tanY))
-        const tailX = arcX - (tanX / tanL) * 18
-        const tailY = arcY - (tanY / tanL) * 18
-
-        c.save()
-        c.setLineDash([3.5, 3.5])
-        c.strokeStyle = rgb(COL.coralDeep, 0.72 * clamp(pMove * 1.4))
-        c.lineWidth = 1.65
-        c.beginPath()
-        c.moveTo(cellAx, cellAy)
-        c.quadraticCurveTo(subCtrlX, subCtrlY, arcX, arcY)
-        c.stroke()
-        c.restore()
-        ribbon(wavyPts(tailX, tailY, arcX, arcY, 2.5, 1.6, 12, t * 2.5), COL.mintDeep, 3.0)
-        if (pBound > 0.05) {
-          halo(bBx, bBy - 16, 22, COL.coral, pBound * 0.85)
-        }
-      }
-
-      note(xA + wW / 2, yTop + wH + 26, L('웰 A', 'Well A'), 1, { size: 11.8, weight: 600 })
-      note(xB + wW / 2, yTop + wH + 26, L('웰 B', 'Well B'), 1, { size: 11.8, weight: 600 })
-      note(w / 2, h - 18, L('이웃 웰 B 비드로 확산 오염', 'Cross-well contamination on bead B'), pBound, { size: 11.8, weight: 600, color: COL.coralDeep })
-    })
-
-    // Card 2: Sealed freeze-thaw (pure 1 cell x 2 wells control + separated dashed doublet comparison well)
-    card(c2, {}, (w, h) => {
-      const splitX = narrow ? 206 : 226
-      note(splitX / 2, 22, L('밀봉 후 용해 (1세포 × 2웰)', 'Sealed lysis (1 cell × 2 wells)'), 1, { size: narrow ? 11.6 : 12.6, weight: 600 })
-
-      const wW = narrow ? 64 : 70
-      const wH = narrow ? 92 : 112
-      const gap = narrow ? 18 : 22
-      const xA = (splitX - (wW * 2 + gap)) / 2
-      const xB = xA + wW + gap
-      const yTop = narrow ? 98 : 144
-
-      wellBack(xA, yTop, wW, wH)
-      wellBack(xB, yTop, wW, wH)
-
-      const bAx = xA + wW * 0.36, bAy = yTop + wH * 0.68
-      const bBx = xB + wW * 0.64, bBy = yTop + wH * 0.68
-      const cellAx = xA + wW * 0.64, cellAy = yTop + wH * 0.38
-      const cellBx = xB + wW * 0.36, cellBy = yTop + wH * 0.38
-
-      bead3D(bAx, bAy, narrow ? 13 : 15, COL.mint, { primers: 4 })
-      bead3D(bBx, bBy, narrow ? 13 : 15, COL.blue, { primers: 4 })
-      organicCell(cellAx, cellAy, narrow ? 12 : 14, COL.mint, pLyse, 0.4)
-      organicCell(cellBx, cellBy, narrow ? 12 : 14, COL.blue, pLyse, 2.1)
-
-      // Sealed well A mRNA bounces off lid and captures onto its own Bead A
-      if (pMove > 0.01) {
-        const up = clamp(pMove * 2)
-        const down = clamp((pMove - 0.5) * 2)
-        const mx = pMove < 0.5 ? mix(cellAx, xA + wW * 0.50, up) : mix(xA + wW * 0.50, bAx, down)
-        const my = pMove < 0.5 ? mix(cellAy, yTop + 10, up) : mix(yTop + 10, bAy - 18, down)
-        ribbon(wavyPts(mx - 12, my + 4, mx + 6, my - 3, 2.2, 1.5, 10, t * 2.5), COL.mintDeep, 2.8)
-        if (pMove > 0.42 && pMove < 0.68) {
-          halo(xA + wW * 0.50, yTop + 6, 16, COL.gold, Math.sin(((pMove - 0.42) / 0.26) * Math.PI) * 0.8)
-        }
-        if (pBound > 0.05) {
-          halo(bAx, bAy - 15, 20, COL.mintDeep, pBound * 0.85)
-        }
-      }
-
-      wellFront(xA, yTop, wW, wH, 8, 12)
-      wellFront(xB, yTop, wW, wH, 8, 12)
-
-      // Descending sealing lid
-      const lidY = mix(yTop - 42, yTop - 11, pSeal)
-      sealLid(xA - 8, lidY, wW * 2 + gap + 16, 11, clamp(pSeal * 1.6 + 0.2))
-      note(splitX / 2, yTop - 52, L('유리판 또는 기름 밀봉', 'Glass lid or oil seal'), pSeal, { size: 11.4, weight: 400, color: COL.blueDeep })
-
-      note(xA + wW / 2, yTop + wH + 26, L('웰 A', 'Well A'), 1, { size: 11.6, weight: 600 })
-      note(xB + wW / 2, yTop + wH + 26, L('웰 B', 'Well B'), 1, { size: 11.6, weight: 600 })
-      note(splitX / 2, h - 18, L('이웃 웰 확산 차단', 'Cross-well leak blocked'), pBound, { size: 11.6, weight: 600, color: COL.mintDeep })
-
-      // Dashed divider separating the independent doublet comparison well
-      c.save()
-      c.setLineDash([4, 3.5])
-      c.strokeStyle = 'rgba(34, 50, 54, 0.35)'
-      c.lineWidth = 1.1
-      c.beginPath()
-      c.moveTo(splitX, 16)
-      c.lineTo(splitX, h - 12)
-      c.stroke()
-      c.restore()
-
-      // Independent right comparison well: 2 cells co-loaded from the start inside a sealed well
-      shown(pDoubletShow, () => {
-        const rx = splitX + (w - splitX) / 2
-        note(rx, 22, L('별도 비교 웰', 'Separate well'), 1, { size: 11.4, weight: 600, color: COL.coralDeep })
-        note(rx, 38, L('(처음부터 2세포)', '(2 cells co-loaded)'), 1, { size: 11.2, weight: 400, color: COL.coralDeep })
-
-        const dw = narrow ? 72 : 82
-        const dx = rx - dw / 2
-        wellBack(dx, yTop, dw, wH)
-        bead3D(rx, yTop + wH * 0.72, narrow ? 13 : 15, COL.plum, { primers: 5 })
-        organicCell(rx - 18, yTop + wH * 0.33, narrow ? 11 : 13, COL.mint, pDoubletLyse, 0.8)
-        organicCell(rx + 18, yTop + wH * 0.33, narrow ? 11 : 13, COL.blue, pDoubletLyse, 2.6)
-
-        if (pDoubletBind > 0.02) {
-          const m1x = mix(rx - 18, rx - 8, pDoubletBind), m1y = mix(yTop + wH * 0.33, yTop + wH * 0.56, pDoubletBind)
-          const m2x = mix(rx + 18, rx + 8, pDoubletBind), m2y = mix(yTop + wH * 0.33, yTop + wH * 0.56, pDoubletBind)
-          ribbon(wavyPts(m1x - 7, m1y - 5, m1x + 3, m1y + 4, 1.8, 1.2, 8), COL.mintDeep, 2.5)
-          ribbon(wavyPts(m2x + 7, m2y - 5, m2x - 3, m2y + 4, 1.8, 1.2, 8), COL.blueDeep, 2.5)
-          if (pDoubletBind > 0.75) halo(rx, yTop + wH * 0.62, 22, COL.coral, (pDoubletBind - 0.75) / 0.25 * 0.85)
-        }
-
-        wellFront(dx, yTop, dw, wH, 8, 12)
-        sealLid(dx - 8, yTop - 11, dw + 16, 11, 1)
-        note(rx, yTop + wH + 26, L('한 비드에 혼합', 'Mixed on 1 bead'), pDoubletBind, { size: 11.4, weight: 600, color: COL.coralDeep })
-        note(rx, h - 18, L('doublet 미차단', 'Doublet unblocked'), pDoubletBind, { size: 11.4, weight: 600, color: COL.coralDeep })
-      })
-    })
+/*
+ * 입체 그림은 C++ 프로그램(scftd-seal-vs-open-diffusion.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part5/chapter21/scftd-seal-vs-open-diffusion-cpp/와 ngs/solid-cpp/에 있다.
+ */
+(() => {
+  const { phase, mix, clamp } = motion
+  const cues = [
+    [0, '두 조건 모두 웰 A와 웰 B에 세포 1개와 비드 1개씩이 들어 있다. 밀봉 조건에서는 용해하기 전에 유리판이나 기름 덮개로 웰 위를 먼저 밀봉한다.', 'Both conditions start with one cell and one bead in wells A and B. The sealed condition closes the wells with a lid or oil layer before lysis.'],
+    [5, '세포가 터지면 열린 웰의 mRNA는 위쪽 용액으로 나가 이웃 웰의 비드에도 붙는다. 밀봉한 웰의 mRNA는 덮개에 막혀 자기 웰의 비드에만 붙는다.', 'When the cells burst, mRNA from open wells enters the liquid above and also binds the neighboring bead. In sealed wells the lid stops it, so it binds only its own bead.'],
+    [12, '밀봉 시점만 바꾸어도 이웃 웰로 퍼지는 길이 막힌다. 아래 숫자는 비드에 붙은 mRNA의 수다.', 'Changing only when the wells are sealed blocks the way to the neighbor. The numbers below count the mRNA bound to each bead.'],
+    [16, '점선 오른쪽의 비교 웰에는 처음부터 세포 2개가 함께 들어 있다. 덮개가 닫혀 있어도 두 세포의 mRNA가 같은 비드에 붙는다.', 'The comparison well to the right of the dashed line held two cells from the start. Even with the lid closed, mRNA from both cells binds the same bead.'],
+    [24, '웰 밀봉은 이웃 웰로의 mRNA 확산을 막는다. 그러나 처음부터 한 웰에 세포 2개가 들어간 doublet은 밀봉만으로 없앨 수 없다.', 'Sealing blocks cross-well mRNA diffusion, but cannot prevent a doublet when two cells enter the same well initially.'],
+  ]
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), s = at[50], f = narrow ? 12 : 13, seen = p(6.4, 7.4)
+    for (let g = 0; g < 3; g++) {
+      if (g === 2 && at[52] <= 0.02) continue
+      const x = at[30 + 2 * g], y = at[31 + 2 * g], top = at[41 + 2 * g], paint = () => {
+        k.text([L('밀봉 전 용해', 'Lysis before sealing'), L('밀봉 후 용해', 'Lysis after sealing'), L('비교 웰', 'Comparison')][g], x, top - (narrow ? 90 : 106), f + 1.5, ['#a8472f', '#1f6a63', '#6b4a8c'][g], 'center', 700)
+        if (g === 2) k.text(L('처음부터 세포 2개', 'Two cells at start'), x, top - (narrow ? 70 : 82), f - 0.5, '#4b6164', 'center', 600)
+        if (!g) { const w = 112 * s, h = 82 * s; k.round(x - w, top - h, 2 * w, h, 7); k.fill('rgba(140,200,226,.20)'); k.stroke('#7fb0c6', 1.2); k.note(L('웰 위로 이어진 용액', 'Liquid shared above the wells'), x, top - h + 12, f - 0.5, '#2c6d88') }
+        if (g === 1) k.shown(clamp(2 * at[51] - 1), () => k.text(L('유리판이나 기름 덮개', 'Glass lid or oil'), x, top - 30, f - 0.5, '#2f5f9c', 'center', 600))
+        for (let w = 0; w < (g === 2 ? 1 : 2); w++) {
+          const X = g === 2 ? x : x + (w ? 54 : -54) * s, Y = y + (narrow ? 26 : 32); if (g < 2) k.text(w ? L('웰 B', 'Well B') : L('웰 A', 'Well A'), X, Y, f, '#26383a', 'center', 700)
+          k.shown(g === 2 ? p(19.4, 20.4) : seen, () => { const yy = Y + 20; [['#46a68f', '#1f6a57'], ['#5f8bd8', '#2f5596']].forEach(([hue, ink], q) => { const xx = X + (q ? 8 : -34); k.disc(xx, yy, 4.6); k.fill(hue); k.stroke(ink, 1); k.text(String(at[10 + 4 * g + 2 * w + q]), xx + 8, yy, f + 1, ink, 'left', 700) }) })
+        } }
+      g === 2 ? k.shown(at[52], paint) : paint()
+    }
+    k.shown(at[52], () => { const x = narrow ? 225 : 557, a = narrow ? 322 : 20, b = narrow ? 566 : 320; for (let y = a; y < b; y += 8) k.line([[x, y], [x, y + 4]], '#8b9da3', 1.2) })
+    k.shown(seen, () => { const y = narrow ? 578 : 332, x = narrow ? 24 : 36; [['#46a68f', L('세포 A의 mRNA', 'mRNA of cell A')], ['#5f8bd8', L('세포 B의 mRNA', 'mRNA of cell B')]].forEach(([hue, w], i) => { const X = x + i * (narrow ? 130 : 136); k.disc(X, y, 4.6); k.fill(hue); k.text(w, X + 10, y, f - 0.5, '#33484f', 'left', 600) }) })
   }
-})
+  solidAnimation({
+    wasm: 'scftd-seal-vs-open-diffusion.wasm?v=1', picture: 'scftd-seal-vs-open-diffusion.png', describe: '밀봉 전 용해와 밀봉 후 냉동-해동 용해에서 mRNA 이동 경로와 doublet 한계',
+    parts: ch01Parts, sizes: [[722, 346], [350, 590]], seconds: 28, words, caption: ch01Caption(cues),
+    alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
+  })
+})()
 </script>
+</body>
+</html>

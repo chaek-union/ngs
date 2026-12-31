@@ -64,13 +64,13 @@
 
 **그림 21-2. 세포 용해 전 웰 밀봉의 효과, 냉동-해동 품질 기준 및 오차 판별 경계.** (a) 같은 축척의 인접 마이크로웰 2쌍 비교. 왼쪽은 열린 상태에서 세포가 터져 웰 A의 mRNA가 이웃 웰 B의 비드로 확산하는 경로를, 오른쪽은 밀봉 후 냉동-해동으로 웰 A의 mRNA가 자기 웰 비드에만 포획된 뒤 비드 회수와 한 튜브 역전사로 이어지는 흐름을 보여 준다. (b) [Dura et al. 2019](https://doi.org/10.1093/nar/gky1173)의 냉동-해동 품질 기준을 실험 층위별로 분리해 표시했다. 상단은 100,000세포 벌크 용해(보충 그림 S3E, G)에서 3회 냉동-해동이 계면활성제 대비 90~95%를 넘는 RNA를 회수한 하한 구간이고 하단은 단일세포 라이브러리(보충 그림 S8)의 평균 엑손 정렬 비율 88% 초과와 미토콘드리아 비율 5% 미만 한계다. (c) 밀봉이 이웃 웰 확산은 차단하지만 같은 웰 2세포 doublet은 차단하지 못하며 3′ poly(A) 포획만으로는 먼 5′ 말단과의 연결을 확인할 수 없는 경계를 기하 구조로 대조했다.
 
-<iframe src="../assets/animations/scftd-seal-vs-open-diffusion.html" title="밀봉 전 용해와 밀봉 후 냉동-해동 용해에서 mRNA 1분자의 이동 경로와 doublet 한계 비교" loading="lazy" style="display:block;width:100%;height:492px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/scftd-seal-vs-open-diffusion.html?v=2" title="밀봉 전 용해와 밀봉 후 냉동-해동 용해에서 mRNA 1분자의 이동 경로와 doublet 한계 비교" loading="lazy" style="display:block;width:100%;height:442px;margin:1.5em 0 1em;border:0">
 
 ![밀봉 전 용해와 밀봉 후 냉동-해동 용해에서 mRNA 1분자의 이동 경로와 doublet 한계 비교](../assets/animations/scftd-seal-vs-open-diffusion.png)
 
 </iframe>
 
-위 애니메이션은 같은 조건의 인접 웰 2쌍에서 밀봉 시점만 바꿨을 때 mRNA 1분자가 이웃 웰 비드로 넘어가는지 자기 웰 비드에 갇히는지를 비교한다. 오른쪽에 따로 분리한 소형 비교 웰에서는 처음부터 세포 2개가 한 웰에 들어간 경우 밀봉 덮개가 닫혀 있어도 두 세포의 mRNA가 같은 비드에 함께 포획됨을 확인할 수 있다.
+위 애니메이션은 같은 조건의 인접 웰 2쌍에서 밀봉 시점만 바꿨을 때 mRNA가 이웃 웰 비드로 넘어가는지 자기 웰 비드에만 붙는지를 비교한다. 오른쪽에 따로 분리한 소형 비교 웰에서는 처음부터 세포 2개가 한 웰에 들어간 경우 밀봉 덮개가 닫혀 있어도 두 세포의 mRNA가 같은 비드에 함께 포획됨을 확인할 수 있다.
 
 ---
 
