@@ -9,51 +9,30 @@
 <noscript><img src="ch24-nucleosome-v2.png" alt="히스톤 8분자에 감긴 DNA와 연결 DNA" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch24-nucleosome-v2.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter31/ch24-nucleosome-v2-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '결정 구조에서 DNA를 걷어 내고 가운데 단백질을 본다. H3와 H4가 2분자씩 한 덩어리를 이룬다.', 'Take the DNA away from the crystal structure and look inside. Two H3 and two H4 form one cluster.'],
     [6, '그 양쪽에 H2A와 H2B가 1쌍씩 놓인다. 네 종류를 2분자씩 세면 모두 8분자다.', 'One pair of H2A and H2B sits on each side. Two of each of the four kinds make eight molecules.'],
     [12, 'DNA 147 bp가 이 8량체의 둘레를 약 1.65바퀴 돈다.', 'DNA of 147 bp runs about 1.65 turns around this octamer.'],
-    [21, '감긴 구간의 양쪽에서 DNA는 이웃 뉴클레오솜 쪽으로 이어진다. 이 연결 DNA는 147 bp에 들지 않는다.', 'On both sides the DNA continues toward the neighboring nucleosomes. This linker DNA is not part of the 147 bp.'],
+    [21, '감긴 구간의 양쪽에서 DNA는 이웃 뉴클레오솜 쪽으로 이어진다. 이 연결 DNA(회색)는 147 bp에 들지 않는다.', 'On both sides the DNA continues toward the neighboring nucleosomes. This linker DNA (grey) is not part of the 147 bp.'],
   ]
-  function paint(c, t, view) {
-    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HA = N ? 300 : 392, HB = N ? 344 : 392, HU = [[222, 116, 96], [164, 126, 196], [96, 134, 200], [74, 162, 146]], a = [p(0.1, 1.4), p(1.6, 3), p(6.4, 7.8), p(8, 9.4)]
-    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
-      k.text(L('I  히스톤 8량체', 'I  Histone octamer'), 16, 22, 16, '#1f5f59', 'left', 800)
-      k.nucleosome(W / 2, N ? 138 : 182, N ? 2.05 : 2.75, { yaw: 0.5 + t * 0.1, pitch: 0.42, core: a, dnaAlpha: 0 })
-      ;['H3', 'H4', 'H2A', 'H2B'].forEach((w, i) => k.shown(a[i], () => { const x = [26, 100, 174, 256][i], y = H - 26; k.disc(x, y, 9); k.fill(rgb(HU[i])); k.stroke(rgb(tint(HU[i], INK, 0.4)), 1.2); k.text(`${w} ×2`, x + 15, y + 0.5, 14.5, rgb(tint(HU[i], INK, 0.42)), 'left', 800) }))
-    })
-    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
-      k.text(L('II  DNA가 감긴 뉴클레오솜', 'II  Nucleosome wrapped by DNA'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const g = p(12.4, 19.6), n = 146 * g, e = p(21.4, 24), at = k.nucleosome(W / 2, N ? 200 : 226, N ? 1.6 : 1.9, { yaw: 0.42 + 0.22 * Math.sin(t * 0.22), pitch: 0.5, core: [1, 1, 1, 1].map((v, i) => v * Math.max(p(0.3, 1.5) * 0.35, a[i])), dna: [0, n], dnaAlpha: g > 0 ? 1 : 0, link: 14 * e })
-      k.shown(p(23.6, 24.8), () => k.text(L('연결 DNA', 'Linker DNA'), W - 24, N ? 66 : 74, 15, '#33484f', 'right', 800))
-      if (g > 0 && g < 1) { const q = at(Math.round(n)); k.disc(q[0], q[1], 9); k.stroke('#ffcd48', 4) }
-      k.shown(p(12.6, 13.6), () => k.text(L(`감긴 DNA ${Math.max(1, Math.round(n) + 1)} bp`, `Wrapped DNA ${Math.max(1, Math.round(n) + 1)} bp`), W / 2, H - (N ? 24 : 26), 18, '#1f5f59', 'center', 800))
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), HU = ['#de7460', '#a47ec4', '#4a6fc0', '#4aa292'], DK = ['#8f3524', '#6a4590', '#2f5596', '#1f6a5d'], a = [p(0.1, 1.4), p(1.4, 2.8), p(6.2, 7.6), p(7.6, 9)]
+    k.text(L('I  히스톤 8량체', 'I  Histone octamer'), narrow ? 14 : 20, 20, 16, '#1f5f59', 'left', 800); k.text(L('II  DNA가 감긴 뉴클레오솜', 'II  Nucleosome wrapped by DNA'), narrow ? 14 : 376, narrow ? 332 : 20, 16, '#1f5f59', 'left', 800)
+    ;['H3', 'H4', 'H2A', 'H2B'].forEach((w, i) => k.shown(a[i], () => { const x = (narrow ? [26, 104, 182, 262] : [36, 118, 200, 284])[i], y = narrow ? 292 : 378; k.disc(x, y, 8.5); k.fill(HU[i]); k.stroke(DK[i], 1.2); k.text(`${w} ×2`, x + 14, y + 0.5, narrow ? 13.5 : 14.5, DK[i], 'left', 800) }))
+    k.shown(p(12.6, 13.6), () => k.text(L(`감긴 DNA ${Math.max(1, Math.round(at[14]) + 1)} bp`, `Wrapped DNA ${Math.max(1, Math.round(at[14]) + 1)} bp`), narrow ? 175 : 536, narrow ? 642 : 378, 17, '#1f5f59', 'center', 800))
+    k.shown(p(23.6, 24.8), () => k.note(L('연결 DNA', 'Linker DNA'), at[12] + (narrow ? 44 : 54), at[13] + 16, narrow ? 13.5 : 14.5, '#33484f'))
   }
-  conceptAnimation({
-    seconds: 29,
-    size: ({ narrow }) => (narrow ? [350, 662] : [722, 408]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch24-nucleosome-v2.wasm?v=1', picture: 'ch24-nucleosome-v2.png', describe: '히스톤 8분자에 감긴 DNA와 연결 DNA',
+    parts: ch01Parts, sizes: [[722, 408], [350, 662]], seconds: 29, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

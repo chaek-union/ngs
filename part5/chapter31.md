@@ -26,7 +26,7 @@ DNA의 120번 염기에 단백질이 붙어 있는지 알아보려고 그 단백
 
 DNA 이중나선의 바깥쪽에 인산기가 늘어서 있다면 효소가 어느 인산기에나 다가갈 수 있을까? 세포핵 안에서 DNA는 여러 단백질과 결합해 염색질(chromatin)을 이룬다. 그중에는 이중나선의 한쪽 면에 바짝 붙어 DNA가 그 둘레를 감아 돌게 하는 단백질인 히스톤(histone)이 있다. 뉴클레오솜의 결정 구조에서 DNA를 잠시 걷어 내고 가운데 있는 단백질을 세어 보자([RCSB PDB 1KX5](https://www.rcsb.org/structure/1KX5)). 히스톤 H3 1분자와 H4 1분자가 짝을 이루고 이런 쌍 2개가 H3끼리 맞닿으면 4분자가 한데 모인다. 그 양쪽에 H2A와 H2B가 1쌍씩 놓여 모두 8분자가 되므로 이 덩어리를 히스톤 8량체(histone octamer)라고 한다(**그림31-2a**). 물속에서 DNA의 인산기는 음전하를 띠고 히스톤 표면에는 양전하를 띠는 라이신과 아르기닌 곁사슬이 많다. 두 전하 사이에 인력이 작용하고 단백질의 여러 원자가 DNA 골격의 산소와 직접 또는 물을 사이에 두고 수소결합을 맺는다. 이중나선이 휘어지려면 에너지가 들지만 여러 곳에서 이런 접촉을 맺으면 감긴 상태가 안정해진다.
 
-<iframe src="../assets/animations/ch24-nucleosome-v2.html" title="히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA" loading="lazy" style="display:block;width:100%;height:482px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-nucleosome-v2.html?v=2" title="히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA" loading="lazy" style="display:block;width:100%;height:505px;margin:1.5em 0 1em;border:0">
 
 ![히스톤 8량체를 감는 DNA와 이웃으로 이어지는 DNA](../assets/animations/ch24-nucleosome-v2.png)
 
