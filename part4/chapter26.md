@@ -112,7 +112,7 @@ EASI-FISH(Expansion-Assisted Iterative Fluorescence In Situ Hybridization)는 30
 
 두꺼운 조직 블록 하나를 2배 팽창해 광시트 현미경으로 9라운드 촬영하면 전체 원시 영상 용량이 10 TB를 쉽게 넘어선다([Wang et al. 2021](https://doi.org/10.1016/j.cell.2021.11.024)). 단일 채널 재구성 스택 하나만 해도 7,190 × 7,144 × 1,550 복셀, 16비트 정밀도로 약 148 GiB(약 796억 복셀)에 달한다([Bahry et al. 2022](https://doi.org/10.1038/s41592-022-01669-y)). 이 거대한 3차원 영상에서 단일 RNA 분자의 좌표를 찾아내고 서로 다른 라운드의 부피를 맞추며 수만 개 세포체의 3차원 경계를 가르는 일은 실험 화학만큼이나 정교한 수치 계산을 요구한다(**그림26-6a**).
 
-<iframe src="../assets/animations/easi-rsfish-3d-seg-pipeline.html" title="RS-FISH 이방성 방사대칭 스폿 검출, Bigstream 변위장 정합과 3차원 cell segmentation" loading="lazy" style="display:block;width:100%;height:492px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/easi-rsfish-3d-seg-pipeline.html?v=2" title="RS-FISH 이방성 방사대칭 스폿 검출, Bigstream 변위장 정합과 3차원 cell segmentation" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
 
 ![RS-FISH 이방성 방사대칭 스폿 검출, Bigstream 변위장 정합과 3차원 cell segmentation](../assets/animations/easi-rsfish-3d-seg-pipeline.png)
 
