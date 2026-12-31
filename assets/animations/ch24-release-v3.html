@@ -9,59 +9,34 @@
 <noscript><img src="ch24-release-v3.png" alt="DNA의 양쪽 절단과 조각 회수" style="width:100%"></noscript>
 <script src="player.js?v=2"></script>
 <script src="ch01-parts.js?v=1"></script>
-<script src="ngs-parts.js?v=1"></script>
-<script src="align-parts.js?v=1"></script>
-<script src="people-parts.js?v=1"></script>
-<script src="sv-parts.js?v=1"></script>
-<script src="rna-parts.js?v=1"></script>
-<script src="ch03-parts.js?v=1"></script>
-<script src="pore-parts.js?v=1"></script>
-<script src="glori-parts.js?v=1"></script>
-<script src="merip-parts.js?v=1"></script>
-<script src="cell-parts.js?v=1"></script>
-<script src="space-parts.js?v=1"></script>
-<script src="chrom-parts.js?v=1"></script>
-<script src="protein-parts.js?v=1"></script>
-<script src="chem-parts.js?v=1"></script>
+<script src="solid.js?v=1"></script>
 <script>
+/*
+ * 입체 그림은 C++ 프로그램(ch24-release-v3.wasm)이 브라우저 안에서 계산하고, 이 파일은 글자와 그래프를 얹는다. 자리와 시각은 C++ 원본과 같은 값이다.
+ * C++ 원본은 원고 저장소의 ngs/part6/chapter31/ch24-release-v3-cpp/와 ngs/solid-cpp/에 있다.
+ */
 (() => {
-  const { phase, clamp, mix, seeded } = motion
+  const { phase, mix, clamp } = motion
   const cues = [
     [0, '핵 안에서 단백질 P가 붙은 DNA 세 곳을 따라가 보자. 첫째 DNA에서는 P의 왼쪽만 잘렸다(빨간 선).', 'Follow three DNA sites bound by protein P in a nucleus. In the first, only the left side of P is cut (red line).'],
     [7, '둘째와 셋째에서는 양쪽이 모두 잘려 P가 붙은 조각이 긴 DNA에서 떨어져 나왔다.', 'In the second and third, both sides are cut and the piece with P is free of the long DNA.'],
     [13, '둘째 조각은 핵공으로 빠져나온다. 셋째 조각은 P가 핵 안의 큰 구조물에 묶여 있어 나오지 못한다.', 'The second piece leaves through a nuclear pore. The third cannot, because its P is tied to a large structure in the nucleus.'],
     [21, '원심분리하면 핵은 가라앉고 상층액에는 둘째 조각만 남는다. 상층액만 읽으면 나머지 두 곳의 절단은 알 수 없다.', 'After spinning, the nuclei sink and only the second piece stays in the supernatant. Reading it alone misses the cuts at the other two sites.'],
   ]
-  function paint(c, t, view) {
-    const k = chemParts(c, t, view), { REF, READ, MATE, ALT, PART, HUE, PAIR, INK, WHITE, rgb, tint } = k, { narrow, L } = view
-    const p = (a, b) => phase(t, a, b)
-    k.ground()
-    const N = narrow, HA = N ? 330 : 400, HB = N ? 306 : 400
-    const piece = (x, y, s, l = 34, al = 1) => k.shown(al, () => { k.straight(x - l * s, x + l * s, y, { w: 10 * s }); k.prot(x, y - 11 * s, 14 * s, { label: s > 0.7 ? 'P' : '', size: 15 * s }) })
-    const cutmark = (x, y, e) => k.shown(e, () => { k.line([[x, y - 11], [x, y + 11]], '#fff', 6); k.line([[x, y - 11], [x, y + 11]], '#d23b34', 3.2) })
-    k.panel(N ? [6, 6, 338, HA] : [8, 8, 350, HA], false, (W, H) => {
-      k.text(L('I  핵 안의 DNA 세 곳', 'I  Three sites in a nucleus'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const cx = W * 0.44, cy = H * 0.54, rx = W * 0.4, ry = H * 0.42, ys = [cy - ry * 0.5, cy, cy + ry * 0.52], edge = (y) => rx * Math.sqrt(1 - ((y - cy) / ry) ** 2)
-      c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 6.29); c.fillStyle = 'rgba(214,226,240,.55)'; c.fill(); const gapA = 0.13; for (const [q, w, col] of [[0, 9, '#8fa7bb'], [0, 4, '#dfe9f1']]) { c.beginPath(); c.ellipse(cx, cy, rx + q, ry + q, 0, gapA, 6.283 - gapA); c.lineWidth = w; c.strokeStyle = col; c.stroke() }
-      for (const s of [-1, 1]) { const px = cx + rx * Math.cos(gapA), py = cy + s * ry * Math.sin(gapA); k.round(px - 8, py - 6, 16, 12, 5); k.fill('#b8a06a'); k.stroke('#7d6a3c', 1.4) }
-      ys.forEach((y, i) => { const w = edge(y) - 16, l = 36, x = cx - (i === 1 ? 4 : 0), a = p(0.1 + i * 0.4, 1.3 + i * 0.4), cL = p(2.6 + i * 2.4, 3.4 + i * 2.4), cR = i ? p(8.2 + i * 1.3, 9 + i * 1.3) : 0, dr = (e) => e * 7, go = i === 1 ? p(13.4, 18) : 0, wob = i ? 1.6 * Math.sin(t * 1.3 + i) * cR : 0
-        k.shown(a, () => { k.straight(cx - w, x - l - dr(cL), y, { w: 10 }); if (cR > 0) k.straight(x + l + dr(cR), cx + w - (i === 1 ? 42 : 0), y, { w: 10 }); const px = mix(x, W - 38, go), py = y + wob - 40 * Math.sin(Math.PI * go); if (cR > 0) piece(px, py, 1, l); else { k.straight(x - l, cx + w - (i === 1 ? 42 : 0), y, { w: 10 }); k.prot(x, y - 11, 14, { label: 'P', size: 15 }) }
-          if (i === 2) { k.shown(p(11, 12.4), () => { const bx = x, by = y + 34; k.line([[bx, y + wob - 2], [bx - 4, y + 14], [bx, by - 8]], '#8494a0', 5); k.blob(bx, by, 54, 15, { hue: [150, 164, 178], seed: 4, amp: 0.05 }) }); k.prot(x, y - 11 + wob, 14, { label: 'P', size: 15 }) }
-          cutmark(x - l - dr(cL) / 2, y, cL * (i === 1 ? 1 - go * 0.6 : 1)); if (i) cutmark(x + l + dr(cR) / 2, y, cR * (i === 1 ? 1 - go * 0.6 : 1)) }) })
-      k.text(L('핵공', 'Pore'), W - 12, cy - (N ? 44 : 50), 14, '#7d6a3c', 'right', 800)
-    })
-    k.panel(N ? [6, 12 + HA, 338, HB] : [364, 8, 350, HB], false, (W, H) => {
-      k.text(L('II  원심분리한 시험관', 'II  Tube after spinning'), 16, 22, 16, '#1f5f59', 'left', 800)
-      const w = N ? 124 : 150, h = N ? 226 : 304, x = W * 0.4 - w / 2, y = N ? 54 : 62; k.vial(x, y, w, h, { level: 0.9 })
-      const s = p(21.2, 25), rr = seeded(8); for (let i = 0; i < 7; i++) { const u = rr(), v = rr(), x0 = x + 24 + u * (w - 48), y0 = y + h * (0.2 + v * 0.42), row = i < 3 ? 0 : i < 5 ? 1 : 2, xx = x + w / 2 + [[-11, 11, 0], [-11, 11], [-20, 0]][row === 0 ? 0 : row][row === 0 ? i % 3 : row === 1 ? i - 3 : i - 5] * (N ? 0.9 : 1.15), yy = y + h - (N ? 22 : 28) - (row === 0 ? (i === 2 ? 0 : 14) : row === 1 ? 33 : 50) * (N ? 0.85 : 1.05), r = N ? 10 : 12.5; k.disc(mix(x0, xx, s) + (1 - s) * 2 * Math.sin(t + i), mix(y0, yy, s), r); const g = c.createRadialGradient(mix(x0, xx, s) - 3, mix(y0, yy, s) - 4, 1, mix(x0, xx, s), mix(y0, yy, s), r); g.addColorStop(0, '#eef4fa'); g.addColorStop(1, '#a9bfd4'); k.fill(g); k.stroke('#6d86a0', 1.4) }
-      const out = p(17.4, 19.6); for (let i = 0; i < 4; i++) piece(x + w * [0.34, 0.66, 0.36, 0.68][i] + 2 * Math.sin(t * 0.9 + i), y + h * [0.2, 0.29, 0.4, 0.49][i] + 2 * Math.cos(t * 1.1 + i * 2), 0.62, 32, out)
-      const f = p(24.6, 25.8), lx = x + w + 16; k.shown(f, () => { k.text(L('상층액', 'Supernatant'), lx, y + h * 0.3, 16, '#2f5a80', 'left', 800); k.text(L('둘째 조각', 'Second piece'), lx, y + h * 0.3 + 21, 14.5, '#33484f', 'left', 700); k.text(L('침전물', 'Pellet'), lx, y + h * 0.78, 16, '#2f5a80', 'left', 800); k.text(L('첫째와 셋째', 'First, third'), lx, y + h * 0.78 + 21, 14.5, '#33484f', 'left', 700) })
-    })
+  function words(c, t, view, k, at) {
+    const { narrow, L } = view, p = (a, b) => phase(t, a, b), q = narrow ? 0.79 : 1, x0 = narrow ? 12 : 16, x1 = narrow ? 12 : 376
+    k.text(L('I  핵 안의 DNA 세 곳', 'I  Three sites in a nucleus'), x0, 20, 16, '#1f5f59', 'left', 800); k.text(L('II  원심분리한 시험관', 'II  Tube after spinning'), x1, narrow ? 362 : 20, 16, '#1f5f59', 'left', 800)
+    ;[['첫째', 'First'], ['둘째', 'Second'], ['셋째', 'Third']].forEach((w, i) => k.shown(p(0.3 + 0.3 * i, 1.2 + 0.3 * i), () => k.note(L(...w), at[10 + 2 * i], at[11 + 2 * i], 13.5, '#2f5a80', 'left', 800)))
+    k.note(L('핵공', 'Pore'), at[30], at[31], 14, '#7d6a3c', 'center', 800); k.shown(p(12.6, 13.8), () => k.note(L('큰 구조물', 'Large structure'), at[16], at[17], 13.5, '#4c5c68', 'center', 800))
+    // 시험관의 앞쪽 유리
+    const [lx, ty, rx, , bx, by] = at.slice(18, 24), R = (rx - lx) / 2, shape = (s) => Array.from({ length: 41 }, (_, i) => { const z = 318 * (i / 40) ** 1.7, r = (z > 96 ? 62 : 9 + 53 * Math.sqrt(z / 96) * (0.55 + 0.45 * z / 96)) * q; return [bx + s * (r + 1.5), by - z * q * 0.978] })
+    k.line([...shape(-1).reverse(), ...shape(1)], '#7f98a8', 2.2); c.beginPath(); c.ellipse(bx, ty, R + 2, (R + 2) * 0.208, 0, 0, 6.2832); k.stroke('#7f98a8', 2.2); c.beginPath(); c.ellipse(bx, at[27], R, R * 0.208, 0, 0, 6.2832); k.fill('rgba(170,212,236,.28)'); k.stroke('rgba(110,160,190,.8)', 1.3)
+    k.line([[lx + 8 * q, ty + 34 * q], [lx + 8 * q, ty + 190 * q]], 'rgba(255,255,255,.85)', 4.5 * q)
+    const x = rx + 14; k.shown(p(24.2, 25.4), () => { k.text(L('상층액', 'Supernatant'), x, by - 236 * q, 16, '#2f5a80', 'left', 800); k.text(L('둘째 조각', 'Second piece'), x, by - 236 * q + 21, 14.5, '#33484f', 'left', 700); k.text(L('침전물', 'Pellet'), x, by - 62 * q, 16, '#2f5a80', 'left', 800); k.text(L('첫째와 셋째', 'First, third'), x, by - 62 * q + 21, 14.5, '#33484f', 'left', 700) })
   }
-  conceptAnimation({
-    seconds: 29,
-    size: ({ narrow }) => (narrow ? [350, 654] : [722, 416]),
-    setup() {}, paint, caption: ch01Caption(cues),
+  solidAnimation({
+    wasm: 'ch24-release-v3.wasm?v=1', picture: 'ch24-release-v3.png', describe: 'DNA의 양쪽 절단과 조각 회수',
+    parts: ch01Parts, sizes: [[722, 416], [350, 654]], seconds: 29, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
 })()

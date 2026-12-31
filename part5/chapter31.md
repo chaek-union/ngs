@@ -320,7 +320,7 @@ P가 같은 곳에 머물고 항체도 늘 같은 위치에 붙는다고 해 보
 
 P 왼쪽에서 DNA 이중가닥이 완전히 끊어졌다고 해 보자. 끊어진 쪽에는 새로운 말단이 생겼지만 오른쪽은 여전히 염색체와 이어져 있다. 여기서 핵을 가라앉히고 위에 남은 액체인 상층액(supernatant)을 떠내면 왼쪽에서 절단이 일어났다는 증거까지 핵과 함께 남을 수 있다. 오른쪽에서도 이중가닥이 끊어지면 P가 붙은 DNA는 양쪽의 긴 DNA에서 분리된다. 그래도 P가 다른 단백질을 통해 핵 안의 큰 구조물과 연결되어 있으면 조각이 쉽게 빠져나오지 못한다. 같은 시료를 원심분리한 뒤 가라앉은 침전물(pellet)과 상층액에서 DNA를 각각 꺼내 길이를 비교한 실험도 이루어졌다([Skene & Henikoff 2017](https://doi.org/10.7554/eLife.21856), 그림 1B).
 
-<iframe src="../assets/animations/ch24-release-v3.html" title="DNA의 양쪽 절단과 조각 회수" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/ch24-release-v3.html?v=2" title="DNA의 양쪽 절단과 조각 회수" loading="lazy" style="display:block;width:100%;height:514px;margin:1.5em 0 1em;border:0">
 
 ![DNA의 양쪽 절단과 조각 회수](../assets/animations/ch24-release-v3.png)
 
