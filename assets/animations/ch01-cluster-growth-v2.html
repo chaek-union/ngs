@@ -35,7 +35,7 @@
       k.note('P7', mx - 21, my - 19, size, '#8d4d75'); k.note('P5', ox + 22, oy - 19, size, '#2c7489')
       k.shown(p(2.2, 3) - p(7.8, 8.4), () => { const [x, y] = P(4); k.note(L('처음 분자', 'First molecule'), x + (narrow ? 52 : 58), y, size, '#6f5a34') })
       k.shown(p(6.8, 7.4) - p(9.6, 10.2), () => k.note(L('새 가닥', 'Copy'), mx - 42, my - 116, size, '#8a6426'))
-      k.shown(p(4.6, 5.2) - p(6.4, 7), () => k.note(L('중합효소', 'Polymerase'), P(22)[0] - (narrow ? 66 : 74), P(22)[1], size, '#356a56'))
+      k.shown(p(4.6, 5.2) - p(6.4, 7), () => k.note(L('중합효소', 'Polymerase'), P(22)[0] - (narrow ? 66 : 74), P(22)[1], size, '#3f5088'))
     })
     // 형광. 가닥마다 난 빛이 겹쳐 하나의 빛기둥이 된다
     if (light > 0) {
@@ -60,7 +60,7 @@
     })
   }
   solidAnimation({
-    wasm: 'ch01-cluster-growth-v2.wasm?v=1', picture: 'ch01-cluster-growth-v2.png', describe: '한 분자에서 자란 클러스터가 한 점으로 보이는 이유',
+    wasm: 'ch01-cluster-growth-v2.wasm?v=2', picture: 'ch01-cluster-growth-v2.png', describe: '한 분자에서 자란 클러스터가 한 점으로 보이는 이유',
     parts: ch01Parts, sizes: [[722, 410], [350, 532]], seconds: 34, words, caption: ch01Caption(cues),
     alt: ({ L }) => cues.map(([, ko, en]) => L(ko, en)).join(' '),
   })
